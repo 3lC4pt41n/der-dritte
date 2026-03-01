@@ -7,6 +7,7 @@ import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Session } from '@supabase/supabase-js';
+import { useTranslation } from 'react-i18next';
 
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../types';
@@ -32,6 +33,7 @@ const HEADER_STYLE = {
 const HEADER_TINT = '#2D2D2D';
 
 export default function AppNavigator() {
+  const { t } = useTranslation();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -68,45 +70,43 @@ export default function AppNavigator() {
           headerTintColor: HEADER_TINT,
           headerTitleStyle: { fontWeight: '500' },
           contentStyle: { backgroundColor: '#FAFAF8' },
-          headerBackTitle: 'Zurueck',
+          headerBackTitle: t('common.back'),
         }}
       >
         {session ? (
-          // Eingeloggt
           <>
             <Stack.Screen
               name="Home"
               component={HomeScreen}
-              options={{ title: 'Der Dritte', headerShown: false }}
+              options={{ title: t('nav.home'), headerShown: false }}
             />
             <Stack.Screen
               name="RoomSetup"
               component={RoomSetupScreen}
-              options={{ title: 'Neuer Raum' }}
+              options={{ title: t('nav.newRoom') }}
             />
             <Stack.Screen
               name="JoinRoom"
               component={JoinRoomScreen}
-              options={{ title: 'Raum beitreten' }}
+              options={{ title: t('nav.joinRoom') }}
             />
             <Stack.Screen
               name="RoomOverview"
               component={RoomOverviewScreen}
-              options={{ title: 'Raum' }}
+              options={{ title: t('nav.room') }}
             />
             <Stack.Screen
               name="PrivateRoom"
               component={PrivateRoomScreen}
-              options={{ title: 'Dein privater Raum' }}
+              options={{ title: t('nav.privateRoom') }}
             />
             <Stack.Screen
               name="SharedRoom"
               component={SharedRoomScreen}
-              options={{ title: 'Gemeinsamer Raum' }}
+              options={{ title: t('nav.sharedRoom') }}
             />
           </>
         ) : (
-          // Nicht eingeloggt
           <Stack.Screen
             name="Auth"
             component={AuthScreen}

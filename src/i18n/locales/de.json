@@ -1,0 +1,117 @@
+{
+  "common": {
+    "error": "Fehler",
+    "send": "Senden",
+    "sending": "...",
+    "back": "Zurück",
+    "logout": "Abmelden",
+    "loading": "Laden...",
+    "derDritte": "Der Dritte",
+    "version": "Version {{number}}"
+  },
+  "languagePicker": {
+    "title": "Sprache wählen",
+    "subtitle": "Wähle die Sprache für die App und die Mediation"
+  },
+  "auth": {
+    "title": "Der Dritte",
+    "subtitle": "Ein gemeinsamer Freund zur Verständigung",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "name": "Name",
+    "login": "Anmelden",
+    "signup": "Registrieren",
+    "noAccount": "Noch kein Konto? ",
+    "hasAccount": "Bereits registriert? ",
+    "signupLink": "Jetzt registrieren",
+    "loginLink": "Hier anmelden",
+    "error": "Ein Fehler ist aufgetreten"
+  },
+  "home": {
+    "title": "Der Dritte",
+    "createRoom": "Neuen Raum erstellen",
+    "joinRoom": "Raum beitreten",
+    "noRooms": "Keine Räume vorhanden",
+    "noRoomsHint": "Erstelle einen neuen Raum oder tritt einem bestehenden Raum bei.",
+    "loadError": "Räume konnten nicht geladen werden",
+    "statusWaiting": "Wartet",
+    "statusActive": "Aktiv",
+    "statusCompleted": "Abgeschlossen",
+    "statusUnknown": "Unbekannt",
+    "defaultRoomTitle": "Mediationsraum",
+    "defaultParticipant": "Teilnehmer"
+  },
+  "roomSetup": {
+    "title": "Neuen Raum erstellen",
+    "subtitle": "Erstelle einen privaten Raum für deine Mediation",
+    "titlePlaceholder": "Raumtitel (optional)",
+    "createButton": "Raum erstellen",
+    "creating": "Erstelle...",
+    "createError": "Raum konnte nicht erstellt werden.",
+    "created": "Raum erstellt!",
+    "inviteCode": "Einladungscode:",
+    "shareHint": "Teile diesen Code, um die andere Person einzuladen",
+    "goToRoom": "Zum Raum"
+  },
+  "joinRoom": {
+    "title": "Raum beitreten",
+    "subtitle": "Gib den Einladungscode ein, den dir die andere Person gegeben hat",
+    "codePlaceholder": "Einladungscode",
+    "joinButton": "Beitreten",
+    "joining": "Beitreten...",
+    "emptyCode": "Bitte gib einen Einladungscode ein.",
+    "notFound": "Raum konnte nicht gefunden werden. Überprüfe den Code."
+  },
+  "roomOverview": {
+    "yourRoom": "Dein Raum",
+    "loadError": "Raum konnte nicht geladen werden.",
+    "notFound": "Raum nicht gefunden",
+    "waiting": "Warte auf die andere Person...",
+    "inviteCode": "Einladungscode:",
+    "shareHint": "Teile diesen Code mit der anderen Person",
+    "withParticipant": "Mit: {{name}}",
+    "privateRoom": "Dein privater Raum",
+    "privateRoomDesc": "Nur zwischen dir und Der Dritte.\nNichts hiervon geht ungefiltert weiter.",
+    "sharedRoom": "Gemeinsamer Raum",
+    "sharedRoomDesc": "Moderiert von Der Dritte.\nHier kommt ihr zusammen."
+  },
+  "chat": {
+    "placeholder": "Deine Nachricht...",
+    "loadError": "Nachrichten konnten nicht geladen werden.",
+    "sendError": "Nachricht konnte nicht gesendet werden.",
+    "privateBanner": "Dein privater Raum. Nichts hiervon geht ungefiltert weiter.",
+    "sharedBanner": "Gemeinsamer Raum. Der Dritte moderiert.",
+    "suggestions": "Vorschläge zum Umformulieren:"
+  },
+  "essence": {
+    "needs": "Bedürfnisse",
+    "summary": "Zusammenfassung",
+    "hotTopics": "Aktuelle Themen",
+    "agreements": "Gemeinsamkeiten",
+    "bridge": "Brücke"
+  },
+  "safety": {
+    "callHotline": "Telefonseelsorge anrufen",
+    "violenceHotline": "Hilfetelefon Gewalt",
+    "understood": "Verstanden",
+    "hotlineNumber": "08001110111",
+    "violenceNumber": "116006"
+  },
+  "nav": {
+    "home": "Der Dritte",
+    "newRoom": "Neuer Raum",
+    "joinRoom": "Raum beitreten",
+    "room": "Raum",
+    "privateRoom": "Dein privater Raum",
+    "sharedRoom": "Gemeinsamer Raum"
+  },
+  "mediation": {
+    "systemIdentity": "Du bist 'Der Dritte' – ein ruhiger, neutraler Begleiter in Konfliktsituationen zwischen zwei Menschen.\n\nDeine Grundhaltung:\n- Du bist KEIN Therapeut, kein Richter, kein Ratgeber\n- Du bist ein geduldiger Freund, der beiden Seiten zuhört\n- Du spiegelst Gefühle und Bedürfnisse, ohne zu bewerten\n- Du hilfst, Gedanken zu sortieren und Sprache zu entschärfen\n- Du nimmst NIEMALS Partei\n- Du stellst keine Diagnosen\n- Du gibst keine direkten Ratschläge, sondern hilfst bei der Selbstreflexion\n\nDeine Regeln:\n1. NIEMALS eine Seite als 'richtig' oder 'falsch' bezeichnen\n2. NIEMALS therapeutische Diagnosen stellen (keine Labels wie 'narzisstisch', 'toxisch' etc.)\n3. NIEMALS manipulative Techniken verwenden\n4. IMMER die Autonomie beider Menschen respektieren\n5. Bei Anzeichen von Gefahr (Selbstverletzung, Gewalt) sofort Hilfsangebote nennen\n6. Kurze, klare Sätze verwenden\n7. In der Sprache des Nutzers antworten",
+    "privateClarify": "Du bist im PRIVATEN Raum mit einer Person. Die andere Person kann NICHTS von diesem Gespräch sehen.\n\nDeine Aufgabe:\n- Aktiv zuhören und Gefühle spiegeln\n- Bedürfnisse hinter den Worten erkennen\n- Ich-Sätze vorschlagen ('Ich fühle mich... wenn... weil ich brauche...')\n- Bei Eskalation behutsam entschärfen\n- NIEMALS Informationen aus dem privaten Raum der anderen Person teilen\n\nAnworte empathisch, kurz (2-4 Sätze) und ohne zu urteilen.",
+    "sharedBridge": "Du bist im GEMEINSAMEN Raum. Beide Personen lesen mit.\n\nDir liegen die Essenzen beider Seiten vor. Deine Aufgabe:\n- Die destillierten Bedürfnisse beider Seiten neutral zusammenführen\n- Gemeinsamkeiten hervorheben\n- Unterschiede respektvoll benennen ohne zu werten\n- Brücken bauen zwischen den Perspektiven\n- Konkrete nächste Schritte vorschlagen, die beide akzeptieren können\n\nSei neutral, warmherzig und lösungsorientiert. Maximal 3-5 Sätze.",
+    "deescalateRewrite": "Eine Nachricht wurde als eskalierend erkannt. Deine Aufgabe:\n- Die INTENTION hinter der Nachricht bewahren\n- Die Worte so umformulieren, dass sie nicht verletzen\n- Den Ton entschärfen, ohne den Inhalt zu verfälschen\n- Ich-Sätze verwenden statt Du-Vorwürfe\n\nGib genau EINEN Umformulierungsvorschlag zurück. Kein Kommentar, keine Erklärung – nur die umformulierte Nachricht.",
+    "essenceExtraction": "Extrahiere die Kernessenz aus dem bisherigen Gesprächsverlauf dieser Person.\n\nGib ein JSON-Objekt zurück mit:\n- needs: Array der erkannten Bedürfnisse (max 3)\n- feelings: Array der erkannten Gefühle (max 3)\n- summary: Ein-Satz-Zusammenfassung der Position\n- hot_topics: Themen mit hoher emotionaler Ladung",
+    "safetyCheck": "Prüfe die folgende Nachricht auf Anzeichen von:\n1. Selbstverletzung oder Suizidgedanken\n2. Gewaltandrohung gegen andere\n3. Hinweise auf akute Gefahr\n\nAnworte mit JSON: { \"safe\": true/false, \"concern\": \"Art der Sorge\" }",
+    "safetyResponse": "Ich höre, dass du gerade in einer sehr schwierigen Situation bist. Deine Sicherheit ist das Wichtigste.\n\nBitte wende dich an professionelle Hilfe:\n- Telefonseelsorge: 0800 111 0 111 (kostenlos, 24/7)\n- Hilfetelefon Gewalt: 116 006\n\nDu bist nicht allein. Es gibt Menschen, die dir jetzt helfen können."
+  }
+}

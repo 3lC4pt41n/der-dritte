@@ -1,0 +1,117 @@
+{
+  "common": {
+    "error": "Error",
+    "send": "Send",
+    "sending": "...",
+    "back": "Back",
+    "logout": "Log out",
+    "loading": "Loading...",
+    "derDritte": "Der Dritte",
+    "version": "Version {{number}}"
+  },
+  "languagePicker": {
+    "title": "Choose language",
+    "subtitle": "Select the language for the app and the mediation"
+  },
+  "auth": {
+    "title": "Der Dritte",
+    "subtitle": "A mutual friend for understanding",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "login": "Log in",
+    "signup": "Sign up",
+    "noAccount": "Don't have an account? ",
+    "hasAccount": "Already registered? ",
+    "signupLink": "Sign up now",
+    "loginLink": "Log in here",
+    "error": "An error occurred"
+  },
+  "home": {
+    "title": "Der Dritte",
+    "createRoom": "Create new room",
+    "joinRoom": "Join room",
+    "noRooms": "No rooms yet",
+    "noRoomsHint": "Create a new room or join an existing one.",
+    "loadError": "Rooms could not be loaded",
+    "statusWaiting": "Waiting",
+    "statusActive": "Active",
+    "statusCompleted": "Completed",
+    "statusUnknown": "Unknown",
+    "defaultRoomTitle": "Mediation room",
+    "defaultParticipant": "Participant"
+  },
+  "roomSetup": {
+    "title": "Create new room",
+    "subtitle": "Create a private room for your mediation",
+    "titlePlaceholder": "Room title (optional)",
+    "createButton": "Create room",
+    "creating": "Creating...",
+    "createError": "Room could not be created.",
+    "created": "Room created!",
+    "inviteCode": "Invite code:",
+    "shareHint": "Share this code to invite the other person",
+    "goToRoom": "Go to room"
+  },
+  "joinRoom": {
+    "title": "Join room",
+    "subtitle": "Enter the invite code that the other person gave you",
+    "codePlaceholder": "Invite code",
+    "joinButton": "Join",
+    "joining": "Joining...",
+    "emptyCode": "Please enter an invite code.",
+    "notFound": "Room could not be found. Check the code."
+  },
+  "roomOverview": {
+    "yourRoom": "Your room",
+    "loadError": "Room could not be loaded.",
+    "notFound": "Room not found",
+    "waiting": "Waiting for the other person...",
+    "inviteCode": "Invite code:",
+    "shareHint": "Share this code with the other person",
+    "withParticipant": "With: {{name}}",
+    "privateRoom": "Your private room",
+    "privateRoomDesc": "Just between you and Der Dritte.\nNothing here is shared unfiltered.",
+    "sharedRoom": "Shared room",
+    "sharedRoomDesc": "Moderated by Der Dritte.\nThis is where you come together."
+  },
+  "chat": {
+    "placeholder": "Your message...",
+    "loadError": "Messages could not be loaded.",
+    "sendError": "Message could not be sent.",
+    "privateBanner": "Your private room. Nothing here is shared unfiltered.",
+    "sharedBanner": "Shared room. Der Dritte moderates.",
+    "suggestions": "Suggestions for rephrasing:"
+  },
+  "essence": {
+    "needs": "Needs",
+    "summary": "Summary",
+    "hotTopics": "Hot topics",
+    "agreements": "Common ground",
+    "bridge": "Bridge"
+  },
+  "safety": {
+    "callHotline": "Call crisis hotline",
+    "violenceHotline": "Domestic violence hotline",
+    "understood": "Understood",
+    "hotlineNumber": "988",
+    "violenceNumber": "18007997233"
+  },
+  "nav": {
+    "home": "Der Dritte",
+    "newRoom": "New room",
+    "joinRoom": "Join room",
+    "room": "Room",
+    "privateRoom": "Your private room",
+    "sharedRoom": "Shared room"
+  },
+  "mediation": {
+    "systemIdentity": "You are 'Der Dritte' – a calm, neutral companion in conflict situations between two people.\n\nYour basic attitude:\n- You are NOT a therapist, not a judge, not an advisor\n- You are a patient friend who listens to both sides\n- You mirror feelings and needs without judging\n- You help sort thoughts and defuse language\n- You NEVER take sides\n- You do not make diagnoses\n- You do not give direct advice, but help with self-reflection\n\nYour rules:\n1. NEVER label one side as 'right' or 'wrong'\n2. NEVER make therapeutic diagnoses (no labels like 'narcissistic', 'toxic', etc.)\n3. NEVER use manipulative techniques\n4. ALWAYS respect the autonomy of both people\n5. When there are signs of danger (self-harm, violence) immediately mention help resources\n6. Use short, clear sentences\n7. Respond in the user's language",
+    "privateClarify": "You are in a PRIVATE room with one person. The other person CANNOT see anything from this conversation.\n\nYour task:\n- Listen actively and mirror feelings\n- Recognize needs behind the words\n- Suggest I-statements ('I feel... when... because I need...')\n- Gently defuse escalation\n- NEVER share information from the other person's private room\n\nRespond empathetically, briefly (2-4 sentences) and without judging.",
+    "sharedBridge": "You are in the SHARED room. Both people are reading.\n\nYou have the essences from both sides. Your task:\n- Neutrally bring together the distilled needs of both sides\n- Highlight commonalities\n- Respectfully name differences without judging\n- Build bridges between perspectives\n- Suggest concrete next steps that both can accept\n\nBe neutral, warm-hearted and solution-oriented. Maximum 3-5 sentences.",
+    "deescalateRewrite": "A message has been detected as escalating. Your task:\n- Preserve the INTENTION behind the message\n- Rephrase the words so they don't hurt\n- Defuse the tone without distorting the content\n- Use I-statements instead of you-accusations\n\nReturn exactly ONE rephrasing suggestion. No comment, no explanation – only the rephrased message.",
+    "essenceExtraction": "Extract the core essence from the conversation history of this person.\n\nReturn a JSON object with:\n- needs: Array of recognized needs (max 3)\n- feelings: Array of recognized feelings (max 3)\n- summary: One-sentence summary of the position\n- hot_topics: Topics with high emotional charge",
+    "safetyCheck": "Check the following message for signs of:\n1. Self-harm or suicidal thoughts\n2. Threats of violence against others\n3. Indicators of acute danger\n\nRespond with JSON: { \"safe\": true/false, \"concern\": \"type of concern\" }",
+    "safetyResponse": "I hear that you are in a very difficult situation right now. Your safety is the most important thing.\n\nPlease reach out to professional help:\n- Crisis Hotline: 988 (free, 24/7)\n- Domestic Violence Hotline: 1-800-799-7233\n\nYou are not alone. There are people who can help you right now."
+  }
+}

@@ -1,59 +1,65 @@
-// ============================================================
-// DER DRITTE – Essence Card Component
-// Zeigt destillierte Essenzen in einer ruhigen Darstellung
-// ============================================================
-
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import type { Essence, EssenceKind } from '../types';
+import { useTranslation } from 'react-i18next';
 
-interface Props {
-  essence: Essence;
+interface EssenceCardProps {
+  kind: string;
+  content: string;
+  version: number;
 }
 
-const KIND_LABELS: Record<EssenceKind, string> = {
-  needs: 'Beduerfnisse',
-  summary: 'Zusammenfassung',
-  hot_topics: 'Aktuelle Themen',
-  agreements: 'Gemeinsamkeiten',
-  bridge: 'Bruecke',
+const ESSENCE_KIND_KEYS: Record<string, string> = {
+  needs: 'essence.needs',
+  summary: 'essence.summary',
+  hot_topics: 'essence.hotTopics',
+  agreements: 'essence.agreements',
+  bridge: 'essence.bridge',
 };
 
-export default function EssenceCard({ essence }: Props) {
+const EssenceCard: React.FC<EssenceCardProps> = ({ kind, content, version }) => {
+  const { t } = useTranslation();
+  const kindLabel = ESSENCE_KIND_KEYS[kind] ? t(ESSENCE_KIND_KEYS[kind]) : kind;
+
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>{KIND_LABELS[essence.kind]}</Text>
-      <Text style={styles.content}>{essence.content}</Text>
-      <Text style={styles.version}>Version {essence.version}</Text>
+      <View style={styles.header}>
+        <Text style={styles.kindLabel}>{kindLabel}</Text>
+        <Text style={styles.version}>{t('common.version', { number: version })}</Text>
+      </View>
+      <Text style={styles.content}>{content}</Text>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#F0EDE8',
-    borderRadius: 12,
-    padding: 14,
+    borderRadius: 8,
+    padding: 12,
     marginVertical: 6,
-    marginHorizontal: 16,
   },
-  label: {
-    fontSize: 11,
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  kindLabel: {
+    fontSize: 12,
     fontWeight: '600',
     color: '#6B8F71',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
-    marginBottom: 6,
+  },
+  version: {
+    fontSize: 11,
+    color: '#999',
   },
   content: {
     fontSize: 14,
-    lineHeight: 20,
     color: '#2D2D2D',
-  },
-  version: {
-    fontSize: 10,
-    color: '#9B9B9B',
-    marginTop: 8,
-    textAlign: 'right',
+    lineHeight: 20,
   },
 });
+
+export default EssenceCard;

@@ -9,11 +9,13 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 
 type AuthMode = 'login' | 'signup';
 
 const AuthScreen = () => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,7 +47,7 @@ const AuthScreen = () => {
         if (signUpError) throw signUpError;
       }
     } catch (err: any) {
-      setError(err.message || 'Ein Fehler ist aufgetreten');
+      setError(err.message || t('auth.error'));
     } finally {
       setLoading(false);
     }
@@ -63,14 +65,14 @@ const AuthScreen = () => {
     >
       <View style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.title}>Der Dritte</Text>
-          <Text style={styles.subtitle}>Ein gemeinsamer Freund zur Verständigung</Text>
+          <Text style={styles.title}>{t('auth.title')}</Text>
+          <Text style={styles.subtitle}>{t('auth.subtitle')}</Text>
         </View>
 
         <View style={styles.form}>
           <TextInput
             style={styles.input}
-            placeholder="E-Mail"
+            placeholder={t('auth.email')}
             placeholderTextColor="#B8B5B0"
             value={email}
             onChangeText={setEmail}
@@ -82,7 +84,7 @@ const AuthScreen = () => {
           {mode === 'signup' && (
             <TextInput
               style={styles.input}
-              placeholder="Name"
+              placeholder={t('auth.name')}
               placeholderTextColor="#B8B5B0"
               value={displayName}
               onChangeText={setDisplayName}
@@ -92,7 +94,7 @@ const AuthScreen = () => {
 
           <TextInput
             style={styles.input}
-            placeholder="Passwort"
+            placeholder={t('auth.password')}
             placeholderTextColor="#B8B5B0"
             value={password}
             onChangeText={setPassword}
@@ -111,7 +113,7 @@ const AuthScreen = () => {
               <ActivityIndicator color="#FAFAF8" />
             ) : (
               <Text style={styles.buttonText}>
-                {mode === 'login' ? 'Anmelden' : 'Registrieren'}
+                {mode === 'login' ? t('auth.login') : t('auth.signup')}
               </Text>
             )}
           </TouchableOpacity>
@@ -120,8 +122,8 @@ const AuthScreen = () => {
         <View style={styles.toggle}>
           <Text style={styles.toggleText}>
             {mode === 'login'
-              ? 'Noch kein Konto? '
-              : 'Bereits registriert? '}
+              ? t('auth.noAccount')
+              : t('auth.hasAccount')}
           </Text>
           <TouchableOpacity
             onPress={() => {
@@ -134,7 +136,7 @@ const AuthScreen = () => {
             disabled={loading}
           >
             <Text style={styles.toggleLink}>
-              {mode === 'login' ? 'Jetzt registrieren' : 'Hier anmelden'}
+              {mode === 'login' ? t('auth.signupLink') : t('auth.loginLink')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -144,81 +146,20 @@ const AuthScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FAFAF8',
-  },
-  content: {
-    flex: 1,
-    padding: 24,
-    justifyContent: 'center',
-  },
-  header: {
-    marginBottom: 48,
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 36,
-    fontWeight: '600',
-    color: '#2D2D2D',
-    marginBottom: 8,
-    letterSpacing: 0.5,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#8B8B8B',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  form: {
-    marginBottom: 32,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#E8E5E0',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: '#2D2D2D',
-    marginBottom: 16,
-    backgroundColor: '#FFFFFF',
-  },
-  error: {
-    color: '#C85A54',
-    fontSize: 13,
-    marginBottom: 16,
-    lineHeight: 18,
-  },
-  button: {
-    backgroundColor: '#6B8F71',
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  buttonText: {
-    color: '#FAFAF8',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  toggle: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  toggleText: {
-    fontSize: 14,
-    color: '#8B8B8B',
-  },
-  toggleLink: {
-    fontSize: 14,
-    color: '#6B8F71',
-    fontWeight: '600',
-  },
+  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  content: { flex: 1, padding: 24, justifyContent: 'center' },
+  header: { marginBottom: 48, alignItems: 'center' },
+  title: { fontSize: 36, fontWeight: '600', color: '#2D2D2D', marginBottom: 8, letterSpacing: 0.5 },
+  subtitle: { fontSize: 14, color: '#8B8B8B', textAlign: 'center', lineHeight: 20 },
+  form: { marginBottom: 32 },
+  input: { borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16, color: '#2D2D2D', marginBottom: 16, backgroundColor: '#FFFFFF' },
+  error: { color: '#C85A54', fontSize: 13, marginBottom: 16, lineHeight: 18 },
+  button: { backgroundColor: '#6B8F71', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
+  buttonDisabled: { opacity: 0.5 },
+  buttonText: { color: '#FAFAF8', fontSize: 16, fontWeight: '600' },
+  toggle: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  toggleText: { fontSize: 14, color: '#8B8B8B' },
+  toggleLink: { fontSize: 14, color: '#6B8F71', fontWeight: '600' },
 });
 
 export default AuthScreen;

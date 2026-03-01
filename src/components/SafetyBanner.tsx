@@ -1,83 +1,80 @@
-// ============================================================
-// DER DRITTE – Safety Banner Component
-// Wird angezeigt wenn Gefaehrdung erkannt wird
-// ============================================================
-
 import React from 'react';
-import { View, Text, StyleSheet, Linking, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Linking,
+} from 'react-native';
+import { useTranslation } from 'react-i18next';
 
-interface Props {
-  message: string;
-  onDismiss?: () => void;
+interface SafetyBannerProps {
+  onDismiss: () => void;
 }
 
-export default function SafetyBanner({ message, onDismiss }: Props) {
+const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
+  const { t } = useTranslation();
+
+  const handleCallHotline = () => {
+    Linking.openURL(`tel:${t('safety.hotlineNumber')}`);
+  };
+
+  const handleCallViolenceHotline = () => {
+    Linking.openURL(`tel:${t('safety.violenceNumber')}`);
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>{message}</Text>
-
-      <View style={styles.links}>
-        <TouchableOpacity
-          onPress={() => Linking.openURL('tel:08001110111')}
-          style={styles.link}
-        >
-          <Text style={styles.linkText}>Telefonseelsorge anrufen</Text>
+      <View style={styles.content}>
+        <TouchableOpacity style={styles.hotlineButton} onPress={handleCallHotline}>
+          <Text style={styles.hotlineText}>{t('safety.callHotline')}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={() => Linking.openURL('tel:116006')}
-          style={styles.link}
-        >
-          <Text style={styles.linkText}>Hilfetelefon Gewalt</Text>
+        <TouchableOpacity style={styles.hotlineButton} onPress={handleCallViolenceHotline}>
+          <Text style={styles.hotlineText}>{t('safety.violenceHotline')}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.dismissButton} onPress={onDismiss}>
+          <Text style={styles.dismissText}>{t('safety.understood')}</Text>
         </TouchableOpacity>
       </View>
-
-      {onDismiss && (
-        <TouchableOpacity onPress={onDismiss} style={styles.dismiss}>
-          <Text style={styles.dismissText}>Verstanden</Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFF8F0',
+    backgroundColor: '#FEF3F2',
     borderWidth: 1,
-    borderColor: '#D4A574',
-    borderRadius: 12,
-    padding: 16,
-    margin: 16,
-  },
-  text: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#2D2D2D',
-    marginBottom: 12,
-  },
-  links: {
-    gap: 8,
-    marginBottom: 12,
-  },
-  link: {
-    backgroundColor: '#D4A574',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
+    borderColor: '#FECACA',
     borderRadius: 8,
+    marginHorizontal: 12,
+    marginVertical: 8,
+    padding: 16,
+  },
+  content: {
+    gap: 12,
+  },
+  hotlineButton: {
+    backgroundColor: '#DC2626',
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     alignItems: 'center',
   },
-  linkText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+  hotlineText: {
+    color: '#fff',
     fontSize: 14,
+    fontWeight: '600',
   },
-  dismiss: {
+  dismissButton: {
     alignItems: 'center',
     paddingVertical: 8,
   },
   dismissText: {
-    color: '#9B9B9B',
     fontSize: 13,
+    color: '#666',
   },
 });
+
+export default SafetyBanner;

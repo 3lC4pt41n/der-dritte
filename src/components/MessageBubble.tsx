@@ -1,151 +1,119 @@
-// ============================================================
-// DER DRITTE – Message Bubble Component
-// ============================================================
-
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import type { Message } from '../types';
+import { useTranslation } from 'react-i18next';
+import { getDateLocale } from '../i18n';
 
-interface Props {
-  message: Message;
+interface MessageBubbleProps {
+  content: string;
+  senderName: string;
+  senderRole: 'user' | 'mediator' | 'other_participant';
   isOwnMessage: boolean;
+  timestamp: string;
 }
 
-export default function MessageBubble({ message, isOwnMessage }: Props) {
-  const isMediator = message.sender_type === 'mediator';
+const MessageBubble: React.FC<MessageBubbleProps> = ({
+  content,
+  senderName,
+  senderRole,
+  isOwnMessage,
+  timestamp,
+}) => {
+  const { t } = useTranslation();
+  const isMediator = senderRole === 'mediator';
+
+  const formatTime = (dateString: string): string => {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString(getDateLocale(), {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const displayName = isMediator ? t('common.derDritte') : senderName;
 
   return (
     <View
       style={[
         styles.container,
-        isMediator
-          ? styles.mediatorContainer
-          : isOwnMessage
-          ? styles.ownContainer
-          : styles.otherContainer,
+        isOwnMessage && styles.ownContainer,
+        isMediator && styles.mediatorContainer,
       ]}
     >
       <View
         style={[
           styles.bubble,
-          isMediator
-            ? styles.mediatorBubble
-            : isOwnMessage
-            ? styles.ownBubble
-            : styles.otherBubble,
+          isOwnMessage && styles.ownBubble,
+          isMediator && styles.mediatorBubble,
         ]}
       >
-        {isMediator && (
-          <Text style={styles.mediatorLabel}>Der Dritte</Text>
+        {!isOwnMessage && (
+          <Text style={[styles.senderName, isMediator && styles.mediatorName]}>
+            {displayName}
+          </Text>
         )}
-        <Text
-          style={[
-            styles.text,
-            isMediator
-              ? styles.mediatorText
-              : isOwnMessage
-              ? styles.ownText
-              : styles.otherText,
-          ]}
-        >
-          {message.content}
+        <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
+          {content}
+        </Text>
+        <Text style={[styles.timestamp, isOwnMessage && styles.ownTimestamp]}>
+          {formatTime(timestamp)}
         </Text>
       </View>
-      <Text
-        style={[
-          styles.time,
-          isMediator
-            ? styles.mediatorTime
-            : isOwnMessage
-            ? styles.ownTime
-            : styles.otherTime,
-        ]}
-      >
-        {formatTime(message.created_at)}
-      </Text>
     </View>
   );
-}
-
-function formatTime(isoString: string): string {
-  const date = new Date(isoString);
-  return date.toLocaleTimeString('de-DE', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
+};
 
 const styles = StyleSheet.create({
   container: {
+    flexDirection: 'row',
     marginVertical: 4,
-    paddingHorizontal: 16,
+    justifyContent: 'flex-start',
   },
   ownContainer: {
-    alignItems: 'flex-end',
-  },
-  otherContainer: {
-    alignItems: 'flex-start',
+    justifyContent: 'flex-end',
   },
   mediatorContainer: {
-    alignItems: 'center',
+    justifyContent: 'center',
   },
   bubble: {
     maxWidth: '80%',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: '#E8E5E0',
   },
   ownBubble: {
     backgroundColor: '#6B8F71',
-    borderBottomRightRadius: 4,
-  },
-  otherBubble: {
-    backgroundColor: '#E8E5E0',
-    borderBottomLeftRadius: 4,
   },
   mediatorBubble: {
     backgroundColor: '#F0EDE8',
-    borderRadius: 12,
-    maxWidth: '90%',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
   },
-  text: {
-    fontSize: 15,
-    lineHeight: 21,
+  senderName: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#666',
+    marginBottom: 2,
   },
-  ownText: {
-    color: '#FFFFFF',
-  },
-  otherText: {
-    color: '#2D2D2D',
-  },
-  mediatorText: {
-    color: '#4A4A4A',
+  mediatorName: {
     fontStyle: 'italic',
-    fontSize: 14,
+    color: '#999',
+  },
+  messageText: {
+    fontSize: 16,
+    color: '#2D2D2D',
     lineHeight: 20,
   },
-  mediatorLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#6B8F71',
-    marginBottom: 4,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+  ownMessageText: {
+    color: '#fff',
   },
-  time: {
-    fontSize: 11,
-    marginTop: 2,
-    color: '#9B9B9B',
+  timestamp: {
+    fontSize: 10,
+    color: '#999',
+    marginTop: 4,
+    alignSelf: 'flex-end',
   },
-  ownTime: {
-    textAlign: 'right',
-  },
-  otherTime: {
-    textAlign: 'left',
-  },
-  mediatorTime: {
-    textAlign: 'center',
+  ownTimestamp: {
+    color: 'rgba(255,255,255,0.7)',
   },
 });
+
+export default MessageBubble;

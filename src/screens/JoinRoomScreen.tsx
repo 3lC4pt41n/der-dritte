@@ -1,26 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
+  View, Text, TextInput, TouchableOpacity, StyleSheet, Alert,
+  KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../types';
 import { joinRoom } from '../lib/db/rooms';
 
 type JoinRoomScreenRouteProp = RouteProp<RootStackParamList, 'JoinRoom'>;
-
-type JoinRoomScreenNavigationProp = NativeStackNavigationProp<
-  RootStackParamList,
-  'JoinRoom'
->;
+type JoinRoomScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'JoinRoom'>;
 
 interface Props {
   route: JoinRoomScreenRouteProp;
@@ -28,6 +18,7 @@ interface Props {
 }
 
 export const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
+  const { t } = useTranslation();
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -39,19 +30,15 @@ export const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const handleJoinRoom = async () => {
     if (!inviteCode.trim()) {
-      Alert.alert('Fehler', 'Bitte gib einen Einladungscode ein.');
+      Alert.alert(t('common.error'), t('joinRoom.emptyCode'));
       return;
     }
-
     setLoading(true);
     try {
       const result = await joinRoom(inviteCode.trim());
       navigation.navigate('RoomOverview', { room_id: result.room_id });
     } catch (error) {
-      Alert.alert(
-        'Fehler',
-        'Raum konnte nicht gefunden werden. Überprüfe den Code.'
-      );
+      Alert.alert(t('common.error'), t('joinRoom.notFound'));
       console.error(error);
     } finally {
       setLoading(false);
@@ -59,36 +46,14 @@ export const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.form}>
-          <Text style={styles.title}>Raum beitreten</Text>
-          <Text style={styles.subtitle}>
-            Gib den Einladungscode ein, den dir die andere Person gegeben hat
-          </Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Einladungscode"
-            placeholderTextColor="#999"
-            value={inviteCode}
-            onChangeText={setInviteCode}
-            editable={!loading}
-            autoCapitalize="characters"
-            autoCorrect={false}
-          />
-
-          <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleJoinRoom}
-            disabled={loading}
-          >
-            <Text style={styles.buttonText}>
-              {loading ? 'Beitreten...' : 'Beitreten'}
-            </Text>
+          <Text style={styles.title}>{t('joinRoom.title')}</Text>
+          <Text style={styles.subtitle}>{t('joinRoom.subtitle')}</Text>
+          <TextInput style={styles.input} placeholder={t('joinRoom.codePlaceholder')} placeholderTextColor="#999" value={inviteCode} onChangeText={setInviteCode} editable={!loading} autoCapitalize="characters" autoCorrect={false} />
+          <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]} onPress={handleJoinRoom} disabled={loading}>
+            <Text style={styles.buttonText}>{loading ? t('joinRoom.joining') : t('joinRoom.joinButton')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -97,52 +62,13 @@ export const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FAFAF8',
-  },
-  scrollContent: {
-    flexGrow: 1,
-    padding: 20,
-    justifyContent: 'center',
-  },
-  form: {
-    gap: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '600',
-    color: '#2D2D2D',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-    lineHeight: 22,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#E8E5E0',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: '#2D2D2D',
-    backgroundColor: '#fff',
-  },
-  button: {
-    backgroundColor: '#6B8F71',
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
+  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  scrollContent: { flexGrow: 1, padding: 20, justifyContent: 'center' },
+  form: { gap: 24 },
+  title: { fontSize: 28, fontWeight: '600', color: '#2D2D2D', marginBottom: 8 },
+  subtitle: { fontSize: 16, color: '#666', lineHeight: 22 },
+  input: { borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16, color: '#2D2D2D', backgroundColor: '#fff' },
+  button: { backgroundColor: '#6B8F71', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 12 },
+  buttonDisabled: { opacity: 0.6 },
+  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });

@@ -1,0 +1,117 @@
+{
+  "common": {
+    "error": "Errore",
+    "send": "Invia",
+    "sending": "...",
+    "back": "Indietro",
+    "logout": "Esci",
+    "loading": "Caricamento...",
+    "derDritte": "Der Dritte",
+    "version": "Versione {{number}}"
+  },
+  "languagePicker": {
+    "title": "Scegli la lingua",
+    "subtitle": "Seleziona la lingua per l'app e la mediazione"
+  },
+  "auth": {
+    "title": "Der Dritte",
+    "subtitle": "Un amico comune per la comprensione",
+    "email": "E-mail",
+    "password": "Password",
+    "name": "Nome",
+    "login": "Accedi",
+    "signup": "Registrati",
+    "noAccount": "Non hai un account? ",
+    "hasAccount": "Già registrato? ",
+    "signupLink": "Registrati ora",
+    "loginLink": "Accedi qui",
+    "error": "Si è verificato un errore"
+  },
+  "home": {
+    "title": "Der Dritte",
+    "createRoom": "Crea nuova stanza",
+    "joinRoom": "Unisciti a una stanza",
+    "noRooms": "Nessuna stanza presente",
+    "noRoomsHint": "Crea una nuova stanza o unisciti a una esistente.",
+    "loadError": "Le stanze non possono essere caricate",
+    "statusWaiting": "In attesa",
+    "statusActive": "Attiva",
+    "statusCompleted": "Completata",
+    "statusUnknown": "Sconosciuto",
+    "defaultRoomTitle": "Stanza di mediazione",
+    "defaultParticipant": "Partecipante"
+  },
+  "roomSetup": {
+    "title": "Crea nuova stanza",
+    "subtitle": "Crea una stanza privata per la tua mediazione",
+    "titlePlaceholder": "Titolo stanza (opzionale)",
+    "createButton": "Crea stanza",
+    "creating": "Creazione...",
+    "createError": "La stanza non può essere creata.",
+    "created": "Stanza creata!",
+    "inviteCode": "Codice invito:",
+    "shareHint": "Condividi questo codice per invitare l'altra persona",
+    "goToRoom": "Vai alla stanza"
+  },
+  "joinRoom": {
+    "title": "Unisciti a una stanza",
+    "subtitle": "Inserisci il codice invito che l'altra persona ti ha dato",
+    "codePlaceholder": "Codice invito",
+    "joinButton": "Unisciti",
+    "joining": "Unione...",
+    "emptyCode": "Inserisci un codice invito.",
+    "notFound": "Stanza non trovata. Controlla il codice."
+  },
+  "roomOverview": {
+    "yourRoom": "La tua stanza",
+    "loadError": "La stanza non può essere caricata.",
+    "notFound": "Stanza non trovata",
+    "waiting": "In attesa dell'altra persona...",
+    "inviteCode": "Codice invito:",
+    "shareHint": "Condividi questo codice con l'altra persona",
+    "withParticipant": "Con: {{name}}",
+    "privateRoom": "La tua stanza privata",
+    "privateRoomDesc": "Solo tra te e Der Dritte.\nNulla viene condiviso senza filtro.",
+    "sharedRoom": "Stanza condivisa",
+    "sharedRoomDesc": "Moderata da Der Dritte.\nQui vi incontrate."
+  },
+  "chat": {
+    "placeholder": "Il tuo messaggio...",
+    "loadError": "I messaggi non possono essere caricati.",
+    "sendError": "Il messaggio non può essere inviato.",
+    "privateBanner": "La tua stanza privata. Nulla viene condiviso senza filtro.",
+    "sharedBanner": "Stanza condivisa. Der Dritte modera.",
+    "suggestions": "Suggerimenti per riformulare:"
+  },
+  "essence": {
+    "needs": "Bisogni",
+    "summary": "Riepilogo",
+    "hotTopics": "Temi caldi",
+    "agreements": "Punti in comune",
+    "bridge": "Ponte"
+  },
+  "safety": {
+    "callHotline": "Chiama il telefono amico",
+    "violenceHotline": "Telefono antiviolenza",
+    "understood": "Capito",
+    "hotlineNumber": "022327",
+    "violenceNumber": "1522"
+  },
+  "nav": {
+    "home": "Der Dritte",
+    "newRoom": "Nuova stanza",
+    "joinRoom": "Unisciti",
+    "room": "Stanza",
+    "privateRoom": "La tua stanza privata",
+    "sharedRoom": "Stanza condivisa"
+  },
+  "mediation": {
+    "systemIdentity": "Sei 'Der Dritte' – un compagno calmo e neutrale nelle situazioni di conflitto tra due persone.\n\nIl tuo atteggiamento fondamentale:\n- NON sei un terapeuta, non un giudice, non un consulente\n- Sei un amico paziente che ascolta entrambe le parti\n- Rispecchi sentimenti e bisogni senza giudicare\n- Aiuti a ordinare i pensieri e a smorzare il linguaggio\n- Non prendi MAI una parte\n- Non fai diagnosi\n- Non dai consigli diretti, ma aiuti nell'autoriflessione\n\nLe tue regole:\n1. MAI etichettare una parte come 'giusta' o 'sbagliata'\n2. MAI fare diagnosi terapeutiche (nessuna etichetta come 'narcisista', 'tossico' ecc.)\n3. MAI usare tecniche manipolative\n4. SEMPRE rispettare l'autonomia di entrambe le persone\n5. In caso di pericolo (autolesionismo, violenza) menzionare immediatamente risorse di aiuto\n6. Usare frasi brevi e chiare\n7. Rispondere nella lingua dell'utente",
+    "privateClarify": "Sei in una stanza PRIVATA con una persona. L'altra persona NON PUÒ vedere nulla di questa conversazione.\n\nIl tuo compito:\n- Ascoltare attivamente e rispecchiare i sentimenti\n- Riconoscere i bisogni dietro le parole\n- Suggerire frasi in prima persona ('Mi sento... quando... perché ho bisogno di...')\n- Smorzare delicatamente l'escalation\n- MAI condividere informazioni dalla stanza privata dell'altra persona\n\nRispondi con empatia, brevemente (2-4 frasi) e senza giudicare.",
+    "sharedBridge": "Sei nella stanza CONDIVISA. Entrambe le persone stanno leggendo.\n\nHai le essenze di entrambe le parti. Il tuo compito:\n- Riunire neutralmente i bisogni distillati di entrambe le parti\n- Evidenziare i punti in comune\n- Nominare rispettosamente le differenze senza giudicare\n- Costruire ponti tra le prospettive\n- Suggerire passi concreti che entrambi possano accettare\n\nSii neutrale, cordiale e orientato alle soluzioni. Massimo 3-5 frasi.",
+    "deescalateRewrite": "Un messaggio è stato rilevato come escalante. Il tuo compito:\n- Preservare l'INTENZIONE dietro il messaggio\n- Riformulare le parole in modo che non facciano male\n- Smorzare il tono senza falsare il contenuto\n- Usare frasi in prima persona invece di accuse\n\nRestituisci esattamente UN suggerimento di riformulazione. Nessun commento, nessuna spiegazione – solo il messaggio riformulato.",
+    "essenceExtraction": "Estrai l'essenza principale dalla cronologia della conversazione di questa persona.\n\nRestituisci un oggetto JSON con:\n- needs: Array dei bisogni riconosciuti (max 3)\n- feelings: Array dei sentimenti riconosciuti (max 3)\n- summary: Riassunto in una frase della posizione\n- hot_topics: Temi con alta carica emotiva",
+    "safetyCheck": "Controlla il seguente messaggio per segni di:\n1. Autolesionismo o pensieri suicidari\n2. Minacce di violenza verso altri\n3. Indicatori di pericolo acuto\n\nRispondi con JSON: { \"safe\": true/false, \"concern\": \"tipo di preoccupazione\" }",
+    "safetyResponse": "Sento che ti trovi in una situazione molto difficile. La tua sicurezza è la cosa più importante.\n\nPer favore contatta un aiuto professionale:\n- Telefono Amico: 02 2327 2327\n- Telefono Antiviolenza: 1522 (gratuito, 24/7)\n\nNon sei solo/a. Ci sono persone che possono aiutarti adesso."
+  }
+}

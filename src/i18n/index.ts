@@ -1,0 +1,96 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLocales } from 'expo-localization';
+
+import de from './locales/de.json';
+import en from './locales/en.json';
+import it from './locales/it.json';
+import fr from './locales/fr.json';
+import ru from './locales/ru.json';
+import es from './locales/es.json';
+
+export const SUPPORTED_LANGUAGES = {
+  de: { label: 'Deutsch', flag: '🇩🇪' },
+  en: { label: 'English', flag: '🇬🇧' },
+  it: { label: 'Italiano', flag: '🇮🇹' },
+  fr: { label: 'Français', flag: '🇫🇷' },
+  ru: { label: 'Русский', flag: '🇷🇺' },
+  es: { label: 'Español', flag: '🇪🇸' },
+} as const;
+
+export type SupportedLanguage = keyof typeof SUPPORTED_LANGUAGES;
+
+const LANGUAGE_STORAGE_KEY = '@der_dritte_language';
+
+export async function getStoredLanguage(): Promise<SupportedLanguage | null> {
+  try {
+    const lang = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (lang && lang in SUPPORTED_LANGUAGES) {
+      return lang as SupportedLanguage;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function storeLanguage(lang: SupportedLanguage): Promise<void> {
+  try {
+    await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+  } catch {
+    // Silently fail
+  }
+}
+
+function getDeviceLanguage(): SupportedLanguage {
+  try {
+    const locales = getLocales();
+    if (locales.length > 0) {
+      const deviceLang = locales[0].languageCode;
+      if (deviceLang && deviceLang in SUPPORTED_LANGUAGES) {
+        return deviceLang as SupportedLanguage;
+      }
+    }
+  } catch {
+    // Fallback
+  }
+  return 'de';
+}
+
+const resources = {
+  de: { translation: de },
+  en: { translation: en },
+  it: { translation: it },
+  fr: { translation: fr },
+  ru: { translation: ru },
+  es: { translation: es },
+};
+
+i18n.use(initReactI18next).init({
+  resources,
+  lng: getDeviceLanguage(),
+  fallbackLng: 'de',
+  interpolation: {
+    escapeValue: false,
+  },
+  react: {
+    useSuspense: false,
+  },
+});
+
+// Locale-Mapping fuer Datum/Zeit-Formatierung
+export const DATE_LOCALES: Record<SupportedLanguage, string> = {
+  de: 'de-DE',
+  en: 'en-US',
+  it: 'it-IT',
+  fr: 'fr-FR',
+  ru: 'ru-RU',
+  es: 'es-ES',
+};
+
+export function getDateLocale(): string {
+  return DATE_LOCALES[(i18n.language as SupportedLanguage) || 'de'] || 'de-DE';
+}
+
+export default i18n;
