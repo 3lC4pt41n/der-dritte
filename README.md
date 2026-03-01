@@ -11,20 +11,22 @@ Sprache zu entschärfen und Verständigung möglich zu machen.
 ## Architektur
 
 ```
-React Native (Expo)
+React Native (Expo SDK 55)
      |
-     +-- Supabase (Auth, Postgres, Realtime, RLS)
+     +-- Supabase (Auth, Postgres, Realtime, RLS, Edge Functions)
      |
      +-- LLM API (OpenAI / kompatibel)
      |
      +-- Mediation Engine (Prompts, Guardrails, Essenz-Extraktion)
+     |
+     +-- i18n (i18next – 6 Sprachen: DE, EN, IT, FR, RU, ES)
 ```
 
 ## Projektstruktur
 
 ```
 der-dritte/
-├── App.tsx                          # Einstiegspunkt
+├── App.tsx                          # Einstiegspunkt (Sprach-Check + Auth)
 ├── app.json                         # Expo-Konfiguration
 ├── package.json
 ├── tsconfig.json
@@ -42,11 +44,18 @@ der-dritte/
 │       └── mediate/
 │           └── index.ts             # Edge Function: Mediation-API (Deno)
 │
-├── server/
-│   └── mediate.ts                   # Alternative Server-Route (Express/Vercel)
-│
 └── src/
     ├── types/index.ts               # Alle TypeScript-Typen
+    │
+    ├── i18n/
+    │   ├── index.ts                 # i18next Konfiguration + Helpers
+    │   └── locales/
+    │       ├── de.json              # Deutsch (Referenz)
+    │       ├── en.json              # English
+    │       ├── it.json              # Italiano
+    │       ├── fr.json              # Français
+    │       ├── ru.json              # Русский
+    │       └── es.json              # Español
     │
     ├── lib/
     │   ├── supabase.ts              # Supabase Client
@@ -56,11 +65,12 @@ der-dritte/
     │   │   └── essences.ts          # Essenz-Queries + Realtime
     │   └── mediation/
     │       ├── index.ts             # Exports
-    │       ├── prompts.ts           # Alle System-Prompts (das Herzstueck)
+    │       ├── prompts.ts           # Lokalisierte System-Prompts
     │       ├── engine.ts            # Mediation-Orchestrierung
     │       └── guardrails.ts        # Safety, Eskalation, Output-Validation
     │
     ├── screens/
+    │   ├── LanguagePickerScreen.tsx  # Sprachauswahl (erster Start)
     │   ├── AuthScreen.tsx           # Login / Signup
     │   ├── HomeScreen.tsx           # Raumliste
     │   ├── RoomSetupScreen.tsx      # Raum erstellen
@@ -72,7 +82,7 @@ der-dritte/
     ├── components/
     │   ├── MessageBubble.tsx        # Chat-Nachrichtendarstellung
     │   ├── EssenceCard.tsx          # Essenz-Anzeige
-    │   └── SafetyBanner.tsx         # Sicherheitshinweis
+    │   └── SafetyBanner.tsx         # Sicherheitshinweis (lokalisierte Hotlines)
     │
     ├── hooks/
     │   ├── useMessages.ts           # Nachrichten-Hook mit Realtime
@@ -120,6 +130,7 @@ supabase functions deploy mediate
 ```
 
 Die Edge Function braucht folgende Secrets (über Supabase Dashboard oder CLI setzen):
+
 - `LLM_API_KEY` – OpenAI API Key
 - `LLM_API_URL` – z.B. `https://api.openai.com/v1/chat/completions`
 - `LLM_MODEL` – z.B. `gpt-4o`
@@ -127,12 +138,25 @@ Die Edge Function braucht folgende Secrets (über Supabase Dashboard oder CLI se
 ## CI/CD
 
 Bei Push auf `main` deployt GitHub Actions automatisch:
+
 - Datenbank-Migrationen
 - Edge Functions
 
 Benötigte GitHub Actions Secrets:
 `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
 `LLM_API_KEY`, `LLM_API_URL`, `LLM_MODEL`
+
+## Internationalisierung (i18n)
+
+Die App unterstützt 6 Sprachen: Deutsch, English, Italiano, Français, Русский, Español.
+
+Beim ersten Start wählt der Nutzer seine Sprache. Die Auswahl wird in AsyncStorage gespeichert und kann später geändert werden. Alle UI-Strings, Mediation-Prompts und Sicherheits-Hotlines sind pro Sprache lokalisiert.
+
+Neue Sprache hinzufügen:
+
+1. Neue Datei `src/i18n/locales/<code>.json` anlegen (Struktur von `de.json` kopieren)
+2. In `src/i18n/index.ts` importieren und zu `resources` + `SUPPORTED_LANGUAGES` hinzufügen
+3. Flagge und Label in `LanguagePickerScreen.tsx` ergänzen
 
 ## Mediations-Modi
 
@@ -146,9 +170,21 @@ Benötigte GitHub Actions Secrets:
 
 - **RLS auf allen Tabellen** – Private Daten bleiben privat
 - **Output-Validation** – Jede LLM-Antwort wird auf Regelbrüche geprüft
-- **Safety Detection** – Erkennung von Selbst-/Fremdgefährdung
+- **Safety Detection** – Erkennung von Selbst-/Fremdgefährdung mit lokalisierten Hotlines
 - **Rate Limiting** – Schutz vor Spam und API-Kosten
 - **Essenz-Prinzip** – Im gemeinsamen Raum werden nur destillierte Essenzen geteilt, nie Rohtexte
+
+## Tech Stack
+
+| Komponente | Version |
+|-----------|---------|
+| Expo SDK | 55 |
+| React Native | 0.79 |
+| React | 19 |
+| React Navigation | 7 |
+| Supabase JS | 2.49+ |
+| i18next | 24 |
+| TypeScript | 5.8 |
 
 ## Philosophie
 
