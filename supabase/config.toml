@@ -1,6 +1,3 @@
-[project]
-id = ""  # Wird nach `supabase link` automatisch gesetzt
-
 [api]
 enabled = true
 port = 54321
