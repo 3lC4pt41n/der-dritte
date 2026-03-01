@@ -27,14 +27,23 @@ der-dritte/
 ├── App.tsx                          # Einstiegspunkt
 ├── app.json                         # Expo-Konfiguration
 ├── package.json
+├── tsconfig.json
 ├── .env.example                     # Umgebungsvariablen-Vorlage
 │
+├── .github/
+│   └── workflows/
+│       └── supabase-deploy.yml      # CI/CD: Migrations + Edge Functions
+│
 ├── supabase/
-│   └── migrations/
-│       └── 001_initial_schema.sql   # Komplettes DB-Schema mit RLS
+│   ├── config.toml                  # Supabase CLI Konfiguration
+│   ├── migrations/
+│   │   └── 001_initial_schema.sql   # Komplettes DB-Schema mit RLS
+│   └── functions/
+│       └── mediate/
+│           └── index.ts             # Edge Function: Mediation-API (Deno)
 │
 ├── server/
-│   └── mediate.ts                   # Server-seitige Mediation-Route
+│   └── mediate.ts                   # Alternative Server-Route (Express/Vercel)
 │
 └── src/
     ├── types/index.ts               # Alle TypeScript-Typen
@@ -101,15 +110,29 @@ npm install
 npx expo start
 ```
 
-### 5. Server (Mediation API)
+### 5. Edge Function deployen
 
-Die Mediation-Route (`server/mediate.ts`) kann deployed werden als:
-- **Supabase Edge Function** (empfohlen)
-- **Vercel Serverless Function**
-- **Express-Server**
+Die Mediation-API läuft als Supabase Edge Function (`supabase/functions/mediate/index.ts`).
 
-Der Server braucht den `SUPABASE_SERVICE_ROLE_KEY` um Mediator-Nachrichten
-ohne RLS-Einschränkungen speichern zu können.
+```bash
+supabase link --project-ref <deine-project-ref>
+supabase functions deploy mediate
+```
+
+Die Edge Function braucht folgende Secrets (über Supabase Dashboard oder CLI setzen):
+- `LLM_API_KEY` – OpenAI API Key
+- `LLM_API_URL` – z.B. `https://api.openai.com/v1/chat/completions`
+- `LLM_MODEL` – z.B. `gpt-4o`
+
+## CI/CD
+
+Bei Push auf `main` deployt GitHub Actions automatisch:
+- Datenbank-Migrationen
+- Edge Functions
+
+Benötigte GitHub Actions Secrets:
+`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
+`LLM_API_KEY`, `LLM_API_URL`, `LLM_MODEL`
 
 ## Mediations-Modi
 
