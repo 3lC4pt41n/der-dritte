@@ -1,0 +1,209 @@
+// ============================================================
+// DER DRITTE – RevenueCat Integration
+//
+// Handles in-app purchases and subscriptions via RevenueCat.
+// Products:
+//   - tokens_starter:  50 messages  ($2.99)
+//   - tokens_standard: 150 messages ($6.99)
+//   - tokens_pro:      500 messages ($17.99)
+//   - sub_basis:       100 msg/mo   ($4.99)
+//   - sub_plus:        300 msg/mo   ($9.99)
+//   - sub_premium:     unlimited    ($19.99)
+// ============================================================
+
+import Purchases, {
+  PurchasesOffering,
+  PurchasesPackage,
+  CustomerInfo,
+  LOG_LEVEL,
+} from 'react-native-purchases';
+import { Platform } from 'react-native';
+import { supabase } from './supabase';
+
+// ---- Constants ----
+
+const REVENUECAT_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || '';
+
+export const ENTITLEMENT_ID = 'mediation_access';
+
+export const TOKEN_PACKAGES: Record<string, number> = {
+  tokens_starter: 50,
+  tokens_standard: 150,
+  tokens_pro: 500,
+};
+
+export const SUB_TOKEN_LIMITS: Record<string, number> = {
+  sub_basis: 100,
+  sub_plus: 300,
+  sub_premium: -1, // unlimited
+};
+
+// ---- Initialization ----
+
+let isInitialized = false;
+
+export async function initPurchases(userId: string): Promise<void> {
+  if (isInitialized) return;
+
+  if (!REVENUECAT_API_KEY) {
+    console.warn('RevenueCat API key not set');
+    return;
+  }
+
+  try {
+    Purchases.setLogLevel(LOG_LEVEL.WARN);
+    await Purchases.configure({
+      apiKey: REVENUECAT_API_KEY,
+      appUserID: userId,
+    });
+    isInitialized = true;
+  } catch (error) {
+    console.error('RevenueCat init failed:', error);
+  }
+}
+
+// ---- Offerings ----
+
+export async function getOfferings(): Promise<PurchasesOffering | null> {
+  try {
+    const offerings = await Purchases.getOfferings();
+    return offerings.current;
+  } catch (error) {
+    console.error('Failed to fetch offerings:', error);
+    return null;
+  }
+}
+
+// ---- Purchase Flow ----
+
+export async function purchasePackage(
+  pkg: PurchasesPackage
+): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: string }> {
+  try {
+    const { customerInfo } = await Purchases.purchasePackage(pkg);
+
+    // Check if this was a token package (consumable)
+    const productId = pkg.product.identifier;
+    if (TOKEN_PACKAGES[productId]) {
+      await addTokens(TOKEN_PACKAGES[productId]);
+    }
+
+    return { success: true, customerInfo };
+  } catch (error: any) {
+    if (error.userCancelled) {
+      return { success: false, error: 'cancelled' };
+    }
+    console.error('Purchase failed:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ---- Subscription Status ----
+
+export async function getCustomerInfo(): Promise<CustomerInfo | null> {
+  try {
+    return await Purchases.getCustomerInfo();
+  } catch (error) {
+    console.error('Failed to get customer info:', error);
+    return null;
+  }
+}
+
+export function hasActiveSubscription(customerInfo: CustomerInfo): boolean {
+  return (
+    customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined
+  );
+}
+
+export function getActiveSubscriptionId(
+  customerInfo: CustomerInfo
+): string | null {
+  const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
+  if (!entitlement) return null;
+  return entitlement.productIdentifier;
+}
+
+// ---- Token Management (Supabase) ----
+
+export async function getTokenBalance(): Promise<number> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return 0;
+
+  const { data, error } = await supabase
+    .from('user_tokens')
+    .select('balance')
+    .eq('user_id', user.id)
+    .single();
+
+  if (error || !data) return 0;
+  return data.balance;
+}
+
+export async function addTokens(amount: number): Promise<boolean> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { error } = await supabase.rpc('add_tokens', {
+    p_user_id: user.id,
+    p_amount: amount,
+  });
+
+  return !error;
+}
+
+export async function consumeToken(): Promise<boolean> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { data, error } = await supabase.rpc('consume_token', {
+    p_user_id: user.id,
+  });
+
+  return !error && data === true;
+}
+
+// ---- Access Check ----
+
+export async function canSendMessage(): Promise<{
+  allowed: boolean;
+  reason?: 'no_tokens' | 'no_subscription';
+  tokensLeft?: number;
+}> {
+  // 1. Check subscription
+  const customerInfo = await getCustomerInfo();
+  if (customerInfo && hasActiveSubscription(customerInfo)) {
+    const subId = getActiveSubscriptionId(customerInfo);
+    if (subId && SUB_TOKEN_LIMITS[subId] === -1) {
+      // Premium unlimited
+      return { allowed: true };
+    }
+
+    // For basis/plus subs, tokens are refilled monthly by webhook
+    // Check monthly token balance
+    const balance = await getTokenBalance();
+    if (balance > 0) {
+      return { allowed: true, tokensLeft: balance };
+    }
+    return { allowed: false, reason: 'no_tokens', tokensLeft: 0 };
+  }
+
+  // 2. Check one-time token balance
+  const balance = await getTokenBalance();
+  if (balance > 0) {
+    return { allowed: true, tokensLeft: balance };
+  }
+
+  return { allowed: false, reason: 'no_tokens', tokensLeft: 0 };
+}
+
+// ---- Restore Purchases ----
+
+export async function restorePurchases(): Promise<CustomerInfo | null> {
+  try {
+    const customerInfo = await Purchases.restorePurchases();
+    return customerInfo;
+  } catch (error) {
+    console.error('Restore failed:', error);
+    return null;
+  }
+}
