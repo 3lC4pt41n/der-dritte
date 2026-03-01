@@ -1,0 +1,23 @@
+[project]
+id = ""  # Wird nach `supabase link` automatisch gesetzt
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false  # Fuer MVP: kein Email-Confirm noetig
+
+[functions.mediate]
+verify_jwt = true
