@@ -4,14 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'der-dritte/supabase/**'
+      - 'supabase/**'
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: der-dritte
 
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
