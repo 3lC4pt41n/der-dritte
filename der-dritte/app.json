@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Der Dritte",
+    "slug": "der-dritte",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FAFAF8",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.derdritte.app",
+      "infoPlist": {
+        "CFBundleDisplayName": "Der Dritte"
+      }
+    },
+    "android": {
+      "package": "com.derdritte.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FAFAF8"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "your-eas-project-id"
+      }
+    }
+  }
+}

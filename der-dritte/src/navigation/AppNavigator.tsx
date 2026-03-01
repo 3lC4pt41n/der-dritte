@@ -1,0 +1,128 @@
+// ============================================================
+// DER DRITTE – App Navigation
+// ============================================================
+
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Session } from '@supabase/supabase-js';
+
+import { supabase } from '../lib/supabase';
+import type { RootStackParamList } from '../types';
+
+import AuthScreen from '../screens/AuthScreen';
+import HomeScreen from '../screens/HomeScreen';
+import RoomSetupScreen from '../screens/RoomSetupScreen';
+import JoinRoomScreen from '../screens/JoinRoomScreen';
+import RoomOverviewScreen from '../screens/RoomOverviewScreen';
+import PrivateRoomScreen from '../screens/PrivateRoomScreen';
+import SharedRoomScreen from '../screens/SharedRoomScreen';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const HEADER_STYLE = {
+  backgroundColor: '#FAFAF8',
+  elevation: 0,
+  shadowOpacity: 0,
+  borderBottomWidth: 1,
+  borderBottomColor: '#E8E5E0',
+};
+
+const HEADER_TINT = '#2D2D2D';
+
+export default function AppNavigator() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Initial session check
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    // Listen for auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color="#6B8F71" />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: HEADER_STYLE,
+          headerTintColor: HEADER_TINT,
+          headerTitleStyle: { fontWeight: '500' },
+          contentStyle: { backgroundColor: '#FAFAF8' },
+          headerBackTitle: 'Zurueck',
+        }}
+      >
+        {session ? (
+          // Eingeloggt
+          <>
+            <Stack.Screen
+              name="Home"
+              component={HomeScreen}
+              options={{ title: 'Der Dritte', headerShown: false }}
+            />
+            <Stack.Screen
+              name="RoomSetup"
+              component={RoomSetupScreen}
+              options={{ title: 'Neuer Raum' }}
+            />
+            <Stack.Screen
+              name="JoinRoom"
+              component={JoinRoomScreen}
+              options={{ title: 'Raum beitreten' }}
+            />
+            <Stack.Screen
+              name="RoomOverview"
+              component={RoomOverviewScreen}
+              options={{ title: 'Raum' }}
+            />
+            <Stack.Screen
+              name="PrivateRoom"
+              component={PrivateRoomScreen}
+              options={{ title: 'Dein privater Raum' }}
+            />
+            <Stack.Screen
+              name="SharedRoom"
+              component={SharedRoomScreen}
+              options={{ title: 'Gemeinsamer Raum' }}
+            />
+          </>
+        ) : (
+          // Nicht eingeloggt
+          <Stack.Screen
+            name="Auth"
+            component={AuthScreen}
+            options={{ headerShown: false }}
+          />
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FAFAF8',
+  },
+});
