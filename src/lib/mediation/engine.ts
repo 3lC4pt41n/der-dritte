@@ -1,6 +1,12 @@
 // ============================================================
 // DER DRITTE – Mediation Engine
 //
+// DEPRECATED: This client-side engine is no longer used directly.
+// All mediation now goes through the Supabase Edge Function
+// at /functions/v1/mediate. This file is kept for reference
+// and for shared type definitions. The LLM API keys have been
+// removed from the client bundle for security.
+//
 // Orchestriert den gesamten Mediationsfluss:
 // Input → Safety Check → Modus-Erkennung → LLM Call →
 // Output Validation → Essenz-Update → Response
