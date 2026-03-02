@@ -19,6 +19,7 @@ import JoinRoomScreen from '../screens/JoinRoomScreen';
 import RoomOverviewScreen from '../screens/RoomOverviewScreen';
 import PrivateRoomScreen from '../screens/PrivateRoomScreen';
 import SharedRoomScreen from '../screens/SharedRoomScreen';
+import PaywallScreen from '../screens/PaywallScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -79,6 +80,11 @@ export default function AppNavigator() {
               name="Home"
               component={HomeScreen}
               options={{ title: t('nav.home'), headerShown: false }}
+            />
+            <Stack.Screen
+              name="Paywall"
+              component={PaywallScreen}
+              options={{ title: t('nav.paywall') }}
             />
             <Stack.Screen
               name="RoomSetup"

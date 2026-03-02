@@ -114,6 +114,7 @@ export interface MediationContext {
 export type RootStackParamList = {
   Auth: undefined;
   Home: undefined;
+  Paywall: undefined;
   RoomSetup: undefined;
   JoinRoom: { invite_code?: string };
   PrivateRoom: { room_id: string; thread_id: string };

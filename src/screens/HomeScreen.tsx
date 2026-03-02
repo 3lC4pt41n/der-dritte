@@ -15,12 +15,14 @@ import getMyRooms from '../lib/db/rooms';
 import supabase from '../lib/supabase';
 import { RoomWithParticipants, RootStackParamList } from '../types';
 import { getDateLocale } from '../i18n';
+import { usePurchases } from '../hooks/usePurchases';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
 const HomeScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<HomeScreenNavigationProp>();
+  const { tokenBalance, isSubscribed, isUnlimited } = usePurchases();
   const [rooms, setRooms] = useState<RoomWithParticipants[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -121,6 +123,22 @@ const HomeScreen = () => {
         </TouchableOpacity>
       </View>
 
+      {/* Token Balance Bar */}
+      <TouchableOpacity
+        style={styles.tokenBar}
+        onPress={() => navigation.navigate('Paywall')}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.tokenBarText}>
+          {isUnlimited
+            ? t('paywall.unlimited')
+            : t('paywall.tokensRemaining', { count: tokenBalance })}
+        </Text>
+        {!isUnlimited && (
+          <Text style={styles.tokenBarAction}>{t('paywall.buyMore')}</Text>
+        )}
+      </TouchableOpacity>
+
       <View style={styles.actionButtons}>
         <TouchableOpacity style={[styles.actionButton, styles.createButton]} onPress={() => navigation.navigate('RoomSetup')}>
           <Text style={styles.actionButtonText}>{t('home.createRoom')}</Text>
@@ -160,6 +178,9 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 28, fontWeight: '600', color: '#2D2D2D' },
   logoutButton: { paddingHorizontal: 12, paddingVertical: 6 },
   logoutText: { fontSize: 12, color: '#8B8B8B' },
+  tokenBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 24, marginTop: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#F0F7F1', borderRadius: 8, borderWidth: 1, borderColor: '#C7DEC9' },
+  tokenBarText: { fontSize: 13, color: '#2D5E33', fontWeight: '500' },
+  tokenBarAction: { fontSize: 12, color: '#6B8F71', fontWeight: '600' },
   actionButtons: { flexDirection: 'row', paddingHorizontal: 24, paddingVertical: 16, gap: 12 },
   actionButton: { flex: 1, paddingVertical: 12, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   createButton: { backgroundColor: '#6B8F71' },
