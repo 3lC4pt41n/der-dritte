@@ -82,11 +82,8 @@ export async function purchasePackage(
   try {
     const { customerInfo } = await Purchases.purchasePackage(pkg);
 
-    // Check if this was a token package (consumable)
-    const productId = pkg.product.identifier;
-    if (TOKEN_PACKAGES[productId]) {
-      await addTokens(TOKEN_PACKAGES[productId]);
-    }
+    // Token minting is handled server-side via RevenueCat webhook
+    // The webhook calls add_tokens_internal when a purchase is verified
 
     return { success: true, customerInfo };
   } catch (error: any) {
@@ -139,17 +136,7 @@ export async function getTokenBalance(): Promise<number> {
   return data.balance;
 }
 
-export async function addTokens(amount: number): Promise<boolean> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return false;
-
-  const { error } = await supabase.rpc('add_tokens', {
-    p_user_id: user.id,
-    p_amount: amount,
-  });
-
-  return !error;
-}
+// addTokens removed – token minting is now server-side only (webhook)
 
 export async function consumeToken(): Promise<boolean> {
   const { data: { user } } = await supabase.auth.getUser();

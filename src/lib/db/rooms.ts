@@ -40,48 +40,29 @@ export async function createRoom(title?: string): Promise<Room> {
 // ---- Raum beitreten via Einladungscode ----
 
 export async function joinRoom(inviteCode: string): Promise<Room> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Nicht eingeloggt');
+  // Use RPC to join room transactionally (bypasses RLS issues)
+  const { data: roomId, error } = await supabase.rpc('join_room_by_code', {
+    p_invite_code: inviteCode.trim(),
+  });
 
-  // Raum finden
+  if (error) {
+    if (error.message.includes('not found')) {
+      throw new Error('Einladungscode nicht gefunden oder Raum bereits aktiv');
+    }
+    if (error.message.includes('Already joined')) {
+      throw new Error('Du bist diesem Raum bereits beigetreten');
+    }
+    throw error;
+  }
+
+  // Load the room data after joining
   const { data: room, error: roomError } = await supabase
     .from('rooms')
-    .select()
-    .eq('invite_code', inviteCode.toLowerCase().trim())
-    .eq('status', 'waiting')
+    .select('*')
+    .eq('id', roomId)
     .single();
 
-  if (roomError || !room) throw new Error('Einladungscode nicht gefunden oder Raum bereits aktiv');
-
-  // Pruefen ob schon beigetreten
-  const { data: existing } = await supabase
-    .from('room_participants')
-    .select()
-    .eq('room_id', room.id)
-    .eq('user_id', user.id)
-    .single();
-
-  if (existing) throw new Error('Du bist diesem Raum bereits beigetreten');
-
-  // Als Participant B beitreten
-  const { error: joinError } = await supabase
-    .from('room_participants')
-    .insert({
-      room_id: room.id,
-      user_id: user.id,
-      role: 'participant_b' as ParticipantRole,
-    });
-
-  if (joinError) throw joinError;
-
-  // Raum aktivieren → Trigger erstellt Threads
-  await supabase
-    .from('rooms')
-    .update({ status: 'active' })
-    .eq('id', room.id);
-
+  if (roomError || !room) throw new Error('Raum konnte nicht geladen werden');
   return room;
 }
 
