@@ -4,21 +4,21 @@ import {
   KeyboardAvoidingView, Platform, ActivityIndicator, ListRenderItem,
 } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { RootStackParamList } from '../types';
+import { RootStackParamList, Message } from '../types';
 import { sendMessage, getMessages, subscribeToMessages } from '../lib/db/messages';
+import { supabase } from '../lib/supabase';
+import { canSendMessage, consumeToken } from '../lib/purchases';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
 interface Props { route: PrivateRoomScreenRouteProp; }
 
-interface Message {
-  id: string; thread_id: string; sender_id: string; sender_name: string;
-  sender_role: 'user' | 'mediator'; content: string; created_at: string;
-}
-
-export const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
+const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { room_id, thread_id } = route.params;
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageText, setMessageText] = useState('');
@@ -29,8 +29,8 @@ export const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   useEffect(() => { loadMessages(); }, [thread_id]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToMessages(thread_id, (newMessages) => {
-      setMessages(newMessages);
+    const unsubscribe = subscribeToMessages(thread_id, (newMessage) => {
+      setMessages((prev) => [...prev, newMessage]);
       setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
     });
     return () => unsubscribe();
@@ -53,13 +53,41 @@ export const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   const handleSendMessage = async () => {
     if (!messageText.trim()) return;
     const userMessage = messageText.trim();
+
+    // Token check
+    const access = await canSendMessage();
+    if (!access.allowed) {
+      Alert.alert(t('paywall.noTokens'), '', [
+        { text: t('paywall.buyMore'), onPress: () => navigation.navigate('Paywall') },
+        { text: t('common.back'), style: 'cancel' },
+      ]);
+      return;
+    }
+
     setMessageText('');
     setSending(true);
     try {
-      await sendMessage({ thread_id, content: userMessage });
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/mediate`, {
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      // Send message to DB
+      await sendMessage(thread_id, userMessage, 'user', user.id);
+
+      // Consume token
+      await consumeToken();
+
+      // Get JWT for edge function call
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
+      // Call mediation endpoint
+      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ room_id, thread_id, message: userMessage, scope: 'private' }),
       });
       if (!response.ok) throw new Error('API request failed');
@@ -73,12 +101,12 @@ export const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   };
 
   const renderMessage: ListRenderItem<Message> = ({ item }) => {
-    const isMediator = item.sender_role === 'mediator';
-    const isUser = item.sender_role === 'user';
+    const isMediator = item.sender_type === 'mediator';
+    const isUser = item.sender_type === 'user';
     return (
       <View style={[styles.messageRow, isUser && styles.userMessageRow, isMediator && styles.mediatorMessageRow]}>
         <View style={[styles.messageBubble, isUser && styles.userBubble, isMediator && styles.mediatorBubble]}>
-          {isMediator && <Text style={styles.senderName}>{item.sender_name}</Text>}
+          {isMediator && <Text style={styles.senderName}>Der Dritte</Text>}
           <Text style={[styles.messageText, isUser && styles.userMessageText]}>{item.content}</Text>
         </View>
       </View>
@@ -106,6 +134,8 @@ export const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
     </KeyboardAvoidingView>
   );
 };
+
+export default PrivateRoomScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },

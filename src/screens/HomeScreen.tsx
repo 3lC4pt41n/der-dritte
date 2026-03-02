@@ -11,8 +11,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import getMyRooms from '../lib/db/rooms';
-import supabase from '../lib/supabase';
+import { getMyRooms } from '../lib/db/rooms';
+import { supabase } from '../lib/supabase';
 import { RoomWithParticipants, RootStackParamList } from '../types';
 import { getDateLocale } from '../i18n';
 import { usePurchases } from '../hooks/usePurchases';
@@ -83,7 +83,7 @@ const HomeScreen = () => {
   };
 
   const handleRoomPress = (room: RoomWithParticipants) => {
-    navigation.navigate('RoomOverview', { roomId: room.id });
+    navigation.navigate('RoomOverview', { room_id: room.id });
   };
 
   const renderRoomCard = ({ item }: { item: RoomWithParticipants }) => {

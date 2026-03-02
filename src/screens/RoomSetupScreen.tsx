@@ -14,17 +14,17 @@ interface Props {
   navigation: RoomSetupScreenNavigationProp;
 }
 
-export const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
+const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const [roomTitle, setRoomTitle] = useState('');
   const [loading, setLoading] = useState(false);
-  const [createdRoom, setCreatedRoom] = useState<{ room_id: string; invite_code: string } | null>(null);
+  const [createdRoom, setCreatedRoom] = useState<{ id: string; invite_code: string } | null>(null);
 
   const handleCreateRoom = async () => {
     setLoading(true);
     try {
       const result = await createRoom(roomTitle || undefined);
-      setCreatedRoom({ room_id: result.room_id, invite_code: result.invite_code });
+      setCreatedRoom({ id: result.id, invite_code: result.invite_code });
     } catch (error) {
       Alert.alert(t('common.error'), t('roomSetup.createError'));
       console.error(error);
@@ -35,7 +35,7 @@ export const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleNavigateToRoom = () => {
     if (createdRoom) {
-      navigation.navigate('RoomOverview', { room_id: createdRoom.room_id });
+      navigation.navigate('RoomOverview', { room_id: createdRoom.id });
     }
   };
 
@@ -68,6 +68,8 @@ export const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
     </KeyboardAvoidingView>
   );
 };
+
+export default RoomSetupScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },

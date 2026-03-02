@@ -17,7 +17,7 @@ interface Props {
   navigation: JoinRoomScreenNavigationProp;
 }
 
-export const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
+const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation();
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,7 +36,7 @@ export const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
     setLoading(true);
     try {
       const result = await joinRoom(inviteCode.trim());
-      navigation.navigate('RoomOverview', { room_id: result.room_id });
+      navigation.navigate('RoomOverview', { room_id: result.id });
     } catch (error) {
       Alert.alert(t('common.error'), t('joinRoom.notFound'));
       console.error(error);
@@ -60,6 +60,8 @@ export const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
     </KeyboardAvoidingView>
   );
 };
+
+export default JoinRoomScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },

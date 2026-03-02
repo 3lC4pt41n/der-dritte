@@ -4,24 +4,23 @@ import {
   KeyboardAvoidingView, Platform, ActivityIndicator, ListRenderItem, ScrollView,
 } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { RootStackParamList } from '../types';
+import { RootStackParamList, Message } from '../types';
 import { sendMessage, getMessages, subscribeToMessages } from '../lib/db/messages';
 import { supabase } from '../lib/supabase';
+import { canSendMessage, consumeToken } from '../lib/purchases';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
 interface Props { route: SharedRoomScreenRouteProp; }
 
-interface Message {
-  id: string; thread_id: string; sender_id: string; sender_name: string;
-  sender_role: 'user' | 'mediator' | 'other_participant'; content: string; created_at: string;
-}
-
 interface MediatorSuggestion { id: string; text: string; }
 
-export const SharedRoomScreen: React.FC<Props> = ({ route }) => {
+const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { room_id, thread_id } = route.params;
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageText, setMessageText] = useState('');
@@ -34,8 +33,8 @@ export const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   useEffect(() => { getCurrentUser(); loadMessages(); }, [thread_id]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToMessages(thread_id, (newMessages) => {
-      setMessages(newMessages);
+    const unsubscribe = subscribeToMessages(thread_id, (newMessage) => {
+      setMessages((prev) => [...prev, newMessage]);
       setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
     });
     return () => unsubscribe();
@@ -63,14 +62,42 @@ export const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const handleSendMessage = async () => {
     if (!messageText.trim()) return;
     const userMessage = messageText.trim();
+
+    // Token check
+    const access = await canSendMessage();
+    if (!access.allowed) {
+      Alert.alert(t('paywall.noTokens'), '', [
+        { text: t('paywall.buyMore'), onPress: () => navigation.navigate('Paywall') },
+        { text: t('common.back'), style: 'cancel' },
+      ]);
+      return;
+    }
+
     setMessageText('');
     setSuggestions([]);
     setSending(true);
     try {
-      await sendMessage({ thread_id, content: userMessage });
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/mediate`, {
+      // Get current user
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      // Send message to DB
+      await sendMessage(thread_id, userMessage, 'user', user.id);
+
+      // Consume token
+      await consumeToken();
+
+      // Get JWT for edge function call
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
+      // Call mediation endpoint
+      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ room_id, thread_id, message: userMessage, scope: 'shared' }),
       });
       if (!response.ok) throw new Error('API request failed');
@@ -93,13 +120,13 @@ export const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   };
 
   const renderMessage: ListRenderItem<Message> = ({ item }) => {
-    const isMediator = item.sender_role === 'mediator';
-    const isUserOwn = item.sender_id === currentUserId;
+    const isMediator = item.sender_type === 'mediator';
+    const isUserOwn = item.sender_user_id === currentUserId;
     if (isMediator) {
       return (
         <View style={styles.mediatorMessageRow}>
           <View style={styles.mediatorBubble}>
-            <Text style={styles.mediatorSenderName}>{item.sender_name}</Text>
+            <Text style={styles.mediatorSenderName}>Der Dritte</Text>
             <Text style={styles.mediatorMessageText}>{item.content}</Text>
           </View>
         </View>
@@ -108,7 +135,6 @@ export const SharedRoomScreen: React.FC<Props> = ({ route }) => {
     return (
       <View style={[styles.messageRow, isUserOwn ? styles.userMessageRow : styles.otherMessageRow]}>
         <View style={[styles.messageBubble, isUserOwn ? styles.userBubble : styles.otherBubble]}>
-          {!isUserOwn && <Text style={styles.senderName}>{item.sender_name}</Text>}
           <Text style={[styles.messageText, isUserOwn && styles.userMessageText]}>{item.content}</Text>
         </View>
       </View>
@@ -148,6 +174,8 @@ export const SharedRoomScreen: React.FC<Props> = ({ route }) => {
     </KeyboardAvoidingView>
   );
 };
+
+export default SharedRoomScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },
