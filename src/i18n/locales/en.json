@@ -97,13 +97,40 @@
     "hotlineNumber": "988",
     "violenceNumber": "18007997233"
   },
+  "paywall": {
+    "title": "Message Packages",
+    "subtitle": "Choose a subscription or message package to use Der Dritte.",
+    "currentPlan": "Current plan",
+    "unlimited": "Premium – Unlimited messages",
+    "subscriptionActive": "Subscription active: {{plan}}",
+    "tokensRemaining": "{{count}} messages remaining",
+    "subscriptions": "Subscriptions",
+    "subscriptionsHint": "Cancel anytime. Messages are refilled monthly.",
+    "tokenPackages": "One-time packages",
+    "tokenPackagesHint": "Buy once, no subscription needed.",
+    "messages": "Messages",
+    "messagesPerMonth": "{{count}} messages / month",
+    "unlimitedMessages": "Unlimited messages",
+    "perMonth": "/ month",
+    "popular": "Popular",
+    "active": "Active",
+    "successTitle": "Purchase successful!",
+    "successMessage": "Your messages are now available.",
+    "restorePurchases": "Restore purchases",
+    "restoreSuccess": "Purchases restored!",
+    "restoreEmpty": "No previous purchases found.",
+    "processing": "Processing...",
+    "noTokens": "You have no messages left.",
+    "buyMore": "Buy messages"
+  },
   "nav": {
     "home": "Der Dritte",
     "newRoom": "New room",
     "joinRoom": "Join room",
     "room": "Room",
     "privateRoom": "Your private room",
-    "sharedRoom": "Shared room"
+    "sharedRoom": "Shared room",
+    "paywall": "Message Packages"
   },
   "mediation": {
     "systemIdentity": "You are 'Der Dritte' – a calm, neutral companion in conflict situations between two people.\n\nYour basic attitude:\n- You are NOT a therapist, not a judge, not an advisor\n- You are a patient friend who listens to both sides\n- You mirror feelings and needs without judging\n- You help sort thoughts and defuse language\n- You NEVER take sides\n- You do not make diagnoses\n- You do not give direct advice, but help with self-reflection\n\nYour rules:\n1. NEVER label one side as 'right' or 'wrong'\n2. NEVER make therapeutic diagnoses (no labels like 'narcissistic', 'toxic', etc.)\n3. NEVER use manipulative techniques\n4. ALWAYS respect the autonomy of both people\n5. When there are signs of danger (self-harm, violence) immediately mention help resources\n6. Use short, clear sentences\n7. Respond in the user's language",

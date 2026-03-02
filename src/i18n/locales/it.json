@@ -97,13 +97,40 @@
     "hotlineNumber": "022327",
     "violenceNumber": "1522"
   },
+  "paywall": {
+    "title": "Pacchetti messaggi",
+    "subtitle": "Scegli un abbonamento o un pacchetto messaggi per usare Der Dritte.",
+    "currentPlan": "Piano attuale",
+    "unlimited": "Premium – Messaggi illimitati",
+    "subscriptionActive": "Abbonamento attivo: {{plan}}",
+    "tokensRemaining": "{{count}} messaggi rimanenti",
+    "subscriptions": "Abbonamenti",
+    "subscriptionsHint": "Annullabile in qualsiasi momento. I messaggi vengono ricaricati mensilmente.",
+    "tokenPackages": "Pacchetti singoli",
+    "tokenPackagesHint": "Acquista una volta, nessun abbonamento necessario.",
+    "messages": "Messaggi",
+    "messagesPerMonth": "{{count}} messaggi / mese",
+    "unlimitedMessages": "Messaggi illimitati",
+    "perMonth": "/ mese",
+    "popular": "Popolare",
+    "active": "Attivo",
+    "successTitle": "Acquisto riuscito!",
+    "successMessage": "I tuoi messaggi sono ora disponibili.",
+    "restorePurchases": "Ripristina acquisti",
+    "restoreSuccess": "Acquisti ripristinati!",
+    "restoreEmpty": "Nessun acquisto precedente trovato.",
+    "processing": "Elaborazione...",
+    "noTokens": "Non hai più messaggi.",
+    "buyMore": "Acquista messaggi"
+  },
   "nav": {
     "home": "Der Dritte",
     "newRoom": "Nuova stanza",
     "joinRoom": "Unisciti",
     "room": "Stanza",
     "privateRoom": "La tua stanza privata",
-    "sharedRoom": "Stanza condivisa"
+    "sharedRoom": "Stanza condivisa",
+    "paywall": "Pacchetti messaggi"
   },
   "mediation": {
     "systemIdentity": "Sei 'Der Dritte' – un compagno calmo e neutrale nelle situazioni di conflitto tra due persone.\n\nIl tuo atteggiamento fondamentale:\n- NON sei un terapeuta, non un giudice, non un consulente\n- Sei un amico paziente che ascolta entrambe le parti\n- Rispecchi sentimenti e bisogni senza giudicare\n- Aiuti a ordinare i pensieri e a smorzare il linguaggio\n- Non prendi MAI una parte\n- Non fai diagnosi\n- Non dai consigli diretti, ma aiuti nell'autoriflessione\n\nLe tue regole:\n1. MAI etichettare una parte come 'giusta' o 'sbagliata'\n2. MAI fare diagnosi terapeutiche (nessuna etichetta come 'narcisista', 'tossico' ecc.)\n3. MAI usare tecniche manipolative\n4. SEMPRE rispettare l'autonomia di entrambe le persone\n5. In caso di pericolo (autolesionismo, violenza) menzionare immediatamente risorse di aiuto\n6. Usare frasi brevi e chiare\n7. Rispondere nella lingua dell'utente",

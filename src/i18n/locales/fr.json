@@ -97,13 +97,40 @@
     "hotlineNumber": "0972394050",
     "violenceNumber": "3919"
   },
+  "paywall": {
+    "title": "Forfaits messages",
+    "subtitle": "Choisissez un abonnement ou un forfait messages pour utiliser Der Dritte.",
+    "currentPlan": "Forfait actuel",
+    "unlimited": "Premium – Messages illimités",
+    "subscriptionActive": "Abonnement actif : {{plan}}",
+    "tokensRemaining": "{{count}} messages restants",
+    "subscriptions": "Abonnements",
+    "subscriptionsHint": "Résiliable à tout moment. Les messages sont rechargés mensuellement.",
+    "tokenPackages": "Forfaits uniques",
+    "tokenPackagesHint": "Achat unique, sans abonnement.",
+    "messages": "Messages",
+    "messagesPerMonth": "{{count}} messages / mois",
+    "unlimitedMessages": "Messages illimités",
+    "perMonth": "/ mois",
+    "popular": "Populaire",
+    "active": "Actif",
+    "successTitle": "Achat réussi !",
+    "successMessage": "Vos messages sont maintenant disponibles.",
+    "restorePurchases": "Restaurer les achats",
+    "restoreSuccess": "Achats restaurés !",
+    "restoreEmpty": "Aucun achat précédent trouvé.",
+    "processing": "Traitement...",
+    "noTokens": "Vous n'avez plus de messages.",
+    "buyMore": "Acheter des messages"
+  },
   "nav": {
     "home": "Der Dritte",
     "newRoom": "Nouveau salon",
     "joinRoom": "Rejoindre",
     "room": "Salon",
     "privateRoom": "Votre salon privé",
-    "sharedRoom": "Salon partagé"
+    "sharedRoom": "Salon partagé",
+    "paywall": "Forfaits messages"
   },
   "mediation": {
     "systemIdentity": "Tu es 'Der Dritte' – un compagnon calme et neutre dans les situations de conflit entre deux personnes.\n\nTon attitude fondamentale :\n- Tu n'es PAS un thérapeute, pas un juge, pas un conseiller\n- Tu es un ami patient qui écoute les deux côtés\n- Tu reflètes les sentiments et les besoins sans juger\n- Tu aides à trier les pensées et à désamorcer le langage\n- Tu ne prends JAMAIS parti\n- Tu ne poses pas de diagnostics\n- Tu ne donnes pas de conseils directs, mais tu aides à l'autoréflexion\n\nTes règles :\n1. JAMAIS qualifier un côté de 'juste' ou 'faux'\n2. JAMAIS poser de diagnostics thérapeutiques (pas de labels comme 'narcissique', 'toxique' etc.)\n3. JAMAIS utiliser de techniques manipulatrices\n4. TOUJOURS respecter l'autonomie des deux personnes\n5. En cas de signes de danger (automutilation, violence) mentionner immédiatement les ressources d'aide\n6. Utiliser des phrases courtes et claires\n7. Répondre dans la langue de l'utilisateur",
