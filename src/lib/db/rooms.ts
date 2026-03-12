@@ -79,11 +79,19 @@ export async function joinRoom(inviteCode: string): Promise<Room> {
     const message = error.message || 'Join room failed';
     const normalized = message.toLowerCase();
 
+    // Backward compatibility for older DB function variants with ambiguous wording.
+    if (normalized.includes('not found or already active')) {
+      throw new JoinRoomError('unknown', message);
+    }
+
     if (normalized.includes('already joined')) {
       throw new JoinRoomError('already_joined', message);
     }
     if (normalized.includes('cannot join your own room')) {
       throw new JoinRoomError('own_room', message);
+    }
+    if (normalized.includes('room not found')) {
+      throw new JoinRoomError('not_found', message);
     }
     if (normalized.includes('already active')) {
       throw new JoinRoomError('already_active', message);
