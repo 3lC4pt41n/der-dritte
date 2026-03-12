@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, Alert,
-  KeyboardAvoidingView, Platform, ScrollView,
+  KeyboardAvoidingView, Platform, ScrollView, Clipboard, Share,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +39,23 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
+  const handleCopyInviteCode = () => {
+    if (!createdRoom) return;
+    Clipboard.setString(createdRoom.invite_code);
+    Alert.alert(t('roomSetup.copied'));
+  };
+
+  const handleShareInviteCode = async () => {
+    if (!createdRoom) return;
+    try {
+      await Share.share({
+        message: t('roomSetup.shareMessage', { code: createdRoom.invite_code }),
+      });
+    } catch (error) {
+      console.error('Share invite code failed:', error);
+    }
+  };
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -58,6 +75,20 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.codeLabel}>{t('roomSetup.inviteCode')}</Text>
               <Text style={styles.code}>{createdRoom.invite_code}</Text>
               <Text style={styles.codeHint}>{t('roomSetup.shareHint')}</Text>
+            </View>
+            <View style={styles.codeActions}>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.secondaryButton]}
+                onPress={handleCopyInviteCode}
+              >
+                <Text style={styles.secondaryButtonText}>{t('roomSetup.copyCode')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.secondaryButton]}
+                onPress={handleShareInviteCode}
+              >
+                <Text style={styles.secondaryButtonText}>{t('roomSetup.shareCode')}</Text>
+              </TouchableOpacity>
             </View>
             <TouchableOpacity style={styles.button} onPress={handleNavigateToRoom}>
               <Text style={styles.buttonText}>{t('roomSetup.goToRoom')}</Text>
@@ -87,4 +118,8 @@ const styles = StyleSheet.create({
   codeLabel: { fontSize: 14, color: '#666', fontWeight: '500' },
   code: { fontSize: 32, fontWeight: 'bold', color: '#2D2D2D', letterSpacing: 2, fontFamily: 'Menlo' },
   codeHint: { fontSize: 13, color: '#999', marginTop: 8, textAlign: 'center' },
+  codeActions: { flexDirection: 'row', gap: 10, width: '100%' },
+  actionButton: { flex: 1, borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
+  secondaryButton: { borderWidth: 1, borderColor: '#6B8F71', backgroundColor: '#FFFFFF' },
+  secondaryButtonText: { color: '#2D2D2D', fontSize: 14, fontWeight: '600' },
 });

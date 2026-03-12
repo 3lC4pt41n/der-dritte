@@ -51,7 +51,11 @@
     "created": "\u00a1Sala creada!",
     "inviteCode": "C\u00f3digo de invitaci\u00f3n:",
     "shareHint": "Comparte este c\u00f3digo para invitar a la otra persona",
-    "goToRoom": "Ir a la sala"
+    "goToRoom": "Ir a la sala",
+    "copyCode": "Copiar c\u00f3digo",
+    "shareCode": "Compartir c\u00f3digo",
+    "copied": "C\u00f3digo de invitaci\u00f3n copiado.",
+    "shareMessage": "Ven a mi sala en Der Dritte. C\u00f3digo de invitaci\u00f3n: {{code}}"
   },
   "joinRoom": {
     "title": "Unirse a una sala",
@@ -69,6 +73,11 @@
     "waiting": "Esperando a la otra persona...",
     "inviteCode": "C\u00f3digo de invitaci\u00f3n:",
     "shareHint": "Comparte este c\u00f3digo con la otra persona",
+    "copyCode": "Copiar c\u00f3digo",
+    "shareCode": "Compartir c\u00f3digo",
+    "copied": "C\u00f3digo de invitaci\u00f3n copiado.",
+    "shareMessage": "Ven a mi sala en Der Dritte. C\u00f3digo de invitaci\u00f3n: {{code}}",
+    "backToHome": "Volver al inicio",
     "withParticipant": "Con: {{name}}",
     "privateRoom": "Tu sala privada",
     "privateRoomDesc": "Solo entre t\u00fa y Der Dritte.\nNada se comparte sin filtro.",

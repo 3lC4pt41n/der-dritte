@@ -51,7 +51,11 @@
     "created": "Room created!",
     "inviteCode": "Invite code:",
     "shareHint": "Share this code to invite the other person",
-    "goToRoom": "Go to room"
+    "goToRoom": "Go to room",
+    "copyCode": "Copy code",
+    "shareCode": "Share code",
+    "copied": "Invite code copied.",
+    "shareMessage": "Join me on Der Dritte. Invite code: {{code}}"
   },
   "joinRoom": {
     "title": "Join room",
@@ -69,6 +73,11 @@
     "waiting": "Waiting for the other person...",
     "inviteCode": "Invite code:",
     "shareHint": "Share this code with the other person",
+    "copyCode": "Copy code",
+    "shareCode": "Share code",
+    "copied": "Invite code copied.",
+    "shareMessage": "Join me on Der Dritte. Invite code: {{code}}",
+    "backToHome": "Back to home",
     "withParticipant": "With: {{name}}",
     "privateRoom": "Your private room",
     "privateRoomDesc": "Just between you and Der Dritte.\nNothing here is shared unfiltered.",

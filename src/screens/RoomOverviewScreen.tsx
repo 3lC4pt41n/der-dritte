@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, ScrollView,
+  View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, ScrollView, Clipboard, Share,
 } from 'react-native';
 import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -80,12 +80,39 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     navigation.navigate('SharedRoom', { room_id, thread_id: threadId });
   };
 
+  const handleCopyInviteCode = () => {
+    if (!room?.invite_code) return;
+    Clipboard.setString(room.invite_code);
+    Alert.alert(t('roomOverview.copied'));
+  };
+
+  const handleShareInviteCode = async () => {
+    if (!room?.invite_code) return;
+    try {
+      await Share.share({
+        message: t('roomOverview.shareMessage', { code: room.invite_code }),
+      });
+    } catch (error) {
+      console.error('Share invite code failed:', error);
+    }
+  };
+
   if (loading) {
     return (<View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>);
   }
 
   if (!room) {
-    return (<View style={styles.centerContainer}><Text style={styles.errorText}>{t('roomOverview.notFound')}</Text></View>);
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.errorText}>{t('roomOverview.notFound')}</Text>
+        <TouchableOpacity
+          style={[styles.actionButton, styles.primaryButton, styles.notFoundButton]}
+          onPress={() => navigation.navigate('Home')}
+        >
+          <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   return (
@@ -98,6 +125,20 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             <Text style={styles.inviteCodeLabel}>{t('roomOverview.inviteCode')}</Text>
             <Text style={styles.inviteCode}>{room.invite_code}</Text>
             <Text style={styles.inviteHint}>{t('roomOverview.shareHint')}</Text>
+            <View style={styles.waitingActions}>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.secondaryButton]}
+                onPress={handleCopyInviteCode}
+              >
+                <Text style={styles.secondaryButtonText}>{t('roomOverview.copyCode')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.secondaryButton]}
+                onPress={handleShareInviteCode}
+              >
+                <Text style={styles.secondaryButtonText}>{t('roomOverview.shareCode')}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       ) : (
@@ -135,6 +176,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: 20 },
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FAFAF8' },
   errorText: { fontSize: 16, color: '#2D2D2D' },
+  notFoundButton: { marginTop: 20, minWidth: 180 },
   title: { fontSize: 28, fontWeight: '600', color: '#2D2D2D', marginBottom: 24 },
   waitingContainer: { gap: 32 },
   waitingBox: { backgroundColor: '#F0EDE8', borderRadius: 12, padding: 24, alignItems: 'center', gap: 16 },
@@ -142,6 +184,12 @@ const styles = StyleSheet.create({
   inviteCodeLabel: { fontSize: 13, color: '#999', fontWeight: '500' },
   inviteCode: { fontSize: 32, fontWeight: 'bold', color: '#2D2D2D', letterSpacing: 2 },
   inviteHint: { fontSize: 13, color: '#999', textAlign: 'center' },
+  waitingActions: { flexDirection: 'row', gap: 10, width: '100%', marginTop: 8 },
+  actionButton: { flex: 1, borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
+  primaryButton: { backgroundColor: '#6B8F71' },
+  primaryButtonText: { fontSize: 14, color: '#FFFFFF', fontWeight: '600' },
+  secondaryButton: { borderWidth: 1, borderColor: '#6B8F71', backgroundColor: '#FFFFFF' },
+  secondaryButtonText: { fontSize: 14, color: '#2D2D2D', fontWeight: '600' },
   activeContainer: { gap: 24 },
   participantInfo: { backgroundColor: '#F0EDE8', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 8 },
   participantLabel: { fontSize: 14, color: '#2D2D2D', fontWeight: '500' },

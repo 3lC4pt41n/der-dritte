@@ -51,7 +51,11 @@
     "created": "Stanza creata!",
     "inviteCode": "Codice invito:",
     "shareHint": "Condividi questo codice per invitare l'altra persona",
-    "goToRoom": "Vai alla stanza"
+    "goToRoom": "Vai alla stanza",
+    "copyCode": "Copia codice",
+    "shareCode": "Condividi codice",
+    "copied": "Codice invito copiato.",
+    "shareMessage": "Vieni nella mia stanza su Der Dritte. Codice invito: {{code}}"
   },
   "joinRoom": {
     "title": "Unisciti a una stanza",
@@ -69,6 +73,11 @@
     "waiting": "In attesa dell'altra persona...",
     "inviteCode": "Codice invito:",
     "shareHint": "Condividi questo codice con l'altra persona",
+    "copyCode": "Copia codice",
+    "shareCode": "Condividi codice",
+    "copied": "Codice invito copiato.",
+    "shareMessage": "Vieni nella mia stanza su Der Dritte. Codice invito: {{code}}",
+    "backToHome": "Torna alla home",
     "withParticipant": "Con: {{name}}",
     "privateRoom": "La tua stanza privata",
     "privateRoomDesc": "Solo tra te e Der Dritte.\nNulla viene condiviso senza filtro.",

@@ -51,7 +51,11 @@
     "created": "Salon créé !",
     "inviteCode": "Code d'invitation :",
     "shareHint": "Partagez ce code pour inviter l'autre personne",
-    "goToRoom": "Aller au salon"
+    "goToRoom": "Aller au salon",
+    "copyCode": "Copier le code",
+    "shareCode": "Partager le code",
+    "copied": "Code d'invitation copié.",
+    "shareMessage": "Rejoins-moi sur Der Dritte. Code d'invitation : {{code}}"
   },
   "joinRoom": {
     "title": "Rejoindre un salon",
@@ -69,6 +73,11 @@
     "waiting": "En attente de l'autre personne...",
     "inviteCode": "Code d'invitation :",
     "shareHint": "Partagez ce code avec l'autre personne",
+    "copyCode": "Copier le code",
+    "shareCode": "Partager le code",
+    "copied": "Code d'invitation copié.",
+    "shareMessage": "Rejoins-moi sur Der Dritte. Code d'invitation : {{code}}",
+    "backToHome": "Retour à l'accueil",
     "withParticipant": "Avec : {{name}}",
     "privateRoom": "Votre salon privé",
     "privateRoomDesc": "Uniquement entre vous et Der Dritte.\nRien n'est partagé sans filtre.",
