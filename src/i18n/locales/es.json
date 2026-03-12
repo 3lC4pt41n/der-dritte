@@ -95,7 +95,8 @@
     "sendError": "No se pudo enviar el mensaje.",
     "privateBanner": "Tu sala privada. Nada se comparte sin filtro.",
     "sharedBanner": "Sala compartida. Der Dritte modera.",
-    "suggestions": "Sugerencias para reformular:"
+    "suggestions": "Sugerencias para reformular:",
+    "mediatorTyping": "Der Dritte está escribiendo..."
   },
   "essence": {
     "needs": "Necesidades",

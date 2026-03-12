@@ -95,7 +95,8 @@
     "sendError": "Le message n'a pas pu être envoyé.",
     "privateBanner": "Votre salon privé. Rien n'est partagé sans filtre.",
     "sharedBanner": "Salon partagé. Der Dritte modère.",
-    "suggestions": "Suggestions de reformulation :"
+    "suggestions": "Suggestions de reformulation :",
+    "mediatorTyping": "Der Dritte est en train d'écrire..."
   },
   "essence": {
     "needs": "Besoins",

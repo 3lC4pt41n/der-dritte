@@ -95,7 +95,8 @@
     "sendError": "Nachricht konnte nicht gesendet werden.",
     "privateBanner": "Dein privater Raum. Nichts hiervon geht ungefiltert weiter.",
     "sharedBanner": "Gemeinsamer Raum. Der Dritte moderiert.",
-    "suggestions": "Vorschläge zum Umformulieren:"
+    "suggestions": "Vorschläge zum Umformulieren:",
+    "mediatorTyping": "Der Dritte schreibt..."
   },
   "essence": {
     "needs": "Bedürfnisse",

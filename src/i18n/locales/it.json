@@ -95,7 +95,8 @@
     "sendError": "Il messaggio non può essere inviato.",
     "privateBanner": "La tua stanza privata. Nulla viene condiviso senza filtro.",
     "sharedBanner": "Stanza condivisa. Der Dritte modera.",
-    "suggestions": "Suggerimenti per riformulare:"
+    "suggestions": "Suggerimenti per riformulare:",
+    "mediatorTyping": "Der Dritte sta scrivendo..."
   },
   "essence": {
     "needs": "Bisogni",

@@ -95,7 +95,8 @@
     "sendError": "Message could not be sent.",
     "privateBanner": "Your private room. Nothing here is shared unfiltered.",
     "sharedBanner": "Shared room. Der Dritte moderates.",
-    "suggestions": "Suggestions for rephrasing:"
+    "suggestions": "Suggestions for rephrasing:",
+    "mediatorTyping": "Der Dritte is writing..."
   },
   "essence": {
     "needs": "Needs",

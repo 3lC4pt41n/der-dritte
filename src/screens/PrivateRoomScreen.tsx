@@ -24,13 +24,35 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   const [messageText, setMessageText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [isMediatorTyping, setIsMediatorTyping] = useState(false);
   const flatListRef = useRef<FlatList<Message>>(null);
 
   useEffect(() => { loadMessages(); }, [thread_id]);
 
   useEffect(() => {
     const unsubscribe = subscribeToMessages(thread_id, (newMessage) => {
-      setMessages((prev) => [...prev, newMessage]);
+      setMessages((prev) => {
+        if (prev.some((msg) => msg.id === newMessage.id)) return prev;
+
+        const optimisticIndex = prev.findIndex(
+          (msg) =>
+            msg.id.startsWith('temp-') &&
+            msg.sender_type === 'user' &&
+            msg.sender_user_id === newMessage.sender_user_id &&
+            msg.content === newMessage.content
+        );
+
+        if (optimisticIndex !== -1) {
+          const next = [...prev];
+          next[optimisticIndex] = newMessage;
+          return next;
+        }
+
+        return [...prev, newMessage];
+      });
+      if (newMessage.sender_type === 'mediator') {
+        setIsMediatorTyping(false);
+      }
       setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
     });
     return () => unsubscribe();
@@ -39,6 +61,7 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   const loadMessages = async () => {
     try {
       setLoading(true);
+      setIsMediatorTyping(false);
       const msgs = await getMessages(thread_id);
       setMessages(msgs);
       setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
@@ -54,6 +77,7 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
     if (!messageText.trim()) return;
     const userMessage = messageText.trim();
     let messagePersisted = false;
+    let optimisticMessageId: string | null = null;
 
     // Token check
     const access = await canSendMessage();
@@ -72,9 +96,35 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
 
+      optimisticMessageId = `temp-${Date.now()}`;
+      const optimisticMessage: Message = {
+        id: optimisticMessageId,
+        thread_id,
+        sender_type: 'user',
+        sender_user_id: user.id,
+        content: userMessage,
+        metadata: { optimistic: true },
+        created_at: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, optimisticMessage]);
+      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
+
       // Send message to DB
-      await sendMessage(thread_id, userMessage, 'user', user.id);
+      const savedUserMessage = await sendMessage(thread_id, userMessage, 'user', user.id);
+      setMessages((prev) => {
+        const withoutOptimistic = optimisticMessageId
+          ? prev.filter((msg) => msg.id !== optimisticMessageId)
+          : prev;
+
+        if (withoutOptimistic.some((msg) => msg.id === savedUserMessage.id)) {
+          return withoutOptimistic;
+        }
+
+        return [...withoutOptimistic, savedUserMessage];
+      });
       messagePersisted = true;
+      setIsMediatorTyping(true);
+      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
 
       // Get JWT for edge function call
       const { data: { session } } = await supabase.auth.getSession();
@@ -97,9 +147,13 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
         console.warn('Token could not be consumed after successful mediation');
       }
     } catch (error) {
+      setIsMediatorTyping(false);
       Alert.alert(t('common.error'), t('chat.sendError'));
       console.error(error);
       if (!messagePersisted) {
+        if (optimisticMessageId) {
+          setMessages((prev) => prev.filter((msg) => msg.id !== optimisticMessageId));
+        }
         setMessageText(userMessage);
       }
     } finally {
@@ -129,7 +183,25 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
         <View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>
       ) : (
         <>
-          <FlatList ref={flatListRef} data={messages} keyExtractor={(item) => item.id} renderItem={renderMessage} contentContainerStyle={styles.messageList} onEndReachedThreshold={0.1} scrollEventThrottle={16} />
+          <FlatList
+            ref={flatListRef}
+            data={messages}
+            keyExtractor={(item) => item.id}
+            renderItem={renderMessage}
+            contentContainerStyle={styles.messageList}
+            onEndReachedThreshold={0.1}
+            scrollEventThrottle={16}
+            ListFooterComponent={
+              isMediatorTyping ? (
+                <View style={[styles.messageRow, styles.mediatorMessageRow]}>
+                  <View style={[styles.messageBubble, styles.mediatorBubble, styles.typingBubble]}>
+                    <Text style={styles.senderName}>Der Dritte</Text>
+                    <Text style={styles.typingText}>{t('chat.mediatorTyping')}</Text>
+                  </View>
+                </View>
+              ) : null
+            }
+          />
           <View style={styles.inputContainer}>
             <TextInput style={styles.input} placeholder={t('chat.placeholder')} placeholderTextColor="#999" value={messageText} onChangeText={setMessageText} multiline editable={!sending} />
             <TouchableOpacity style={[styles.sendButton, sending && styles.sendButtonDisabled]} onPress={handleSendMessage} disabled={sending || !messageText.trim()}>
@@ -156,9 +228,11 @@ const styles = StyleSheet.create({
   messageBubble: { maxWidth: '80%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   userBubble: { backgroundColor: '#6B8F71' },
   mediatorBubble: { backgroundColor: '#F0EDE8' },
+  typingBubble: { opacity: 0.9 },
   senderName: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 4 },
   messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
   userMessageText: { color: '#fff' },
+  typingText: { fontSize: 14, color: '#666', fontStyle: 'italic' },
   inputContainer: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 12, gap: 8, borderTopWidth: 1, borderTopColor: '#E8E5E0' },
   input: { flex: 1, borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: '#2D2D2D', backgroundColor: '#fff', maxHeight: 100 },
   sendButton: { backgroundColor: '#6B8F71', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center', alignItems: 'center' },

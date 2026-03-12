@@ -26,6 +26,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const [messageText, setMessageText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [isMediatorTyping, setIsMediatorTyping] = useState(false);
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const flatListRef = useRef<FlatList<Message>>(null);
@@ -34,7 +35,28 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
 
   useEffect(() => {
     const unsubscribe = subscribeToMessages(thread_id, (newMessage) => {
-      setMessages((prev) => [...prev, newMessage]);
+      setMessages((prev) => {
+        if (prev.some((msg) => msg.id === newMessage.id)) return prev;
+
+        const optimisticIndex = prev.findIndex(
+          (msg) =>
+            msg.id.startsWith('temp-') &&
+            msg.sender_type === 'user' &&
+            msg.sender_user_id === newMessage.sender_user_id &&
+            msg.content === newMessage.content
+        );
+
+        if (optimisticIndex !== -1) {
+          const next = [...prev];
+          next[optimisticIndex] = newMessage;
+          return next;
+        }
+
+        return [...prev, newMessage];
+      });
+      if (newMessage.sender_type === 'mediator') {
+        setIsMediatorTyping(false);
+      }
       setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
     });
     return () => unsubscribe();
@@ -48,6 +70,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const loadMessages = async () => {
     try {
       setLoading(true);
+      setIsMediatorTyping(false);
       const msgs = await getMessages(thread_id);
       setMessages(msgs);
       setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
@@ -63,6 +86,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
     if (!messageText.trim()) return;
     const userMessage = messageText.trim();
     let messagePersisted = false;
+    let optimisticMessageId: string | null = null;
 
     // Token check
     const access = await canSendMessage();
@@ -81,10 +105,37 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
       // Get current user
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
+      setCurrentUserId((prev) => prev || user.id);
+
+      optimisticMessageId = `temp-${Date.now()}`;
+      const optimisticMessage: Message = {
+        id: optimisticMessageId,
+        thread_id,
+        sender_type: 'user',
+        sender_user_id: user.id,
+        content: userMessage,
+        metadata: { optimistic: true },
+        created_at: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, optimisticMessage]);
+      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
 
       // Send message to DB
-      await sendMessage(thread_id, userMessage, 'user', user.id);
+      const savedUserMessage = await sendMessage(thread_id, userMessage, 'user', user.id);
+      setMessages((prev) => {
+        const withoutOptimistic = optimisticMessageId
+          ? prev.filter((msg) => msg.id !== optimisticMessageId)
+          : prev;
+
+        if (withoutOptimistic.some((msg) => msg.id === savedUserMessage.id)) {
+          return withoutOptimistic;
+        }
+
+        return [...withoutOptimistic, savedUserMessage];
+      });
       messagePersisted = true;
+      setIsMediatorTyping(true);
+      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
 
       // Get JWT for edge function call
       const { data: { session } } = await supabase.auth.getSession();
@@ -111,9 +162,13 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
         console.warn('Token could not be consumed after successful mediation');
       }
     } catch (error) {
+      setIsMediatorTyping(false);
       Alert.alert(t('common.error'), t('chat.sendError'));
       console.error(error);
       if (!messagePersisted) {
+        if (optimisticMessageId) {
+          setMessages((prev) => prev.filter((msg) => msg.id !== optimisticMessageId));
+        }
         setMessageText(userMessage);
       }
     } finally {
@@ -157,7 +212,24 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
         <View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>
       ) : (
         <>
-          <FlatList ref={flatListRef} data={messages} keyExtractor={(item) => item.id} renderItem={renderMessage} contentContainerStyle={styles.messageList} scrollEventThrottle={16} />
+          <FlatList
+            ref={flatListRef}
+            data={messages}
+            keyExtractor={(item) => item.id}
+            renderItem={renderMessage}
+            contentContainerStyle={styles.messageList}
+            scrollEventThrottle={16}
+            ListFooterComponent={
+              isMediatorTyping ? (
+                <View style={styles.mediatorMessageRow}>
+                  <View style={[styles.mediatorBubble, styles.typingBubble]}>
+                    <Text style={styles.mediatorSenderName}>Der Dritte</Text>
+                    <Text style={styles.typingText}>{t('chat.mediatorTyping')}</Text>
+                  </View>
+                </View>
+              ) : null
+            }
+          />
           {suggestions.length > 0 && (
             <View style={styles.suggestionsContainer}>
               <Text style={styles.suggestionsLabel}>{t('chat.suggestions')}</Text>
@@ -198,11 +270,13 @@ const styles = StyleSheet.create({
   userBubble: { backgroundColor: '#6B8F71' },
   otherBubble: { backgroundColor: '#E8E5E0' },
   mediatorBubble: { backgroundColor: '#F0EDE8', maxWidth: '85%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
+  typingBubble: { opacity: 0.9 },
   senderName: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 4 },
   mediatorSenderName: { fontSize: 12, fontWeight: '600', color: '#999', marginBottom: 4, fontStyle: 'italic' },
   messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
   userMessageText: { color: '#fff' },
   mediatorMessageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20, fontStyle: 'italic' },
+  typingText: { fontSize: 14, color: '#666', fontStyle: 'italic' },
   suggestionsContainer: { paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#F5F3F1', borderTopWidth: 1, borderTopColor: '#E8E5E0' },
   suggestionsLabel: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 8, paddingHorizontal: 4 },
   suggestionsList: { gap: 8, paddingHorizontal: 4 },
