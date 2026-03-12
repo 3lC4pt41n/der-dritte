@@ -87,7 +87,13 @@
     "privateRoom": "Votre salon privé",
     "privateRoomDesc": "Uniquement entre vous et Der Dritte.\nRien n'est partagé sans filtre.",
     "sharedRoom": "Salon partagé",
-    "sharedRoomDesc": "Modéré par Der Dritte.\nC'est ici que vous vous retrouvez."
+    "sharedRoomDesc": "Modéré par Der Dritte.\nC'est ici que vous vous retrouvez.",
+    "pausedTitle": "Salon en pause",
+    "pausedDescription": "Ce salon est actuellement en pause. Vous pouvez toujours consulter les messages précédents.",
+    "closedTitle": "Salon fermé",
+    "closedDescription": "Ce salon est fermé. Vous pouvez toujours consulter les messages précédents.",
+    "openPrivateReadOnly": "Ouvrir le salon privé (lecture seule)",
+    "openSharedReadOnly": "Ouvrir le salon partagé (lecture seule)"
   },
   "chat": {
     "placeholder": "Votre message...",
@@ -96,7 +102,10 @@
     "privateBanner": "Votre salon privé. Rien n'est partagé sans filtre.",
     "sharedBanner": "Salon partagé. Der Dritte modère.",
     "suggestions": "Suggestions de reformulation :",
-    "mediatorTyping": "Der Dritte est en train d'écrire..."
+    "mediatorTyping": "Der Dritte est en train d'écrire...",
+    "readOnlyPaused": "Ce salon est en pause. L'envoi est actuellement désactivé.",
+    "readOnlyClosed": "Ce salon est fermé. L'envoi n'est plus possible.",
+    "readOnlyWaiting": "Ce salon attend les deux participants. L'envoi n'est pas encore disponible."
   },
   "essence": {
     "needs": "Besoins",

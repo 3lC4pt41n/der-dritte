@@ -87,7 +87,13 @@
     "privateRoom": "Dein privater Raum",
     "privateRoomDesc": "Nur zwischen dir und Der Dritte.\nNichts hiervon geht ungefiltert weiter.",
     "sharedRoom": "Gemeinsamer Raum",
-    "sharedRoomDesc": "Moderiert von Der Dritte.\nHier kommt ihr zusammen."
+    "sharedRoomDesc": "Moderiert von Der Dritte.\nHier kommt ihr zusammen.",
+    "pausedTitle": "Raum pausiert",
+    "pausedDescription": "Dieser Raum ist aktuell pausiert. Du kannst bisherige Nachrichten weiterhin lesen.",
+    "closedTitle": "Raum geschlossen",
+    "closedDescription": "Dieser Raum ist geschlossen. Du kannst bisherige Nachrichten weiterhin lesen.",
+    "openPrivateReadOnly": "Privaten Raum öffnen (nur lesen)",
+    "openSharedReadOnly": "Gemeinsamen Raum öffnen (nur lesen)"
   },
   "chat": {
     "placeholder": "Deine Nachricht...",
@@ -96,7 +102,10 @@
     "privateBanner": "Dein privater Raum. Nichts hiervon geht ungefiltert weiter.",
     "sharedBanner": "Gemeinsamer Raum. Der Dritte moderiert.",
     "suggestions": "Vorschläge zum Umformulieren:",
-    "mediatorTyping": "Der Dritte schreibt..."
+    "mediatorTyping": "Der Dritte schreibt...",
+    "readOnlyPaused": "Dieser Raum ist pausiert. Senden ist aktuell deaktiviert.",
+    "readOnlyClosed": "Dieser Raum ist geschlossen. Senden ist nicht mehr möglich.",
+    "readOnlyWaiting": "Dieser Raum wartet auf beide Teilnehmenden. Senden ist noch nicht verfügbar."
   },
   "essence": {
     "needs": "Bedürfnisse",

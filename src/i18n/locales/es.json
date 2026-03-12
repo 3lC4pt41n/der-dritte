@@ -87,7 +87,13 @@
     "privateRoom": "Tu sala privada",
     "privateRoomDesc": "Solo entre t\u00fa y Der Dritte.\nNada se comparte sin filtro.",
     "sharedRoom": "Sala compartida",
-    "sharedRoomDesc": "Moderada por Der Dritte.\nAqu\u00ed se encuentran."
+    "sharedRoomDesc": "Moderada por Der Dritte.\nAqu\u00ed se encuentran.",
+    "pausedTitle": "Sala en pausa",
+    "pausedDescription": "Esta sala est\u00e1 en pausa por ahora. A\u00fan puedes revisar los mensajes anteriores.",
+    "closedTitle": "Sala cerrada",
+    "closedDescription": "Esta sala est\u00e1 cerrada. A\u00fan puedes revisar los mensajes anteriores.",
+    "openPrivateReadOnly": "Abrir sala privada (solo lectura)",
+    "openSharedReadOnly": "Abrir sala compartida (solo lectura)"
   },
   "chat": {
     "placeholder": "Tu mensaje...",
@@ -96,7 +102,10 @@
     "privateBanner": "Tu sala privada. Nada se comparte sin filtro.",
     "sharedBanner": "Sala compartida. Der Dritte modera.",
     "suggestions": "Sugerencias para reformular:",
-    "mediatorTyping": "Der Dritte está escribiendo..."
+    "mediatorTyping": "Der Dritte está escribiendo...",
+    "readOnlyPaused": "Esta sala est\u00e1 en pausa. El env\u00edo est\u00e1 desactivado por ahora.",
+    "readOnlyClosed": "Esta sala est\u00e1 cerrada. Ya no se pueden enviar mensajes.",
+    "readOnlyWaiting": "Esta sala est\u00e1 esperando a ambas personas. El env\u00edo a\u00fan no est\u00e1 disponible."
   },
   "essence": {
     "needs": "Necesidades",

@@ -97,6 +97,11 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     }
   };
 
+  const privateThreadId = getPrivateThreadId();
+  const sharedThreadId = getSharedThreadId();
+  const isPaused = room?.status === 'paused';
+  const isClosed = room?.status === 'closed';
+
   if (loading) {
     return (<View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>);
   }
@@ -141,7 +146,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             </View>
           </View>
         </View>
-      ) : (
+      ) : room.status === 'active' ? (
         <View style={styles.activeContainer}>
           <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
           {getOtherParticipantName() && (
@@ -165,6 +170,57 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               <Text style={styles.cardArrow}>→</Text>
             </TouchableOpacity>
           </View>
+        </View>
+      ) : isPaused || isClosed ? (
+        <View style={styles.lifecycleContainer}>
+          <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
+          {getOtherParticipantName() && (
+            <View style={styles.participantInfo}>
+              <Text style={styles.participantLabel}>{t('roomOverview.withParticipant', { name: getOtherParticipantName() })}</Text>
+            </View>
+          )}
+          <View style={styles.lifecycleBox}>
+            <Text style={styles.lifecycleTitle}>
+              {isPaused ? t('roomOverview.pausedTitle') : t('roomOverview.closedTitle')}
+            </Text>
+            <Text style={styles.lifecycleDescription}>
+              {isPaused ? t('roomOverview.pausedDescription') : t('roomOverview.closedDescription')}
+            </Text>
+          </View>
+          <View style={styles.lifecycleActions}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.primaryButton]}
+              onPress={() => navigation.navigate('Home')}
+            >
+              <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
+            </TouchableOpacity>
+            {privateThreadId && (
+              <TouchableOpacity
+                style={[styles.actionButton, styles.secondaryButton]}
+                onPress={handleNavigateToPrivateRoom}
+              >
+                <Text style={styles.secondaryButtonText}>{t('roomOverview.openPrivateReadOnly')}</Text>
+              </TouchableOpacity>
+            )}
+            {sharedThreadId && (
+              <TouchableOpacity
+                style={[styles.actionButton, styles.secondaryButton]}
+                onPress={handleNavigateToSharedRoom}
+              >
+                <Text style={styles.secondaryButtonText}>{t('roomOverview.openSharedReadOnly')}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      ) : (
+        <View style={styles.centerContainer}>
+          <Text style={styles.errorText}>{t('roomOverview.loadError')}</Text>
+          <TouchableOpacity
+            style={[styles.actionButton, styles.primaryButton, styles.notFoundButton]}
+            onPress={() => navigation.navigate('Home')}
+          >
+            <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
+          </TouchableOpacity>
         </View>
       )}
     </ScrollView>
@@ -191,6 +247,11 @@ const styles = StyleSheet.create({
   secondaryButton: { borderWidth: 1, borderColor: '#6B8F71', backgroundColor: '#FFFFFF' },
   secondaryButtonText: { fontSize: 14, color: '#2D2D2D', fontWeight: '600' },
   activeContainer: { gap: 24 },
+  lifecycleContainer: { gap: 24 },
+  lifecycleBox: { backgroundColor: '#F5E6E0', borderRadius: 12, padding: 18, borderWidth: 1, borderColor: '#E8D1C8' },
+  lifecycleTitle: { fontSize: 17, fontWeight: '600', color: '#8A4B3C', marginBottom: 6 },
+  lifecycleDescription: { fontSize: 14, color: '#6B4B42', lineHeight: 20 },
+  lifecycleActions: { gap: 10, marginTop: 8 },
   participantInfo: { backgroundColor: '#F0EDE8', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 8 },
   participantLabel: { fontSize: 14, color: '#2D2D2D', fontWeight: '500' },
   cardsContainer: { gap: 16, marginTop: 16 },

@@ -7,8 +7,9 @@ import { RouteProp } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { RootStackParamList, Message } from '../types';
+import { RootStackParamList, Message, RoomStatus } from '../types';
 import { sendMessage, getMessages, subscribeToMessages } from '../lib/db/messages';
+import { getRoom } from '../lib/db/rooms';
 import { supabase } from '../lib/supabase';
 import { canSendMessage, consumeToken } from '../lib/purchases';
 
@@ -29,9 +30,39 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const [isMediatorTyping, setIsMediatorTyping] = useState(false);
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [roomStatus, setRoomStatus] = useState<RoomStatus | null>(null);
   const flatListRef = useRef<FlatList<Message>>(null);
 
   useEffect(() => { getCurrentUser(); loadMessages(); }, [thread_id]);
+
+  useEffect(() => {
+    loadRoomStatus();
+  }, [room_id]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`room-status-shared:${room_id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'rooms',
+          filter: `id=eq.${room_id}`,
+        },
+        (payload) => {
+          const nextStatus = (payload.new as { status?: RoomStatus }).status;
+          if (nextStatus) {
+            setRoomStatus(nextStatus);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [room_id]);
 
   useEffect(() => {
     const unsubscribe = subscribeToMessages(thread_id, (newMessage) => {
@@ -82,7 +113,36 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
     }
   };
 
+  const loadRoomStatus = async () => {
+    try {
+      const room = await getRoom(room_id);
+      setRoomStatus(room.status);
+    } catch (error) {
+      console.error('Room status could not be loaded:', error);
+    }
+  };
+
+  const isReadOnly =
+    roomStatus === 'waiting' ||
+    roomStatus === 'paused' ||
+    roomStatus === 'closed';
+
+  const getReadOnlyMessage = (): string => {
+    switch (roomStatus) {
+      case 'paused':
+        return t('chat.readOnlyPaused');
+      case 'closed':
+        return t('chat.readOnlyClosed');
+      default:
+        return t('chat.readOnlyWaiting');
+    }
+  };
+
   const handleSendMessage = async () => {
+    if (isReadOnly) {
+      Alert.alert(t('common.error'), getReadOnlyMessage());
+      return;
+    }
     if (!messageText.trim()) return;
     const userMessage = messageText.trim();
     let messagePersisted = false;
@@ -208,6 +268,11 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.sharedBanner')}</Text>
       </View>
+      {isReadOnly && (
+        <View style={styles.readOnlyBanner}>
+          <Text style={styles.readOnlyText}>{getReadOnlyMessage()}</Text>
+        </View>
+      )}
       {loading ? (
         <View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>
       ) : (
@@ -243,8 +308,8 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
             </View>
           )}
           <View style={styles.inputContainer}>
-            <TextInput style={styles.input} placeholder={t('chat.placeholder')} placeholderTextColor="#999" value={messageText} onChangeText={setMessageText} multiline editable={!sending} />
-            <TouchableOpacity style={[styles.sendButton, sending && styles.sendButtonDisabled]} onPress={handleSendMessage} disabled={sending || !messageText.trim()}>
+            <TextInput style={styles.input} placeholder={t('chat.placeholder')} placeholderTextColor="#999" value={messageText} onChangeText={setMessageText} multiline editable={!sending && !isReadOnly} />
+            <TouchableOpacity style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]} onPress={handleSendMessage} disabled={sending || !messageText.trim() || isReadOnly}>
               <Text style={styles.sendButtonText}>{sending ? t('common.sending') : t('common.send')}</Text>
             </TouchableOpacity>
           </View>
@@ -261,6 +326,8 @@ const styles = StyleSheet.create({
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   banner: { backgroundColor: '#F0EDE8', borderBottomWidth: 1, borderBottomColor: '#E8E5E0', paddingHorizontal: 16, paddingVertical: 12 },
   bannerText: { fontSize: 13, color: '#666', textAlign: 'center', fontWeight: '500', lineHeight: 18 },
+  readOnlyBanner: { backgroundColor: '#F5E6E0', borderBottomWidth: 1, borderBottomColor: '#E8D1C8', paddingHorizontal: 16, paddingVertical: 10 },
+  readOnlyText: { fontSize: 13, color: '#8A4B3C', textAlign: 'center', lineHeight: 18, fontWeight: '500' },
   messageList: { paddingHorizontal: 12, paddingVertical: 12 },
   messageRow: { flexDirection: 'row', marginVertical: 6 },
   userMessageRow: { justifyContent: 'flex-end' },

@@ -87,7 +87,13 @@
     "privateRoom": "La tua stanza privata",
     "privateRoomDesc": "Solo tra te e Der Dritte.\nNulla viene condiviso senza filtro.",
     "sharedRoom": "Stanza condivisa",
-    "sharedRoomDesc": "Moderata da Der Dritte.\nQui vi incontrate."
+    "sharedRoomDesc": "Moderata da Der Dritte.\nQui vi incontrate.",
+    "pausedTitle": "Stanza in pausa",
+    "pausedDescription": "Questa stanza \u00e8 attualmente in pausa. Puoi comunque rileggere i messaggi precedenti.",
+    "closedTitle": "Stanza chiusa",
+    "closedDescription": "Questa stanza \u00e8 chiusa. Puoi comunque rileggere i messaggi precedenti.",
+    "openPrivateReadOnly": "Apri stanza privata (sola lettura)",
+    "openSharedReadOnly": "Apri stanza condivisa (sola lettura)"
   },
   "chat": {
     "placeholder": "Il tuo messaggio...",
@@ -96,7 +102,10 @@
     "privateBanner": "La tua stanza privata. Nulla viene condiviso senza filtro.",
     "sharedBanner": "Stanza condivisa. Der Dritte modera.",
     "suggestions": "Suggerimenti per riformulare:",
-    "mediatorTyping": "Der Dritte sta scrivendo..."
+    "mediatorTyping": "Der Dritte sta scrivendo...",
+    "readOnlyPaused": "Questa stanza \u00e8 in pausa. L'invio \u00e8 attualmente disattivato.",
+    "readOnlyClosed": "Questa stanza \u00e8 chiusa. Non \u00e8 pi\u00f9 possibile inviare messaggi.",
+    "readOnlyWaiting": "Questa stanza \u00e8 in attesa di entrambi i partecipanti. L'invio non \u00e8 ancora disponibile."
   },
   "essence": {
     "needs": "Bisogni",
