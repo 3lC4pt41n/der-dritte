@@ -4,6 +4,7 @@
 // ============================================================
 
 import React, { useState, useEffect, useRef } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import './src/i18n';
 import { getStoredLanguage } from './src/i18n';
@@ -47,7 +48,16 @@ export default function App() {
   };
 
   if (languageSelected === null) {
-    return null; // Loading
+    return (
+      <>
+        <StatusBar style="dark" />
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingTitle}>Der Dritte</Text>
+          <ActivityIndicator size="large" color="#6B8F71" />
+          <Text style={styles.loadingText}>Loading...</Text>
+        </View>
+      </>
+    );
   }
 
   if (!languageSelected) {
@@ -66,3 +76,24 @@ export default function App() {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FAFAF8',
+    paddingHorizontal: 24,
+    gap: 12,
+  },
+  loadingTitle: {
+    fontSize: 32,
+    fontWeight: '600',
+    color: '#2D2D2D',
+    letterSpacing: 0.5,
+  },
+  loadingText: {
+    fontSize: 14,
+    color: '#8B8B8B',
+  },
+});

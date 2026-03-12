@@ -101,9 +101,9 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
         body: JSON.stringify({ room_id, thread_id, message: userMessage, scope: 'shared' }),
       });
       if (!response.ok) throw new Error('API request failed');
-      const data = await response.json();
-      if (data.suggestions && Array.isArray(data.suggestions)) {
-        setSuggestions(data.suggestions.map((text: string, idx: number) => ({ id: `${idx}`, text })));
+      const data: { suggested_rewrites?: string[] } = await response.json();
+      if (Array.isArray(data.suggested_rewrites)) {
+        setSuggestions(data.suggested_rewrites.map((text: string, idx: number) => ({ id: `${idx}`, text })));
       }
     } catch (error) {
       Alert.alert(t('common.error'), t('chat.sendError'));
