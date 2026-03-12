@@ -134,6 +134,7 @@ Die Edge Function braucht folgende Secrets (über Supabase Dashboard oder CLI se
 - `LLM_API_KEY` – OpenAI API Key
 - `LLM_API_URL` – z.B. `https://api.openai.com/v1/chat/completions`
 - `LLM_MODEL` – z.B. `gpt-4o`
+- `CORS_ALLOWED_ORIGINS` – kommaseparierte Allowlist, z.B. `https://app.example.com,https://staging.example.com`
 
 ## CI/CD
 
@@ -144,7 +145,7 @@ Bei Push auf `main` deployt GitHub Actions automatisch:
 
 Benötigte GitHub Actions Secrets:
 `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
-`LLM_API_KEY`, `LLM_API_URL`, `LLM_MODEL`
+`LLM_API_KEY`, `LLM_API_URL`, `LLM_MODEL`, `CORS_ALLOWED_ORIGINS`
 
 ## Internationalisierung (i18n)
 

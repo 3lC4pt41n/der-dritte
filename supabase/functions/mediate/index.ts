@@ -6,10 +6,56 @@ import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 
 // ---- CORS Headers ----
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const CORS_ALLOWED_ORIGINS = (Deno.env.get('CORS_ALLOWED_ORIGINS') ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter((origin) => origin.length > 0);
+
+function isOriginAllowed(req: Request): boolean {
+  if (CORS_ALLOWED_ORIGINS.length === 0) {
+    return true;
+  }
+
+  const origin = req.headers.get('origin');
+  if (!origin) {
+    return true;
+  }
+
+  return CORS_ALLOWED_ORIGINS.includes(origin);
+}
+
+function resolveCorsOrigin(req: Request): string {
+  if (CORS_ALLOWED_ORIGINS.length === 0) {
+    return '*';
+  }
+
+  const origin = req.headers.get('origin');
+  if (!origin) {
+    return CORS_ALLOWED_ORIGINS[0];
+  }
+
+  if (CORS_ALLOWED_ORIGINS.includes(origin)) {
+    return origin;
+  }
+
+  return 'null';
+}
+
+function corsHeaders(req: Request): Record<string, string> {
+  return {
+    'Access-Control-Allow-Origin': resolveCorsOrigin(req),
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
+
+function jsonResponse(req: Request, payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
+  });
+}
 
 // ---- Types ----
 type MediationMode = 'PRIVATE_CLARIFY' | 'SHARED_BRIDGE' | 'DEESCALATE_REWRITE';
@@ -107,6 +153,22 @@ Extrahiere die Essenz der folgenden Nachrichten als JSON:
   "hot_topics": "Die 1-2 Themen mit der meisten Energie"
 }
 Formuliere ALLES so, dass es der anderen Person gezeigt werden koennte, ohne zu verletzen.
+Antwort NUR als JSON.`;
+
+const SHARED_ESSENCE_EXTRACTION_PROMPT = `${SYSTEM_IDENTITY}
+
+Extrahiere aus den folgenden Nachrichten eine gemeinsame Essenz als JSON:
+{
+  "agreements": "1-2 neutrale Gemeinsamkeiten oder gemeinsame Anliegen",
+  "bridge": "Kurztext (max 2 Saetze), wie beide jetzt konstruktiv weiterreden koennen"
+}
+
+Regeln:
+- Keine Schuldzuweisung
+- Keine Diagnosen
+- Keine Zitate aus privaten Raeumen
+- Die Antwort muss im Stil einer vorsichtigen Konflikt-Zusammenfassung sein
+
 Antwort NUR als JSON.`;
 
 // ---- Safety ----
@@ -292,22 +354,90 @@ async function callLLM(system: string, messages: { role: string; content: string
   return data.choices[0].message.content;
 }
 
+type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge';
+
+interface SharedEssencePayload {
+  agreements?: string;
+  bridge?: string;
+}
+
+function asNonEmptyString(value: unknown): string | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function parseSharedEssencePayload(raw: string): SharedEssencePayload | null {
+  try {
+    const parsed = JSON.parse(raw) as { agreements?: unknown; bridge?: unknown };
+    const agreements = asNonEmptyString(parsed.agreements);
+    const bridge = asNonEmptyString(parsed.bridge);
+
+    if (!agreements && !bridge) {
+      return null;
+    }
+
+    return {
+      ...(agreements ? { agreements } : {}),
+      ...(bridge ? { bridge } : {}),
+    };
+  } catch (error) {
+    console.error('Shared essence parsing failed:', error);
+    return null;
+  }
+}
+
+async function insertEssenceVersioned(
+  adminClient: ReturnType<typeof createClient>,
+  roomId: string,
+  kind: EssenceKind,
+  content: string,
+  userId: string | null,
+) {
+  let latestQuery = adminClient
+    .from('essences')
+    .select('version')
+    .eq('room_id', roomId)
+    .eq('kind', kind)
+    .order('version', { ascending: false })
+    .limit(1);
+
+  latestQuery = userId ? latestQuery.eq('user_id', userId) : latestQuery.is('user_id', null);
+
+  const { data: latest } = await latestQuery;
+  const newVersion = latest?.[0] ? latest[0].version + 1 : 1;
+
+  await adminClient.from('essences').insert({
+    room_id: roomId,
+    user_id: userId,
+    kind,
+    content,
+    version: newVersion,
+  });
+}
+
 // ---- Main Handler ----
 
 serve(async (req: Request) => {
   // CORS preflight
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    if (!isOriginAllowed(req)) {
+      return jsonResponse(req, { error: 'Origin nicht erlaubt' }, 403);
+    }
+    return new Response('ok', { headers: corsHeaders(req) });
   }
 
   try {
+    if (!isOriginAllowed(req)) {
+      return jsonResponse(req, { error: 'Origin nicht erlaubt' }, 403);
+    }
+
     // Auth
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Nicht authentifiziert' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonResponse(req, { error: 'Nicht authentifiziert' }, 401);
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -328,20 +458,14 @@ serve(async (req: Request) => {
       error: userError,
     } = await userClient.auth.getUser();
     if (userError || !user) {
-      return new Response(JSON.stringify({ error: 'Ungueltige Sitzung' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonResponse(req, { error: 'Ungueltige Sitzung' }, 401);
     }
 
     // Request Body
     const { room_id, thread_id, message, scope } = (await req.json()) as Partial<MediationRequestBody>;
 
     if (!room_id || !thread_id || !message || !scope) {
-      return new Response(JSON.stringify({ error: 'Fehlende Parameter' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonResponse(req, { error: 'Fehlende Parameter' }, 400);
     }
 
     // Berechtigung pruefen
@@ -353,10 +477,7 @@ serve(async (req: Request) => {
       .single();
 
     if (!participant) {
-      return new Response(JSON.stringify({ error: 'Kein Zugriff' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return jsonResponse(req, { error: 'Kein Zugriff' }, 403);
     }
 
     // Safety Check
@@ -370,13 +491,10 @@ serve(async (req: Request) => {
           metadata: { safety_flag: true },
         });
 
-        return new Response(
-          JSON.stringify({
-            mediator_message: SAFETY_RESPONSE,
-            safety_flag: true,
-          }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-        );
+        return jsonResponse(req, {
+          mediator_message: SAFETY_RESPONSE,
+          safety_flag: true,
+        });
       }
     }
 
@@ -500,29 +618,43 @@ serve(async (req: Request) => {
         const parsed = JSON.parse(essenceJson);
 
         for (const kind of ['needs', 'summary', 'hot_topics'] as const) {
-          if (parsed[kind]) {
-            const { data: latest } = await adminClient
-              .from('essences')
-              .select('version')
-              .eq('room_id', room_id)
-              .eq('kind', kind)
-              .eq('user_id', user.id)
-              .order('version', { ascending: false })
-              .limit(1);
-
-            const newVersion = latest?.[0] ? latest[0].version + 1 : 1;
-
-            await adminClient.from('essences').insert({
-              room_id,
-              user_id: user.id,
-              kind,
-              content: parsed[kind],
-              version: newVersion,
-            });
+          const value = asNonEmptyString(parsed[kind]);
+          if (value) {
+            await insertEssenceVersioned(adminClient, room_id, kind, value, user.id);
           }
         }
       } catch (e) {
         console.error('Essence extraction failed:', e);
+      }
+    }
+
+    // Shared-Essenzen aktualisieren (Gemeinsamkeiten + Brueckentext)
+    if (scope === 'shared' && (recentMessages?.length || 0) >= 2) {
+      try {
+        const sharedInput = [
+          ...((recentMessages || []) as ThreadMessageRow[])
+            .reverse()
+            .slice(-8)
+            .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
+          `Person: ${message}`,
+          `Der Dritte: ${mediatorMessage}`,
+          mode === 'DEESCALATE_REWRITE'
+            ? 'Hinweis: Es gab Eskalationsanzeichen. Formuliere den Brueckentext bewusst deeskalierend.'
+            : 'Hinweis: Formuliere den Brueckentext neutral und strukturiert.',
+        ].join('\n---\n');
+
+        const sharedEssenceJson = await callLLM(SHARED_ESSENCE_EXTRACTION_PROMPT, [{ role: 'user', content: sharedInput }], 0.2, 250);
+        const sharedPayload = parseSharedEssencePayload(sharedEssenceJson);
+
+        if (sharedPayload?.agreements) {
+          await insertEssenceVersioned(adminClient, room_id, 'agreements', sharedPayload.agreements, null);
+        }
+
+        if (sharedPayload?.bridge) {
+          await insertEssenceVersioned(adminClient, room_id, 'bridge', sharedPayload.bridge, null);
+        }
+      } catch (error) {
+        console.error('Shared essence extraction failed:', error);
       }
     }
 
@@ -535,24 +667,19 @@ serve(async (req: Request) => {
       }
     }
 
-    return new Response(
-      JSON.stringify({
-        mediator_message: mediatorMessage,
-        suggested_rewrites: suggestedRewrites,
-      }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    );
+    return jsonResponse(req, {
+      mediator_message: mediatorMessage,
+      suggested_rewrites: suggestedRewrites,
+    });
   } catch (error) {
     console.error('Mediation error:', error);
-    return new Response(
-      JSON.stringify({
+    return jsonResponse(
+      req,
+      {
         error: 'Interner Fehler',
         mediator_message: 'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte gleich noch einmal.',
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       },
+      500,
     );
   }
 });
