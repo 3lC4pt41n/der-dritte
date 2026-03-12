@@ -53,6 +53,7 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   const handleSendMessage = async () => {
     if (!messageText.trim()) return;
     const userMessage = messageText.trim();
+    let messagePersisted = false;
 
     // Token check
     const access = await canSendMessage();
@@ -73,9 +74,7 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
 
       // Send message to DB
       await sendMessage(thread_id, userMessage, 'user', user.id);
-
-      // Consume token
-      await consumeToken();
+      messagePersisted = true;
 
       // Get JWT for edge function call
       const { data: { session } } = await supabase.auth.getSession();
@@ -91,10 +90,18 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
         body: JSON.stringify({ room_id, thread_id, message: userMessage, scope: 'private' }),
       });
       if (!response.ok) throw new Error('API request failed');
+
+      // Charge only after mediation succeeded.
+      const consumed = await consumeToken();
+      if (!consumed) {
+        console.warn('Token could not be consumed after successful mediation');
+      }
     } catch (error) {
       Alert.alert(t('common.error'), t('chat.sendError'));
       console.error(error);
-      setMessageText(userMessage);
+      if (!messagePersisted) {
+        setMessageText(userMessage);
+      }
     } finally {
       setSending(false);
     }

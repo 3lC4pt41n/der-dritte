@@ -62,6 +62,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const handleSendMessage = async () => {
     if (!messageText.trim()) return;
     const userMessage = messageText.trim();
+    let messagePersisted = false;
 
     // Token check
     const access = await canSendMessage();
@@ -83,9 +84,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
 
       // Send message to DB
       await sendMessage(thread_id, userMessage, 'user', user.id);
-
-      // Consume token
-      await consumeToken();
+      messagePersisted = true;
 
       // Get JWT for edge function call
       const { data: { session } } = await supabase.auth.getSession();
@@ -105,10 +104,18 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
       if (Array.isArray(data.suggested_rewrites)) {
         setSuggestions(data.suggested_rewrites.map((text: string, idx: number) => ({ id: `${idx}`, text })));
       }
+
+      // Charge only after mediation succeeded.
+      const consumed = await consumeToken();
+      if (!consumed) {
+        console.warn('Token could not be consumed after successful mediation');
+      }
     } catch (error) {
       Alert.alert(t('common.error'), t('chat.sendError'));
       console.error(error);
-      setMessageText(userMessage);
+      if (!messagePersisted) {
+        setMessageText(userMessage);
+      }
     } finally {
       setSending(false);
     }
