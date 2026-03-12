@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -26,6 +26,27 @@ const HomeScreen = () => {
   const [rooms, setRooms] = useState<RoomWithParticipants[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadCurrentUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (mounted) {
+        setCurrentUserId(user?.id || null);
+      }
+    };
+    loadCurrentUser();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setCurrentUserId(session?.user?.id || null);
+    });
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const loadRooms = useCallback(async () => {
     setLoading(true);
@@ -59,6 +80,7 @@ const HomeScreen = () => {
     switch (status) {
       case 'waiting': return '#D4A574';
       case 'active': return '#6B8F71';
+      case 'paused': return '#C28556';
       case 'closed': return '#9B9B9B';
       default: return '#8B8B8B';
     }
@@ -68,6 +90,7 @@ const HomeScreen = () => {
     switch (status) {
       case 'waiting': return t('home.statusWaiting');
       case 'active': return t('home.statusActive');
+      case 'paused': return t('home.statusPaused');
       case 'closed': return t('home.statusCompleted');
       default: return t('home.statusUnknown');
     }
@@ -87,7 +110,10 @@ const HomeScreen = () => {
   };
 
   const renderRoomCard = ({ item }: { item: RoomWithParticipants }) => {
-    const otherParticipant = item.participants?.[0]?.display_name || t('home.defaultParticipant');
+    const otherParticipantName = item.participants
+      ?.find((participant) => participant.user_id !== currentUserId)?.profile?.display_name
+      || item.participants?.find((participant) => participant.profile?.display_name)?.profile?.display_name
+      || t('home.defaultParticipant');
     const statusColor = getStatusColor(item.status || 'waiting');
     const statusLabel = getStatusLabel(item.status || 'waiting');
 
@@ -96,7 +122,7 @@ const HomeScreen = () => {
         <View style={styles.roomCardTop}>
           <View style={styles.roomCardInfo}>
             <Text style={styles.roomTitle}>{item.title || t('home.defaultRoomTitle')}</Text>
-            <Text style={styles.roomParticipant}>{otherParticipant}</Text>
+            <Text style={styles.roomParticipant}>{otherParticipantName}</Text>
           </View>
           <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
             <Text style={styles.statusText}>{statusLabel}</Text>

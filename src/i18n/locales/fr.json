@@ -37,6 +37,7 @@
     "loadError": "Les salons n'ont pas pu être chargés",
     "statusWaiting": "En attente",
     "statusActive": "Actif",
+    "statusPaused": "En pause",
     "statusCompleted": "Terminé",
     "statusUnknown": "Inconnu",
     "defaultRoomTitle": "Salon de médiation",

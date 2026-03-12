@@ -37,6 +37,7 @@
     "loadError": "Не удалось загрузить комнаты",
     "statusWaiting": "Ожидание",
     "statusActive": "Активна",
+    "statusPaused": "На паузе",
     "statusCompleted": "Завершена",
     "statusUnknown": "Неизвестно",
     "defaultRoomTitle": "Комната медиации",

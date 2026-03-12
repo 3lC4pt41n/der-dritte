@@ -37,6 +37,7 @@
     "loadError": "Räume konnten nicht geladen werden",
     "statusWaiting": "Wartet",
     "statusActive": "Aktiv",
+    "statusPaused": "Pausiert",
     "statusCompleted": "Abgeschlossen",
     "statusUnknown": "Unbekannt",
     "defaultRoomTitle": "Mediationsraum",

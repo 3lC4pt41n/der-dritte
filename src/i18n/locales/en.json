@@ -37,6 +37,7 @@
     "loadError": "Rooms could not be loaded",
     "statusWaiting": "Waiting",
     "statusActive": "Active",
+    "statusPaused": "Paused",
     "statusCompleted": "Completed",
     "statusUnknown": "Unknown",
     "defaultRoomTitle": "Mediation room",

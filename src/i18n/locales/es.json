@@ -37,6 +37,7 @@
     "loadError": "No se pudieron cargar las salas",
     "statusWaiting": "Esperando",
     "statusActive": "Activa",
+    "statusPaused": "Pausada",
     "statusCompleted": "Completada",
     "statusUnknown": "Desconocido",
     "defaultRoomTitle": "Sala de mediaci\u00f3n",

@@ -37,6 +37,7 @@
     "loadError": "Le stanze non possono essere caricate",
     "statusWaiting": "In attesa",
     "statusActive": "Attiva",
+    "statusPaused": "In pausa",
     "statusCompleted": "Completata",
     "statusUnknown": "Sconosciuto",
     "defaultRoomTitle": "Stanza di mediazione",
