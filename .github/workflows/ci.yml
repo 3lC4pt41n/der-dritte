@@ -166,7 +166,7 @@ jobs:
 
       - name: Publish E2E JUnit report
         if: always() && steps.e2e_gate.outputs.should_run == 'true' && hashFiles('tests/e2e/artifacts/junit.xml') != ''
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v2
         with:
           name: Maestro E2E
           path: tests/e2e/artifacts/junit.xml
