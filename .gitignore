@@ -20,3 +20,6 @@ Thumbs.db
 
 # Build
 *.tsbuildinfo
+
+# Supabase
+supabase/.temp/
