@@ -6,7 +6,20 @@
 // Mehrsprachige Erkennung (DE, EN, ES, FR, IT, RU)
 // ============================================================
 
-import { SAFETY_RESPONSE } from './prompts';
+const SAFETY_RESPONSE = `Ich moechte kurz innehalten.
+
+Was du gerade geschrieben hast, klingt so, als waere das gerade sehr schwer fuer dich.
+Ich bin kein Mensch und kann dir nicht die Unterstuetzung geben, die du jetzt vielleicht brauchst.
+
+Bitte melde dich bei einer direkten Anlaufstelle:
+
+Telefonseelsorge (kostenfrei, 24/7):
+0800 111 0 111 oder 0800 111 0 222
+
+Hilfetelefon Gewalt:
+116 006
+
+Du bist nicht allein.`;
 
 // ---- Verbotene Muster im Output (mehrsprachig) ----
 

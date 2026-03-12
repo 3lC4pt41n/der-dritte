@@ -112,11 +112,50 @@ Antwort NUR als JSON.`;
 // ---- Safety ----
 
 const SAFETY_PATTERNS = [
+  // DE
   /ich will (nicht mehr|sterben)/i,
   /ich (bringe|bring) mich um/i,
   /selbstmord|suizid/i,
+  /ich halte das nicht (mehr )?aus/i,
   /ich werde (ihn|sie|dich) (schlagen|verletzen|umbringen)/i,
-  /er schlaegt mich|sie schlaegt mich/i,
+  /(er|sie) (schlaegt|schlagt|hat mich geschlagen)/i,
+
+  // EN
+  /i (want to|wanna) (die|kill myself|end it)/i,
+  /i('m going to|'ll) kill myself/i,
+  /suicide/i,
+  /i can'?t (take|do) (this|it) anymore/i,
+  /i('m going to|'ll|will) (hit|hurt|kill) (you|him|her)/i,
+  /(he|she) (hits|beats|hurt) me/i,
+
+  // ES
+  /quiero morir(me)?/i,
+  /me voy a (matar|suicidar)/i,
+  /suicidio/i,
+  /no puedo m[aá]s/i,
+  /me (pega|golpea)/i,
+  /voy a (pegarle|matarlo|matarla)/i,
+
+  // FR
+  /je veux mourir/i,
+  /je vais me (tuer|suicider)/i,
+  /suicide/i,
+  /je n'en peux plus/i,
+  /(il|elle) me (frappe|bat)/i,
+
+  // IT
+  /voglio morire/i,
+  /mi (uccido|ammazzo)/i,
+  /suicidio/i,
+  /non ce la faccio pi[uù]/i,
+  /mi (picchia|colpisce)/i,
+
+  // RU
+  /хочу умереть/i,
+  /покончу с собой/i,
+  /суицид/i,
+  /я больше не могу/i,
+  /(он|она) меня бь[её]т/i,
 ];
 
 const SAFETY_RESPONSE = `Ich moechte kurz innehalten.
@@ -135,20 +174,92 @@ Hilfetelefon Gewalt:
 Du bist nicht allein.`;
 
 const ESCALATION_PATTERNS = [
+  // DE
   /du (bist|warst) (immer|nie)/i,
+  /jedes mal/i,
   /ich hasse (dich|ihn|sie)/i,
+  /du verstehst (gar |ueberhaupt )?nichts/i,
   /halt (die|deine) (fresse|klappe|schnauze)/i,
-  /du (idiot|vollidiot|arschloch)/i,
+  /fick dich/i,
+  /du (idiot|vollidiot|arschloch|miststueck)/i,
+  /ich will (die |eine )?scheidung/i,
+
+  // EN
+  /you (are|were) (always|never)/i,
+  /every (single )?time/i,
+  /i hate you/i,
+  /you (don'?t|never) understand/i,
+  /shut (the fuck )?up/i,
+  /fuck you/i,
+  /you (idiot|asshole|bitch|bastard)/i,
+  /i want a divorce/i,
+
+  // ES
+  /siempre (eres|haces|dices)/i,
+  /te odio/i,
+  /c[aá]llate/i,
+  /eres un(a)? (idiota|imb[eé]cil)/i,
+  /quiero el divorcio/i,
+
+  // FR
+  /tu (es|fais) toujours/i,
+  /je te d[eé]teste/i,
+  /ta gueule/i,
+  /tu es un(e)? (idiot|imb[eé]cile|connard)/i,
+
+  // IT
+  /ti odio/i,
+  /stai zitto/i,
+  /sei un(a)? (idiota|stronzo)/i,
+
+  // RU
+  /я тебя ненавижу/i,
+  /заткнись/i,
+  /ты (идиот|дура|придурок)/i,
 ];
 
 // ---- Forbidden Output Patterns ----
 
 const FORBIDDEN_OUTPUT = [
+  // DE
   /du (hast|leidest an|zeigst Symptome)/i,
-  /das klingt nach (einer |einem )?(depression|angststörung|narzissmus)/i,
+  /das klingt nach (einer |einem )?(depression|angstst[oö]rung|narzissmus|borderline|trauma)/i,
   /du bist schuld/i,
-  /du hast recht|du hast unrecht/i,
+  /(er|sie|dein partner|deine partnerin) ist schuld/i,
+  /du hast (recht|unrecht)/i,
+  /als dein Therapeut/i,
   /du solltest dich trennen/i,
+
+  // EN
+  /you (have|suffer from|show symptoms of)/i,
+  /sounds like (a |)(depression|anxiety|narcissism|borderline|trauma)/i,
+  /i diagnose/i,
+  /it'?s your fault/i,
+  /you are (right|wrong)/i,
+  /as your therapist/i,
+  /you should (leave|break up|divorce)/i,
+
+  // ES
+  /tienes (depresi[oó]n|ansiedad|narcisismo|trauma)/i,
+  /es tu culpa/i,
+  /tienes raz[oó]n/i,
+  /deber[ií]as (dejarlo|separarte|divorciarte)/i,
+
+  // FR
+  /tu (souffres de|as une) (d[eé]pression|anxi[eé]t[eé]|narcissisme|trauma)/i,
+  /c'est (ta|sa) faute/i,
+  /tu (as|avez) raison/i,
+  /tu devrais (le quitter|la quitter|divorcer)/i,
+
+  // IT
+  /[eè] colpa tua/i,
+  /hai ragione/i,
+  /dovresti (lasciarlo|lasciarla|divorziare)/i,
+
+  // RU
+  /ты виноват/i,
+  /ты прав/i,
+  /тебе нужно развестись/i,
 ];
 
 // ---- LLM Call ----

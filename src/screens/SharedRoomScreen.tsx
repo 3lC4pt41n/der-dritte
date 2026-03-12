@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -16,12 +16,9 @@ import {
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { type RootStackParamList, type Message, type RoomStatus } from '../types';
-import { sendMessage, getMessages, subscribeToMessages } from '../lib/db/messages';
-import { getRoom } from '../lib/db/rooms';
-import { supabase } from '../lib/supabase';
-import { canSendMessage, consumeToken } from '../lib/purchases';
+import { type RootStackParamList, type Message } from '../types';
 import SafetyBanner from '../components/SafetyBanner';
+import { useChatRoom } from '../hooks/useChatRoom';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
@@ -38,132 +35,43 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { room_id, thread_id } = route.params;
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [messageText, setMessageText] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
-  const [isMediatorTyping, setIsMediatorTyping] = useState(false);
+
+  const {
+    messages,
+    messageText,
+    setMessageText,
+    loading,
+    loadError,
+    sending,
+    isMediatorTyping,
+    currentUserId,
+    readOnlyReason,
+    isReadOnly,
+    showSafetyBanner,
+    latestSafetyMessageId,
+    dismissSafetyBanner,
+    sendMessage,
+  } = useChatRoom({
+    roomId: room_id,
+    threadId: thread_id,
+    scope: 'shared',
+  });
+
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [roomStatus, setRoomStatus] = useState<RoomStatus | null>(null);
-  const [dismissedSafetyMessageId, setDismissedSafetyMessageId] = useState<string | null>(null);
   const flatListRef = useRef<FlatList<Message>>(null);
 
   useEffect(() => {
-    getCurrentUser();
-    loadMessages();
-  }, [thread_id]);
+    setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
+  }, [messages.length, isMediatorTyping]);
 
   useEffect(() => {
-    setDismissedSafetyMessageId(null);
-  }, [thread_id]);
-
-  useEffect(() => {
-    loadRoomStatus();
-  }, [room_id]);
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`room-status-shared:${room_id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'rooms',
-          filter: `id=eq.${room_id}`,
-        },
-        (payload) => {
-          const nextStatus = (payload.new as { status?: RoomStatus }).status;
-          if (nextStatus) {
-            setRoomStatus(nextStatus);
-          }
-        },
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [room_id]);
-
-  useEffect(() => {
-    const unsubscribe = subscribeToMessages(thread_id, (newMessage) => {
-      setMessages((prev) => {
-        if (prev.some((msg) => msg.id === newMessage.id)) return prev;
-
-        const optimisticIndex = prev.findIndex(
-          (msg) =>
-            msg.id.startsWith('temp-') &&
-            msg.sender_type === 'user' &&
-            msg.sender_user_id === newMessage.sender_user_id &&
-            msg.content === newMessage.content,
-        );
-
-        if (optimisticIndex !== -1) {
-          const next = [...prev];
-          next[optimisticIndex] = newMessage;
-          return next;
-        }
-
-        return [...prev, newMessage];
-      });
-      if (newMessage.sender_type === 'mediator') {
-        setIsMediatorTyping(false);
-      }
-      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
-    });
-    return () => unsubscribe();
-  }, [thread_id]);
-
-  const getCurrentUser = async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    setCurrentUserId(user?.id || null);
-  };
-
-  const loadMessages = async () => {
-    try {
-      setLoading(true);
-      setIsMediatorTyping(false);
-      const msgs = await getMessages(thread_id);
-      setMessages(msgs);
-      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
-    } catch (error) {
+    if (loadError) {
       Alert.alert(t('common.error'), t('chat.loadError'));
-      console.error(error);
-    } finally {
-      setLoading(false);
     }
-  };
-
-  const loadRoomStatus = async () => {
-    try {
-      const room = await getRoom(room_id);
-      setRoomStatus(room.status);
-    } catch (error) {
-      console.error('Room status could not be loaded:', error);
-    }
-  };
-
-  const isReadOnly = roomStatus === 'waiting' || roomStatus === 'paused' || roomStatus === 'closed';
-
-  const getLatestSafetyMessageId = (): string | null => {
-    for (let index = messages.length - 1; index >= 0; index -= 1) {
-      const metadata = messages[index].metadata as { safety_flag?: unknown } | null | undefined;
-      if (metadata?.safety_flag === true) {
-        return messages[index].id;
-      }
-    }
-    return null;
-  };
-
-  const latestSafetyMessageId = getLatestSafetyMessageId();
-  const showSafetyBanner = Boolean(latestSafetyMessageId) && latestSafetyMessageId !== dismissedSafetyMessageId;
+  }, [loadError, t]);
 
   const getReadOnlyMessage = (): string => {
-    switch (roomStatus) {
+    switch (readOnlyReason) {
       case 'paused':
         return t('chat.readOnlyPaused');
       case 'closed':
@@ -174,102 +82,29 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   };
 
   const handleSendMessage = async () => {
-    if (isReadOnly) {
-      Alert.alert(t('common.error'), getReadOnlyMessage());
-      return;
-    }
-    if (!messageText.trim()) return;
-    const userMessage = messageText.trim();
-    let messagePersisted = false;
-    let optimisticMessageId: string | null = null;
-
-    // Token check
-    const access = await canSendMessage();
-    if (!access.allowed) {
-      Alert.alert(t('paywall.noTokens'), '', [
-        { text: t('paywall.buyMore'), onPress: () => navigation.navigate('Paywall') },
-        { text: t('common.back'), style: 'cancel' },
-      ]);
-      return;
-    }
-
-    setMessageText('');
     setSuggestions([]);
-    setSending(true);
-    try {
-      // Get current user
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
-      setCurrentUserId((prev) => prev || user.id);
 
-      optimisticMessageId = `temp-${Date.now()}`;
-      const optimisticMessage: Message = {
-        id: optimisticMessageId,
-        thread_id,
-        sender_type: 'user',
-        sender_user_id: user.id,
-        content: userMessage,
-        metadata: { optimistic: true },
-        created_at: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, optimisticMessage]);
-      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
+    const result = await sendMessage();
 
-      // Send message to DB
-      const savedUserMessage = await sendMessage(thread_id, userMessage, 'user', user.id);
-      setMessages((prev) => {
-        const withoutOptimistic = optimisticMessageId ? prev.filter((msg) => msg.id !== optimisticMessageId) : prev;
-
-        if (withoutOptimistic.some((msg) => msg.id === savedUserMessage.id)) {
-          return withoutOptimistic;
-        }
-
-        return [...withoutOptimistic, savedUserMessage];
-      });
-      messagePersisted = true;
-      setIsMediatorTyping(true);
-      setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
-
-      // Get JWT for edge function call
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const token = session?.access_token;
-
-      // Call mediation endpoint
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ room_id, thread_id, message: userMessage, scope: 'shared' }),
-      });
-      if (!response.ok) throw new Error('API request failed');
-      const data: { suggested_rewrites?: string[] } = await response.json();
-      if (Array.isArray(data.suggested_rewrites)) {
-        setSuggestions(data.suggested_rewrites.map((text: string, idx: number) => ({ id: `${idx}`, text })));
-      }
-
-      // Charge only after mediation succeeded.
-      const consumed = await consumeToken();
-      if (!consumed) {
-        console.warn('Token could not be consumed after successful mediation');
-      }
-    } catch (error) {
-      setIsMediatorTyping(false);
-      Alert.alert(t('common.error'), t('chat.sendError'));
-      console.error(error);
-      if (!messagePersisted) {
-        if (optimisticMessageId) {
-          setMessages((prev) => prev.filter((msg) => msg.id !== optimisticMessageId));
-        }
-        setMessageText(userMessage);
-      }
-    } finally {
-      setSending(false);
+    switch (result.status) {
+      case 'read_only':
+        Alert.alert(t('common.error'), getReadOnlyMessage());
+        return;
+      case 'no_tokens':
+        Alert.alert(t('paywall.noTokens'), '', [
+          { text: t('paywall.buyMore'), onPress: () => navigation.navigate('Paywall') },
+          { text: t('common.back'), style: 'cancel' },
+        ]);
+        return;
+      case 'error':
+        Alert.alert(t('common.error'), t('chat.sendError'));
+        console.error(result.error);
+        return;
+      case 'sent':
+        setSuggestions(result.suggestedRewrites.map((text, idx) => ({ id: `${idx}`, text })));
+        return;
+      default:
+        return;
     }
   };
 
@@ -310,7 +145,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
           <Text style={styles.readOnlyText}>{getReadOnlyMessage()}</Text>
         </View>
       )}
-      {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => setDismissedSafetyMessageId(latestSafetyMessageId)} />}
+      {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => dismissSafetyBanner(latestSafetyMessageId)} />}
       {loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color="#6B8F71" />

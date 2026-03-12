@@ -38,8 +38,8 @@ export async function getStoredLanguage(): Promise<SupportedLanguage | null> {
 export async function storeLanguage(lang: SupportedLanguage): Promise<void> {
   try {
     await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-  } catch {
-    // Silently fail
+  } catch (error) {
+    console.warn('Language preference could not be stored:', error);
   }
 }
 

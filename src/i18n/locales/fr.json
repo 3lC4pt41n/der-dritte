@@ -94,7 +94,12 @@
     "closedTitle": "Salon fermé",
     "closedDescription": "Ce salon est fermé. Vous pouvez toujours consulter les messages précédents.",
     "openPrivateReadOnly": "Ouvrir le salon privé (lecture seule)",
-    "openSharedReadOnly": "Ouvrir le salon partagé (lecture seule)"
+    "openSharedReadOnly": "Ouvrir le salon partagé (lecture seule)",
+    "essenceTitle": "Essences actuelles",
+    "essenceHint": "Synthèses de vos conversations privées et du salon partagé.",
+    "noEssences": "Aucune essence disponible pour le moment.",
+    "essencePersonal": "Votre essence",
+    "essenceShared": "Essence partagée"
   },
   "chat": {
     "placeholder": "Votre message...",

@@ -94,7 +94,12 @@
     "closedTitle": "Room closed",
     "closedDescription": "This room is closed. You can still review previous messages.",
     "openPrivateReadOnly": "Open private room (read-only)",
-    "openSharedReadOnly": "Open shared room (read-only)"
+    "openSharedReadOnly": "Open shared room (read-only)",
+    "essenceTitle": "Current essences",
+    "essenceHint": "Summaries from your private conversations and the shared room.",
+    "noEssences": "No essences available yet.",
+    "essencePersonal": "Your essence",
+    "essenceShared": "Shared essence"
   },
   "chat": {
     "placeholder": "Your message...",

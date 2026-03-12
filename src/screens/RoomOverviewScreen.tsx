@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, ScrollView, Clipboard, Share } from 'react-native';
 import { type RouteProp } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { type RootStackParamList, type RoomWithParticipants, type ParticipantRole } from '../types';
+import { type RootStackParamList, type RoomWithParticipants, type ParticipantRole, type Essence } from '../types';
 import { getRoom, getMyRole } from '../lib/db/rooms';
+import { getEssences, subscribeToEssences } from '../lib/db/essences';
 import { supabase } from '../lib/supabase';
+import EssenceCard from '../components/EssenceCard';
 
 type RoomOverviewScreenRouteProp = RouteProp<RootStackParamList, 'RoomOverview'>;
 type RoomOverviewScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'RoomOverview'>;
@@ -20,6 +22,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   const { room_id } = route.params;
   const [room, setRoom] = useState<RoomWithParticipants | null>(null);
   const [myRole, setMyRole] = useState<ParticipantRole | null>(null);
+  const [essences, setEssences] = useState<Essence[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -38,12 +41,26 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     };
   }, [room_id]);
 
+  useEffect(() => {
+    const unsubscribe = subscribeToEssences(room_id, (nextEssence) => {
+      setEssences((prev) => {
+        if (prev.some((item) => item.id === nextEssence.id)) return prev;
+        return [nextEssence, ...prev];
+      });
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [room_id]);
+
   const loadRoomData = async () => {
     try {
       setLoading(true);
-      const [roomData, role] = await Promise.all([getRoom(room_id), getMyRole(room_id)]);
+      const [roomData, role, essenceData] = await Promise.all([getRoom(room_id), getMyRole(room_id), getEssences(room_id)]);
       setRoom(roomData);
       setMyRole(role);
+      setEssences(essenceData);
     } catch (error) {
       Alert.alert(t('common.error'), t('roomOverview.loadError'));
       console.error(error);
@@ -111,6 +128,22 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   const sharedThreadId = getSharedThreadId();
   const isPaused = room?.status === 'paused';
   const isClosed = room?.status === 'closed';
+
+  const latestEssences = useMemo(() => {
+    const latestByKindAndScope = new Map<string, Essence>();
+
+    for (const essence of essences) {
+      const key = `${essence.kind}:${essence.user_id ?? 'shared'}`;
+      const existing = latestByKindAndScope.get(key);
+      if (!existing || existing.version < essence.version) {
+        latestByKindAndScope.set(key, essence);
+      }
+    }
+
+    return Array.from(latestByKindAndScope.values()).sort((a, b) => {
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+  }, [essences]);
 
   if (loading) {
     return (
@@ -197,6 +230,22 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               <Text style={styles.cardArrow}>→</Text>
             </TouchableOpacity>
           </View>
+          <View testID="roomoverview-essences-section" style={styles.essenceSection}>
+            <Text style={styles.essenceTitle}>{t('roomOverview.essenceTitle')}</Text>
+            <Text style={styles.essenceHint}>{t('roomOverview.essenceHint')}</Text>
+            {latestEssences.length === 0 ? (
+              <Text style={styles.essenceEmptyText}>{t('roomOverview.noEssences')}</Text>
+            ) : (
+              latestEssences.map((essence) => (
+                <View key={`${essence.id}`} style={styles.essenceCardWrap}>
+                  <Text style={styles.essenceScopeLabel}>
+                    {essence.user_id ? t('roomOverview.essencePersonal') : t('roomOverview.essenceShared')}
+                  </Text>
+                  <EssenceCard kind={essence.kind} content={essence.content} version={essence.version} />
+                </View>
+              ))
+            )}
+          </View>
         </View>
       ) : isPaused || isClosed ? (
         <View testID="roomoverview-state-lifecycle" style={styles.lifecycleContainer}>
@@ -237,6 +286,22 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               >
                 <Text style={styles.secondaryButtonText}>{t('roomOverview.openSharedReadOnly')}</Text>
               </TouchableOpacity>
+            )}
+          </View>
+          <View testID="roomoverview-essences-section" style={styles.essenceSection}>
+            <Text style={styles.essenceTitle}>{t('roomOverview.essenceTitle')}</Text>
+            <Text style={styles.essenceHint}>{t('roomOverview.essenceHint')}</Text>
+            {latestEssences.length === 0 ? (
+              <Text style={styles.essenceEmptyText}>{t('roomOverview.noEssences')}</Text>
+            ) : (
+              latestEssences.map((essence) => (
+                <View key={`${essence.id}`} style={styles.essenceCardWrap}>
+                  <Text style={styles.essenceScopeLabel}>
+                    {essence.user_id ? t('roomOverview.essencePersonal') : t('roomOverview.essenceShared')}
+                  </Text>
+                  <EssenceCard kind={essence.kind} content={essence.content} version={essence.version} />
+                </View>
+              ))
             )}
           </View>
         </View>
@@ -284,6 +349,20 @@ const styles = StyleSheet.create({
   participantInfo: { backgroundColor: '#F0EDE8', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 8 },
   participantLabel: { fontSize: 14, color: '#2D2D2D', fontWeight: '500' },
   cardsContainer: { gap: 16, marginTop: 16 },
+  essenceSection: {
+    marginTop: 20,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    backgroundColor: '#FFFFFF',
+    gap: 10,
+  },
+  essenceTitle: { fontSize: 17, fontWeight: '600', color: '#2D2D2D' },
+  essenceHint: { fontSize: 13, lineHeight: 18, color: '#666' },
+  essenceEmptyText: { fontSize: 13, color: '#999' },
+  essenceCardWrap: { gap: 6 },
+  essenceScopeLabel: { fontSize: 11, color: '#888', textTransform: 'uppercase', letterSpacing: 0.5 },
   card: {
     backgroundColor: '#fff',
     borderWidth: 1,

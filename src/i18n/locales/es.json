@@ -94,7 +94,12 @@
     "closedTitle": "Sala cerrada",
     "closedDescription": "Esta sala est\u00e1 cerrada. A\u00fan puedes revisar los mensajes anteriores.",
     "openPrivateReadOnly": "Abrir sala privada (solo lectura)",
-    "openSharedReadOnly": "Abrir sala compartida (solo lectura)"
+    "openSharedReadOnly": "Abrir sala compartida (solo lectura)",
+    "essenceTitle": "Esencias actuales",
+    "essenceHint": "Resumenes de tus conversaciones privadas y de la sala compartida.",
+    "noEssences": "Aún no hay esencias disponibles.",
+    "essencePersonal": "Tu esencia",
+    "essenceShared": "Esencia compartida"
   },
   "chat": {
     "placeholder": "Tu mensaje...",
