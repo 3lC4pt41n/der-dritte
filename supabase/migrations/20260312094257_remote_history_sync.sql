@@ -1,0 +1,3 @@
+-- Remote history sync placeholder.
+-- This migration version exists on the linked Supabase project and is kept here
+-- so `supabase db push` can align local and remote migration histories.
