@@ -18,6 +18,13 @@ export type JoinRoomErrorCode =
   | 'own_room'
   | 'unknown';
 
+export function normalizeInviteCode(inviteCode: string): string {
+  return inviteCode
+    .trim()
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toLowerCase();
+}
+
 export class JoinRoomError extends Error {
   code: JoinRoomErrorCode;
 
@@ -57,9 +64,15 @@ export async function createRoom(title?: string): Promise<Room> {
 // ---- Raum beitreten via Einladungscode ----
 
 export async function joinRoom(inviteCode: string): Promise<Room> {
+  const normalizedCode = normalizeInviteCode(inviteCode);
+
+  if (!normalizedCode) {
+    throw new JoinRoomError('not_found', 'Invite code is empty');
+  }
+
   // Use RPC to join room transactionally (bypasses RLS issues)
   const { data: roomId, error } = await supabase.rpc('join_room_by_code', {
-    p_invite_code: inviteCode.trim(),
+    p_invite_code: normalizedCode,
   });
 
   if (error) {
