@@ -119,6 +119,7 @@
     "callHotline": "Позвонить на линию помощи",
     "violenceHotline": "Телефон доверия",
     "understood": "Понятно",
+    "callError": "Телефонные звонки недоступны на этом устройстве.",
     "hotlineNumber": "88002000122",
     "violenceNumber": "84957870033"
   },

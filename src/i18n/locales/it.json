@@ -119,6 +119,7 @@
     "callHotline": "Chiama il telefono amico",
     "violenceHotline": "Telefono antiviolenza",
     "understood": "Capito",
+    "callError": "Le chiamate telefoniche non sono disponibili su questo dispositivo.",
     "hotlineNumber": "022327",
     "violenceNumber": "1522"
   },

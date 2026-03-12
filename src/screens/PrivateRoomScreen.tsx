@@ -12,6 +12,7 @@ import { sendMessage, getMessages, subscribeToMessages } from '../lib/db/message
 import { getRoom } from '../lib/db/rooms';
 import { supabase } from '../lib/supabase';
 import { canSendMessage, consumeToken } from '../lib/purchases';
+import SafetyBanner from '../components/SafetyBanner';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
@@ -27,9 +28,14 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
   const [sending, setSending] = useState(false);
   const [isMediatorTyping, setIsMediatorTyping] = useState(false);
   const [roomStatus, setRoomStatus] = useState<RoomStatus | null>(null);
+  const [dismissedSafetyMessageId, setDismissedSafetyMessageId] = useState<string | null>(null);
   const flatListRef = useRef<FlatList<Message>>(null);
 
   useEffect(() => { loadMessages(); }, [thread_id]);
+
+  useEffect(() => {
+    setDismissedSafetyMessageId(null);
+  }, [thread_id]);
 
   useEffect(() => {
     loadRoomStatus();
@@ -117,6 +123,21 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
     roomStatus === 'waiting' ||
     roomStatus === 'paused' ||
     roomStatus === 'closed';
+
+  const getLatestSafetyMessageId = (): string | null => {
+    for (let index = messages.length - 1; index >= 0; index -= 1) {
+      const metadata = messages[index].metadata as { safety_flag?: unknown } | null | undefined;
+      if (metadata?.safety_flag === true) {
+        return messages[index].id;
+      }
+    }
+    return null;
+  };
+
+  const latestSafetyMessageId = getLatestSafetyMessageId();
+  const showSafetyBanner =
+    Boolean(latestSafetyMessageId) &&
+    latestSafetyMessageId !== dismissedSafetyMessageId;
 
   const getReadOnlyMessage = (): string => {
     switch (roomStatus) {
@@ -243,6 +264,9 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
         <View style={styles.readOnlyBanner}>
           <Text style={styles.readOnlyText}>{getReadOnlyMessage()}</Text>
         </View>
+      )}
+      {showSafetyBanner && latestSafetyMessageId && (
+        <SafetyBanner onDismiss={() => setDismissedSafetyMessageId(latestSafetyMessageId)} />
       )}
       {loading ? (
         <View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>

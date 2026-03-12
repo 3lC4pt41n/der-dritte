@@ -119,6 +119,7 @@
     "callHotline": "Llamar al tel\u00e9fono de la esperanza",
     "violenceHotline": "Tel\u00e9fono contra la violencia",
     "understood": "Entendido",
+    "callError": "Las llamadas telef\u00f3nicas no est\u00e1n disponibles en este dispositivo.",
     "hotlineNumber": "717003717",
     "violenceNumber": "016"
   },

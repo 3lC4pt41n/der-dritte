@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Linking,
+  Alert,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -15,12 +16,22 @@ interface SafetyBannerProps {
 const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
   const { t } = useTranslation();
 
-  const handleCallHotline = () => {
-    Linking.openURL(`tel:${t('safety.hotlineNumber')}`);
+  const callNumber = async (number: string) => {
+    const url = `tel:${number}`;
+    const canCall = await Linking.canOpenURL(url);
+    if (!canCall) {
+      Alert.alert(t('common.error'), t('safety.callError'));
+      return;
+    }
+    await Linking.openURL(url);
   };
 
-  const handleCallViolenceHotline = () => {
-    Linking.openURL(`tel:${t('safety.violenceNumber')}`);
+  const handleCallHotline = async () => {
+    await callNumber(t('safety.hotlineNumber'));
+  };
+
+  const handleCallViolenceHotline = async () => {
+    await callNumber(t('safety.violenceNumber'));
   };
 
   return (

@@ -119,6 +119,7 @@
     "callHotline": "Telefonseelsorge anrufen",
     "violenceHotline": "Hilfetelefon Gewalt",
     "understood": "Verstanden",
+    "callError": "Telefonanrufe sind auf diesem Gerät nicht verfügbar.",
     "hotlineNumber": "08001110111",
     "violenceNumber": "116006"
   },

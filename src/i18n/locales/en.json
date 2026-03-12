@@ -119,6 +119,7 @@
     "callHotline": "Call crisis hotline",
     "violenceHotline": "Domestic violence hotline",
     "understood": "Understood",
+    "callError": "Phone calling is not available on this device.",
     "hotlineNumber": "988",
     "violenceNumber": "18007997233"
   },
