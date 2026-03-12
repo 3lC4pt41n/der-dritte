@@ -6,7 +6,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import './src/i18n';
 import { getStoredLanguage } from './src/i18n';
 import { initPurchases } from './src/lib/purchases';
 import { supabase } from './src/lib/supabase';
@@ -30,7 +29,9 @@ export default function App() {
   const initRevenueCat = async () => {
     if (purchasesInitialized.current) return;
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (session?.user) {
         await initPurchases(session.user.id);
         purchasesInitialized.current = true;

@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, Alert,
-  KeyboardAvoidingView, Platform, ScrollView, Clipboard, Share,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Clipboard,
+  Share,
 } from 'react-native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { RootStackParamList } from '../types';
+import { type RootStackParamList } from '../types';
 import { createRoom } from '../lib/db/rooms';
 
 type RoomSetupScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'RoomSetup'>;
@@ -63,8 +72,21 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.form}>
             <Text style={styles.title}>{t('roomSetup.title')}</Text>
             <Text style={styles.subtitle}>{t('roomSetup.subtitle')}</Text>
-            <TextInput style={styles.input} placeholder={t('roomSetup.titlePlaceholder')} placeholderTextColor="#999" value={roomTitle} onChangeText={setRoomTitle} editable={!loading} />
-            <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]} onPress={handleCreateRoom} disabled={loading}>
+            <TextInput
+              testID="roomsetup-title-input"
+              style={styles.input}
+              placeholder={t('roomSetup.titlePlaceholder')}
+              placeholderTextColor="#999"
+              value={roomTitle}
+              onChangeText={setRoomTitle}
+              editable={!loading}
+            />
+            <TouchableOpacity
+              testID="roomsetup-create-button"
+              style={[styles.button, loading && styles.buttonDisabled]}
+              onPress={handleCreateRoom}
+              disabled={loading}
+            >
               <Text style={styles.buttonText}>{loading ? t('roomSetup.creating') : t('roomSetup.createButton')}</Text>
             </TouchableOpacity>
           </View>
@@ -73,24 +95,28 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
             <Text style={styles.successTitle}>{t('roomSetup.created')}</Text>
             <View style={styles.codeContainer}>
               <Text style={styles.codeLabel}>{t('roomSetup.inviteCode')}</Text>
-              <Text style={styles.code}>{createdRoom.invite_code}</Text>
+              <Text testID="roomsetup-invite-code" style={styles.code}>
+                {createdRoom.invite_code}
+              </Text>
               <Text style={styles.codeHint}>{t('roomSetup.shareHint')}</Text>
             </View>
             <View style={styles.codeActions}>
               <TouchableOpacity
+                testID="roomsetup-copy-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleCopyInviteCode}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomSetup.copyCode')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
+                testID="roomsetup-share-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleShareInviteCode}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomSetup.shareCode')}</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.button} onPress={handleNavigateToRoom}>
+            <TouchableOpacity testID="roomsetup-go-to-room-button" style={styles.button} onPress={handleNavigateToRoom}>
               <Text style={styles.buttonText}>{t('roomSetup.goToRoom')}</Text>
             </TouchableOpacity>
           </View>
@@ -108,7 +134,16 @@ const styles = StyleSheet.create({
   form: { gap: 24 },
   title: { fontSize: 28, fontWeight: '600', color: '#2D2D2D', marginBottom: 8 },
   subtitle: { fontSize: 16, color: '#666', lineHeight: 22 },
-  input: { borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16, color: '#2D2D2D', backgroundColor: '#fff' },
+  input: {
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: '#2D2D2D',
+    backgroundColor: '#fff',
+  },
   button: { backgroundColor: '#6B8F71', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 12 },
   buttonDisabled: { opacity: 0.6 },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },

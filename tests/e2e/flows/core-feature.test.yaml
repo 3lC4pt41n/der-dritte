@@ -1,0 +1,43 @@
+appId: host.exp.exponent
+name: Core feature flow (create room and join validation)
+---
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+- runFlow: ../helpers/login.yaml
+- runScript:
+    file: ../helpers/test-utils.js
+- tapOn:
+    id: home-create-room-button
+- assertVisible:
+    id: roomsetup-title-input
+- tapOn:
+    id: roomsetup-title-input
+- inputText: ${roomTitle}
+- tapOn:
+    id: roomsetup-create-button
+- extendedWaitUntil:
+    visible:
+      id: roomsetup-invite-code
+    timeout: 30000
+- tapOn:
+    id: roomsetup-go-to-room-button
+- extendedWaitUntil:
+    visible:
+      id: roomoverview-state-waiting
+    timeout: 30000
+- tapOn:
+    id: roomoverview-back-home-button
+- tapOn:
+    id: home-join-room-button
+- assertVisible:
+    id: joinroom-code-input
+- tapOn:
+    id: joinroom-code-input
+- inputText: ${invalidInviteCode}
+- tapOn:
+    id: joinroom-join-button
+- assertVisible: Room could not be found. Check the code.
+- stopApp

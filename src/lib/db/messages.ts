@@ -7,17 +7,8 @@ import type { Message, SenderType } from '../../types';
 
 // ---- Nachrichten eines Threads laden ----
 
-export async function getMessages(
-  threadId: string,
-  limit = 50,
-  before?: string
-): Promise<Message[]> {
-  let query = supabase
-    .from('messages')
-    .select('*')
-    .eq('thread_id', threadId)
-    .order('created_at', { ascending: true })
-    .limit(limit);
+export async function getMessages(threadId: string, limit = 50, before?: string): Promise<Message[]> {
+  let query = supabase.from('messages').select('*').eq('thread_id', threadId).order('created_at', { ascending: true }).limit(limit);
 
   if (before) {
     query = query.lt('created_at', before);
@@ -34,7 +25,7 @@ export async function sendMessage(
   threadId: string,
   content: string,
   senderType: SenderType = 'user',
-  senderUserId?: string
+  senderUserId?: string,
 ): Promise<Message> {
   const payload: Record<string, unknown> = {
     thread_id: threadId,
@@ -46,11 +37,7 @@ export async function sendMessage(
     payload.sender_user_id = senderUserId;
   }
 
-  const { data, error } = await supabase
-    .from('messages')
-    .insert(payload)
-    .select()
-    .single();
+  const { data, error } = await supabase.from('messages').insert(payload).select().single();
 
   if (error) throw error;
   return data;
@@ -59,11 +46,7 @@ export async function sendMessage(
 // ---- Mediator-Nachricht speichern (via Service-Key auf dem Server) ----
 // Im Client wird das ueber die API-Route gemacht
 
-export async function saveMediatorMessage(
-  threadId: string,
-  content: string,
-  metadata?: Record<string, unknown>
-): Promise<Message> {
+export async function saveMediatorMessage(threadId: string, content: string, metadata?: Record<string, unknown>): Promise<Message> {
   const { data, error } = await supabase
     .from('messages')
     .insert({
@@ -81,10 +64,7 @@ export async function saveMediatorMessage(
 
 // ---- Realtime Subscription fuer neue Nachrichten ----
 
-export function subscribeToMessages(
-  threadId: string,
-  onMessage: (message: Message) => void
-) {
+export function subscribeToMessages(threadId: string, onMessage: (message: Message) => void) {
   const channel = supabase
     .channel(`messages:${threadId}`)
     .on(
@@ -97,7 +77,7 @@ export function subscribeToMessages(
       },
       (payload) => {
         onMessage(payload.new as Message);
-      }
+      },
     )
     .subscribe();
 

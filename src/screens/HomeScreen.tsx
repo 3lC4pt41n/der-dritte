@@ -1,21 +1,14 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { getMyRooms } from '../lib/db/rooms';
 import { supabase } from '../lib/supabase';
-import { RoomWithParticipants, RootStackParamList } from '../types';
+import { type RoomWithParticipants, type RootStackParamList } from '../types';
 import { getDateLocale } from '../i18n';
 import { usePurchases } from '../hooks/usePurchases';
+import { getErrorMessage } from '../lib/errors';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -31,7 +24,9 @@ const HomeScreen = () => {
   useEffect(() => {
     let mounted = true;
     const loadCurrentUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (mounted) {
         setCurrentUserId(user?.id || null);
       }
@@ -54,9 +49,9 @@ const HomeScreen = () => {
     try {
       const data = await getMyRooms();
       setRooms(data || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setError(t('home.loadError'));
-      console.error(err);
+      console.error(getErrorMessage(err, 'Could not load rooms'));
     } finally {
       setLoading(false);
     }
@@ -66,7 +61,7 @@ const HomeScreen = () => {
     useCallback(() => {
       loadRooms();
       refreshState();
-    }, [loadRooms, refreshState])
+    }, [loadRooms, refreshState]),
   );
 
   const handleLogout = async () => {
@@ -79,21 +74,31 @@ const HomeScreen = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'waiting': return '#D4A574';
-      case 'active': return '#6B8F71';
-      case 'paused': return '#C28556';
-      case 'closed': return '#9B9B9B';
-      default: return '#8B8B8B';
+      case 'waiting':
+        return '#D4A574';
+      case 'active':
+        return '#6B8F71';
+      case 'paused':
+        return '#C28556';
+      case 'closed':
+        return '#9B9B9B';
+      default:
+        return '#8B8B8B';
     }
   };
 
   const getStatusLabel = (status: string): string => {
     switch (status) {
-      case 'waiting': return t('home.statusWaiting');
-      case 'active': return t('home.statusActive');
-      case 'paused': return t('home.statusPaused');
-      case 'closed': return t('home.statusCompleted');
-      default: return t('home.statusUnknown');
+      case 'waiting':
+        return t('home.statusWaiting');
+      case 'active':
+        return t('home.statusActive');
+      case 'paused':
+        return t('home.statusPaused');
+      case 'closed':
+        return t('home.statusCompleted');
+      default:
+        return t('home.statusUnknown');
     }
   };
 
@@ -111,15 +116,20 @@ const HomeScreen = () => {
   };
 
   const renderRoomCard = ({ item }: { item: RoomWithParticipants }) => {
-    const otherParticipantName = item.participants
-      ?.find((participant) => participant.user_id !== currentUserId)?.profile?.display_name
-      || item.participants?.find((participant) => participant.profile?.display_name)?.profile?.display_name
-      || t('home.defaultParticipant');
+    const otherParticipantName =
+      item.participants?.find((participant) => participant.user_id !== currentUserId)?.profile?.display_name ||
+      item.participants?.find((participant) => participant.profile?.display_name)?.profile?.display_name ||
+      t('home.defaultParticipant');
     const statusColor = getStatusColor(item.status || 'waiting');
     const statusLabel = getStatusLabel(item.status || 'waiting');
 
     return (
-      <TouchableOpacity style={styles.roomCard} onPress={() => handleRoomPress(item)} activeOpacity={0.7}>
+      <TouchableOpacity
+        testID={`home-room-card-${item.id}`}
+        style={styles.roomCard}
+        onPress={() => handleRoomPress(item)}
+        activeOpacity={0.7}
+      >
         <View style={styles.roomCardTop}>
           <View style={styles.roomCardInfo}>
             <Text style={styles.roomTitle}>{item.title || t('home.defaultRoomTitle')}</Text>
@@ -144,15 +154,18 @@ const HomeScreen = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t('home.title')}</Text>
+        <Text testID="home-title" style={styles.headerTitle}>
+          {t('home.title')}
+        </Text>
         <View style={styles.headerActions}>
           <TouchableOpacity
+            testID="home-language-button"
             style={styles.headerActionButton}
             onPress={() => navigation.navigate('LanguagePicker')}
           >
             <Text style={styles.headerActionText}>{t('home.language')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.headerActionButton} onPress={handleLogout}>
+          <TouchableOpacity testID="home-logout-button" style={styles.headerActionButton} onPress={handleLogout}>
             <Text style={styles.headerActionText}>{t('common.logout')}</Text>
           </TouchableOpacity>
         </View>
@@ -160,6 +173,7 @@ const HomeScreen = () => {
 
       {/* Token Balance Bar */}
       <TouchableOpacity
+        testID="home-token-bar"
         style={styles.tokenBar}
         onPress={() => navigation.navigate('Paywall')}
         disabled={loadingTokens}
@@ -169,19 +183,25 @@ const HomeScreen = () => {
           {loadingTokens
             ? t('common.loading')
             : isUnlimited
-            ? t('paywall.unlimited')
-            : t('paywall.tokensRemaining', { count: tokenBalance })}
+              ? t('paywall.unlimited')
+              : t('paywall.tokensRemaining', { count: tokenBalance })}
         </Text>
-        {!loadingTokens && !isUnlimited && (
-          <Text style={styles.tokenBarAction}>{t('paywall.buyMore')}</Text>
-        )}
+        {!loadingTokens && !isUnlimited && <Text style={styles.tokenBarAction}>{t('paywall.buyMore')}</Text>}
       </TouchableOpacity>
 
       <View style={styles.actionButtons}>
-        <TouchableOpacity style={[styles.actionButton, styles.createButton]} onPress={() => navigation.navigate('RoomSetup')}>
+        <TouchableOpacity
+          testID="home-create-room-button"
+          style={[styles.actionButton, styles.createButton]}
+          onPress={() => navigation.navigate('RoomSetup')}
+        >
           <Text style={styles.actionButtonText}>{t('home.createRoom')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionButton, styles.joinButton]} onPress={() => navigation.navigate('JoinRoom')}>
+        <TouchableOpacity
+          testID="home-join-room-button"
+          style={[styles.actionButton, styles.joinButton]}
+          onPress={() => navigation.navigate('JoinRoom')}
+        >
           <Text style={styles.actionButtonText}>{t('home.joinRoom')}</Text>
         </TouchableOpacity>
       </View>
@@ -212,12 +232,33 @@ const HomeScreen = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, paddingTop: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E8E5E0' },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8E5E0',
+  },
   headerTitle: { fontSize: 28, fontWeight: '600', color: '#2D2D2D' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerActionButton: { paddingHorizontal: 12, paddingVertical: 6 },
   headerActionText: { fontSize: 12, color: '#8B8B8B' },
-  tokenBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 24, marginTop: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#F0F7F1', borderRadius: 8, borderWidth: 1, borderColor: '#C7DEC9' },
+  tokenBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginHorizontal: 24,
+    marginTop: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: '#F0F7F1',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#C7DEC9',
+  },
   tokenBarText: { fontSize: 13, color: '#2D5E33', fontWeight: '500' },
   tokenBarAction: { fontSize: 12, color: '#6B8F71', fontWeight: '600' },
   actionButtons: { flexDirection: 'row', paddingHorizontal: 24, paddingVertical: 16, gap: 12 },
@@ -225,7 +266,16 @@ const styles = StyleSheet.create({
   createButton: { backgroundColor: '#6B8F71' },
   joinButton: { borderWidth: 1, borderColor: '#6B8F71' },
   actionButtonText: { fontSize: 13, fontWeight: '600', color: '#2D2D2D' },
-  errorBanner: { marginHorizontal: 24, marginVertical: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#F5E6E0', borderRadius: 6, borderLeftWidth: 4, borderLeftColor: '#C85A54' },
+  errorBanner: {
+    marginHorizontal: 24,
+    marginVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#F5E6E0',
+    borderRadius: 6,
+    borderLeftWidth: 4,
+    borderLeftColor: '#C85A54',
+  },
   errorText: { fontSize: 13, color: '#C85A54', lineHeight: 18 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   listContent: { paddingHorizontal: 24, paddingVertical: 16, gap: 12, flexGrow: 1 },

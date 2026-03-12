@@ -1,0 +1,14 @@
+appId: host.exp.exponent
+---
+- tapOn:
+    id: auth-email-input
+- inputText: ${E2E_TEST_USER_EMAIL}
+- tapOn:
+    id: auth-password-input
+- inputText: ${E2E_TEST_USER_PASSWORD}
+- tapOn:
+    id: auth-submit-button
+- extendedWaitUntil:
+    visible:
+      id: home-title
+    timeout: 30000

@@ -11,14 +11,9 @@
 //   - sub_premium:     unlimited    ($19.99)
 // ============================================================
 
-import Purchases, {
-  PurchasesOffering,
-  PurchasesPackage,
-  CustomerInfo,
-  LOG_LEVEL,
-} from 'react-native-purchases';
-import { Platform } from 'react-native';
+import Purchases, { type PurchasesOffering, type PurchasesPackage, type CustomerInfo, LOG_LEVEL } from 'react-native-purchases';
 import { supabase } from './supabase';
+import { getErrorMessage } from './errors';
 
 // ---- Constants ----
 
@@ -76,9 +71,7 @@ export async function getOfferings(): Promise<PurchasesOffering | null> {
 
 // ---- Purchase Flow ----
 
-export async function purchasePackage(
-  pkg: PurchasesPackage
-): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: string }> {
+export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: string }> {
   try {
     const { customerInfo } = await Purchases.purchasePackage(pkg);
 
@@ -86,12 +79,18 @@ export async function purchasePackage(
     // The webhook calls add_tokens_internal when a purchase is verified
 
     return { success: true, customerInfo };
-  } catch (error: any) {
-    if (error.userCancelled) {
+  } catch (error: unknown) {
+    const isUserCancelled =
+      typeof error === 'object' &&
+      error !== null &&
+      'userCancelled' in error &&
+      (error as { userCancelled?: unknown }).userCancelled === true;
+
+    if (isUserCancelled) {
       return { success: false, error: 'cancelled' };
     }
     console.error('Purchase failed:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: getErrorMessage(error) };
   }
 }
 
@@ -107,14 +106,10 @@ export async function getCustomerInfo(): Promise<CustomerInfo | null> {
 }
 
 export function hasActiveSubscription(customerInfo: CustomerInfo): boolean {
-  return (
-    customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined
-  );
+  return customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
 }
 
-export function getActiveSubscriptionId(
-  customerInfo: CustomerInfo
-): string | null {
+export function getActiveSubscriptionId(customerInfo: CustomerInfo): string | null {
   const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
   if (!entitlement) return null;
   return entitlement.productIdentifier;
@@ -123,14 +118,12 @@ export function getActiveSubscriptionId(
 // ---- Token Management (Supabase) ----
 
 export async function getTokenBalance(): Promise<number> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return 0;
 
-  const { data, error } = await supabase
-    .from('user_tokens')
-    .select('balance')
-    .eq('user_id', user.id)
-    .single();
+  const { data, error } = await supabase.from('user_tokens').select('balance').eq('user_id', user.id).single();
 
   if (error || !data) return 0;
   return data.balance;
@@ -139,7 +132,9 @@ export async function getTokenBalance(): Promise<number> {
 // addTokens removed – token minting is now server-side only (webhook)
 
 export async function consumeToken(): Promise<boolean> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return false;
 
   const { data, error } = await supabase.rpc('consume_token', {

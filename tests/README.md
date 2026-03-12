@@ -1,0 +1,94 @@
+# Test Infrastructure
+
+## Test Strategy
+
+Die Test-Infrastruktur ist in drei Ebenen aufgebaut:
+
+1. Static checks: ESLint + Prettier mit `--max-warnings=0` fuer saubere, konsistente Codequalitaet.
+2. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
+3. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
+
+## Lokale Ausfuehrung
+
+Voraussetzungen:
+
+- Node.js 20+
+- `npm install`
+- Maestro CLI installiert ([Install Guide](https://maestro.mobile.dev/getting-started/installing-maestro))
+- E2E-User vorhanden (in Supabase Auth) mit gueltigen Credentials
+
+Benutzte Kommandos:
+
+```bash
+npm run lint
+npm run lint:fix
+npm run format
+npm run format:check
+npm run typecheck
+npm run build:check
+```
+
+E2E lokal:
+
+```bash
+export E2E_TEST_USER_EMAIL="test-user@example.com"
+export E2E_TEST_USER_PASSWORD="your-password"
+npm run test:e2e
+```
+
+E2E headless/CI:
+
+```bash
+export E2E_TEST_USER_EMAIL="test-user@example.com"
+export E2E_TEST_USER_PASSWORD="your-password"
+npm run test:e2e:headless
+```
+
+Artefakte (Screenshots/Logs/JUnit) werden unter `tests/e2e/artifacts` erzeugt.
+
+## E2E Flows
+
+Die wichtigsten Flows liegen in `tests/e2e/flows/`:
+
+- `auth.test.yaml`: Language Selection, Login, Logout
+- `navigation.test.yaml`: Auth-Mode-Umschaltung (Login/Signup)
+- `core-feature.test.yaml`: Raum erstellen, Invite-Code anzeigen, Join-Error-Validierung
+
+Gemeinsame Utilities:
+
+- `tests/e2e/helpers/login.yaml`: Reusable Login-Step
+- `tests/e2e/helpers/test-utils.js`: Dynamische Testdaten (z. B. Raumname)
+- `tests/e2e/fixtures/mock-data.json`: Mock-/Fixture-Werte
+
+## Neue Tests hinzufuegen
+
+1. Eindeutige `testID`s in der UI setzen (React Native Komponenten).
+2. Neue Flow-Datei unter `tests/e2e/flows/<feature>.test.yaml` anlegen.
+3. Setup/Teardown im Flow selbst sicherstellen (`launchApp` mit `clearState`, `stopApp`).
+4. Assertions auf Verhalten schreiben (nicht nur "App lebt noch").
+5. Falls Wiederverwendung sinnvoll ist: Helpers unter `tests/e2e/helpers/` erweitern.
+
+## CI/CD Pipeline Uebersicht
+
+### `.github/workflows/ci.yml`
+
+- Job 1: `Lint & Format Check` (15 Min)
+- Job 2: `Type Check & Build` (30 Min, nur bei gruenem Job 1)
+- Job 3: `E2E Tests (Maestro)` (45 Min, nur bei gruenem Job 1 + 2)
+
+Zusatz:
+
+- Trigger: Push auf `main`/`develop` und alle Pull Requests
+- Dependency-Caching: `actions/setup-node` mit npm cache
+- Concurrency: cancel-in-progress bei schnellen Folge-Pushes
+- E2E-Artefakte und JUnit-Report werden immer hochgeladen/veroeffentlicht
+
+### `.github/workflows/lint-pr.yml`
+
+Leichtgewichtiger PR-Only Lint/Format-Check fuer schnelles Feedback.
+
+## Bekannte Einschraenkungen / TODOs
+
+- Maestro E2E benoetigt reale Test-User-Credentials (`E2E_TEST_USER_EMAIL`, `E2E_TEST_USER_PASSWORD`).
+- Flows laufen aktuell gegen echte Backend-Dienste (kein isolierter API-Mock-Layer).
+- Fuer hoehere Stabilitaet kann spaeter ein dedizierter E2E Seed/Reset-Mechanismus in Supabase ergänzt werden.

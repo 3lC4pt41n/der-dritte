@@ -7,15 +7,8 @@ import type { Essence, EssenceKind } from '../../types';
 
 // ---- Essenzen eines Raums laden ----
 
-export async function getEssences(
-  roomId: string,
-  userId?: string
-): Promise<Essence[]> {
-  let query = supabase
-    .from('essences')
-    .select('*')
-    .eq('room_id', roomId)
-    .order('version', { ascending: false });
+export async function getEssences(roomId: string, userId?: string): Promise<Essence[]> {
+  let query = supabase.from('essences').select('*').eq('room_id', roomId).order('version', { ascending: false });
 
   if (userId) {
     query = query.eq('user_id', userId);
@@ -28,18 +21,8 @@ export async function getEssences(
 
 // ---- Neueste Essenz eines bestimmten Typs ----
 
-export async function getLatestEssence(
-  roomId: string,
-  kind: EssenceKind,
-  userId?: string
-): Promise<Essence | null> {
-  let query = supabase
-    .from('essences')
-    .select('*')
-    .eq('room_id', roomId)
-    .eq('kind', kind)
-    .order('version', { ascending: false })
-    .limit(1);
+export async function getLatestEssence(roomId: string, kind: EssenceKind, userId?: string): Promise<Essence | null> {
+  let query = supabase.from('essences').select('*').eq('room_id', roomId).eq('kind', kind).order('version', { ascending: false }).limit(1);
 
   if (userId) {
     query = query.eq('user_id', userId);
@@ -52,12 +35,7 @@ export async function getLatestEssence(
 
 // ---- Essenz erstellen oder aktualisieren ----
 
-export async function upsertEssence(
-  roomId: string,
-  kind: EssenceKind,
-  content: string,
-  userId?: string
-): Promise<Essence> {
+export async function upsertEssence(roomId: string, kind: EssenceKind, content: string, userId?: string): Promise<Essence> {
   // Aktuelle Version ermitteln
   const latest = await getLatestEssence(roomId, kind, userId || undefined);
   const newVersion = latest ? latest.version + 1 : 1;
@@ -73,11 +51,7 @@ export async function upsertEssence(
     payload.user_id = userId;
   }
 
-  const { data, error } = await supabase
-    .from('essences')
-    .insert(payload)
-    .select()
-    .single();
+  const { data, error } = await supabase.from('essences').insert(payload).select().single();
 
   if (error) throw error;
   return data;
@@ -85,10 +59,7 @@ export async function upsertEssence(
 
 // ---- Realtime Subscription fuer Essenz-Updates ----
 
-export function subscribeToEssences(
-  roomId: string,
-  onEssence: (essence: Essence) => void
-) {
+export function subscribeToEssences(roomId: string, onEssence: (essence: Essence) => void) {
   const channel = supabase
     .channel(`essences:${roomId}`)
     .on(
@@ -101,7 +72,7 @@ export function subscribeToEssences(
       },
       (payload) => {
         onEssence(payload.new as Essence);
-      }
+      },
     )
     .subscribe();
 

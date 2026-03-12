@@ -12,27 +12,9 @@
 // Output Validation → Essenz-Update → Response
 // ============================================================
 
-import {
-  PRIVATE_CLARIFY_PROMPT,
-  SHARED_BRIDGE_PROMPT,
-  DEESCALATE_REWRITE_PROMPT,
-  ESSENCE_EXTRACTION_PROMPT,
-  SAFETY_CHECK_PROMPT,
-} from './prompts';
-import {
-  checkSafety,
-  detectEscalation,
-  validateMediatorOutput,
-  checkRateLimit,
-} from './guardrails';
-import type {
-  MediationMode,
-  MediationContext,
-  MediationResponse,
-  Message,
-  ThreadScope,
-  Essence,
-} from '../../types';
+import { PRIVATE_CLARIFY_PROMPT, SHARED_BRIDGE_PROMPT, DEESCALATE_REWRITE_PROMPT, ESSENCE_EXTRACTION_PROMPT } from './prompts';
+import { checkSafety, detectEscalation, validateMediatorOutput, checkRateLimit } from './guardrails';
+import type { MediationMode, MediationContext, MediationResponse, Message, ThreadScope } from '../../types';
 
 // ============================================================
 // LLM Client Abstraction
@@ -49,25 +31,19 @@ async function callLLM(options: LLMCallOptions): Promise<string> {
   const { system, messages, temperature = 0.4, max_tokens = 500 } = options;
 
   // OpenAI-kompatible API (funktioniert auch mit Anthropic-Proxy)
-  const response = await fetch(
-    process.env.EXPO_PUBLIC_LLM_API_URL || 'https://api.openai.com/v1/chat/completions',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.EXPO_PUBLIC_LLM_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: process.env.EXPO_PUBLIC_LLM_MODEL || 'gpt-4o',
-        messages: [
-          { role: 'system', content: system },
-          ...messages,
-        ],
-        temperature,
-        max_tokens,
-      }),
-    }
-  );
+  const response = await fetch(process.env.EXPO_PUBLIC_LLM_API_URL || 'https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.EXPO_PUBLIC_LLM_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: process.env.EXPO_PUBLIC_LLM_MODEL || 'gpt-4o',
+      messages: [{ role: 'system', content: system }, ...messages],
+      temperature,
+      max_tokens,
+    }),
+  });
 
   if (!response.ok) {
     throw new Error(`LLM API error: ${response.status}`);
@@ -107,10 +83,7 @@ function getSystemPrompt(mode: MediationMode): string {
 // Baut den Konversationskontext fuer den LLM-Call
 // ============================================================
 
-function buildConversationMessages(
-  context: MediationContext,
-  userMessage: string
-): { role: 'user' | 'assistant'; content: string }[] {
+function buildConversationMessages(context: MediationContext, userMessage: string): { role: 'user' | 'assistant'; content: string }[] {
   const messages: { role: 'user' | 'assistant'; content: string }[] = [];
 
   // Bisherige Nachrichten im Thread als Kontext
@@ -167,9 +140,7 @@ function buildEssenceContext(essences: MediationContext['essences']): string | n
 // Essence Extraction
 // ============================================================
 
-async function extractEssence(
-  messages: Message[]
-): Promise<{ needs: string; summary: string; hot_topics: string } | null> {
+async function extractEssence(messages: Message[]): Promise<{ needs: string; summary: string; hot_topics: string } | null> {
   if (messages.length < 3) return null; // Zu wenig Kontext
 
   const userMessages = messages
@@ -197,16 +168,11 @@ async function extractEssence(
 // Main Mediation Function
 // ============================================================
 
-export async function mediate(
-  context: MediationContext,
-  userMessage: string,
-  userId: string
-): Promise<MediationResponse> {
+export async function mediate(context: MediationContext, userMessage: string, userId: string): Promise<MediationResponse> {
   // 1. Rate Limiting
   if (!checkRateLimit(userId)) {
     return {
-      mediator_message:
-        'Du schreibst gerade sehr schnell. Nimm dir einen Moment. Ich bin gleich wieder da.',
+      mediator_message: 'Du schreibst gerade sehr schnell. Nimm dir einen Moment. Ich bin gleich wieder da.',
     };
   }
 
@@ -223,10 +189,7 @@ export async function mediate(
   const escalation = detectEscalation(userMessage);
 
   // 4. Mode Selection
-  const mode = selectMode(
-    context.mode === 'PRIVATE_CLARIFY' ? 'private_a' : 'shared',
-    escalation.is_escalating
-  );
+  const mode = selectMode(context.mode === 'PRIVATE_CLARIFY' ? 'private_a' : 'shared', escalation.is_escalating);
   context.mode = mode;
 
   // 5. Build conversation context
@@ -246,8 +209,7 @@ export async function mediate(
   } catch (error) {
     console.error('LLM call failed:', error);
     return {
-      mediator_message:
-        'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte in einem Moment noch einmal.',
+      mediator_message: 'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte in einem Moment noch einmal.',
     };
   }
 
@@ -268,8 +230,7 @@ export async function mediate(
       });
     } catch {
       return {
-        mediator_message:
-          'Ich brauche einen Moment. Lass uns gleich weitersprechen.',
+        mediator_message: 'Ich brauche einen Moment. Lass uns gleich weitersprechen.',
       };
     }
   }

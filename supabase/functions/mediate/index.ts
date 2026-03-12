@@ -8,12 +8,34 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 // ---- CORS Headers ----
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
 // ---- Types ----
 type MediationMode = 'PRIVATE_CLARIFY' | 'SHARED_BRIDGE' | 'DEESCALATE_REWRITE';
+
+interface MediationRequestBody {
+  room_id: string;
+  thread_id: string;
+  message: string;
+  scope: 'private' | 'shared';
+}
+
+interface ThreadMessageRow {
+  sender_type: 'user' | 'mediator';
+  content: string;
+}
+
+interface RoomParticipantRow {
+  user_id: string;
+  role: 'participant_a' | 'participant_b';
+}
+
+interface EssenceRow {
+  user_id: string | null;
+  content: string;
+  version: number;
+}
 
 // ---- System Prompts ----
 
@@ -131,12 +153,7 @@ const FORBIDDEN_OUTPUT = [
 
 // ---- LLM Call ----
 
-async function callLLM(
-  system: string,
-  messages: { role: string; content: string }[],
-  temperature = 0.4,
-  maxTokens = 500
-): Promise<string> {
+async function callLLM(system: string, messages: { role: string; content: string }[], temperature = 0.4, maxTokens = 500): Promise<string> {
   const apiUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
   const apiKey = Deno.env.get('LLM_API_KEY')!;
   const model = Deno.env.get('LLM_MODEL') || 'gpt-4o';
@@ -166,7 +183,7 @@ async function callLLM(
 
 // ---- Main Handler ----
 
-serve(async (req) => {
+serve(async (req: Request) => {
   // CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -195,7 +212,10 @@ serve(async (req) => {
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
     // User verifizieren
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
+    const {
+      data: { user },
+      error: userError,
+    } = await userClient.auth.getUser();
     if (userError || !user) {
       return new Response(JSON.stringify({ error: 'Ungueltige Sitzung' }), {
         status: 401,
@@ -204,7 +224,7 @@ serve(async (req) => {
     }
 
     // Request Body
-    const { room_id, thread_id, message, scope } = await req.json();
+    const { room_id, thread_id, message, scope } = (await req.json()) as Partial<MediationRequestBody>;
 
     if (!room_id || !thread_id || !message || !scope) {
       return new Response(JSON.stringify({ error: 'Fehlende Parameter' }), {
@@ -244,7 +264,7 @@ serve(async (req) => {
             mediator_message: SAFETY_RESPONSE,
             safety_flag: true,
           }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
     }
@@ -274,19 +294,14 @@ serve(async (req) => {
       .order('created_at', { ascending: false })
       .limit(12);
 
-    const conversationMessages = (recentMessages || [])
-      .reverse()
-      .map((m: any) => ({
-        role: m.sender_type === 'user' ? 'user' : 'assistant',
-        content: m.content,
-      }));
+    const conversationMessages = ((recentMessages || []) as ThreadMessageRow[]).reverse().map((m) => ({
+      role: m.sender_type === 'user' ? 'user' : 'assistant',
+      content: m.content,
+    }));
 
     // Essenz-Kontext fuer Shared Bridge
     if (mode === 'SHARED_BRIDGE') {
-      const { data: participants } = await adminClient
-        .from('room_participants')
-        .select('user_id, role')
-        .eq('room_id', room_id);
+      const { data: participants } = await adminClient.from('room_participants').select('user_id, role').eq('room_id', room_id);
 
       const { data: essences } = await adminClient
         .from('essences')
@@ -295,11 +310,14 @@ serve(async (req) => {
         .order('version', { ascending: false });
 
       if (essences?.length && participants?.length) {
-        const userA = participants.find((p: any) => p.role === 'participant_a');
-        const userB = participants.find((p: any) => p.role === 'participant_b');
+        const participantRows = participants as RoomParticipantRow[];
+        const essenceRows = essences as EssenceRow[];
 
-        const essA = essences.filter((e: any) => e.user_id === userA?.user_id);
-        const essB = essences.filter((e: any) => e.user_id === userB?.user_id);
+        const userA = participantRows.find((p) => p.role === 'participant_a');
+        const userB = participantRows.find((p) => p.role === 'participant_b');
+
+        const essA = essenceRows.filter((e) => e.user_id === userA?.user_id);
+        const essB = essenceRows.filter((e) => e.user_id === userB?.user_id);
 
         const essenceContext = [
           essA.length ? `Essenz Person A: ${essA[0].content}` : '',
@@ -315,8 +333,7 @@ serve(async (req) => {
           });
           conversationMessages.splice(1, 0, {
             role: 'assistant',
-            content:
-              'Verstanden. Ich nutze diese Essenzen neutral, ohne sie woertlich zu zitieren.',
+            content: 'Verstanden. Ich nutze diese Essenzen neutral, ohne sie woertlich zu zitieren.',
           });
         }
       }
@@ -327,18 +344,14 @@ serve(async (req) => {
 
     // System-Prompt waehlen
     const systemPrompt =
-      mode === 'PRIVATE_CLARIFY'
-        ? PRIVATE_CLARIFY_PROMPT
-        : mode === 'SHARED_BRIDGE'
-        ? SHARED_BRIDGE_PROMPT
-        : DEESCALATE_REWRITE_PROMPT;
+      mode === 'PRIVATE_CLARIFY' ? PRIVATE_CLARIFY_PROMPT : mode === 'SHARED_BRIDGE' ? SHARED_BRIDGE_PROMPT : DEESCALATE_REWRITE_PROMPT;
 
     // LLM Call
     let mediatorMessage = await callLLM(
       systemPrompt,
       conversationMessages,
       mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5,
-      mode === 'DEESCALATE_REWRITE' ? 200 : 400
+      mode === 'DEESCALATE_REWRITE' ? 200 : 400,
     );
 
     // Output Validation
@@ -346,11 +359,10 @@ serve(async (req) => {
       if (pattern.test(mediatorMessage)) {
         console.warn(`Output-Regelbruch: ${pattern.source}`);
         mediatorMessage = await callLLM(
-          systemPrompt +
-            '\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.',
+          systemPrompt + '\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.',
           conversationMessages,
           0.2,
-          400
+          400,
         );
         break;
       }
@@ -367,17 +379,12 @@ serve(async (req) => {
     // Essenz-Extraktion (im privaten Raum, nach genuegend Nachrichten)
     if (mode === 'PRIVATE_CLARIFY' && (recentMessages?.length || 0) >= 4) {
       try {
-        const userMsgs = (recentMessages || [])
-          .filter((m: any) => m.sender_type === 'user')
-          .map((m: any) => m.content)
+        const userMsgs = ((recentMessages || []) as ThreadMessageRow[])
+          .filter((m) => m.sender_type === 'user')
+          .map((m) => m.content)
           .join('\n---\n');
 
-        const essenceJson = await callLLM(
-          ESSENCE_EXTRACTION_PROMPT,
-          [{ role: 'user', content: userMsgs }],
-          0.2,
-          300
-        );
+        const essenceJson = await callLLM(ESSENCE_EXTRACTION_PROMPT, [{ role: 'user', content: userMsgs }], 0.2, 300);
 
         const parsed = JSON.parse(essenceJson);
 
@@ -422,20 +429,19 @@ serve(async (req) => {
         mediator_message: mediatorMessage,
         suggested_rewrites: suggestedRewrites,
       }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   } catch (error) {
     console.error('Mediation error:', error);
     return new Response(
       JSON.stringify({
         error: 'Interner Fehler',
-        mediator_message:
-          'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte gleich noch einmal.',
+        mediator_message: 'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte gleich noch einmal.',
       }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+      },
     );
   }
 });

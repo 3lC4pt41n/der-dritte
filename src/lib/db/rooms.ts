@@ -3,20 +3,9 @@
 // ============================================================
 
 import { supabase } from '../supabase';
-import type {
-  Room,
-  RoomWithParticipants,
-  RoomParticipant,
-  Thread,
-  ParticipantRole,
-} from '../../types';
+import type { Room, RoomWithParticipants, Thread, ParticipantRole } from '../../types';
 
-export type JoinRoomErrorCode =
-  | 'not_found'
-  | 'already_active'
-  | 'already_joined'
-  | 'own_room'
-  | 'unknown';
+export type JoinRoomErrorCode = 'not_found' | 'already_active' | 'already_joined' | 'own_room' | 'unknown';
 
 export function normalizeInviteCode(inviteCode: string): string {
   return inviteCode
@@ -43,11 +32,7 @@ export async function createRoom(title?: string): Promise<Room> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Nicht eingeloggt');
 
-  const { data: room, error } = await supabase
-    .from('rooms')
-    .insert({ created_by: user.id, title })
-    .select()
-    .single();
+  const { data: room, error } = await supabase.from('rooms').insert({ created_by: user.id, title }).select().single();
 
   if (error) throw error;
 
@@ -104,11 +89,7 @@ export async function joinRoom(inviteCode: string): Promise<Room> {
   }
 
   // Load the room data after joining
-  const { data: room, error: roomError } = await supabase
-    .from('rooms')
-    .select('*')
-    .eq('id', roomId)
-    .single();
+  const { data: room, error: roomError } = await supabase.from('rooms').select('*').eq('id', roomId).single();
 
   if (roomError || !room) {
     throw new JoinRoomError('unknown', 'Room could not be loaded');
@@ -125,10 +106,7 @@ export async function getMyRooms(): Promise<RoomWithParticipants[]> {
   if (!user) throw new Error('Nicht eingeloggt');
 
   // Alle Raeume, an denen der User teilnimmt
-  const { data: participations, error: partError } = await supabase
-    .from('room_participants')
-    .select('room_id')
-    .eq('user_id', user.id);
+  const { data: participations, error: partError } = await supabase.from('room_participants').select('room_id').eq('user_id', user.id);
 
   if (partError) throw partError;
   if (!participations?.length) return [];
@@ -147,15 +125,9 @@ export async function getMyRooms(): Promise<RoomWithParticipants[]> {
   const result: RoomWithParticipants[] = [];
 
   for (const room of rooms || []) {
-    const { data: participants } = await supabase
-      .from('room_participants')
-      .select('*, profile:profiles(*)')
-      .eq('room_id', room.id);
+    const { data: participants } = await supabase.from('room_participants').select('*, profile:profiles(*)').eq('room_id', room.id);
 
-    const { data: threads } = await supabase
-      .from('threads')
-      .select('*')
-      .eq('room_id', room.id);
+    const { data: threads } = await supabase.from('threads').select('*').eq('room_id', room.id);
 
     result.push({
       ...room,
@@ -170,23 +142,13 @@ export async function getMyRooms(): Promise<RoomWithParticipants[]> {
 // ---- Einzelnen Raum laden ----
 
 export async function getRoom(roomId: string): Promise<RoomWithParticipants> {
-  const { data: room, error } = await supabase
-    .from('rooms')
-    .select('*')
-    .eq('id', roomId)
-    .single();
+  const { data: room, error } = await supabase.from('rooms').select('*').eq('id', roomId).single();
 
   if (error) throw error;
 
-  const { data: participants } = await supabase
-    .from('room_participants')
-    .select('*, profile:profiles(*)')
-    .eq('room_id', roomId);
+  const { data: participants } = await supabase.from('room_participants').select('*, profile:profiles(*)').eq('room_id', roomId);
 
-  const { data: threads } = await supabase
-    .from('threads')
-    .select('*')
-    .eq('room_id', roomId);
+  const { data: threads } = await supabase.from('threads').select('*').eq('room_id', roomId);
 
   return {
     ...room,
@@ -197,36 +159,21 @@ export async function getRoom(roomId: string): Promise<RoomWithParticipants> {
 
 // ---- Eigene Rolle im Raum ----
 
-export async function getMyRole(
-  roomId: string
-): Promise<ParticipantRole | null> {
+export async function getMyRole(roomId: string): Promise<ParticipantRole | null> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data } = await supabase
-    .from('room_participants')
-    .select('role')
-    .eq('room_id', roomId)
-    .eq('user_id', user.id)
-    .single();
+  const { data } = await supabase.from('room_participants').select('role').eq('room_id', roomId).eq('user_id', user.id).single();
 
   return data?.role || null;
 }
 
 // ---- Thread fuer bestimmten Scope finden ----
 
-export async function getThread(
-  roomId: string,
-  scope: string
-): Promise<Thread | null> {
-  const { data } = await supabase
-    .from('threads')
-    .select('*')
-    .eq('room_id', roomId)
-    .eq('scope', scope)
-    .single();
+export async function getThread(roomId: string, scope: string): Promise<Thread | null> {
+  const { data } = await supabase.from('threads').select('*').eq('room_id', roomId).eq('scope', scope).single();
 
   return data;
 }

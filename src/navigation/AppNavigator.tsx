@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Session } from '@supabase/supabase-js';
+import { type Session } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 
 import { supabase } from '../lib/supabase';
@@ -77,56 +77,19 @@ export default function AppNavigator() {
       >
         {session ? (
           <>
-            <Stack.Screen
-              name="Home"
-              component={HomeScreen}
-              options={{ title: t('nav.home'), headerShown: false }}
-            />
-            <Stack.Screen
-              name="Paywall"
-              component={PaywallScreen}
-              options={{ title: t('nav.paywall') }}
-            />
-            <Stack.Screen
-              name="LanguagePicker"
-              options={{ title: t('nav.language') }}
-            >
-              {({ navigation }) => (
-                <LanguagePickerScreen onLanguageSelected={() => navigation.goBack()} />
-              )}
+            <Stack.Screen name="Home" component={HomeScreen} options={{ title: t('nav.home'), headerShown: false }} />
+            <Stack.Screen name="Paywall" component={PaywallScreen} options={{ title: t('nav.paywall') }} />
+            <Stack.Screen name="LanguagePicker" options={{ title: t('nav.language') }}>
+              {({ navigation }) => <LanguagePickerScreen onLanguageSelected={() => navigation.goBack()} />}
             </Stack.Screen>
-            <Stack.Screen
-              name="RoomSetup"
-              component={RoomSetupScreen}
-              options={{ title: t('nav.newRoom') }}
-            />
-            <Stack.Screen
-              name="JoinRoom"
-              component={JoinRoomScreen}
-              options={{ title: t('nav.joinRoom') }}
-            />
-            <Stack.Screen
-              name="RoomOverview"
-              component={RoomOverviewScreen}
-              options={{ title: t('nav.room') }}
-            />
-            <Stack.Screen
-              name="PrivateRoom"
-              component={PrivateRoomScreen}
-              options={{ title: t('nav.privateRoom') }}
-            />
-            <Stack.Screen
-              name="SharedRoom"
-              component={SharedRoomScreen}
-              options={{ title: t('nav.sharedRoom') }}
-            />
+            <Stack.Screen name="RoomSetup" component={RoomSetupScreen} options={{ title: t('nav.newRoom') }} />
+            <Stack.Screen name="JoinRoom" component={JoinRoomScreen} options={{ title: t('nav.joinRoom') }} />
+            <Stack.Screen name="RoomOverview" component={RoomOverviewScreen} options={{ title: t('nav.room') }} />
+            <Stack.Screen name="PrivateRoom" component={PrivateRoomScreen} options={{ title: t('nav.privateRoom') }} />
+            <Stack.Screen name="SharedRoom" component={SharedRoomScreen} options={{ title: t('nav.sharedRoom') }} />
           </>
         ) : (
-          <Stack.Screen
-            name="Auth"
-            component={AuthScreen}
-            options={{ headerShown: false }}
-          />
+          <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
         )}
       </Stack.Navigator>
     </NavigationContainer>

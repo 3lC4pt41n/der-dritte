@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.expo/
+.expo-shared/
+android/
+ios/
+*.docx
+package-lock.json

@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  lint_format:
+    name: Lint & Format Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint (zero warnings)
+        run: npm run lint
+
+      - name: Run Prettier check
+        run: npm run format:check
+
+  typecheck_build:
+    name: Type Check & Build
+    needs: lint_format
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript check
+        run: npm run typecheck
+
+      - name: Run build validation
+        run: npm run build:check
+
+  e2e:
+    name: E2E Tests (Maestro)
+    needs:
+      - lint_format
+      - typecheck_build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      E2E_TEST_USER_EMAIL: ${{ secrets.E2E_TEST_USER_EMAIL }}
+      E2E_TEST_USER_PASSWORD: ${{ secrets.E2E_TEST_USER_PASSWORD }}
+      MAESTRO_OUTPUT_DIR: tests/e2e/artifacts
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Maestro CLI
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Run Maestro flows on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+
+            if [[ -z "${E2E_TEST_USER_EMAIL}" || -z "${E2E_TEST_USER_PASSWORD}" ]]; then
+              echo "Missing E2E secrets: E2E_TEST_USER_EMAIL / E2E_TEST_USER_PASSWORD"
+              exit 1
+            fi
+
+            CI=1 npx expo start --android --localhost --clear > /tmp/expo.log 2>&1 &
+            EXPO_PID=$!
+            trap 'kill ${EXPO_PID} || true' EXIT
+
+            # Give Metro and Expo Go time to boot inside the emulator.
+            sleep 90
+
+            npm run test:e2e:headless
+
+      - name: Upload E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            tests/e2e/artifacts
+            /tmp/expo.log
+          if-no-files-found: warn
+
+      - name: Publish E2E JUnit report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Maestro E2E
+          path: tests/e2e/artifacts/junit.xml
+          reporter: java-junit
+          fail-on-error: false

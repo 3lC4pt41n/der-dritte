@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { getRoom, getMyRole } from '../lib/db/rooms';
 import { supabase } from '../lib/supabase';
 import type { RoomWithParticipants, ParticipantRole } from '../types';
+import { getErrorMessage } from '../lib/errors';
 
 export function useRoom(roomId: string | null) {
   const [room, setRoom] = useState<RoomWithParticipants | null>(null);
@@ -17,15 +18,12 @@ export function useRoom(roomId: string | null) {
     if (!roomId) return;
     setLoading(true);
     try {
-      const [roomData, role] = await Promise.all([
-        getRoom(roomId),
-        getMyRole(roomId),
-      ]);
+      const [roomData, role] = await Promise.all([getRoom(roomId), getMyRole(roomId)]);
       setRoom(roomData);
       setMyRole(role);
       setError(null);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(getErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -51,7 +49,7 @@ export function useRoom(roomId: string | null) {
         },
         () => {
           loadRoom();
-        }
+        },
       )
       .subscribe();
 

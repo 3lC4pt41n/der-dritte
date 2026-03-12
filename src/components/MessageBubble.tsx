@@ -11,13 +11,7 @@ interface MessageBubbleProps {
   timestamp: string;
 }
 
-const MessageBubble: React.FC<MessageBubbleProps> = ({
-  content,
-  senderName,
-  senderRole,
-  isOwnMessage,
-  timestamp,
-}) => {
+const MessageBubble: React.FC<MessageBubbleProps> = ({ content, senderName, senderRole, isOwnMessage, timestamp }) => {
   const { t } = useTranslation();
   const isMediator = senderRole === 'mediator';
 
@@ -32,31 +26,11 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const displayName = isMediator ? t('common.derDritte') : senderName;
 
   return (
-    <View
-      style={[
-        styles.container,
-        isOwnMessage && styles.ownContainer,
-        isMediator && styles.mediatorContainer,
-      ]}
-    >
-      <View
-        style={[
-          styles.bubble,
-          isOwnMessage && styles.ownBubble,
-          isMediator && styles.mediatorBubble,
-        ]}
-      >
-        {!isOwnMessage && (
-          <Text style={[styles.senderName, isMediator && styles.mediatorName]}>
-            {displayName}
-          </Text>
-        )}
-        <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
-          {content}
-        </Text>
-        <Text style={[styles.timestamp, isOwnMessage && styles.ownTimestamp]}>
-          {formatTime(timestamp)}
-        </Text>
+    <View style={[styles.container, isOwnMessage && styles.ownContainer, isMediator && styles.mediatorContainer]}>
+      <View style={[styles.bubble, isOwnMessage && styles.ownBubble, isMediator && styles.mediatorBubble]}>
+        {!isOwnMessage && <Text style={[styles.senderName, isMediator && styles.mediatorName]}>{displayName}</Text>}
+        <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>{content}</Text>
+        <Text style={[styles.timestamp, isOwnMessage && styles.ownTimestamp]}>{formatTime(timestamp)}</Text>
       </View>
     </View>
   );

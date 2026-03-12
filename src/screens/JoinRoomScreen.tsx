@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, Alert,
-  KeyboardAvoidingView, Platform, ScrollView,
-} from 'react-native';
-import { RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { type RouteProp } from '@react-navigation/native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { RootStackParamList } from '../types';
+import { type RootStackParamList } from '../types';
 import { joinRoom, JoinRoomError, normalizeInviteCode } from '../lib/db/rooms';
 
 type JoinRoomScreenRouteProp = RouteProp<RootStackParamList, 'JoinRoom'>;
@@ -22,8 +19,7 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const formatInviteCodeForInput = (value: string): string =>
-    normalizeInviteCode(value).toUpperCase();
+  const formatInviteCodeForInput = (value: string): string => normalizeInviteCode(value).toUpperCase();
 
   const getJoinErrorMessage = (error: unknown): string => {
     if (error instanceof JoinRoomError) {
@@ -73,8 +69,23 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
         <View style={styles.form}>
           <Text style={styles.title}>{t('joinRoom.title')}</Text>
           <Text style={styles.subtitle}>{t('joinRoom.subtitle')}</Text>
-          <TextInput style={styles.input} placeholder={t('joinRoom.codePlaceholder')} placeholderTextColor="#999" value={inviteCode} onChangeText={(value) => setInviteCode(formatInviteCodeForInput(value))} editable={!loading} autoCapitalize="characters" autoCorrect={false} />
-          <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]} onPress={handleJoinRoom} disabled={loading}>
+          <TextInput
+            testID="joinroom-code-input"
+            style={styles.input}
+            placeholder={t('joinRoom.codePlaceholder')}
+            placeholderTextColor="#999"
+            value={inviteCode}
+            onChangeText={(value) => setInviteCode(formatInviteCodeForInput(value))}
+            editable={!loading}
+            autoCapitalize="characters"
+            autoCorrect={false}
+          />
+          <TouchableOpacity
+            testID="joinroom-join-button"
+            style={[styles.button, loading && styles.buttonDisabled]}
+            onPress={handleJoinRoom}
+            disabled={loading}
+          >
             <Text style={styles.buttonText}>{loading ? t('joinRoom.joining') : t('joinRoom.joinButton')}</Text>
           </TouchableOpacity>
         </View>
@@ -91,7 +102,16 @@ const styles = StyleSheet.create({
   form: { gap: 24 },
   title: { fontSize: 28, fontWeight: '600', color: '#2D2D2D', marginBottom: 8 },
   subtitle: { fontSize: 16, color: '#666', lineHeight: 22 },
-  input: { borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16, color: '#2D2D2D', backgroundColor: '#fff' },
+  input: {
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: '#2D2D2D',
+    backgroundColor: '#fff',
+  },
   button: { backgroundColor: '#6B8F71', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 12 },
   buttonDisabled: { opacity: 0.6 },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },

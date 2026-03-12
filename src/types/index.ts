@@ -8,12 +8,7 @@ export type RoomStatus = 'waiting' | 'active' | 'paused' | 'closed';
 export type ParticipantRole = 'participant_a' | 'participant_b';
 export type ThreadScope = 'private_a' | 'private_b' | 'shared';
 export type SenderType = 'user' | 'mediator';
-export type EssenceKind =
-  | 'needs'
-  | 'summary'
-  | 'hot_topics'
-  | 'agreements'
-  | 'bridge';
+export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge';
 
 // ---- Database Models ----
 
@@ -92,10 +87,7 @@ export interface MediationResponse {
 
 // ---- Mediation Engine Types ----
 
-export type MediationMode =
-  | 'PRIVATE_CLARIFY'
-  | 'SHARED_BRIDGE'
-  | 'DEESCALATE_REWRITE';
+export type MediationMode = 'PRIVATE_CLARIFY' | 'SHARED_BRIDGE' | 'DEESCALATE_REWRITE';
 
 export interface MediationContext {
   mode: MediationMode;

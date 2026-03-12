@@ -3,7 +3,8 @@
 // ============================================================
 
 import { useState, useCallback } from 'react';
-import type { MediationResponse, ThreadScope } from '../types';
+import type { MediationResponse } from '../types';
+import { getErrorMessage } from '../lib/errors';
 
 interface MediateParams {
   room_id: string;
@@ -43,8 +44,8 @@ export function useMediation() {
       }
 
       return data;
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(getErrorMessage(e));
       return null;
     } finally {
       setLoading(false);

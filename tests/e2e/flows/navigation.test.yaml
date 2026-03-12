@@ -1,0 +1,21 @@
+appId: host.exp.exponent
+name: Navigation flow (auth mode toggle)
+---
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+- assertVisible:
+    id: auth-email-input
+- assertVisible:
+    id: auth-password-input
+- tapOn:
+    id: auth-toggle-mode-button
+- assertVisible:
+    id: auth-name-input
+- tapOn:
+    id: auth-toggle-mode-button
+- assertNotVisible:
+    id: auth-name-input
+- stopApp

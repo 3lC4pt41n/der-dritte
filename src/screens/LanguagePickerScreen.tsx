@@ -1,17 +1,7 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import {
-  SUPPORTED_LANGUAGES,
-  SupportedLanguage,
-  storeLanguage,
-} from '../i18n';
+import { SUPPORTED_LANGUAGES, type SupportedLanguage, storeLanguage } from '../i18n';
 
 interface Props {
   onLanguageSelected: () => void;
@@ -40,6 +30,7 @@ const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
             ([code, { label, flag }]) => (
               <TouchableOpacity
                 key={code}
+                testID={`language-option-${code}`}
                 style={styles.languageButton}
                 onPress={() => handleSelectLanguage(code)}
                 activeOpacity={0.7}
@@ -47,7 +38,7 @@ const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
                 <Text style={styles.flag}>{flag}</Text>
                 <Text style={styles.languageLabel}>{label}</Text>
               </TouchableOpacity>
-            )
+            ),
           )}
         </View>
       </View>

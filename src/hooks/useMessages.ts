@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getMessages, subscribeToMessages } from '../lib/db/messages';
 import type { Message } from '../types';
+import { getErrorMessage } from '../lib/errors';
 
 export function useMessages(threadId: string | null) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -19,8 +20,8 @@ export function useMessages(threadId: string | null) {
       const data = await getMessages(threadId);
       setMessages(data);
       setError(null);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(getErrorMessage(e));
     } finally {
       setLoading(false);
     }

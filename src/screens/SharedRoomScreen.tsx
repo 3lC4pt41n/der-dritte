@@ -1,13 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Alert,
-  KeyboardAvoidingView, Platform, ActivityIndicator, ListRenderItem, ScrollView,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
+  StyleSheet,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  type ListRenderItem,
+  ScrollView,
 } from 'react-native';
-import { RouteProp } from '@react-navigation/native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { RootStackParamList, Message, RoomStatus } from '../types';
+import { type RootStackParamList, type Message, type RoomStatus } from '../types';
 import { sendMessage, getMessages, subscribeToMessages } from '../lib/db/messages';
 import { getRoom } from '../lib/db/rooms';
 import { supabase } from '../lib/supabase';
@@ -16,9 +25,14 @@ import SafetyBanner from '../components/SafetyBanner';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
-interface Props { route: SharedRoomScreenRouteProp; }
+interface Props {
+  route: SharedRoomScreenRouteProp;
+}
 
-interface MediatorSuggestion { id: string; text: string; }
+interface MediatorSuggestion {
+  id: string;
+  text: string;
+}
 
 const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
@@ -35,7 +49,10 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const [dismissedSafetyMessageId, setDismissedSafetyMessageId] = useState<string | null>(null);
   const flatListRef = useRef<FlatList<Message>>(null);
 
-  useEffect(() => { getCurrentUser(); loadMessages(); }, [thread_id]);
+  useEffect(() => {
+    getCurrentUser();
+    loadMessages();
+  }, [thread_id]);
 
   useEffect(() => {
     setDismissedSafetyMessageId(null);
@@ -61,7 +78,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
           if (nextStatus) {
             setRoomStatus(nextStatus);
           }
-        }
+        },
       )
       .subscribe();
 
@@ -80,7 +97,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
             msg.id.startsWith('temp-') &&
             msg.sender_type === 'user' &&
             msg.sender_user_id === newMessage.sender_user_id &&
-            msg.content === newMessage.content
+            msg.content === newMessage.content,
         );
 
         if (optimisticIndex !== -1) {
@@ -100,7 +117,9 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   }, [thread_id]);
 
   const getCurrentUser = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     setCurrentUserId(user?.id || null);
   };
 
@@ -128,10 +147,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
     }
   };
 
-  const isReadOnly =
-    roomStatus === 'waiting' ||
-    roomStatus === 'paused' ||
-    roomStatus === 'closed';
+  const isReadOnly = roomStatus === 'waiting' || roomStatus === 'paused' || roomStatus === 'closed';
 
   const getLatestSafetyMessageId = (): string | null => {
     for (let index = messages.length - 1; index >= 0; index -= 1) {
@@ -144,9 +160,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   };
 
   const latestSafetyMessageId = getLatestSafetyMessageId();
-  const showSafetyBanner =
-    Boolean(latestSafetyMessageId) &&
-    latestSafetyMessageId !== dismissedSafetyMessageId;
+  const showSafetyBanner = Boolean(latestSafetyMessageId) && latestSafetyMessageId !== dismissedSafetyMessageId;
 
   const getReadOnlyMessage = (): string => {
     switch (roomStatus) {
@@ -184,7 +198,9 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
     setSending(true);
     try {
       // Get current user
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error('Not authenticated');
       setCurrentUserId((prev) => prev || user.id);
 
@@ -204,9 +220,7 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
       // Send message to DB
       const savedUserMessage = await sendMessage(thread_id, userMessage, 'user', user.id);
       setMessages((prev) => {
-        const withoutOptimistic = optimisticMessageId
-          ? prev.filter((msg) => msg.id !== optimisticMessageId)
-          : prev;
+        const withoutOptimistic = optimisticMessageId ? prev.filter((msg) => msg.id !== optimisticMessageId) : prev;
 
         if (withoutOptimistic.some((msg) => msg.id === savedUserMessage.id)) {
           return withoutOptimistic;
@@ -219,7 +233,9 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
       setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
 
       // Get JWT for edge function call
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const token = session?.access_token;
 
       // Call mediation endpoint
@@ -294,11 +310,11 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
           <Text style={styles.readOnlyText}>{getReadOnlyMessage()}</Text>
         </View>
       )}
-      {showSafetyBanner && latestSafetyMessageId && (
-        <SafetyBanner onDismiss={() => setDismissedSafetyMessageId(latestSafetyMessageId)} />
-      )}
+      {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => setDismissedSafetyMessageId(latestSafetyMessageId)} />}
       {loading ? (
-        <View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#6B8F71" />
+        </View>
       ) : (
         <>
           <FlatList
@@ -332,8 +348,22 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
             </View>
           )}
           <View style={styles.inputContainer}>
-            <TextInput style={styles.input} placeholder={t('chat.placeholder')} placeholderTextColor="#999" value={messageText} onChangeText={setMessageText} multiline editable={!sending && !isReadOnly} />
-            <TouchableOpacity style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]} onPress={handleSendMessage} disabled={sending || !messageText.trim() || isReadOnly}>
+            <TextInput
+              testID="sharedchat-input"
+              style={styles.input}
+              placeholder={t('chat.placeholder')}
+              placeholderTextColor="#999"
+              value={messageText}
+              onChangeText={setMessageText}
+              multiline
+              editable={!sending && !isReadOnly}
+            />
+            <TouchableOpacity
+              testID="sharedchat-send-button"
+              style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]}
+              onPress={handleSendMessage}
+              disabled={sending || !messageText.trim() || isReadOnly}
+            >
               <Text style={styles.sendButtonText}>{sending ? t('common.sending') : t('common.send')}</Text>
             </TouchableOpacity>
           </View>
@@ -350,7 +380,13 @@ const styles = StyleSheet.create({
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   banner: { backgroundColor: '#F0EDE8', borderBottomWidth: 1, borderBottomColor: '#E8E5E0', paddingHorizontal: 16, paddingVertical: 12 },
   bannerText: { fontSize: 13, color: '#666', textAlign: 'center', fontWeight: '500', lineHeight: 18 },
-  readOnlyBanner: { backgroundColor: '#F5E6E0', borderBottomWidth: 1, borderBottomColor: '#E8D1C8', paddingHorizontal: 16, paddingVertical: 10 },
+  readOnlyBanner: {
+    backgroundColor: '#F5E6E0',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8D1C8',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
   readOnlyText: { fontSize: 13, color: '#8A4B3C', textAlign: 'center', lineHeight: 18, fontWeight: '500' },
   messageList: { paddingHorizontal: 12, paddingVertical: 12 },
   messageRow: { flexDirection: 'row', marginVertical: 6 },
@@ -368,14 +404,52 @@ const styles = StyleSheet.create({
   userMessageText: { color: '#fff' },
   mediatorMessageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20, fontStyle: 'italic' },
   typingText: { fontSize: 14, color: '#666', fontStyle: 'italic' },
-  suggestionsContainer: { paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#F5F3F1', borderTopWidth: 1, borderTopColor: '#E8E5E0' },
+  suggestionsContainer: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: '#F5F3F1',
+    borderTopWidth: 1,
+    borderTopColor: '#E8E5E0',
+  },
   suggestionsLabel: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 8, paddingHorizontal: 4 },
   suggestionsList: { gap: 8, paddingHorizontal: 4 },
-  suggestionChip: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  suggestionChip: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
   suggestionText: { fontSize: 13, color: '#2D2D2D' },
-  inputContainer: { flexDirection: 'row', paddingHorizontal: 12, paddingVertical: 12, gap: 8, borderTopWidth: 1, borderTopColor: '#E8E5E0' },
-  input: { flex: 1, borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: '#2D2D2D', backgroundColor: '#fff', maxHeight: 100 },
-  sendButton: { backgroundColor: '#6B8F71', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center', alignItems: 'center' },
+  inputContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E8E5E0',
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: '#2D2D2D',
+    backgroundColor: '#fff',
+    maxHeight: 100,
+  },
+  sendButton: {
+    backgroundColor: '#6B8F71',
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   sendButtonDisabled: { opacity: 0.5 },
   sendButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
 });

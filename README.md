@@ -160,11 +160,11 @@ Neue Sprache hinzufügen:
 
 ## Mediations-Modi
 
-| Modus | Kontext | Was passiert |
-|-------|---------|-------------|
-| PRIVATE_CLARIFY | Privater Raum | Zuhören, Bedürfnisse spiegeln, Ich-Sätze vorschlagen |
-| SHARED_BRIDGE | Gemeinsamer Raum | Essenzen beider Seiten neutral zusammenbringen |
-| DEESCALATE_REWRITE | Bei Eskalation | Würdevolles Umschreiben eskalierender Nachrichten |
+| Modus              | Kontext          | Was passiert                                         |
+| ------------------ | ---------------- | ---------------------------------------------------- |
+| PRIVATE_CLARIFY    | Privater Raum    | Zuhören, Bedürfnisse spiegeln, Ich-Sätze vorschlagen |
+| SHARED_BRIDGE      | Gemeinsamer Raum | Essenzen beider Seiten neutral zusammenbringen       |
+| DEESCALATE_REWRITE | Bei Eskalation   | Würdevolles Umschreiben eskalierender Nachrichten    |
 
 ## Sicherheit
 
@@ -176,15 +176,15 @@ Neue Sprache hinzufügen:
 
 ## Tech Stack
 
-| Komponente | Version |
-|-----------|---------|
-| Expo SDK | 55 |
-| React Native | 0.79 |
-| React | 19 |
-| React Navigation | 7 |
-| Supabase JS | 2.49+ |
-| i18next | 24 |
-| TypeScript | 5.8 |
+| Komponente       | Version |
+| ---------------- | ------- |
+| Expo SDK         | 55      |
+| React Native     | 0.79    |
+| React            | 19      |
+| React Navigation | 7       |
+| Supabase JS      | 2.49+   |
+| i18next          | 24      |
+| TypeScript       | 5.8     |
 
 ## Philosophie
 

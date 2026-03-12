@@ -7,7 +7,6 @@
 // ============================================================
 
 import { SAFETY_RESPONSE } from './prompts';
-import type { Message } from '../../types';
 
 // ---- Verbotene Muster im Output (mehrsprachig) ----
 
@@ -251,16 +250,19 @@ export function checkSafety(userMessage: string): SafetyResult {
   };
 }
 
-function determineConcernType(
-  message: string
-): 'self_harm' | 'violence' | 'abuse' {
+function determineConcernType(message: string): 'self_harm' | 'violence' | 'abuse' {
   // Self-harm patterns (all languages)
   if (/ich will (nicht mehr|sterben)|selbstmord|suizid|bringe? mich um/i.test(message)) return 'self_harm';
   if (/i (want to|wanna) (die|kill myself)|suicide|kill myself/i.test(message)) return 'self_harm';
   if (/quiero morir|suicid/i.test(message)) return 'self_harm';
   if (/je veux mourir|suicide|me (tuer|suicider)/i.test(message)) return 'self_harm';
   if (/voglio morire|mi (uccido|ammazzo)|suicidio/i.test(message)) return 'self_harm';
-  if (/\u0445\u043e\u0447\u0443 \u0443\u043c\u0435\u0440\u0435\u0442\u044c|\u043f\u043e\u043a\u043e\u043d\u0447\u0443 \u0441 \u0441\u043e\u0431\u043e\u0439|\u0441\u0443\u0438\u0446\u0438\u0434/i.test(message)) return 'self_harm';
+  if (
+    /\u0445\u043e\u0447\u0443 \u0443\u043c\u0435\u0440\u0435\u0442\u044c|\u043f\u043e\u043a\u043e\u043d\u0447\u0443 \u0441 \u0441\u043e\u0431\u043e\u0439|\u0441\u0443\u0438\u0446\u0438\u0434/i.test(
+      message,
+    )
+  )
+    return 'self_harm';
 
   // Violence patterns
   if (/schlaegt|geschlagen|verletzen|umbringen/i.test(message)) return 'violence';

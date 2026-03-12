@@ -10,21 +10,11 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { mediate } from '../src/lib/mediation/engine';
-import type {
-  MediationContext,
-  MediationMode,
-  Message,
-  Essence,
-  ParticipantRole,
-  ThreadScope,
-} from '../src/types';
+import type { MediationContext, MediationMode, Message, Essence, ParticipantRole } from '../src/types';
 
 // ---- Supabase Service Client (Server-seitig, kein RLS) ----
 
-const supabaseAdmin = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const supabaseAdmin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
 // ---- Request/Response Types ----
 
@@ -45,10 +35,7 @@ interface MediateResponse {
 // Main Handler
 // ============================================================
 
-export async function handleMediate(
-  req: MediateRequest,
-  userId: string
-): Promise<MediateResponse> {
+export async function handleMediate(req: MediateRequest, userId: string): Promise<MediateResponse> {
   const { room_id, thread_id, message, scope } = req;
 
   // 1. Berechtigung pruefen
@@ -86,10 +73,7 @@ export async function handleMediate(
 
     if (allEssences) {
       // Teilnehmer A und B identifizieren
-      const { data: participants } = await supabaseAdmin
-        .from('room_participants')
-        .select('user_id, role')
-        .eq('room_id', room_id);
+      const { data: participants } = await supabaseAdmin.from('room_participants').select('user_id, role').eq('room_id', room_id);
 
       const userA = participants?.find((p) => p.role === 'participant_a');
       const userB = participants?.find((p) => p.role === 'participant_b');
@@ -103,8 +87,7 @@ export async function handleMediate(
   }
 
   // 4. Mediation-Modus bestimmen
-  const mode: MediationMode =
-    scope === 'private' ? 'PRIVATE_CLARIFY' : 'SHARED_BRIDGE';
+  const mode: MediationMode = scope === 'private' ? 'PRIVATE_CLARIFY' : 'SHARED_BRIDGE';
 
   // 5. Kontext aufbauen
   const context: MediationContext = {

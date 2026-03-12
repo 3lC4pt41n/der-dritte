@@ -6,19 +6,11 @@
 // ============================================================
 
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { PurchasesPackage } from 'react-native-purchases';
+import { type PurchasesPackage } from 'react-native-purchases';
 
 import { usePurchases } from '../hooks/usePurchases';
 import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS } from '../lib/purchases';
@@ -29,18 +21,8 @@ type PaywallNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Payw
 const PaywallScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<PaywallNavigationProp>();
-  const {
-    offering,
-    loadingOfferings,
-    offeringError,
-    isSubscribed,
-    activeSubId,
-    isUnlimited,
-    tokenBalance,
-    purchase,
-    restore,
-    reload,
-  } = usePurchases();
+  const { offering, loadingOfferings, offeringError, isSubscribed, activeSubId, isUnlimited, tokenBalance, purchase, restore, reload } =
+    usePurchases();
 
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -51,11 +33,7 @@ const PaywallScreen = () => {
     try {
       const result = await purchase(pkg);
       if (result.success) {
-        Alert.alert(
-          t('paywall.successTitle'),
-          t('paywall.successMessage'),
-          [{ text: 'OK', onPress: () => navigation.goBack() }]
-        );
+        Alert.alert(t('paywall.successTitle'), t('paywall.successMessage'), [{ text: 'OK', onPress: () => navigation.goBack() }]);
       } else if (result.error && result.error !== 'cancelled') {
         Alert.alert(t('common.error'), result.error);
       }
@@ -103,16 +81,11 @@ const PaywallScreen = () => {
   }
 
   // Sort token packages by price (ascending)
-  tokenPackages.sort(
-    (a, b) => a.product.price - b.product.price
-  );
+  tokenPackages.sort((a, b) => a.product.price - b.product.price);
   // Sort subs by price
-  subscriptionPackages.sort(
-    (a, b) => a.product.price - b.product.price
-  );
+  subscriptionPackages.sort((a, b) => a.product.price - b.product.price);
 
-  const hasPurchasablePackages =
-    subscriptionPackages.length > 0 || tokenPackages.length > 0;
+  const hasPurchasablePackages = subscriptionPackages.length > 0 || tokenPackages.length > 0;
   const showCatalogError = Boolean(offeringError);
   const showCatalogEmpty = !showCatalogError && !hasPurchasablePackages;
 
@@ -125,13 +98,12 @@ const PaywallScreen = () => {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-    >
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t('paywall.title')}</Text>
+        <Text testID="paywall-title" style={styles.headerTitle}>
+          {t('paywall.title')}
+        </Text>
         <Text style={styles.headerSubtitle}>{t('paywall.subtitle')}</Text>
       </View>
 
@@ -141,24 +113,19 @@ const PaywallScreen = () => {
           <Text style={styles.statusTitle}>{t('paywall.currentPlan')}</Text>
           {isSubscribed && (
             <Text style={styles.statusText}>
-              {isUnlimited
-                ? t('paywall.unlimited')
-                : t('paywall.subscriptionActive', { plan: activeSubId })}
+              {isUnlimited ? t('paywall.unlimited') : t('paywall.subscriptionActive', { plan: activeSubId })}
             </Text>
           )}
-          {!isUnlimited && (
-            <Text style={styles.tokenCount}>
-              {t('paywall.tokensRemaining', { count: tokenBalance })}
-            </Text>
-          )}
+          {!isUnlimited && <Text style={styles.tokenCount}>{t('paywall.tokensRemaining', { count: tokenBalance })}</Text>}
         </View>
       )}
 
       {showCatalogError ? (
-        <View style={styles.stateCard}>
+        <View testID="paywall-state-error" style={styles.stateCard}>
           <Text style={styles.stateTitle}>{t('paywall.loadErrorTitle')}</Text>
           <Text style={styles.stateText}>{t('paywall.loadErrorMessage')}</Text>
           <TouchableOpacity
+            testID="paywall-retry-button"
             style={[styles.retryButton, retrying && styles.retryButtonDisabled]}
             onPress={handleRetryLoad}
             disabled={retrying}
@@ -172,10 +139,11 @@ const PaywallScreen = () => {
           </TouchableOpacity>
         </View>
       ) : showCatalogEmpty ? (
-        <View style={styles.stateCard}>
+        <View testID="paywall-state-empty" style={styles.stateCard}>
           <Text style={styles.stateTitle}>{t('paywall.noPackagesTitle')}</Text>
           <Text style={styles.stateText}>{t('paywall.noPackagesMessage')}</Text>
           <TouchableOpacity
+            testID="paywall-retry-button"
             style={[styles.retryButton, retrying && styles.retryButtonDisabled]}
             onPress={handleRetryLoad}
             disabled={retrying}
@@ -191,11 +159,9 @@ const PaywallScreen = () => {
       ) : (
         <>
           {/* Subscriptions Section */}
-          <View style={styles.section}>
+          <View testID="paywall-subscriptions-section" style={styles.section}>
             <Text style={styles.sectionTitle}>{t('paywall.subscriptions')}</Text>
-            <Text style={styles.sectionSubtitle}>
-              {t('paywall.subscriptionsHint')}
-            </Text>
+            <Text style={styles.sectionSubtitle}>{t('paywall.subscriptionsHint')}</Text>
             {subscriptionPackages.map((pkg) => {
               const productId = pkg.product.identifier;
               const tokenLimit = SUB_TOKEN_LIMITS[productId];
@@ -205,56 +171,36 @@ const PaywallScreen = () => {
               return (
                 <TouchableOpacity
                   key={pkg.identifier}
-                  style={[
-                    styles.packageCard,
-                    isPopular && styles.popularCard,
-                    isActive && styles.activeCard,
-                  ]}
+                  style={[styles.packageCard, isPopular && styles.popularCard, isActive && styles.activeCard]}
                   onPress={() => handlePurchase(pkg)}
                   disabled={purchasing || isActive}
                   activeOpacity={0.7}
                 >
                   {isPopular && (
                     <View style={styles.popularBadge}>
-                      <Text style={styles.popularText}>
-                        {t('paywall.popular')}
-                      </Text>
+                      <Text style={styles.popularText}>{t('paywall.popular')}</Text>
                     </View>
                   )}
                   <View style={styles.packageInfo}>
-                    <Text style={styles.packageTitle}>
-                      {pkg.product.title || productId}
-                    </Text>
+                    <Text style={styles.packageTitle}>{pkg.product.title || productId}</Text>
                     <Text style={styles.packageDescription}>
-                      {tokenLimit === -1
-                        ? t('paywall.unlimitedMessages')
-                        : t('paywall.messagesPerMonth', { count: tokenLimit })}
+                      {tokenLimit === -1 ? t('paywall.unlimitedMessages') : t('paywall.messagesPerMonth', { count: tokenLimit })}
                     </Text>
                   </View>
                   <View style={styles.priceContainer}>
-                    <Text style={styles.priceText}>
-                      {pkg.product.priceString}
-                    </Text>
-                    <Text style={styles.pricePeriod}>
-                      {t('paywall.perMonth')}
-                    </Text>
+                    <Text style={styles.priceText}>{pkg.product.priceString}</Text>
+                    <Text style={styles.pricePeriod}>{t('paywall.perMonth')}</Text>
                   </View>
-                  {isActive && (
-                    <Text style={styles.activeLabel}>
-                      {t('paywall.active')}
-                    </Text>
-                  )}
+                  {isActive && <Text style={styles.activeLabel}>{t('paywall.active')}</Text>}
                 </TouchableOpacity>
               );
             })}
           </View>
 
           {/* Token Packages Section */}
-          <View style={styles.section}>
+          <View testID="paywall-token-packages-section" style={styles.section}>
             <Text style={styles.sectionTitle}>{t('paywall.tokenPackages')}</Text>
-            <Text style={styles.sectionSubtitle}>
-              {t('paywall.tokenPackagesHint')}
-            </Text>
+            <Text style={styles.sectionSubtitle}>{t('paywall.tokenPackagesHint')}</Text>
             <View style={styles.tokenRow}>
               {tokenPackages.map((pkg) => {
                 const productId = pkg.product.identifier;
@@ -268,18 +214,10 @@ const PaywallScreen = () => {
                     disabled={purchasing}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.tokenEmoji}>
-                      {tokenCount <= 50 ? '💬' : tokenCount <= 150 ? '💬💬' : '💬💬💬'}
-                    </Text>
-                    <Text style={styles.tokenAmount}>
-                      {tokenCount}
-                    </Text>
-                    <Text style={styles.tokenLabel}>
-                      {t('paywall.messages')}
-                    </Text>
-                    <Text style={styles.tokenPrice}>
-                      {pkg.product.priceString}
-                    </Text>
+                    <Text style={styles.tokenEmoji}>{tokenCount <= 50 ? '💬' : tokenCount <= 150 ? '💬💬' : '💬💬💬'}</Text>
+                    <Text style={styles.tokenAmount}>{tokenCount}</Text>
+                    <Text style={styles.tokenLabel}>{t('paywall.messages')}</Text>
+                    <Text style={styles.tokenPrice}>{pkg.product.priceString}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -289,17 +227,11 @@ const PaywallScreen = () => {
       )}
 
       {/* Restore */}
-      <TouchableOpacity
-        style={styles.restoreButton}
-        onPress={handleRestore}
-        disabled={restoring}
-      >
+      <TouchableOpacity style={styles.restoreButton} onPress={handleRestore} disabled={restoring}>
         {restoring ? (
           <ActivityIndicator size="small" color="#8B8B8B" />
         ) : (
-          <Text style={styles.restoreText}>
-            {t('paywall.restorePurchases')}
-          </Text>
+          <Text style={styles.restoreText}>{t('paywall.restorePurchases')}</Text>
         )}
       </TouchableOpacity>
 
@@ -307,9 +239,7 @@ const PaywallScreen = () => {
       {purchasing && (
         <View style={styles.purchasingOverlay}>
           <ActivityIndicator size="large" color="#6B8F71" />
-          <Text style={styles.purchasingText}>
-            {t('paywall.processing')}
-          </Text>
+          <Text style={styles.purchasingText}>{t('paywall.processing')}</Text>
         </View>
       )}
     </ScrollView>

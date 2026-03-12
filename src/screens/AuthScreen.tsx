@@ -1,16 +1,8 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
+import { getErrorMessage } from '../lib/errors';
 
 type AuthMode = 'login' | 'signup';
 
@@ -46,23 +38,17 @@ const AuthScreen = () => {
         });
         if (signUpError) throw signUpError;
       }
-    } catch (err: any) {
-      setError(err.message || t('auth.error'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('auth.error')));
     } finally {
       setLoading(false);
     }
   };
 
-  const isValid =
-    email.length > 0 &&
-    password.length > 0 &&
-    (mode === 'login' || displayName.length > 0);
+  const isValid = email.length > 0 && password.length > 0 && (mode === 'login' || displayName.length > 0);
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>{t('auth.title')}</Text>
@@ -71,6 +57,7 @@ const AuthScreen = () => {
 
         <View style={styles.form}>
           <TextInput
+            testID="auth-email-input"
             style={styles.input}
             placeholder={t('auth.email')}
             placeholderTextColor="#B8B5B0"
@@ -83,6 +70,7 @@ const AuthScreen = () => {
 
           {mode === 'signup' && (
             <TextInput
+              testID="auth-name-input"
               style={styles.input}
               placeholder={t('auth.name')}
               placeholderTextColor="#B8B5B0"
@@ -93,6 +81,7 @@ const AuthScreen = () => {
           )}
 
           <TextInput
+            testID="auth-password-input"
             style={styles.input}
             placeholder={t('auth.password')}
             placeholderTextColor="#B8B5B0"
@@ -102,9 +91,14 @@ const AuthScreen = () => {
             secureTextEntry
           />
 
-          {error && <Text style={styles.error}>{error}</Text>}
+          {error && (
+            <Text testID="auth-error-text" style={styles.error}>
+              {error}
+            </Text>
+          )}
 
           <TouchableOpacity
+            testID="auth-submit-button"
             style={[styles.button, !isValid && styles.buttonDisabled]}
             onPress={handleAuth}
             disabled={!isValid || loading}
@@ -112,20 +106,15 @@ const AuthScreen = () => {
             {loading ? (
               <ActivityIndicator color="#FAFAF8" />
             ) : (
-              <Text style={styles.buttonText}>
-                {mode === 'login' ? t('auth.login') : t('auth.signup')}
-              </Text>
+              <Text style={styles.buttonText}>{mode === 'login' ? t('auth.login') : t('auth.signup')}</Text>
             )}
           </TouchableOpacity>
         </View>
 
         <View style={styles.toggle}>
-          <Text style={styles.toggleText}>
-            {mode === 'login'
-              ? t('auth.noAccount')
-              : t('auth.hasAccount')}
-          </Text>
+          <Text style={styles.toggleText}>{mode === 'login' ? t('auth.noAccount') : t('auth.hasAccount')}</Text>
           <TouchableOpacity
+            testID="auth-toggle-mode-button"
             onPress={() => {
               setMode(mode === 'login' ? 'signup' : 'login');
               setError('');
@@ -135,9 +124,7 @@ const AuthScreen = () => {
             }}
             disabled={loading}
           >
-            <Text style={styles.toggleLink}>
-              {mode === 'login' ? t('auth.signupLink') : t('auth.loginLink')}
-            </Text>
+            <Text style={styles.toggleLink}>{mode === 'login' ? t('auth.signupLink') : t('auth.loginLink')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -152,7 +139,17 @@ const styles = StyleSheet.create({
   title: { fontSize: 36, fontWeight: '600', color: '#2D2D2D', marginBottom: 8, letterSpacing: 0.5 },
   subtitle: { fontSize: 14, color: '#8B8B8B', textAlign: 'center', lineHeight: 20 },
   form: { marginBottom: 32 },
-  input: { borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16, color: '#2D2D2D', marginBottom: 16, backgroundColor: '#FFFFFF' },
+  input: {
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: '#2D2D2D',
+    marginBottom: 16,
+    backgroundColor: '#FFFFFF',
+  },
   error: { color: '#C85A54', fontSize: 13, marginBottom: 16, lineHeight: 18 },
   button: { backgroundColor: '#6B8F71', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
   buttonDisabled: { opacity: 0.5 },

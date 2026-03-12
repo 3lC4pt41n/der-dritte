@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, ScrollView, Clipboard, Share,
-} from 'react-native';
-import { RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, ScrollView, Clipboard, Share } from 'react-native';
+import { type RouteProp } from '@react-navigation/native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { RootStackParamList, RoomWithParticipants, ParticipantRole } from '../types';
+import { type RootStackParamList, type RoomWithParticipants, type ParticipantRole } from '../types';
 import { getRoom, getMyRole } from '../lib/db/rooms';
 import { supabase } from '../lib/supabase';
 
@@ -24,14 +22,20 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   const [myRole, setMyRole] = useState<ParticipantRole | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { loadRoomData(); }, [room_id]);
+  useEffect(() => {
+    loadRoomData();
+  }, [room_id]);
 
   useEffect(() => {
     const channel = supabase
       .channel(`room-overview:${room_id}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${room_id}` }, () => { loadRoomData(); })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${room_id}` }, () => {
+        loadRoomData();
+      })
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [room_id]);
 
   const loadRoomData = async () => {
@@ -70,13 +74,19 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
 
   const handleNavigateToPrivateRoom = () => {
     const threadId = getPrivateThreadId();
-    if (!threadId) { Alert.alert(t('common.error'), t('roomOverview.loadError')); return; }
+    if (!threadId) {
+      Alert.alert(t('common.error'), t('roomOverview.loadError'));
+      return;
+    }
     navigation.navigate('PrivateRoom', { room_id, thread_id: threadId });
   };
 
   const handleNavigateToSharedRoom = () => {
     const threadId = getSharedThreadId();
-    if (!threadId) { Alert.alert(t('common.error'), t('roomOverview.loadError')); return; }
+    if (!threadId) {
+      Alert.alert(t('common.error'), t('roomOverview.loadError'));
+      return;
+    }
     navigation.navigate('SharedRoom', { room_id, thread_id: threadId });
   };
 
@@ -103,7 +113,11 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   const isClosed = room?.status === 'closed';
 
   if (loading) {
-    return (<View style={styles.centerContainer}><ActivityIndicator size="large" color="#6B8F71" /></View>);
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#6B8F71" />
+      </View>
+    );
   }
 
   if (!room) {
@@ -111,6 +125,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
       <View style={styles.centerContainer}>
         <Text style={styles.errorText}>{t('roomOverview.notFound')}</Text>
         <TouchableOpacity
+          testID="roomoverview-back-home-button"
           style={[styles.actionButton, styles.primaryButton, styles.notFoundButton]}
           onPress={() => navigation.navigate('Home')}
         >
@@ -123,7 +138,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {room.status === 'waiting' ? (
-        <View style={styles.waitingContainer}>
+        <View testID="roomoverview-state-waiting" style={styles.waitingContainer}>
           <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
           <View style={styles.waitingBox}>
             <Text style={styles.waitingText}>{t('roomOverview.waiting')}</Text>
@@ -132,12 +147,14 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             <Text style={styles.inviteHint}>{t('roomOverview.shareHint')}</Text>
             <View style={styles.waitingActions}>
               <TouchableOpacity
+                testID="roomoverview-copy-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleCopyInviteCode}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomOverview.copyCode')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
+                testID="roomoverview-share-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleShareInviteCode}
               >
@@ -147,7 +164,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
           </View>
         </View>
       ) : room.status === 'active' ? (
-        <View style={styles.activeContainer}>
+        <View testID="roomoverview-state-active" style={styles.activeContainer}>
           <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
           {getOtherParticipantName() && (
             <View style={styles.participantInfo}>
@@ -155,14 +172,24 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             </View>
           )}
           <View style={styles.cardsContainer}>
-            <TouchableOpacity style={styles.card} onPress={handleNavigateToPrivateRoom} activeOpacity={0.8}>
+            <TouchableOpacity
+              testID="roomoverview-open-private-button"
+              style={styles.card}
+              onPress={handleNavigateToPrivateRoom}
+              activeOpacity={0.8}
+            >
               <View style={styles.cardContent}>
                 <Text style={styles.cardTitle}>{t('roomOverview.privateRoom')}</Text>
                 <Text style={styles.cardDescription}>{t('roomOverview.privateRoomDesc')}</Text>
               </View>
               <Text style={styles.cardArrow}>→</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.card} onPress={handleNavigateToSharedRoom} activeOpacity={0.8}>
+            <TouchableOpacity
+              testID="roomoverview-open-shared-button"
+              style={styles.card}
+              onPress={handleNavigateToSharedRoom}
+              activeOpacity={0.8}
+            >
               <View style={styles.cardContent}>
                 <Text style={styles.cardTitle}>{t('roomOverview.sharedRoom')}</Text>
                 <Text style={styles.cardDescription}>{t('roomOverview.sharedRoomDesc')}</Text>
@@ -172,7 +199,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
           </View>
         </View>
       ) : isPaused || isClosed ? (
-        <View style={styles.lifecycleContainer}>
+        <View testID="roomoverview-state-lifecycle" style={styles.lifecycleContainer}>
           <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
           {getOtherParticipantName() && (
             <View style={styles.participantInfo}>
@@ -180,15 +207,14 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             </View>
           )}
           <View style={styles.lifecycleBox}>
-            <Text style={styles.lifecycleTitle}>
-              {isPaused ? t('roomOverview.pausedTitle') : t('roomOverview.closedTitle')}
-            </Text>
+            <Text style={styles.lifecycleTitle}>{isPaused ? t('roomOverview.pausedTitle') : t('roomOverview.closedTitle')}</Text>
             <Text style={styles.lifecycleDescription}>
               {isPaused ? t('roomOverview.pausedDescription') : t('roomOverview.closedDescription')}
             </Text>
           </View>
           <View style={styles.lifecycleActions}>
             <TouchableOpacity
+              testID="roomoverview-back-home-button"
               style={[styles.actionButton, styles.primaryButton]}
               onPress={() => navigation.navigate('Home')}
             >
@@ -196,6 +222,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             </TouchableOpacity>
             {privateThreadId && (
               <TouchableOpacity
+                testID="roomoverview-open-private-readonly-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleNavigateToPrivateRoom}
               >
@@ -204,6 +231,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             )}
             {sharedThreadId && (
               <TouchableOpacity
+                testID="roomoverview-open-shared-readonly-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleNavigateToSharedRoom}
               >
@@ -216,6 +244,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
         <View style={styles.centerContainer}>
           <Text style={styles.errorText}>{t('roomOverview.loadError')}</Text>
           <TouchableOpacity
+            testID="roomoverview-back-home-button"
             style={[styles.actionButton, styles.primaryButton, styles.notFoundButton]}
             onPress={() => navigation.navigate('Home')}
           >
@@ -255,7 +284,16 @@ const styles = StyleSheet.create({
   participantInfo: { backgroundColor: '#F0EDE8', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 8 },
   participantLabel: { fontSize: 14, color: '#2D2D2D', fontWeight: '500' },
   cardsContainer: { gap: 16, marginTop: 16 },
-  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 12, padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  card: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   cardContent: { flex: 1 },
   cardTitle: { fontSize: 16, fontWeight: '600', color: '#2D2D2D', marginBottom: 4 },
   cardDescription: { fontSize: 13, color: '#999', lineHeight: 18 },

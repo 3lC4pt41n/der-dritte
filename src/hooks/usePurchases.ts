@@ -6,7 +6,7 @@
 // ============================================================
 
 import { useState, useEffect, useCallback } from 'react';
-import { CustomerInfo } from 'react-native-purchases';
+import { type CustomerInfo, type PurchasesOffering, type PurchasesPackage } from 'react-native-purchases';
 import {
   getOfferings,
   getCustomerInfo,
@@ -19,7 +19,6 @@ import {
   consumeToken,
   SUB_TOKEN_LIMITS,
 } from '../lib/purchases';
-import type { PurchasesOffering, PurchasesPackage } from 'react-native-purchases';
 
 export interface PurchaseState {
   // Offerings
@@ -54,16 +53,9 @@ export function usePurchases(): PurchaseState {
   const [loadingTokens, setLoadingTokens] = useState(true);
 
   // Derived state
-  const isSubscribed = customerInfo
-    ? hasActiveSubscription(customerInfo)
-    : false;
-  const activeSubId = customerInfo
-    ? getActiveSubscriptionId(customerInfo)
-    : null;
-  const isUnlimited =
-    isSubscribed && activeSubId
-      ? SUB_TOKEN_LIMITS[activeSubId] === -1
-      : false;
+  const isSubscribed = customerInfo ? hasActiveSubscription(customerInfo) : false;
+  const activeSubId = customerInfo ? getActiveSubscriptionId(customerInfo) : null;
+  const isUnlimited = isSubscribed && activeSubId ? SUB_TOKEN_LIMITS[activeSubId] === -1 : false;
 
   // Load offerings
   const loadOfferings = useCallback(async () => {
@@ -88,10 +80,7 @@ export function usePurchases(): PurchaseState {
   const refreshState = useCallback(async () => {
     setLoadingTokens(true);
     try {
-      const [info, balance] = await Promise.all([
-        getCustomerInfo(),
-        getTokenBalance(),
-      ]);
+      const [info, balance] = await Promise.all([getCustomerInfo(), getTokenBalance()]);
       setCustomerInfo(info);
       setTokenBalance(balance);
     } catch (err) {
@@ -119,7 +108,7 @@ export function usePurchases(): PurchaseState {
       }
       return { success: result.success, error: result.error };
     },
-    [refreshState]
+    [refreshState],
   );
 
   // Restore purchases
