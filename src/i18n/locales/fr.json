@@ -31,6 +31,7 @@
     "title": "Der Dritte",
     "createRoom": "Créer un nouveau salon",
     "joinRoom": "Rejoindre un salon",
+    "language": "Langue",
     "noRooms": "Aucun salon disponible",
     "noRoomsHint": "Créez un nouveau salon ou rejoignez un salon existant.",
     "loadError": "Les salons n'ont pas pu être chargés",
@@ -143,6 +144,7 @@
     "room": "Salon",
     "privateRoom": "Votre salon privé",
     "sharedRoom": "Salon partagé",
+    "language": "Langue",
     "paywall": "Forfaits messages"
   },
   "mediation": {

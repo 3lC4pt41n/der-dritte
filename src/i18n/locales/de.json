@@ -31,6 +31,7 @@
     "title": "Der Dritte",
     "createRoom": "Neuen Raum erstellen",
     "joinRoom": "Raum beitreten",
+    "language": "Sprache",
     "noRooms": "Keine Räume vorhanden",
     "noRoomsHint": "Erstelle einen neuen Raum oder tritt einem bestehenden Raum bei.",
     "loadError": "Räume konnten nicht geladen werden",
@@ -143,6 +144,7 @@
     "room": "Raum",
     "privateRoom": "Dein privater Raum",
     "sharedRoom": "Gemeinsamer Raum",
+    "language": "Sprache",
     "paywall": "Nachrichten-Pakete"
   },
   "mediation": {

@@ -31,6 +31,7 @@
     "title": "Der Dritte",
     "createRoom": "Create new room",
     "joinRoom": "Join room",
+    "language": "Language",
     "noRooms": "No rooms yet",
     "noRoomsHint": "Create a new room or join an existing one.",
     "loadError": "Rooms could not be loaded",
@@ -143,6 +144,7 @@
     "room": "Room",
     "privateRoom": "Your private room",
     "sharedRoom": "Shared room",
+    "language": "Language",
     "paywall": "Message Packages"
   },
   "mediation": {

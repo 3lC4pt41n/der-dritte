@@ -31,6 +31,7 @@
     "title": "Der Dritte",
     "createRoom": "Crear nueva sala",
     "joinRoom": "Unirse a una sala",
+    "language": "Idioma",
     "noRooms": "No hay salas",
     "noRoomsHint": "Crea una nueva sala o \u00fanete a una existente.",
     "loadError": "No se pudieron cargar las salas",
@@ -143,6 +144,7 @@
     "room": "Sala",
     "privateRoom": "Tu sala privada",
     "sharedRoom": "Sala compartida",
+    "language": "Idioma",
     "paywall": "Paquetes de mensajes"
   },
   "mediation": {

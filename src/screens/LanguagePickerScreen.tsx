@@ -18,7 +18,7 @@ interface Props {
 }
 
 const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   const handleSelectLanguage = async (lang: SupportedLanguage) => {
     await i18n.changeLanguage(lang);
@@ -31,8 +31,8 @@ const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Der Dritte</Text>
-          <Text style={styles.subtitle}>Choose your language</Text>
-          <Text style={styles.subtitleSmall}>Wähle deine Sprache</Text>
+          <Text style={styles.subtitle}>{t('languagePicker.title')}</Text>
+          <Text style={styles.subtitleSmall}>{t('languagePicker.subtitle')}</Text>
         </View>
 
         <View style={styles.languageList}>

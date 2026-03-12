@@ -118,9 +118,17 @@ const HomeScreen = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>{t('home.title')}</Text>
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Text style={styles.logoutText}>{t('common.logout')}</Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={styles.headerActionButton}
+            onPress={() => navigation.navigate('LanguagePicker')}
+          >
+            <Text style={styles.headerActionText}>{t('home.language')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerActionButton} onPress={handleLogout}>
+            <Text style={styles.headerActionText}>{t('common.logout')}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Token Balance Bar */}
@@ -176,8 +184,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, paddingTop: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E8E5E0' },
   headerTitle: { fontSize: 28, fontWeight: '600', color: '#2D2D2D' },
-  logoutButton: { paddingHorizontal: 12, paddingVertical: 6 },
-  logoutText: { fontSize: 12, color: '#8B8B8B' },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerActionButton: { paddingHorizontal: 12, paddingVertical: 6 },
+  headerActionText: { fontSize: 12, color: '#8B8B8B' },
   tokenBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 24, marginTop: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#F0F7F1', borderRadius: 8, borderWidth: 1, borderColor: '#C7DEC9' },
   tokenBarText: { fontSize: 13, color: '#2D5E33', fontWeight: '500' },
   tokenBarAction: { fontSize: 12, color: '#6B8F71', fontWeight: '600' },

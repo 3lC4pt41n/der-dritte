@@ -20,6 +20,7 @@ import RoomOverviewScreen from '../screens/RoomOverviewScreen';
 import PrivateRoomScreen from '../screens/PrivateRoomScreen';
 import SharedRoomScreen from '../screens/SharedRoomScreen';
 import PaywallScreen from '../screens/PaywallScreen';
+import LanguagePickerScreen from '../screens/LanguagePickerScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -86,6 +87,14 @@ export default function AppNavigator() {
               component={PaywallScreen}
               options={{ title: t('nav.paywall') }}
             />
+            <Stack.Screen
+              name="LanguagePicker"
+              options={{ title: t('nav.language') }}
+            >
+              {({ navigation }) => (
+                <LanguagePickerScreen onLanguageSelected={() => navigation.goBack()} />
+              )}
+            </Stack.Screen>
             <Stack.Screen
               name="RoomSetup"
               component={RoomSetupScreen}

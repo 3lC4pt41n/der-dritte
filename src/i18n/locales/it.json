@@ -31,6 +31,7 @@
     "title": "Der Dritte",
     "createRoom": "Crea nuova stanza",
     "joinRoom": "Unisciti a una stanza",
+    "language": "Lingua",
     "noRooms": "Nessuna stanza presente",
     "noRoomsHint": "Crea una nuova stanza o unisciti a una esistente.",
     "loadError": "Le stanze non possono essere caricate",
@@ -143,6 +144,7 @@
     "room": "Stanza",
     "privateRoom": "La tua stanza privata",
     "sharedRoom": "Stanza condivisa",
+    "language": "Lingua",
     "paywall": "Pacchetti messaggi"
   },
   "mediation": {
