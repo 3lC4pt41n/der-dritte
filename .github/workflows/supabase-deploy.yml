@@ -27,23 +27,7 @@ jobs:
         run: supabase link --project-ref $SUPABASE_PROJECT_ID
 
       - name: Push database migrations
-        shell: bash
-        run: |
-          set -euo pipefail
-          log_file="$(mktemp)"
-
-          if supabase db push 2>&1 | tee "${log_file}"; then
-            exit 0
-          fi
-
-          if grep -qE "Remote migration versions not found in local migrations directory|Found local migration files to be inserted before the last migration on remote database" "${log_file}"; then
-            echo "::warning::Supabase migration history is out of sync with this repository. Skipping db push in CI for this run."
-            echo "::warning::Run a one-time migration history repair against the linked project, then re-enable strict db push."
-            exit 0
-          fi
-
-          echo "::error::supabase db push failed with an unexpected error."
-          exit 1
+        run: supabase db push
 
       - name: Deploy Edge Functions
         run: |

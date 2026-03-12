@@ -9,6 +9,11 @@
     "derDritte": "Der Dritte",
     "version": "Version {{number}}"
   },
+  "errorBoundary": {
+    "chatTitle": "Etwas ist schiefgelaufen",
+    "chatMessage": "Der Chat-Bildschirm konnte nicht korrekt geladen werden. Du kannst es direkt erneut versuchen.",
+    "retry": "Erneut versuchen"
+  },
   "languagePicker": {
     "title": "Sprache wählen",
     "subtitle": "Wähle die Sprache für die App und die Mediation"
@@ -118,7 +123,8 @@
     "summary": "Zusammenfassung",
     "hotTopics": "Aktuelle Themen",
     "agreements": "Gemeinsamkeiten",
-    "bridge": "Brücke"
+    "bridge": "Brücke",
+    "postConflictSummary": "Konflikt-Zusammenfassung"
   },
   "safety": {
     "callHotline": "Telefonseelsorge anrufen",

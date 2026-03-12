@@ -8,7 +8,7 @@ export type RoomStatus = 'waiting' | 'active' | 'paused' | 'closed';
 export type ParticipantRole = 'participant_a' | 'participant_b';
 export type ThreadScope = 'private_a' | 'private_b' | 'shared';
 export type SenderType = 'user' | 'mediator';
-export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge';
+export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary';
 
 // ---- Database Models ----
 

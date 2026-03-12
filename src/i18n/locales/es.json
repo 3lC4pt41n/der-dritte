@@ -9,6 +9,11 @@
     "derDritte": "Der Dritte",
     "version": "Versi\u00f3n {{number}}"
   },
+  "errorBoundary": {
+    "chatTitle": "Algo sali\u00f3 mal",
+    "chatMessage": "La pantalla del chat no pudo cargarse correctamente. Puedes intentarlo de nuevo ahora.",
+    "retry": "Intentar de nuevo"
+  },
   "languagePicker": {
     "title": "Elegir idioma",
     "subtitle": "Selecciona el idioma para la aplicaci\u00f3n y la mediaci\u00f3n"
@@ -118,7 +123,8 @@
     "summary": "Resumen",
     "hotTopics": "Temas candentes",
     "agreements": "Puntos en com\u00fan",
-    "bridge": "Puente"
+    "bridge": "Puente",
+    "postConflictSummary": "Resumen del conflicto"
   },
   "safety": {
     "callHotline": "Llamar al tel\u00e9fono de la esperanza",

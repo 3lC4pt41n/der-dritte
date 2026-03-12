@@ -3,10 +3,9 @@ import { getRoom } from '../lib/db/rooms';
 import { getMessages, sendMessage as persistMessage, subscribeToMessages } from '../lib/db/messages';
 import { canSendMessage, consumeToken } from '../lib/purchases';
 import { supabase } from '../lib/supabase';
+import i18n from '../i18n';
+import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
 import type { Message, RoomStatus } from '../types';
-
-type ChatScope = 'private' | 'shared';
-type ReadOnlyReason = 'waiting' | 'paused' | 'closed';
 
 interface UseChatRoomOptions {
   roomId: string;
@@ -14,15 +13,19 @@ interface UseChatRoomOptions {
   scope: ChatScope;
 }
 
-export type SendChatMessageResult =
-  | { status: 'sent'; suggestedRewrites: string[] }
-  | { status: 'empty' }
-  | { status: 'read_only'; reason: ReadOnlyReason }
-  | { status: 'no_tokens' }
-  | { status: 'error'; error: unknown };
+export type { SendChatMessageResult };
 
 interface MediationResponsePayload {
   suggested_rewrites?: unknown;
+}
+
+const LOAD_MESSAGES_MAX_ATTEMPTS = 2;
+const LOAD_MESSAGES_RETRY_DELAY_MS = 900;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 function parseSuggestedRewrites(payload: unknown): string[] {
@@ -136,22 +139,33 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
     let cancelled = false;
 
     const loadMessages = async () => {
-      try {
-        setLoading(true);
-        setIsMediatorTyping(false);
-        const loadedMessages = await getMessages(threadId);
-        if (!cancelled) {
-          setMessages(loadedMessages);
-          setLoadError(null);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setLoadError(error);
-          console.error('Messages could not be loaded:', error);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
+      setLoading(true);
+      setIsMediatorTyping(false);
+
+      for (let attempt = 1; attempt <= LOAD_MESSAGES_MAX_ATTEMPTS; attempt += 1) {
+        try {
+          const loadedMessages = await getMessages(threadId);
+          if (!cancelled) {
+            setMessages(loadedMessages);
+            setLoadError(null);
+            setLoading(false);
+          }
+          return;
+        } catch (error) {
+          if (attempt < LOAD_MESSAGES_MAX_ATTEMPTS) {
+            await sleep(LOAD_MESSAGES_RETRY_DELAY_MS);
+            if (cancelled) {
+              return;
+            }
+            continue;
+          }
+
+          if (!cancelled) {
+            setLoadError(error);
+            console.error('Messages could not be loaded:', error);
+            setLoading(false);
+          }
+          return;
         }
       }
     };
@@ -203,111 +217,86 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   const latestSafetyMessageId = useMemo(() => getLatestSafetyMessageId(messages), [messages]);
   const showSafetyBanner = Boolean(latestSafetyMessageId) && latestSafetyMessageId !== dismissedSafetyMessageId;
 
-  const sendMessage = async (): Promise<SendChatMessageResult> => {
-    if (readOnlyReason) {
-      return { status: 'read_only', reason: readOnlyReason };
-    }
-
-    if (!messageText.trim()) {
-      return { status: 'empty' };
-    }
-
-    const userMessage = messageText.trim();
-    let messagePersisted = false;
-    let optimisticMessageId: string | null = null;
-
-    setSending(true);
-
-    try {
-      const access = await canSendMessage();
-      if (!access.allowed) {
-        return { status: 'no_tokens' };
-      }
-
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        throw new Error('Not authenticated');
-      }
-
-      setCurrentUserId((prev) => prev || user.id);
-      setMessageText('');
-
-      optimisticMessageId = `temp-${Date.now()}`;
-      const optimisticMessage: Message = {
-        id: optimisticMessageId,
-        thread_id: threadId,
-        sender_type: 'user',
-        sender_user_id: user.id,
-        content: userMessage,
-        metadata: { optimistic: true },
-        created_at: new Date().toISOString(),
-      };
-
-      setMessages((prev) => [...prev, optimisticMessage]);
-
-      const savedUserMessage = await persistMessage(threadId, userMessage, 'user', user.id);
-      setMessages((prev) => {
-        const withoutOptimistic = optimisticMessageId ? prev.filter((msg) => msg.id !== optimisticMessageId) : prev;
-        if (withoutOptimistic.some((msg) => msg.id === savedUserMessage.id)) {
-          return withoutOptimistic;
-        }
-        return [...withoutOptimistic, savedUserMessage];
-      });
-
-      messagePersisted = true;
-      setIsMediatorTyping(true);
-
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const token = session?.access_token;
-
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const sendMessage = async (): Promise<SendChatMessageResult> =>
+    executeSendMessageFlow({
+      context: {
+        readOnlyReason,
+        messageText,
+        scope,
+        roomId,
+        threadId,
+        currentUserId,
+        language: i18n.language,
+      },
+      dependencies: {
+        now: () => Date.now(),
+        nowIso: () => new Date().toISOString(),
+        canSendMessage,
+        resolveUserId: async () => {
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
+          return user?.id || null;
         },
-        body: JSON.stringify({
-          room_id: roomId,
-          thread_id: threadId,
-          message: userMessage,
-          scope,
-        }),
-      });
+        persistUserMessage: (threadIdValue, content, senderUserId) => persistMessage(threadIdValue, content, 'user', senderUserId),
+        getAccessToken: async () => {
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          return session?.access_token || null;
+        },
+        mediate: async ({ roomId: nextRoomId, threadId: nextThreadId, message, scope: nextScope, language, accessToken }) => {
+          const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+            },
+            body: JSON.stringify({
+              room_id: nextRoomId,
+              thread_id: nextThreadId,
+              message,
+              scope: nextScope,
+              language,
+            }),
+          });
 
-      if (!response.ok) {
-        throw new Error('API request failed');
-      }
+          if (!response.ok) {
+            throw new Error('API request failed');
+          }
 
-      const payload: unknown = await response.json();
-      const suggestedRewrites = scope === 'shared' ? parseSuggestedRewrites(payload) : [];
-
-      // Charge only after successful mediation.
-      const consumed = await consumeToken();
-      if (!consumed) {
-        console.warn('Token could not be consumed after successful mediation');
-      }
-
-      return { status: 'sent', suggestedRewrites };
-    } catch (error) {
-      setIsMediatorTyping(false);
-
-      if (!messagePersisted) {
-        if (optimisticMessageId) {
-          setMessages((prev) => prev.filter((msg) => msg.id !== optimisticMessageId));
-        }
-        setMessageText(userMessage);
-      }
-
-      return { status: 'error', error };
-    } finally {
-      setSending(false);
-    }
-  };
+          return response.json();
+        },
+        parseSuggestedRewrites,
+        consumeToken,
+        onTokenConsumeWarning: () => {
+          console.warn('Token could not be consumed after successful mediation');
+        },
+      },
+      mutations: {
+        setSending,
+        setMediatorTyping: setIsMediatorTyping,
+        setMessageText,
+        setCurrentUserId: (senderUserId) => {
+          setCurrentUserId((prev) => prev || senderUserId);
+        },
+        appendMessage: (message) => {
+          setMessages((prev) => [...prev, message]);
+        },
+        replaceOptimisticMessage: (optimisticMessageId, savedUserMessage) => {
+          setMessages((prev) => {
+            const withoutOptimistic = prev.filter((msg) => msg.id !== optimisticMessageId);
+            if (withoutOptimistic.some((msg) => msg.id === savedUserMessage.id)) {
+              return withoutOptimistic;
+            }
+            return [...withoutOptimistic, savedUserMessage];
+          });
+        },
+        removeMessage: (messageId) => {
+          setMessages((prev) => prev.filter((msg) => msg.id !== messageId));
+        },
+      },
+    });
 
   return {
     messages,

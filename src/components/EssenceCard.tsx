@@ -14,6 +14,7 @@ const ESSENCE_KIND_KEYS: Record<string, string> = {
   hot_topics: 'essence.hotTopics',
   agreements: 'essence.agreements',
   bridge: 'essence.bridge',
+  post_conflict_summary: 'essence.postConflictSummary',
 };
 
 const EssenceCard: React.FC<EssenceCardProps> = ({ kind, content, version }) => {

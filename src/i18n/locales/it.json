@@ -9,6 +9,11 @@
     "derDritte": "Der Dritte",
     "version": "Versione {{number}}"
   },
+  "errorBoundary": {
+    "chatTitle": "Qualcosa è andato storto",
+    "chatMessage": "La schermata della chat non può essere caricata correttamente. Puoi riprovare subito.",
+    "retry": "Riprova"
+  },
   "languagePicker": {
     "title": "Scegli la lingua",
     "subtitle": "Seleziona la lingua per l'app e la mediazione"
@@ -118,7 +123,8 @@
     "summary": "Riepilogo",
     "hotTopics": "Temi caldi",
     "agreements": "Punti in comune",
-    "bridge": "Ponte"
+    "bridge": "Ponte",
+    "postConflictSummary": "Riepilogo del conflitto"
   },
   "safety": {
     "callHotline": "Chiama il telefono amico",

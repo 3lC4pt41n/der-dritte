@@ -18,6 +18,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message } from '../types';
 import SafetyBanner from '../components/SafetyBanner';
+import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
@@ -31,7 +32,7 @@ interface MediatorSuggestion {
   text: string;
 }
 
-const SharedRoomScreen: React.FC<Props> = ({ route }) => {
+const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { room_id, thread_id } = route.params;
@@ -60,9 +61,11 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
   const flatListRef = useRef<FlatList<Message>>(null);
 
-  useEffect(() => {
-    setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
-  }, [messages.length, isMediatorTyping]);
+  const scrollToBottom = () => {
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    });
+  };
 
   useEffect(() => {
     if (loadError) {
@@ -159,6 +162,8 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
             renderItem={renderMessage}
             contentContainerStyle={styles.messageList}
             scrollEventThrottle={16}
+            onLayout={scrollToBottom}
+            onContentSizeChange={scrollToBottom}
             ListFooterComponent={
               isMediatorTyping ? (
                 <View style={styles.mediatorMessageRow}>
@@ -205,6 +210,24 @@ const SharedRoomScreen: React.FC<Props> = ({ route }) => {
         </>
       )}
     </KeyboardAvoidingView>
+  );
+};
+
+const SharedRoomScreen: React.FC<Props> = (props) => {
+  const { t } = useTranslation();
+  const [boundaryKey, setBoundaryKey] = useState(0);
+
+  return (
+    <ScreenErrorBoundary
+      key={boundaryKey}
+      title={t('errorBoundary.chatTitle')}
+      message={t('errorBoundary.chatMessage')}
+      retryLabel={t('errorBoundary.retry')}
+      onRetry={() => setBoundaryKey((prev) => prev + 1)}
+      testIDPrefix="sharedchat"
+    >
+      <SharedRoomScreenContent {...props} />
+    </ScreenErrorBoundary>
   );
 };
 

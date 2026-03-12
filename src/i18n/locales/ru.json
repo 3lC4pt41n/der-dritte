@@ -9,6 +9,11 @@
     "derDritte": "Der Dritte",
     "version": "Версия {{number}}"
   },
+  "errorBoundary": {
+    "chatTitle": "Что-то пошло не так",
+    "chatMessage": "Экран чата не удалось корректно отобразить. Можно попробовать снова прямо сейчас.",
+    "retry": "Попробовать снова"
+  },
   "languagePicker": {
     "title": "Выберите язык",
     "subtitle": "Выберите язык для приложения и медиации"
@@ -118,7 +123,8 @@
     "summary": "Резюме",
     "hotTopics": "Горячие темы",
     "agreements": "Общие точки",
-    "bridge": "Мост"
+    "bridge": "Мост",
+    "postConflictSummary": "Сводка конфликта"
   },
   "safety": {
     "callHotline": "Позвонить на линию помощи",
