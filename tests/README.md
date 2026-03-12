@@ -81,7 +81,8 @@ Zusatz:
 - Trigger: Push auf `main`/`develop` und alle Pull Requests
 - Dependency-Caching: `actions/setup-node` mit npm cache
 - Concurrency: cancel-in-progress bei schnellen Folge-Pushes
-- E2E-Artefakte und JUnit-Report werden immer hochgeladen/veroeffentlicht
+- E2E wird automatisch geskippt, wenn Secrets fehlen oder der Run von `dependabot[bot]` kommt
+- E2E-Artefakte und JUnit-Report werden bei ausgefuehrten E2E-Runs hochgeladen/veroeffentlicht
 
 ### `.github/workflows/lint-pr.yml`
 
