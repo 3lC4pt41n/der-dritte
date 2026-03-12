@@ -25,6 +25,7 @@ export interface PurchaseState {
   // Offerings
   offering: PurchasesOffering | null;
   loadingOfferings: boolean;
+  offeringError: string | null;
 
   // Subscription
   isSubscribed: boolean;
@@ -38,6 +39,7 @@ export interface PurchaseState {
   // Actions
   purchase: (pkg: PurchasesPackage) => Promise<{ success: boolean; error?: string }>;
   restore: () => Promise<boolean>;
+  reload: () => Promise<void>;
   refreshState: () => Promise<void>;
   checkCanSend: () => Promise<{ allowed: boolean; reason?: string; tokensLeft?: number }>;
   useToken: () => Promise<boolean>;
@@ -46,6 +48,7 @@ export interface PurchaseState {
 export function usePurchases(): PurchaseState {
   const [offering, setOffering] = useState<PurchasesOffering | null>(null);
   const [loadingOfferings, setLoadingOfferings] = useState(true);
+  const [offeringError, setOfferingError] = useState<string | null>(null);
   const [customerInfo, setCustomerInfo] = useState<CustomerInfo | null>(null);
   const [tokenBalance, setTokenBalance] = useState(0);
   const [loadingTokens, setLoadingTokens] = useState(true);
@@ -65,11 +68,17 @@ export function usePurchases(): PurchaseState {
   // Load offerings
   const loadOfferings = useCallback(async () => {
     setLoadingOfferings(true);
+    setOfferingError(null);
     try {
       const current = await getOfferings();
       setOffering(current);
+      if (!current) {
+        setOfferingError('unavailable');
+      }
     } catch (err) {
       console.error('Load offerings error:', err);
+      setOffering(null);
+      setOfferingError('unavailable');
     } finally {
       setLoadingOfferings(false);
     }
@@ -92,10 +101,13 @@ export function usePurchases(): PurchaseState {
     }
   }, []);
 
-  useEffect(() => {
-    loadOfferings();
-    refreshState();
+  const reload = useCallback(async () => {
+    await Promise.all([loadOfferings(), refreshState()]);
   }, [loadOfferings, refreshState]);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
 
   // Purchase a package
   const purchase = useCallback(
@@ -139,6 +151,7 @@ export function usePurchases(): PurchaseState {
   return {
     offering,
     loadingOfferings,
+    offeringError,
     isSubscribed,
     activeSubId,
     isUnlimited,
@@ -146,6 +159,7 @@ export function usePurchases(): PurchaseState {
     loadingTokens,
     purchase,
     restore,
+    reload,
     refreshState,
     checkCanSend,
     useToken,

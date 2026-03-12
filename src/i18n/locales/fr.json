@@ -146,6 +146,11 @@
     "restoreSuccess": "Achats restaurés !",
     "restoreEmpty": "Aucun achat précédent trouvé.",
     "processing": "Traitement...",
+    "loadErrorTitle": "Boutique indisponible",
+    "loadErrorMessage": "Les forfaits n'ont pas pu être chargés pour le moment. Veuillez réessayer.",
+    "noPackagesTitle": "Aucun forfait disponible",
+    "noPackagesMessage": "Aucune offre n'est disponible actuellement. Veuillez réessayer dans un instant.",
+    "retryLoad": "Réessayer",
     "noTokens": "Vous n'avez plus de messages.",
     "buyMore": "Acheter des messages"
   },

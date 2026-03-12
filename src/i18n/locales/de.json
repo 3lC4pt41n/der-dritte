@@ -146,6 +146,11 @@
     "restoreSuccess": "K\u00e4ufe wiederhergestellt!",
     "restoreEmpty": "Keine fr\u00fcheren K\u00e4ufe gefunden.",
     "processing": "Wird verarbeitet...",
+    "loadErrorTitle": "Store nicht erreichbar",
+    "loadErrorMessage": "Pakete konnten gerade nicht geladen werden. Bitte versuche es erneut.",
+    "noPackagesTitle": "Keine Pakete verf\u00fcgbar",
+    "noPackagesMessage": "Aktuell sind keine Angebote verf\u00fcgbar. Bitte versuche es in K\u00fcrze erneut.",
+    "retryLoad": "Erneut laden",
     "noTokens": "Du hast keine Nachrichten mehr.",
     "buyMore": "Nachrichten kaufen"
   },

@@ -146,6 +146,11 @@
     "restoreSuccess": "\u00a1Compras restauradas!",
     "restoreEmpty": "No se encontraron compras anteriores.",
     "processing": "Procesando...",
+    "loadErrorTitle": "Tienda no disponible",
+    "loadErrorMessage": "No se pudieron cargar los paquetes ahora mismo. Int\u00e9ntalo de nuevo.",
+    "noPackagesTitle": "No hay paquetes disponibles",
+    "noPackagesMessage": "Actualmente no hay ofertas disponibles. Vuelve a intentarlo en breve.",
+    "retryLoad": "Reintentar",
     "noTokens": "No te quedan mensajes.",
     "buyMore": "Comprar mensajes"
   },

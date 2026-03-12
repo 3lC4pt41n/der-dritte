@@ -146,6 +146,11 @@
     "restoreSuccess": "Purchases restored!",
     "restoreEmpty": "No previous purchases found.",
     "processing": "Processing...",
+    "loadErrorTitle": "Store unavailable",
+    "loadErrorMessage": "Packages could not be loaded right now. Please try again.",
+    "noPackagesTitle": "No packages available",
+    "noPackagesMessage": "No offers are currently available. Please try again shortly.",
+    "retryLoad": "Retry",
     "noTokens": "You have no messages left.",
     "buyMore": "Buy messages"
   },
