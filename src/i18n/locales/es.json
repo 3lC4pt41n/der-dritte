@@ -64,7 +64,11 @@
     "joinButton": "Unirse",
     "joining": "Uni\u00e9ndose...",
     "emptyCode": "Por favor, introduce un c\u00f3digo de invitaci\u00f3n.",
-    "notFound": "No se encontr\u00f3 la sala. Verifica el c\u00f3digo."
+    "notFound": "No se encontr\u00f3 la sala. Verifica el c\u00f3digo.",
+    "alreadyJoined": "Ya est\u00e1s en esta sala.",
+    "ownRoom": "No puedes unirte a tu propia sala con este c\u00f3digo.",
+    "alreadyActive": "Ya no se puede entrar en esta sala.",
+    "genericError": "No se pudo unir a la sala. Int\u00e9ntalo de nuevo."
   },
   "roomOverview": {
     "yourRoom": "Tu sala",

@@ -64,7 +64,11 @@
     "joinButton": "Join",
     "joining": "Joining...",
     "emptyCode": "Please enter an invite code.",
-    "notFound": "Room could not be found. Check the code."
+    "notFound": "Room could not be found. Check the code.",
+    "alreadyJoined": "You are already in this room.",
+    "ownRoom": "You cannot join your own room with this code.",
+    "alreadyActive": "This room is no longer joinable.",
+    "genericError": "Room could not be joined. Please try again."
   },
   "roomOverview": {
     "yourRoom": "Your room",

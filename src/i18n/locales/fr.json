@@ -64,7 +64,11 @@
     "joinButton": "Rejoindre",
     "joining": "Connexion...",
     "emptyCode": "Veuillez entrer un code d'invitation.",
-    "notFound": "Salon introuvable. Vérifiez le code."
+    "notFound": "Salon introuvable. Vérifiez le code.",
+    "alreadyJoined": "Vous êtes déjà dans ce salon.",
+    "ownRoom": "Vous ne pouvez pas rejoindre votre propre salon avec ce code.",
+    "alreadyActive": "Ce salon n'est plus accessible.",
+    "genericError": "Impossible de rejoindre le salon. Veuillez réessayer."
   },
   "roomOverview": {
     "yourRoom": "Votre salon",

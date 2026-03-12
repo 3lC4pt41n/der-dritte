@@ -64,7 +64,11 @@
     "joinButton": "Beitreten",
     "joining": "Beitreten...",
     "emptyCode": "Bitte gib einen Einladungscode ein.",
-    "notFound": "Raum konnte nicht gefunden werden. Überprüfe den Code."
+    "notFound": "Raum konnte nicht gefunden werden. Überprüfe den Code.",
+    "alreadyJoined": "Du bist diesem Raum bereits beigetreten.",
+    "ownRoom": "Du kannst deinem eigenen Raum nicht über den Code beitreten.",
+    "alreadyActive": "Dieser Raum kann nicht mehr beigetreten werden.",
+    "genericError": "Raum konnte nicht beigetreten werden. Bitte versuche es erneut."
   },
   "roomOverview": {
     "yourRoom": "Dein Raum",

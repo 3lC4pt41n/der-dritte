@@ -11,6 +11,23 @@ import type {
   ParticipantRole,
 } from '../../types';
 
+export type JoinRoomErrorCode =
+  | 'not_found'
+  | 'already_active'
+  | 'already_joined'
+  | 'own_room'
+  | 'unknown';
+
+export class JoinRoomError extends Error {
+  code: JoinRoomErrorCode;
+
+  constructor(code: JoinRoomErrorCode, message: string) {
+    super(message);
+    this.code = code;
+    this.name = 'JoinRoomError';
+  }
+}
+
 // ---- Raum erstellen ----
 
 export async function createRoom(title?: string): Promise<Room> {
@@ -46,13 +63,23 @@ export async function joinRoom(inviteCode: string): Promise<Room> {
   });
 
   if (error) {
-    if (error.message.includes('not found')) {
-      throw new Error('Einladungscode nicht gefunden oder Raum bereits aktiv');
+    const message = error.message || 'Join room failed';
+    const normalized = message.toLowerCase();
+
+    if (normalized.includes('already joined')) {
+      throw new JoinRoomError('already_joined', message);
     }
-    if (error.message.includes('Already joined')) {
-      throw new Error('Du bist diesem Raum bereits beigetreten');
+    if (normalized.includes('cannot join your own room')) {
+      throw new JoinRoomError('own_room', message);
     }
-    throw error;
+    if (normalized.includes('already active')) {
+      throw new JoinRoomError('already_active', message);
+    }
+    if (normalized.includes('not found')) {
+      throw new JoinRoomError('not_found', message);
+    }
+
+    throw new JoinRoomError('unknown', message);
   }
 
   // Load the room data after joining
@@ -62,7 +89,9 @@ export async function joinRoom(inviteCode: string): Promise<Room> {
     .eq('id', roomId)
     .single();
 
-  if (roomError || !room) throw new Error('Raum konnte nicht geladen werden');
+  if (roomError || !room) {
+    throw new JoinRoomError('unknown', 'Room could not be loaded');
+  }
   return room;
 }
 

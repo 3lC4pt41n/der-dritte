@@ -7,7 +7,7 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../types';
-import { joinRoom } from '../lib/db/rooms';
+import { joinRoom, JoinRoomError } from '../lib/db/rooms';
 
 type JoinRoomScreenRouteProp = RouteProp<RootStackParamList, 'JoinRoom'>;
 type JoinRoomScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'JoinRoom'>;
@@ -21,6 +21,24 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation();
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const getJoinErrorMessage = (error: unknown): string => {
+    if (error instanceof JoinRoomError) {
+      switch (error.code) {
+        case 'already_joined':
+          return t('joinRoom.alreadyJoined');
+        case 'own_room':
+          return t('joinRoom.ownRoom');
+        case 'already_active':
+          return t('joinRoom.alreadyActive');
+        case 'not_found':
+          return t('joinRoom.notFound');
+        default:
+          return t('joinRoom.genericError');
+      }
+    }
+    return t('joinRoom.genericError');
+  };
 
   useEffect(() => {
     if (route.params?.invite_code) {
@@ -38,7 +56,7 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
       const result = await joinRoom(inviteCode.trim());
       navigation.navigate('RoomOverview', { room_id: result.id });
     } catch (error) {
-      Alert.alert(t('common.error'), t('joinRoom.notFound'));
+      Alert.alert(t('common.error'), getJoinErrorMessage(error));
       console.error(error);
     } finally {
       setLoading(false);

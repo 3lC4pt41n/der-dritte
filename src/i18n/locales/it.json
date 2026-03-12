@@ -64,7 +64,11 @@
     "joinButton": "Unisciti",
     "joining": "Unione...",
     "emptyCode": "Inserisci un codice invito.",
-    "notFound": "Stanza non trovata. Controlla il codice."
+    "notFound": "Stanza non trovata. Controlla il codice.",
+    "alreadyJoined": "Sei già in questa stanza.",
+    "ownRoom": "Non puoi unirti alla tua stanza con questo codice.",
+    "alreadyActive": "Non è più possibile unirsi a questa stanza.",
+    "genericError": "Impossibile unirsi alla stanza. Riprova."
   },
   "roomOverview": {
     "yourRoom": "La tua stanza",
