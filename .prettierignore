@@ -7,3 +7,4 @@ android/
 ios/
 *.docx
 package-lock.json
+AUDIT-REPORT.md

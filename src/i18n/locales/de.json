@@ -94,7 +94,12 @@
     "closedTitle": "Raum geschlossen",
     "closedDescription": "Dieser Raum ist geschlossen. Du kannst bisherige Nachrichten weiterhin lesen.",
     "openPrivateReadOnly": "Privaten Raum öffnen (nur lesen)",
-    "openSharedReadOnly": "Gemeinsamen Raum öffnen (nur lesen)"
+    "openSharedReadOnly": "Gemeinsamen Raum öffnen (nur lesen)",
+    "essenceTitle": "Aktuelle Essenzen",
+    "essenceHint": "Zusammenfassungen aus deinen privaten Gesprächen und dem gemeinsamen Raum.",
+    "noEssences": "Noch keine Essenzen vorhanden.",
+    "essencePersonal": "Deine Essenz",
+    "essenceShared": "Gemeinsame Essenz"
   },
   "chat": {
     "placeholder": "Deine Nachricht...",

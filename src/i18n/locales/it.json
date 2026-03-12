@@ -94,7 +94,12 @@
     "closedTitle": "Stanza chiusa",
     "closedDescription": "Questa stanza \u00e8 chiusa. Puoi comunque rileggere i messaggi precedenti.",
     "openPrivateReadOnly": "Apri stanza privata (sola lettura)",
-    "openSharedReadOnly": "Apri stanza condivisa (sola lettura)"
+    "openSharedReadOnly": "Apri stanza condivisa (sola lettura)",
+    "essenceTitle": "Essenze attuali",
+    "essenceHint": "Sintesi dalle tue conversazioni private e dalla stanza condivisa.",
+    "noEssences": "Nessuna essenza disponibile al momento.",
+    "essencePersonal": "La tua essenza",
+    "essenceShared": "Essenza condivisa"
   },
   "chat": {
     "placeholder": "Il tuo messaggio...",
