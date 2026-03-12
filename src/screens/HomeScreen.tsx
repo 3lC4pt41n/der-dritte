@@ -22,7 +22,7 @@ type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'H
 const HomeScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<HomeScreenNavigationProp>();
-  const { tokenBalance, isSubscribed, isUnlimited } = usePurchases();
+  const { tokenBalance, isUnlimited, loadingTokens, refreshState } = usePurchases();
   const [rooms, setRooms] = useState<RoomWithParticipants[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,7 +65,8 @@ const HomeScreen = () => {
   useFocusEffect(
     useCallback(() => {
       loadRooms();
-    }, [loadRooms])
+      refreshState();
+    }, [loadRooms, refreshState])
   );
 
   const handleLogout = async () => {
@@ -161,14 +162,17 @@ const HomeScreen = () => {
       <TouchableOpacity
         style={styles.tokenBar}
         onPress={() => navigation.navigate('Paywall')}
+        disabled={loadingTokens}
         activeOpacity={0.7}
       >
         <Text style={styles.tokenBarText}>
-          {isUnlimited
+          {loadingTokens
+            ? t('common.loading')
+            : isUnlimited
             ? t('paywall.unlimited')
             : t('paywall.tokensRemaining', { count: tokenBalance })}
         </Text>
-        {!isUnlimited && (
+        {!loadingTokens && !isUnlimited && (
           <Text style={styles.tokenBarAction}>{t('paywall.buyMore')}</Text>
         )}
       </TouchableOpacity>
