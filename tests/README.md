@@ -5,8 +5,9 @@
 Die Test-Infrastruktur ist in drei Ebenen aufgebaut:
 
 1. Static checks: ESLint + Prettier mit `--max-warnings=0` fuer saubere, konsistente Codequalitaet.
-2. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
-3. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
+2. Unit tests: gezielte Business-Logic-Tests fuer den zentralen Chat-Send-Flow (`useChatRoom`).
+3. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
+4. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
 
 ## Lokale Ausfuehrung
 
@@ -25,6 +26,7 @@ npm run lint:fix
 npm run format
 npm run format:check
 npm run typecheck
+npm run test:unit
 npm run build:check
 ```
 
@@ -54,6 +56,14 @@ Die wichtigsten Flows liegen in `tests/e2e/flows/`:
 - `navigation.test.yaml`: Auth-Mode-Umschaltung (Login/Signup)
 - `core-feature.test.yaml`: Raum erstellen, Invite-Code anzeigen, Join-Error-Validierung
 
+## Unit Tests
+
+Die Unit-Tests liegen unter `tests/unit/` und fokussieren aktuell den Send-Flow aus `useChatRoom`:
+
+- `sendMessageFlow.test.js`: alle `SendChatMessageResult`-Pfade (`read_only`, `empty`, `no_tokens`, `sent`, `error`) inkl. Optimistic-Update- und Token-Consumption-Verhalten
+
+Die zugrunde liegende TS-Logik wird vor dem Lauf in `node_modules/.cache/unit-tests/` transpiliert (`tsconfig.unit.json`).
+
 Gemeinsame Utilities:
 
 - `tests/e2e/helpers/login.yaml`: Reusable Login-Step
@@ -73,7 +83,7 @@ Gemeinsame Utilities:
 ### `.github/workflows/ci.yml`
 
 - Job 1: `Lint & Format Check` (15 Min)
-- Job 2: `Type Check & Build` (30 Min, nur bei gruenem Job 1)
+- Job 2: `Type Check, Unit Tests & Build` (30 Min, nur bei gruenem Job 1)
 - Job 3: `E2E Tests (Maestro)` (45 Min, nur bei gruenem Job 1 + 2)
 
 Zusatz:

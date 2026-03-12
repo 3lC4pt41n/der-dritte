@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -17,6 +17,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message } from '../types';
 import SafetyBanner from '../components/SafetyBanner';
+import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
@@ -25,7 +26,7 @@ interface Props {
   route: PrivateRoomScreenRouteProp;
 }
 
-const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
+const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { room_id, thread_id } = route.params;
@@ -52,9 +53,11 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
 
   const flatListRef = useRef<FlatList<Message>>(null);
 
-  useEffect(() => {
-    setTimeout(() => flatListRef.current?.scrollToEnd(), 100);
-  }, [messages.length, isMediatorTyping]);
+  const scrollToBottom = () => {
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    });
+  };
 
   useEffect(() => {
     if (loadError) {
@@ -133,6 +136,8 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
             contentContainerStyle={styles.messageList}
             onEndReachedThreshold={0.1}
             scrollEventThrottle={16}
+            onLayout={scrollToBottom}
+            onContentSizeChange={scrollToBottom}
             ListFooterComponent={
               isMediatorTyping ? (
                 <View style={[styles.messageRow, styles.mediatorMessageRow]}>
@@ -167,6 +172,24 @@ const PrivateRoomScreen: React.FC<Props> = ({ route }) => {
         </>
       )}
     </KeyboardAvoidingView>
+  );
+};
+
+const PrivateRoomScreen: React.FC<Props> = (props) => {
+  const { t } = useTranslation();
+  const [boundaryKey, setBoundaryKey] = useState(0);
+
+  return (
+    <ScreenErrorBoundary
+      key={boundaryKey}
+      title={t('errorBoundary.chatTitle')}
+      message={t('errorBoundary.chatMessage')}
+      retryLabel={t('errorBoundary.retry')}
+      onRetry={() => setBoundaryKey((prev) => prev + 1)}
+      testIDPrefix="privatechat"
+    >
+      <PrivateRoomScreenContent {...props} />
+    </ScreenErrorBoundary>
   );
 };
 

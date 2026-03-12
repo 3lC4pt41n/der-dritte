@@ -9,6 +9,11 @@
     "derDritte": "Der Dritte",
     "version": "Version {{number}}"
   },
+  "errorBoundary": {
+    "chatTitle": "Something went wrong",
+    "chatMessage": "The chat screen could not be rendered correctly. You can retry immediately.",
+    "retry": "Try again"
+  },
   "languagePicker": {
     "title": "Choose language",
     "subtitle": "Select the language for the app and the mediation"
@@ -118,7 +123,8 @@
     "summary": "Summary",
     "hotTopics": "Hot topics",
     "agreements": "Common ground",
-    "bridge": "Bridge"
+    "bridge": "Bridge",
+    "postConflictSummary": "Conflict summary"
   },
   "safety": {
     "callHotline": "Call crisis hotline",

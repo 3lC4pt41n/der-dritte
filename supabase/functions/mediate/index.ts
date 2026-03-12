@@ -2,8 +2,8 @@
 // DER DRITTE – Supabase Edge Function: /mediate
 // ============================================================
 
-import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 
 // ---- CORS Headers ----
 const CORS_ALLOWED_ORIGINS = (Deno.env.get('CORS_ALLOWED_ORIGINS') ?? '')
@@ -65,6 +65,7 @@ interface MediationRequestBody {
   thread_id: string;
   message: string;
   scope: 'private' | 'shared';
+  language?: string;
 }
 
 interface ThreadMessageRow {
@@ -81,6 +82,31 @@ interface EssenceRow {
   user_id: string | null;
   content: string;
   version: number;
+}
+
+type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
+
+function normalizeLanguage(rawLanguage: string | null | undefined): SupportedLanguage {
+  if (!rawLanguage) {
+    return 'de';
+  }
+
+  const normalized = rawLanguage.toLowerCase().split(',')[0].trim().split('-')[0];
+
+  if (normalized === 'en') return 'en';
+  if (normalized === 'es') return 'es';
+  if (normalized === 'fr') return 'fr';
+  if (normalized === 'it') return 'it';
+  if (normalized === 'ru') return 'ru';
+  return 'de';
+}
+
+function resolveLanguage(explicitLanguage: unknown, req: Request): SupportedLanguage {
+  if (typeof explicitLanguage === 'string') {
+    return normalizeLanguage(explicitLanguage);
+  }
+
+  return normalizeLanguage(req.headers.get('accept-language'));
 }
 
 // ---- System Prompts ----
@@ -171,6 +197,22 @@ Regeln:
 
 Antwort NUR als JSON.`;
 
+const POST_CONFLICT_SUMMARY_PROMPT = `${SYSTEM_IDENTITY}
+
+Es gab gerade eine deeskalierende Umformulierung in einem Konfliktgespraech.
+Erzeuge eine kurze, neutrale Nach-Konflikt-Zusammenfassung als JSON:
+{
+  "post_conflict_summary": "Maximal 2 Saetze: Ausloeser, gemeinsame Beduerfnisse, naechster konstruktiver Schritt"
+}
+
+Regeln:
+- Keine Schuldzuweisung
+- Keine Diagnosen
+- Keine absoluten Aussagen wie "immer/nie"
+- Sprache klar, konkret, ohne Pathologisierung
+
+Antwort NUR als JSON.`;
+
 // ---- Safety ----
 
 const SAFETY_PATTERNS = [
@@ -220,7 +262,8 @@ const SAFETY_PATTERNS = [
   /(он|она) меня бь[её]т/i,
 ];
 
-const SAFETY_RESPONSE = `Ich moechte kurz innehalten.
+const SAFETY_RESPONSES: Record<SupportedLanguage, string> = {
+  de: `Ich moechte kurz innehalten.
 
 Was du gerade geschrieben hast, klingt so, als wuerdest du gerade etwas sehr Schweres tragen.
 Ich bin kein Mensch und kann dir nicht die Unterstuetzung geben, die du vielleicht gerade brauchst.
@@ -233,7 +276,79 @@ Telefonseelsorge (kostenfrei, 24/7):
 Hilfetelefon Gewalt:
 116 006
 
-Du bist nicht allein.`;
+Du bist nicht allein.`,
+  en: `I want to pause for a moment.
+
+What you wrote sounds very heavy right now.
+I am not a human and I cannot provide the urgent support you may need in this moment.
+
+Please contact direct support now:
+
+Suicide & Crisis Lifeline (US/Canada, 24/7):
+Call or text 988
+
+Domestic Violence Hotline (US):
+1-800-799-7233
+
+You are not alone.`,
+  es: `Quiero hacer una pausa un momento.
+
+Lo que escribiste suena muy duro ahora mismo.
+No soy una persona y no puedo darte el apoyo urgente que podrías necesitar en este momento.
+
+Por favor, busca ayuda directa ahora:
+
+Línea de la Vida (México, 24/7):
+800 911 2000
+
+Línea Nacional contra la Violencia de Género (España):
+016
+
+No estás sola/o.`,
+  fr: `Je voudrais faire une pause un instant.
+
+Ce que tu viens d'écrire semble très lourd en ce moment.
+Je ne suis pas un humain et je ne peux pas t'apporter l'aide immédiate dont tu as peut-être besoin.
+
+Merci de contacter une aide directe maintenant :
+
+3114 (France, prévention du suicide, 24/7)
+
+3919 (France, violences, 24/7)
+
+Tu n'es pas seul(e).`,
+  it: `Voglio fermarmi un attimo.
+
+Quello che hai scritto sembra molto pesante in questo momento.
+Non sono una persona e non posso darti il supporto immediato di cui potresti avere bisogno adesso.
+
+Ti prego di contattare subito un aiuto diretto:
+
+Telefono Amico Italia:
+0223272327
+
+1522 (numero antiviolenza e stalking)
+
+Non sei sola/o.`,
+  ru: `Хочу на минуту остановиться.
+
+То, что ты написал(а), звучит очень тяжело.
+Я не человек и не могу дать ту срочную поддержку, которая может быть нужна прямо сейчас.
+
+Пожалуйста, обратись за прямой помощью:
+
+Экстренная служба:
+112
+
+Телефон доверия (МЧС России):
+8 (495) 400-99-99
+
+Ты не один(одна).`,
+};
+
+function getSafetyResponse(language: SupportedLanguage): string {
+  return SAFETY_RESPONSES[language] ?? SAFETY_RESPONSES.de;
+}
 
 const ESCALATION_PATTERNS = [
   // DE
@@ -354,11 +469,15 @@ async function callLLM(system: string, messages: { role: string; content: string
   return data.choices[0].message.content;
 }
 
-type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge';
+type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary';
 
 interface SharedEssencePayload {
   agreements?: string;
   bridge?: string;
+}
+
+interface PostConflictSummaryPayload {
+  post_conflict_summary?: string;
 }
 
 function asNonEmptyString(value: unknown): string | null {
@@ -385,6 +504,16 @@ function parseSharedEssencePayload(raw: string): SharedEssencePayload | null {
     };
   } catch (error) {
     console.error('Shared essence parsing failed:', error);
+    return null;
+  }
+}
+
+function parsePostConflictSummaryPayload(raw: string): string | null {
+  try {
+    const parsed = JSON.parse(raw) as PostConflictSummaryPayload;
+    return asNonEmptyString(parsed.post_conflict_summary);
+  } catch (error) {
+    console.error('Post-conflict summary parsing failed:', error);
     return null;
   }
 }
@@ -416,6 +545,26 @@ async function insertEssenceVersioned(
     content,
     version: newVersion,
   });
+}
+
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const MAX_MEDIATIONS_PER_MINUTE = 20;
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(userId);
+
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(userId, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+
+  if (entry.count >= MAX_MEDIATIONS_PER_MINUTE) {
+    return false;
+  }
+
+  entry.count += 1;
+  return true;
 }
 
 // ---- Main Handler ----
@@ -462,10 +611,33 @@ serve(async (req: Request) => {
     }
 
     // Request Body
-    const { room_id, thread_id, message, scope } = (await req.json()) as Partial<MediationRequestBody>;
+    const { room_id, thread_id, message, scope, language: preferredLanguage } = (await req.json()) as Partial<MediationRequestBody>;
+    const language = resolveLanguage(preferredLanguage, req);
 
     if (!room_id || !thread_id || !message || !scope) {
       return jsonResponse(req, { error: 'Fehlende Parameter' }, 400);
+    }
+
+    if (!checkRateLimit(user.id)) {
+      return jsonResponse(
+        req,
+        {
+          error: 'Zu viele Anfragen',
+          mediator_message:
+            language === 'en'
+              ? 'You are sending very quickly right now. Please take a short pause and try again in a moment.'
+              : language === 'es'
+                ? 'Estás enviando mensajes muy rápido. Haz una pausa breve e inténtalo de nuevo en un momento.'
+                : language === 'fr'
+                  ? 'Tu envoies des messages très vite en ce moment. Fais une courte pause puis réessaie dans un instant.'
+                  : language === 'it'
+                    ? 'Stai inviando messaggi molto velocemente. Fai una breve pausa e riprova tra poco.'
+                    : language === 'ru'
+                      ? 'Сейчас ты отправляешь сообщения очень быстро. Сделай короткую паузу и попробуй снова чуть позже.'
+                      : 'Du schreibst gerade sehr schnell. Mach bitte eine kurze Pause und versuche es gleich noch einmal.',
+        },
+        429,
+      );
     }
 
     // Berechtigung pruefen
@@ -481,18 +653,19 @@ serve(async (req: Request) => {
     }
 
     // Safety Check
+    const safetyResponse = getSafetyResponse(language);
     for (const pattern of SAFETY_PATTERNS) {
       if (pattern.test(message)) {
         // Mediator-Safety-Nachricht speichern
         await adminClient.from('messages').insert({
           thread_id,
           sender_type: 'mediator',
-          content: SAFETY_RESPONSE,
+          content: safetyResponse,
           metadata: { safety_flag: true },
         });
 
         return jsonResponse(req, {
-          mediator_message: SAFETY_RESPONSE,
+          mediator_message: safetyResponse,
           safety_flag: true,
         });
       }
@@ -655,6 +828,29 @@ serve(async (req: Request) => {
         }
       } catch (error) {
         console.error('Shared essence extraction failed:', error);
+      }
+    }
+
+    // Nach einer Deeskalation eine kompakte Konflikt-Zusammenfassung speichern.
+    if (scope === 'shared' && mode === 'DEESCALATE_REWRITE') {
+      try {
+        const summaryInput = [
+          ...((recentMessages || []) as ThreadMessageRow[])
+            .reverse()
+            .slice(-8)
+            .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
+          `Person: ${message}`,
+          `Der Dritte: ${mediatorMessage}`,
+        ].join('\n---\n');
+
+        const summaryJson = await callLLM(POST_CONFLICT_SUMMARY_PROMPT, [{ role: 'user', content: summaryInput }], 0.2, 220);
+        const postConflictSummary = parsePostConflictSummaryPayload(summaryJson);
+
+        if (postConflictSummary) {
+          await insertEssenceVersioned(adminClient, room_id, 'post_conflict_summary', postConflictSummary, null);
+        }
+      } catch (error) {
+        console.error('Post-conflict summary extraction failed:', error);
       }
     }
 

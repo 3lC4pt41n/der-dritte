@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": false,
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "outDir": "./node_modules/.cache/unit-tests",
+    "rootDir": "./src"
+  },
+  "include": ["src/hooks/chatRoom/**/*.ts"],
+  "exclude": ["node_modules", "supabase/**", ".expo/**", "android/**", "ios/**"]
+}

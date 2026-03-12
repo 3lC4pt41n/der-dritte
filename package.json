@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "build:check": "bash ./scripts/validate-build.sh",
+    "test:unit": "tsc -p tsconfig.unit.json && node --test tests/unit/*.test.js",
     "test:e2e": "bash ./scripts/run-maestro.sh",
     "test:e2e:headless": "bash ./scripts/run-maestro.sh --headless"
   },

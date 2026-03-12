@@ -17,7 +17,7 @@ React Native (Expo SDK 55)
      |
      +-- LLM API (OpenAI / kompatibel)
      |
-     +-- Mediation Engine (Prompts, Guardrails, Essenz-Extraktion)
+     +-- Mediation Edge Function (Prompts, Guardrails, Essenz-Extraktion)
      |
      +-- i18n (i18next – 6 Sprachen: DE, EN, IT, FR, RU, ES)
 ```
@@ -39,7 +39,8 @@ der-dritte/
 ├── supabase/
 │   ├── config.toml                  # Supabase CLI Konfiguration
 │   ├── migrations/
-│   │   └── 001_initial_schema.sql   # Komplettes DB-Schema mit RLS
+│   │   ├── 001_initial_schema.sql   # Komplettes DB-Schema mit RLS
+│   │   └── 005_post_conflict_summary_essence.sql # Neue Essence-Art fuer Deeskalations-Summaries
 │   └── functions/
 │       └── mediate/
 │           └── index.ts             # Edge Function: Mediation-API (Deno)
@@ -63,11 +64,6 @@ der-dritte/
     │   │   ├── rooms.ts             # Raum-Queries
     │   │   ├── messages.ts          # Nachrichten-Queries + Realtime
     │   │   └── essences.ts          # Essenz-Queries + Realtime
-    │   └── mediation/
-    │       ├── index.ts             # Exports
-    │       ├── prompts.ts           # Lokalisierte System-Prompts
-    │       ├── engine.ts            # Mediation-Orchestrierung
-    │       └── guardrails.ts        # Safety, Eskalation, Output-Validation
     │
     ├── screens/
     │   ├── LanguagePickerScreen.tsx  # Sprachauswahl (erster Start)
@@ -82,12 +78,12 @@ der-dritte/
     ├── components/
     │   ├── MessageBubble.tsx        # Chat-Nachrichtendarstellung
     │   ├── EssenceCard.tsx          # Essenz-Anzeige
-    │   └── SafetyBanner.tsx         # Sicherheitshinweis (lokalisierte Hotlines)
+    │   ├── SafetyBanner.tsx         # Sicherheitshinweis (lokalisierte Hotlines)
+    │   └── ScreenErrorBoundary.tsx  # UI-Fallback bei Render-Fehlern
     │
     ├── hooks/
-    │   ├── useMessages.ts           # Nachrichten-Hook mit Realtime
-    │   ├── useRoom.ts               # Raum-Hook mit Realtime
-    │   └── useMediation.ts          # Mediation-API-Hook
+    │   ├── useChatRoom.ts           # Zentraler Chat-Hook (Realtime, Send-Flow, Safety)
+    │   └── usePurchases.ts          # RevenueCat + Tokenstatus
     │
     └── navigation/
         └── AppNavigator.tsx         # Stack Navigation + Auth Guard
@@ -166,6 +162,8 @@ Neue Sprache hinzufügen:
 | PRIVATE_CLARIFY    | Privater Raum    | Zuhören, Bedürfnisse spiegeln, Ich-Sätze vorschlagen |
 | SHARED_BRIDGE      | Gemeinsamer Raum | Essenzen beider Seiten neutral zusammenbringen       |
 | DEESCALATE_REWRITE | Bei Eskalation   | Würdevolles Umschreiben eskalierender Nachrichten    |
+
+Nach `DEESCALATE_REWRITE` speichert die Edge Function zusätzlich eine `post_conflict_summary`-Essenz als gemeinsame Verlaufs-Zusammenfassung.
 
 ## Sicherheit
 

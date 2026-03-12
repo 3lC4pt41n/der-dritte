@@ -69,5 +69,12 @@ module.exports = {
         output: 'writable',
       },
     },
+    {
+      files: ['tests/unit/**/*.js'],
+      rules: {
+        // Node test runner + compiled artifact loading relies on CommonJS require.
+        '@typescript-eslint/no-var-requires': 'off',
+      },
+    },
   ],
 };
