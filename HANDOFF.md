@@ -58,51 +58,51 @@ Vollständige Audit-Dokumente:
 
 ### Phase 1: CRITICAL BLOCKER (Tag 1–3) — Ohne diese kein Beta-Launch
 
-| # | Task | Status | Hinweise |
-|---|------|--------|----------|
-| 1.1 | Privacy Policy erstellen und verlinken | ❌ offen | DE + EN, Screen `PrivacyPolicyScreen.tsx`, Link in Auth + Settings. GitHub Pages hat schon `docs/legal/privacy.html` als Platzhalter. |
-| 1.2 | AGB / Terms of Service erstellen und verlinken | ✅ teilweise | `docs/legal/terms.html` existiert auf GitHub Pages (6 Sprachen). In-App-Screen fehlt noch. |
-| 1.3 | Account-Löschung implementieren | ❌ offen | Apple-Pflicht seit 2022, DSGVO Art. 17. Supabase Edge Function/RPC + UI nötig. |
-| 1.4 | Impressum (DACH-Pflicht) | ✅ teilweise | `docs/legal/impressum.html` existiert auf GitHub Pages. In-App-Screen fehlt. |
+| #   | Task                                           | Status       | Hinweise                                                                                                                              |
+| --- | ---------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1 | Privacy Policy erstellen und verlinken         | ❌ offen     | DE + EN, Screen `PrivacyPolicyScreen.tsx`, Link in Auth + Settings. GitHub Pages hat schon `docs/legal/privacy.html` als Platzhalter. |
+| 1.2 | AGB / Terms of Service erstellen und verlinken | ✅ teilweise | `docs/legal/terms.html` existiert auf GitHub Pages (6 Sprachen). In-App-Screen fehlt noch.                                            |
+| 1.3 | Account-Löschung implementieren                | ❌ offen     | Apple-Pflicht seit 2022, DSGVO Art. 17. Supabase Edge Function/RPC + UI nötig.                                                        |
+| 1.4 | Impressum (DACH-Pflicht)                       | ✅ teilweise | `docs/legal/impressum.html` existiert auf GitHub Pages. In-App-Screen fehlt.                                                          |
 
 ### Phase 2: HIGH-PRIORITY FIXES (Tag 3–5)
 
-| # | Task | Status | Hinweise |
-|---|------|--------|----------|
-| 2.1 | Passwort-Reset | ❌ offen | Link in `AuthScreen.tsx`, `supabase.auth.resetPasswordForEmail()` |
-| 2.2 | setup.sh Security Fix (LLM-Key Leak) | ❌ offen | `EXPO_PUBLIC_LLM_*` Zeilen Z.128-130 entfernen |
-| 2.3 | EAS Project ID + RevenueCat Key | ❌ offen | `app.json` Z.29 ist Platzhalter. Tim muss EAS-Projekt erstellen. |
-| 2.4 | CORS in Production einschränken | ❌ offen | `CORS_ALLOWED_ORIGINS` als Supabase Secret setzen |
-| 2.5 | Error Tracking (Sentry) | ❌ offen | Kein Crash-Reporting vorhanden |
+| #   | Task                                 | Status   | Hinweise                                                          |
+| --- | ------------------------------------ | -------- | ----------------------------------------------------------------- |
+| 2.1 | Passwort-Reset                       | ❌ offen | Link in `AuthScreen.tsx`, `supabase.auth.resetPasswordForEmail()` |
+| 2.2 | setup.sh Security Fix (LLM-Key Leak) | ❌ offen | `EXPO_PUBLIC_LLM_*` Zeilen Z.128-130 entfernen                    |
+| 2.3 | EAS Project ID + RevenueCat Key      | ❌ offen | `app.json` Z.29 ist Platzhalter. Tim muss EAS-Projekt erstellen.  |
+| 2.4 | CORS in Production einschränken      | ❌ offen | `CORS_ALLOWED_ORIGINS` als Supabase Secret setzen                 |
+| 2.5 | Error Tracking (Sentry)              | ❌ offen | Kein Crash-Reporting vorhanden                                    |
 
 ### Phase 3: QUALITY & HARDENING (Tag 6–8)
 
-| # | Task | Status | Hinweise |
-|---|------|--------|----------|
-| 3.1 | Auth Listener Cleanup in App.tsx | ❌ offen | `onAuthStateChange` Subscription wird nie unsubscribed |
-| 3.2 | LLM_API_KEY Validierung | ❌ offen | Non-null assertion in Edge Function Z.1257 |
-| 3.3 | Dead Code entfernen | ❌ offen | `MessageBubble.tsx`, leeres `server/`, alte Audit-Reports |
-| 3.4 | Safety Alert Webhook konfigurieren | ❌ offen | Nur DB-Logging, keine Benachrichtigung |
-| 3.5 | Onboarding-Screens | ❌ offen | Kein Tutorial nach Registrierung |
-| 3.6 | Analytics-Integration | ❌ offen | Kein PostHog/Mixpanel/Amplitude |
+| #   | Task                               | Status   | Hinweise                                                  |
+| --- | ---------------------------------- | -------- | --------------------------------------------------------- |
+| 3.1 | Auth Listener Cleanup in App.tsx   | ❌ offen | `onAuthStateChange` Subscription wird nie unsubscribed    |
+| 3.2 | LLM_API_KEY Validierung            | ❌ offen | Non-null assertion in Edge Function Z.1257                |
+| 3.3 | Dead Code entfernen                | ❌ offen | `MessageBubble.tsx`, leeres `server/`, alte Audit-Reports |
+| 3.4 | Safety Alert Webhook konfigurieren | ❌ offen | Nur DB-Logging, keine Benachrichtigung                    |
+| 3.5 | Onboarding-Screens                 | ❌ offen | Kein Tutorial nach Registrierung                          |
+| 3.6 | Analytics-Integration              | ❌ offen | Kein PostHog/Mixpanel/Amplitude                           |
 
 ---
 
 ## Wichtige Dateien & Verzeichnisse
 
-| Pfad | Beschreibung |
-|------|-------------|
-| `supabase/functions/mediate/index.ts` | Edge Function Monolith (2042 Zeilen) — Prompts, Safety, LLM, Essences, Rate Limiting |
-| `src/hooks/chatRoom/sendMessageFlow.ts` | Kern-Send-Flow mit Dependency Injection, Unit-getestet |
-| `src/screens/AuthScreen.tsx` | Auth-Screen (Login/Signup) — Passwort-Reset fehlt hier |
-| `src/screens/HomeScreen.tsx` | Room-Liste, Logout-Button — Empty State fehlt |
-| `src/navigation/AppNavigator.tsx` | Stack-basierte Navigation |
-| `docs/legal/` | GitHub Pages Legal-Seiten (terms, privacy, impressum, index) in 6 Sprachen mit JS-Sprachumschalter |
-| `.github/workflows/ci.yml` | CI: Lint, Format, Typecheck, Unit Tests, Build, E2E |
-| `.github/workflows/supabase-deploy.yml` | Auto-Deploy bei Supabase-Änderungen |
-| `.prettierrc.json` | Prettier-Config (printWidth 140, singleQuote, semi, trailingComma all) |
-| `tests/unit/sendMessageFlow.test.js` | 8 Unit Tests für den kritischen Send-Flow |
-| `tests/e2e/flows/` | Maestro E2E-Flows (auth, core-feature, navigation) |
+| Pfad                                    | Beschreibung                                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `supabase/functions/mediate/index.ts`   | Edge Function Monolith (2042 Zeilen) — Prompts, Safety, LLM, Essences, Rate Limiting               |
+| `src/hooks/chatRoom/sendMessageFlow.ts` | Kern-Send-Flow mit Dependency Injection, Unit-getestet                                             |
+| `src/screens/AuthScreen.tsx`            | Auth-Screen (Login/Signup) — Passwort-Reset fehlt hier                                             |
+| `src/screens/HomeScreen.tsx`            | Room-Liste, Logout-Button — Empty State fehlt                                                      |
+| `src/navigation/AppNavigator.tsx`       | Stack-basierte Navigation                                                                          |
+| `docs/legal/`                           | GitHub Pages Legal-Seiten (terms, privacy, impressum, index) in 6 Sprachen mit JS-Sprachumschalter |
+| `.github/workflows/ci.yml`              | CI: Lint, Format, Typecheck, Unit Tests, Build, E2E                                                |
+| `.github/workflows/supabase-deploy.yml` | Auto-Deploy bei Supabase-Änderungen                                                                |
+| `.prettierrc.json`                      | Prettier-Config (printWidth 140, singleQuote, semi, trailingComma all)                             |
+| `tests/unit/sendMessageFlow.test.js`    | 8 Unit Tests für den kritischen Send-Flow                                                          |
+| `tests/e2e/flows/`                      | Maestro E2E-Flows (auth, core-feature, navigation)                                                 |
 
 ---
 
