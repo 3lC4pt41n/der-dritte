@@ -1,222 +1,676 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AGB / Terms of Service &ndash; Der Dritte</title>
-  <style>
-    :root { --bg: #FAFAF8; --text: #2D2D2D; --accent: #6B8F71; --muted: #8B8B8B; --border: #E8E5E0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; padding: 24px; max-width: 720px; margin: 0 auto; }
-    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
-    h2 { font-size: 22px; font-weight: 600; margin-top: 36px; margin-bottom: 12px; color: var(--text); }
-    h3 { font-size: 18px; font-weight: 600; margin-top: 24px; margin-bottom: 8px; }
-    p, li { font-size: 15px; margin-bottom: 12px; }
-    ul { padding-left: 24px; }
-    .date { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
-    .lang-switch { display: flex; gap: 12px; margin-bottom: 24px; }
-    .lang-switch a { padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; border: 2px solid var(--accent); color: var(--accent); }
-    .lang-switch a.active { background: var(--accent); color: #fff; }
-    .section-de, .section-en { display: none; }
-    .section-de.visible, .section-en.visible { display: block; }
-    hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
-    a { color: var(--accent); }
-    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
-  </style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AGB / Terms of Service &ndash; Der Dritte</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --text: #2d2d2d;
+        --accent: #6b8f71;
+        --muted: #8b8b8b;
+        --border: #e8e5e0;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        padding: 24px;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--accent);
+      }
+      h2 {
+        font-size: 22px;
+        font-weight: 600;
+        margin-top: 36px;
+        margin-bottom: 12px;
+        color: var(--text);
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-top: 24px;
+        margin-bottom: 8px;
+      }
+      p,
+      li {
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      .date {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+      .lang-switch {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      .lang-switch a {
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        border: 2px solid var(--accent);
+        color: var(--accent);
+      }
+      .lang-switch a.active {
+        background: var(--accent);
+        color: #fff;
+      }
+      .section-de,
+      .section-en,
+      .section-es,
+      .section-fr,
+      .section-it,
+      .section-ru {
+        display: none;
+      }
+      .section-de.visible,
+      .section-en.visible,
+      .section-es.visible,
+      .section-fr.visible,
+      .section-it.visible,
+      .section-ru.visible {
+        display: block;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 32px 0;
+      }
+      a {
+        color: var(--accent);
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Der Dritte</h1>
+    <div class="lang-switch">
+      <a
+        href="#"
+        id="btn-de"
+        class="active"
+        onclick="
+          showLang('de');
+          return false;
+        "
+        >Deutsch</a
+      >
+      <a
+        href="#"
+        id="btn-en"
+        onclick="
+          showLang('en');
+          return false;
+        "
+        >English</a
+      >
+      <a
+        href="#"
+        id="btn-es"
+        onclick="
+          showLang('es');
+          return false;
+        "
+        >Español</a
+      >
+      <a
+        href="#"
+        id="btn-fr"
+        onclick="
+          showLang('fr');
+          return false;
+        "
+        >Français</a
+      >
+      <a
+        href="#"
+        id="btn-it"
+        onclick="
+          showLang('it');
+          return false;
+        "
+        >Italiano</a
+      >
+      <a
+        href="#"
+        id="btn-ru"
+        onclick="
+          showLang('ru');
+          return false;
+        "
+        >Русский</a
+      >
+    </div>
 
-<h1>Der Dritte</h1>
-<div class="lang-switch">
-  <a href="#" id="btn-de" class="active" onclick="showLang('de'); return false;">Deutsch</a>
-  <a href="#" id="btn-en" onclick="showLang('en'); return false;">English</a>
-</div>
+    <!-- ==================== DEUTSCH ==================== -->
+    <div id="content-de" class="section-de visible">
+      <p class="date">Stand: 13. März 2026</p>
 
-<!-- ==================== DEUTSCH ==================== -->
-<div id="content-de" class="section-de visible">
+      <h2>Allgemeine Geschäftsbedingungen (AGB)</h2>
 
-<p class="date">Stand: 13. M&auml;rz 2026</p>
+      <h3>1. Geltungsbereich</h3>
+      <p>
+        Diese AGB gelten für die Nutzung der App &bdquo;Der Dritte&ldquo; (nachfolgend &bdquo;App&ldquo;), betrieben von Tim Ergenthaler
+        (nachfolgend &bdquo;Anbieter&ldquo;). Mit der Registrierung akzeptierst du diese Bedingungen.
+      </p>
 
-<h2>Allgemeine Gesch&auml;ftsbedingungen (AGB)</h2>
+      <h3>2. Beschreibung des Dienstes</h3>
+      <p>
+        &bdquo;Der Dritte&ldquo; ist eine KI-gestützte Mediation-App. Zwei Personen erstellen einen gemeinsamen Raum und erhalten
+        Unterstützung durch einen KI-Mediator bei der Lösung von Konflikten.
+      </p>
+      <p><strong>Wichtiger Hinweis:</strong></p>
+      <ul>
+        <li>Der KI-Mediator ist <strong>kein Mensch</strong>, kein Therapeut und kein Rechtsberater.</li>
+        <li>Die App ersetzt <strong>keine</strong> professionelle psychologische oder rechtliche Beratung.</li>
+        <li>Bei akuten Krisen (Suizidgedanken, häusliche Gewalt) zeigt die App automatisch professionelle Hilfsangebote an.</li>
+      </ul>
 
-<h3>1. Geltungsbereich</h3>
-<p>
-  Diese AGB gelten f&uuml;r die Nutzung der App &bdquo;Der Dritte&ldquo; (nachfolgend &bdquo;App&ldquo;),
-  betrieben von Tim Ergenthaler (nachfolgend &bdquo;Anbieter&ldquo;). Mit der Registrierung
-  akzeptierst du diese Bedingungen.
-</p>
+      <h3>3. Registrierung und Konto</h3>
+      <p>
+        Für die Nutzung ist ein Konto mit gültiger E-Mail-Adresse erforderlich. Du bist verantwortlich für die Sicherheit deiner
+        Zugangsdaten. Die App darf nur von Personen ab 16 Jahren genutzt werden.
+      </p>
 
-<h3>2. Beschreibung des Dienstes</h3>
-<p>
-  &bdquo;Der Dritte&ldquo; ist eine KI-gest&uuml;tzte Mediation-App. Zwei Personen erstellen
-  einen gemeinsamen Raum und erhalten Unterst&uuml;tzung durch einen KI-Mediator bei der
-  L&ouml;sung von Konflikten.
-</p>
-<p><strong>Wichtiger Hinweis:</strong></p>
-<ul>
-  <li>Der KI-Mediator ist <strong>kein Mensch</strong>, kein Therapeut und kein Rechtsberater.</li>
-  <li>Die App ersetzt <strong>keine</strong> professionelle psychologische oder rechtliche Beratung.</li>
-  <li>Bei akuten Krisen (Suizidgedanken, h&auml;usliche Gewalt) zeigt die App automatisch professionelle Hilfsangebote an.</li>
-</ul>
+      <h3>4. Token-System und Zahlungen</h3>
+      <ul>
+        <li>Neue Nutzer erhalten 5 kostenlose Tokens.</li>
+        <li>Weitere Tokens können als Einmalkäufe oder Abonnement erworben werden.</li>
+        <li>
+          Käufe werden über den Apple App Store bzw. Google Play Store abgewickelt. Es gelten die jeweiligen Rückgabebedingungen des Stores.
+        </li>
+        <li>Tokens sind nicht übertragbar und nicht in Geld umtauschbar.</li>
+        <li>Abonnements verlängern sich automatisch, sofern sie nicht vor Ablauf gekündigt werden.</li>
+      </ul>
 
-<h3>3. Registrierung und Konto</h3>
-<p>
-  F&uuml;r die Nutzung ist ein Konto mit g&uuml;ltiger E-Mail-Adresse erforderlich. Du bist
-  verantwortlich f&uuml;r die Sicherheit deiner Zugangsdaten. Die App darf nur von Personen
-  ab 16 Jahren genutzt werden.
-</p>
+      <h3>5. Verhaltensregeln</h3>
+      <p>Du verpflichtest dich:</p>
+      <ul>
+        <li>Die App nicht zum Zweck der Belästigung, Bedrohung oder Einschüchterung anderer zu nutzen.</li>
+        <li>Keine falschen oder irreführenden Informationen anzugeben.</li>
+        <li>Das Safety-System nicht absichtlich auszulösen oder zu umgehen.</li>
+        <li>Keine automatisierten Zugriffe (Bots, Scraping) auf die App durchzuführen.</li>
+      </ul>
 
-<h3>4. Token-System und Zahlungen</h3>
-<ul>
-  <li>Neue Nutzer erhalten 5 kostenlose Tokens.</li>
-  <li>Weitere Tokens k&ouml;nnen als Einmalk&auml;ufe oder Abonnement erworben werden.</li>
-  <li>K&auml;ufe werden &uuml;ber den Apple App Store bzw. Google Play Store abgewickelt. Es gelten die jeweiligen R&uuml;ckgabebedingungen des Stores.</li>
-  <li>Tokens sind nicht &uuml;bertragbar und nicht in Geld umtauschbar.</li>
-  <li>Abonnements verl&auml;ngern sich automatisch, sofern sie nicht vor Ablauf gek&uuml;ndigt werden.</li>
-</ul>
+      <h3>6. Haftungsausschluss</h3>
+      <p>
+        Der Anbieter haftet nicht für die Richtigkeit, Vollständigkeit oder Angemessenheit der KI-generierten Mediator-Antworten. Die
+        Nutzung erfolgt auf eigene Verantwortung. Die Haftung für Schäden ist auf Vorsatz und grobe Fahrlässigkeit beschränkt, soweit
+        gesetzlich zulässig.
+      </p>
 
-<h3>5. Verhaltensregeln</h3>
-<p>Du verpflichtest dich:</p>
-<ul>
-  <li>Die App nicht zum Zweck der Bel&auml;stigung, Bedrohung oder Einsch&uuml;chterung anderer zu nutzen.</li>
-  <li>Keine falschen oder irref&uuml;hrenden Informationen anzugeben.</li>
-  <li>Das Safety-System nicht absichtlich auszul&ouml;sen oder zu umgehen.</li>
-  <li>Keine automatisierten Zugriffe (Bots, Scraping) auf die App durchzuf&uuml;hren.</li>
-</ul>
+      <h3>7. Datenschutz</h3>
+      <p>
+        Die Verarbeitung personenbezogener Daten richtet sich nach unserer
+        <a href="privacy.html">Datenschutzerklärung</a>.
+      </p>
 
-<h3>6. Haftungsausschluss</h3>
-<p>
-  Der Anbieter haftet nicht f&uuml;r die Richtigkeit, Vollst&auml;ndigkeit oder Angemessenheit
-  der KI-generierten Mediator-Antworten. Die Nutzung erfolgt auf eigene Verantwortung.
-  Die Haftung f&uuml;r Sch&auml;den ist auf Vorsatz und grobe Fahrl&auml;ssigkeit beschr&auml;nkt,
-  soweit gesetzlich zul&auml;ssig.
-</p>
+      <h3>8. Kontoauflösung und Datenlöschung</h3>
+      <p>
+        Du kannst dein Konto jederzeit in der App löschen. Dabei werden alle personenbezogenen Daten innerhalb von 30 Tagen gelöscht. Der
+        Anbieter kann Konten bei Verstoß gegen diese AGB sperren oder löschen.
+      </p>
 
-<h3>7. Datenschutz</h3>
-<p>
-  Die Verarbeitung personenbezogener Daten richtet sich nach unserer
-  <a href="privacy.html">Datenschutzerkl&auml;rung</a>.
-</p>
+      <h3>9. Änderungen der AGB</h3>
+      <p>
+        Der Anbieter behält sich vor, diese AGB zu ändern. Über wesentliche Änderungen wirst du in der App informiert. Die weitere Nutzung
+        nach Inkrafttreten gilt als Zustimmung.
+      </p>
 
-<h3>8. Kontoaufl&ouml;sung und Datenl&ouml;schung</h3>
-<p>
-  Du kannst dein Konto jederzeit in der App l&ouml;schen. Dabei werden alle personenbezogenen
-  Daten innerhalb von 30 Tagen gel&ouml;scht. Der Anbieter kann Konten bei Versto&szlig; gegen
-  diese AGB sperren oder l&ouml;schen.
-</p>
+      <h3>10. Anwendbares Recht und Gerichtsstand</h3>
+      <p>Es gilt deutsches Recht. Gerichtsstand ist, soweit gesetzlich zulässig, der Sitz des Anbieters.</p>
+    </div>
 
-<h3>9. &Auml;nderungen der AGB</h3>
-<p>
-  Der Anbieter beh&auml;lt sich vor, diese AGB zu &auml;ndern. &Uuml;ber wesentliche &Auml;nderungen
-  wirst du in der App informiert. Die weitere Nutzung nach Inkrafttreten gilt als Zustimmung.
-</p>
+    <!-- ==================== ENGLISH ==================== -->
+    <div id="content-en" class="section-en">
+      <p class="date">Last updated: March 13, 2026</p>
 
-<h3>10. Anwendbares Recht und Gerichtsstand</h3>
-<p>
-  Es gilt deutsches Recht. Gerichtsstand ist, soweit gesetzlich zul&auml;ssig, der Sitz des Anbieters.
-</p>
+      <h2>Terms of Service</h2>
 
-</div>
+      <h3>1. Scope</h3>
+      <p>
+        These Terms of Service ("Terms") govern your use of the app "Der Dritte" ("App"), operated by Tim Ergenthaler ("Provider"). By
+        registering, you accept these Terms.
+      </p>
 
-<!-- ==================== ENGLISH ==================== -->
-<div id="content-en" class="section-en">
+      <h3>2. Description of Service</h3>
+      <p>
+        "Der Dritte" is an AI-powered mediation app. Two people create a shared room and receive support from an AI mediator to resolve
+        conflicts.
+      </p>
+      <p><strong>Important Notice:</strong></p>
+      <ul>
+        <li>The AI mediator is <strong>not a human</strong>, not a therapist, and not a legal advisor.</li>
+        <li>The app does <strong>not</strong> replace professional psychological or legal counseling.</li>
+        <li>In acute crises (suicidal thoughts, domestic violence), the app automatically displays professional crisis resources.</li>
+      </ul>
 
-<p class="date">Last updated: March 13, 2026</p>
+      <h3>3. Registration and Account</h3>
+      <p>
+        An account with a valid email address is required. You are responsible for the security of your credentials. The app may only be
+        used by persons aged 16 or older.
+      </p>
 
-<h2>Terms of Service</h2>
+      <h3>4. Token System and Payments</h3>
+      <ul>
+        <li>New users receive 5 free tokens.</li>
+        <li>Additional tokens can be purchased as one-time packages or subscriptions.</li>
+        <li>Purchases are processed through the Apple App Store or Google Play Store. The respective store's refund policies apply.</li>
+        <li>Tokens are non-transferable and non-refundable outside of store policies.</li>
+        <li>Subscriptions renew automatically unless cancelled before the renewal date.</li>
+      </ul>
 
-<h3>1. Scope</h3>
-<p>
-  These Terms of Service ("Terms") govern your use of the app "Der Dritte" ("App"),
-  operated by Tim Ergenthaler ("Provider"). By registering, you accept these Terms.
-</p>
+      <h3>5. Acceptable Use</h3>
+      <p>You agree to:</p>
+      <ul>
+        <li>Not use the app to harass, threaten, or intimidate others.</li>
+        <li>Not provide false or misleading information.</li>
+        <li>Not deliberately trigger or circumvent the safety system.</li>
+        <li>Not use automated access (bots, scraping) on the app.</li>
+      </ul>
 
-<h3>2. Description of Service</h3>
-<p>
-  "Der Dritte" is an AI-powered mediation app. Two people create a shared room and
-  receive support from an AI mediator to resolve conflicts.
-</p>
-<p><strong>Important Notice:</strong></p>
-<ul>
-  <li>The AI mediator is <strong>not a human</strong>, not a therapist, and not a legal advisor.</li>
-  <li>The app does <strong>not</strong> replace professional psychological or legal counseling.</li>
-  <li>In acute crises (suicidal thoughts, domestic violence), the app automatically displays professional crisis resources.</li>
-</ul>
+      <h3>6. Limitation of Liability</h3>
+      <p>
+        The Provider is not liable for the accuracy, completeness, or appropriateness of AI-generated mediator responses. Use is at your own
+        risk. Liability for damages is limited to intent and gross negligence to the extent permitted by law.
+      </p>
 
-<h3>3. Registration and Account</h3>
-<p>
-  An account with a valid email address is required. You are responsible for the security
-  of your credentials. The app may only be used by persons aged 16 or older.
-</p>
+      <h3>7. Privacy</h3>
+      <p>
+        The processing of personal data is governed by our
+        <a href="privacy.html">Privacy Policy</a>.
+      </p>
 
-<h3>4. Token System and Payments</h3>
-<ul>
-  <li>New users receive 5 free tokens.</li>
-  <li>Additional tokens can be purchased as one-time packages or subscriptions.</li>
-  <li>Purchases are processed through the Apple App Store or Google Play Store. The respective store's refund policies apply.</li>
-  <li>Tokens are non-transferable and non-refundable outside of store policies.</li>
-  <li>Subscriptions renew automatically unless cancelled before the renewal date.</li>
-</ul>
+      <h3>8. Account Deletion</h3>
+      <p>
+        You can delete your account at any time within the app. All personal data will be deleted within 30 days. The Provider may suspend
+        or delete accounts for violations of these Terms.
+      </p>
 
-<h3>5. Acceptable Use</h3>
-<p>You agree to:</p>
-<ul>
-  <li>Not use the app to harass, threaten, or intimidate others.</li>
-  <li>Not provide false or misleading information.</li>
-  <li>Not deliberately trigger or circumvent the safety system.</li>
-  <li>Not use automated access (bots, scraping) on the app.</li>
-</ul>
+      <h3>9. Changes to Terms</h3>
+      <p>
+        The Provider reserves the right to modify these Terms. You will be notified of significant changes within the app. Continued use
+        after changes take effect constitutes acceptance.
+      </p>
 
-<h3>6. Limitation of Liability</h3>
-<p>
-  The Provider is not liable for the accuracy, completeness, or appropriateness of
-  AI-generated mediator responses. Use is at your own risk. Liability for damages is
-  limited to intent and gross negligence to the extent permitted by law.
-</p>
+      <h3>10. Governing Law</h3>
+      <p>German law applies. The place of jurisdiction is, to the extent permitted by law, the Provider's place of business.</p>
+    </div>
 
-<h3>7. Privacy</h3>
-<p>
-  The processing of personal data is governed by our
-  <a href="privacy.html">Privacy Policy</a>.
-</p>
+    <!-- ==================== ESPAÑOL ==================== -->
+    <div id="content-es" class="section-es">
+      <p class="date">Última actualización: 13 de marzo de 2026</p>
 
-<h3>8. Account Deletion</h3>
-<p>
-  You can delete your account at any time within the app. All personal data will be
-  deleted within 30 days. The Provider may suspend or delete accounts for violations
-  of these Terms.
-</p>
+      <h2>Términos de Servicio</h2>
 
-<h3>9. Changes to Terms</h3>
-<p>
-  The Provider reserves the right to modify these Terms. You will be notified of
-  significant changes within the app. Continued use after changes take effect
-  constitutes acceptance.
-</p>
+      <h3>1. Alcance</h3>
+      <p>
+        Estos Términos de Servicio (&bdquo;Términos&ldquo;) rigen el uso de la aplicación &bdquo;Der Dritte&ldquo;
+        (&bdquo;Aplicación&ldquo;), operada por Tim Ergenthaler (&bdquo;Proveedor&ldquo;). Al registrarte, aceptas estos Términos.
+      </p>
 
-<h3>10. Governing Law</h3>
-<p>
-  German law applies. The place of jurisdiction is, to the extent permitted by law,
-  the Provider's place of business.
-</p>
+      <h3>2. Descripción del Servicio</h3>
+      <p>
+        &bdquo;Der Dritte&ldquo; es una aplicación de mediación impulsada por IA. Dos personas crean una sala compartida y reciben apoyo de
+        un mediador de IA para resolver conflictos.
+      </p>
+      <p><strong>Aviso Importante:</strong></p>
+      <ul>
+        <li>El mediador de IA <strong>no es una persona</strong>, no es un terapeuta y no es un asesor legal.</li>
+        <li>La aplicación <strong>no</strong> reemplaza la orientación psicológica o legal profesional.</li>
+        <li>
+          En crisis agudas (pensamientos suicidas, violencia doméstica), la aplicación muestra automáticamente recursos profesionales de
+          crisis.
+        </li>
+      </ul>
 
-</div>
+      <h3>3. Registro y Cuenta</h3>
+      <p>
+        Se requiere una cuenta con una dirección de correo electrónico válida. Eres responsable de la seguridad de tus credenciales. La
+        aplicación solo puede ser utilizada por personas de 16 años o más.
+      </p>
 
-<footer>
-  <a href="terms.html">AGB / Terms of Service</a> &middot;
-  <a href="impressum.html">Impressum</a> &middot;
-  <a href="privacy.html">Datenschutz / Privacy</a>
-</footer>
+      <h3>4. Sistema de Tokens y Pagos</h3>
+      <ul>
+        <li>Los nuevos usuarios reciben 5 tokens gratuitos.</li>
+        <li>Los tokens adicionales se pueden comprar como paquetes únicos o suscripciones.</li>
+        <li>
+          Las compras se procesan a través de Apple App Store o Google Play Store. Se aplican las políticas de reembolso respectivas de la
+          tienda.
+        </li>
+        <li>Los tokens no son transferibles y no se reembolsan fuera de las políticas de la tienda.</li>
+        <li>Las suscripciones se renuevan automáticamente a menos que se cancelen antes de la fecha de renovación.</li>
+      </ul>
 
-<script>
-function showLang(lang) {
-  document.getElementById('content-de').classList.toggle('visible', lang === 'de');
-  document.getElementById('content-en').classList.toggle('visible', lang === 'en');
-  document.getElementById('btn-de').classList.toggle('active', lang === 'de');
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-}
-if (navigator.language && !navigator.language.startsWith('de')) showLang('en');
-</script>
+      <h3>5. Uso Aceptable</h3>
+      <p>Aceptas:</p>
+      <ul>
+        <li>No usar la aplicación para acosar, amenazar o intimidar a otros.</li>
+        <li>No proporcionar información falsa o engañosa.</li>
+        <li>No activar deliberadamente ni eludir el sistema de seguridad.</li>
+        <li>No usar acceso automatizado (bots, scraping) en la aplicación.</li>
+      </ul>
 
-</body>
+      <h3>6. Limitación de Responsabilidad</h3>
+      <p>
+        El Proveedor no es responsable de la precisión, integridad o idoneidad de las respuestas del mediador generadas por IA. El uso es
+        bajo tu propio riesgo. La responsabilidad por daños se limita a intención y negligencia grave en la medida permitida por la ley.
+      </p>
+
+      <h3>7. Privacidad</h3>
+      <p>
+        El tratamiento de datos personales se rige por nuestra
+        <a href="privacy.html">Política de Privacidad</a>.
+      </p>
+
+      <h3>8. Eliminación de Cuenta</h3>
+      <p>
+        Puedes eliminar tu cuenta en cualquier momento dentro de la aplicación. Todos los datos personales se eliminarán en 30 días. El
+        Proveedor puede suspender o eliminar cuentas por violaciones de estos Términos.
+      </p>
+
+      <h3>9. Cambios en los Términos</h3>
+      <p>
+        El Proveedor se reserva el derecho de modificar estos Términos. Serás notificado de cambios significativos dentro de la aplicación.
+        El uso continuado después de que los cambios entren en vigencia constituye aceptación.
+      </p>
+
+      <h3>10. Ley Aplicable</h3>
+      <p>Se aplica la ley alemana. El lugar de jurisdicción es, en la medida permitida por la ley, el lugar de negocios del Proveedor.</p>
+    </div>
+
+    <!-- ==================== FRANÇAIS ==================== -->
+    <div id="content-fr" class="section-fr">
+      <p class="date">Dernière mise à jour : 13 mars 2026</p>
+
+      <h2>Conditions de Service</h2>
+
+      <h3>1. Portée</h3>
+      <p>
+        Ces Conditions de Service (&bdquo;Conditions&ldquo;) régissent votre utilisation de l'application &bdquo;Der Dritte&ldquo;
+        (&bdquo;Application&ldquo;), opérée par Tim Ergenthaler (&bdquo;Prestataire&ldquo;). En vous inscrivant, vous acceptez ces
+        Conditions.
+      </p>
+
+      <h3>2. Description du Service</h3>
+      <p>
+        &bdquo;Der Dritte&ldquo; est une application de médiation alimentée par l'IA. Deux personnes créent une salle partagée et reçoivent
+        un soutien d'un médiateur IA pour résoudre les conflits.
+      </p>
+      <p><strong>Avis Important :</strong></p>
+      <ul>
+        <li>Le médiateur IA <strong>n'est pas un humain</strong>, n'est pas un thérapeute et n'est pas un conseiller juridique.</li>
+        <li>L'application <strong>ne remplace pas</strong> les conseils psychologiques ou juridiques professionnels.</li>
+        <li>
+          En cas de crises aiguës (pensées suicidaires, violence domestique), l'application affiche automatiquement des ressources d'aide
+          professionnelles.
+        </li>
+      </ul>
+
+      <h3>3. Enregistrement et Compte</h3>
+      <p>
+        Un compte avec une adresse email valide est requis. Vous êtes responsable de la sécurité de vos identifiants. L'application ne peut
+        être utilisée que par des personnes de 16 ans ou plus.
+      </p>
+
+      <h3>4. Système de Jetons et Paiements</h3>
+      <ul>
+        <li>Les nouveaux utilisateurs reçoivent 5 jetons gratuits.</li>
+        <li>Des jetons supplémentaires peuvent être achetés en tant que forfaits uniques ou abonnements.</li>
+        <li>
+          Les achats sont traités via l'Apple App Store ou le Google Play Store. Les politiques de remboursement respectives du magasin
+          s'appliquent.
+        </li>
+        <li>Les jetons ne sont pas transférables et ne sont pas remboursables en dehors des politiques du magasin.</li>
+        <li>Les abonnements se renouvellent automatiquement sauf s'ils sont annulés avant la date de renouvellement.</li>
+      </ul>
+
+      <h3>5. Utilisation Acceptable</h3>
+      <p>Vous acceptez :</p>
+      <ul>
+        <li>De ne pas utiliser l'application pour harceler, menacer ou intimider les autres.</li>
+        <li>De ne pas fournir d'informations fausses ou trompeuses.</li>
+        <li>De ne pas déclencher délibérément ou contourner le système de sécurité.</li>
+        <li>De ne pas utiliser d'accès automatisé (bots, scraping) sur l'application.</li>
+      </ul>
+
+      <h3>6. Limitation de Responsabilité</h3>
+      <p>
+        Le Prestataire n'est pas responsable de l'exactitude, de l'exhaustivité ou de l'adéquation des réponses du médiateur générées par
+        l'IA. L'usage est à vos risques et périls. La responsabilité des dommages est limitée à l'intention et à la négligence grave dans la
+        mesure autorisée par la loi.
+      </p>
+
+      <h3>7. Confidentialité</h3>
+      <p>
+        Le traitement des données personnelles est régi par notre
+        <a href="privacy.html">Politique de Confidentialité</a>.
+      </p>
+
+      <h3>8. Suppression de Compte</h3>
+      <p>
+        Vous pouvez supprimer votre compte à tout moment dans l'application. Toutes les données personnelles seront supprimées dans les 30
+        jours. Le Prestataire peut suspendre ou supprimer les comptes pour violations de ces Conditions.
+      </p>
+
+      <h3>9. Modifications des Conditions</h3>
+      <p>
+        Le Prestataire se réserve le droit de modifier ces Conditions. Vous serez informé des changements importants dans l'application.
+        L'utilisation continue après l'entrée en vigueur des changements constitue une acceptation.
+      </p>
+
+      <h3>10. Loi Applicable</h3>
+      <p>La loi allemande s'applique. Le lieu de juridiction est, dans la mesure autorisée par la loi, le siège du Prestataire.</p>
+    </div>
+
+    <!-- ==================== ITALIANO ==================== -->
+    <div id="content-it" class="section-it">
+      <p class="date">Ultimo aggiornamento: 13 marzo 2026</p>
+
+      <h2>Termini di Servizio</h2>
+
+      <h3>1. Ambito di Applicazione</h3>
+      <p>
+        Questi Termini di Servizio (&bdquo;Termini&ldquo;) regolano l'uso dell'app &bdquo;Der Dritte&ldquo; (&bdquo;App&ldquo;), gestita da
+        Tim Ergenthaler (&bdquo;Provider&ldquo;). Registrandoti, accetti questi Termini.
+      </p>
+
+      <h3>2. Descrizione del Servizio</h3>
+      <p>
+        &bdquo;Der Dritte&ldquo; è un'app di mediazione basata su IA. Due persone creano una stanza condivisa e ricevono supporto da un
+        mediatore IA per risolvere i conflitti.
+      </p>
+      <p><strong>Avviso Importante:</strong></p>
+      <ul>
+        <li>Il mediatore IA <strong>non è un umano</strong>, non è un terapeuta e non è un consulente legale.</li>
+        <li>L'app <strong>non sostituisce</strong> la consulenza psicologica o legale professionale.</li>
+        <li>
+          In caso di crisi acute (pensieri suicidi, violenza domestica), l'app visualizza automaticamente risorse professionali di crisi.
+        </li>
+      </ul>
+
+      <h3>3. Registrazione e Account</h3>
+      <p>
+        È richiesto un account con un indirizzo email valido. Sei responsabile della sicurezza delle tue credenziali. L'app può essere
+        utilizzata solo da persone di 16 anni o più.
+      </p>
+
+      <h3>4. Sistema di Token e Pagamenti</h3>
+      <ul>
+        <li>I nuovi utenti ricevono 5 token gratuiti.</li>
+        <li>Token aggiuntivi possono essere acquistati come pacchetti una tantum o abbonamenti.</li>
+        <li>
+          Gli acquisti vengono elaborati tramite l'Apple App Store o il Google Play Store. Si applicano le rispettive politiche di rimborso
+          del negozio.
+        </li>
+        <li>I token non sono trasferibili e non rimborsabili al di fuori delle politiche del negozio.</li>
+        <li>Gli abbonamenti si rinnovano automaticamente a meno che non vengano annullati prima della data di rinnovo.</li>
+      </ul>
+
+      <h3>5. Uso Accettabile</h3>
+      <p>Accetti di:</p>
+      <ul>
+        <li>Non usare l'app per molestare, minacciare o intimidire gli altri.</li>
+        <li>Non fornire informazioni false o fuorvianti.</li>
+        <li>Non attivare deliberatamente o aggirare il sistema di sicurezza.</li>
+        <li>Non usare accesso automatizzato (bot, scraping) sull'app.</li>
+      </ul>
+
+      <h3>6. Limitazione di Responsabilità</h3>
+      <p>
+        Il Provider non è responsabile dell'accuratezza, completezza o appropriatezza delle risposte del mediatore generate dall'IA. L'uso è
+        a tuo rischio. La responsabilità per i danni è limitata all'intento e alla colpa grave nella misura consentita dalla legge.
+      </p>
+
+      <h3>7. Privacy</h3>
+      <p>
+        Il trattamento dei dati personali è disciplinato dalla nostra
+        <a href="privacy.html">Politica sulla Privacy</a>.
+      </p>
+
+      <h3>8. Eliminazione dell'Account</h3>
+      <p>
+        Puoi eliminare il tuo account in qualsiasi momento dall'app. Tutti i dati personali verranno eliminati entro 30 giorni. Il Provider
+        può sospendere o eliminare gli account per violazioni di questi Termini.
+      </p>
+
+      <h3>9. Modifiche ai Termini</h3>
+      <p>
+        Il Provider si riserva il diritto di modificare questi Termini. Sarai informato dei cambiamenti significativi all'interno dell'app.
+        L'uso continuato dopo l'entrata in vigore dei cambiamenti costituisce accettazione.
+      </p>
+
+      <h3>10. Legge Applicabile</h3>
+      <p>Si applica la legge tedesca. La sede della giurisdizione è, nella misura consentita dalla legge, la sede del Provider.</p>
+    </div>
+
+    <!-- ==================== РУССКИЙ ==================== -->
+    <div id="content-ru" class="section-ru">
+      <p class="date">Последнее обновление: 13 марта 2026 г.</p>
+
+      <h2>Условия Обслуживания</h2>
+
+      <h3>1. Область Применения</h3>
+      <p>
+        Эти Условия Обслуживания (&bdquo;Условия&ldquo;) регулируют использование приложения &bdquo;Der Dritte&ldquo;
+        (&bdquo;Приложение&ldquo;), управляемого Tim Ergenthaler (&bdquo;Поставщик&ldquo;). При регистрации вы принимаете эти Условия.
+      </p>
+
+      <h3>2. Описание Услуги</h3>
+      <p>
+        &bdquo;Der Dritte&ldquo; — это приложение для медиации на основе ИИ. Два человека создают общую комнату и получают поддержку
+        ИИ-медиатора для разрешения конфликтов.
+      </p>
+      <p><strong>Важное Замечание:</strong></p>
+      <ul>
+        <li>ИИ-медиатор <strong>не является человеком</strong>, не является терапевтом и не является юрисконсультом.</li>
+        <li>Приложение <strong>не заменяет</strong> профессиональную психологическую или юридическую консультацию.</li>
+        <li>
+          В случае острого кризиса (суицидальные мысли, домашнее насилие) приложение автоматически отображает профессиональные ресурсы
+          помощи.
+        </li>
+      </ul>
+
+      <h3>3. Регистрация и Учетная Запись</h3>
+      <p>
+        Требуется учетная запись с действительным адресом электронной почты. Вы несете ответственность за безопасность своих учетных данных.
+        Приложение может использоваться только лицами в возрасте 16 лет и старше.
+      </p>
+
+      <h3>4. Система Токенов и Платежи</h3>
+      <ul>
+        <li>Новые пользователи получают 5 бесплатных токенов.</li>
+        <li>Дополнительные токены можно приобрести как одноразовые пакеты или подписки.</li>
+        <li>Покупки обрабатываются через Apple App Store или Google Play Store. Применяют����я соответствующие политики возврата магазина.</li>
+        <li>Токены не могут быть переданы и не возмещаются за пределами политики магазина.</li>
+        <li>Подписки автоматически продлеваются, если не отменяются до даты продления.</li>
+      </ul>
+
+      <h3>5. Приемлемое Использование</h3>
+      <p>Вы согласны:</p>
+      <ul>
+        <li>Не использовать приложение для преследования, угрозы или запугивания других.</li>
+        <li>Не предоставлять ложную или вводящую в заблуждение информацию.</li>
+        <li>Не намеренно активировать и не обходить систему безопасности.</li>
+        <li>Не использовать автоматизированный доступ (боты, скрепинг) к приложению.</li>
+      </ul>
+
+      <h3>6. Ограничение Ответственности</h3>
+      <p>
+        Поставщик не несет ответственность за точность, полноту или надлежащность ответов медиатора, генерируемых ИИ. Использование
+        осуществляется на ваш риск. Ответственность за убытки ограничивается умыслом и грубой халатностью в пределах, разрешенных законом.
+      </p>
+
+      <h3>7. Конфиденциальность</h3>
+      <p>
+        Обработка персональных данных регулируется нашей
+        <a href="privacy.html">Политикой Конфиденциальности</a>.
+      </p>
+
+      <h3>8. Удаление Учетной Записи</h3>
+      <p>
+        Вы можете удалить свою учетную запись в любое время в приложении. Все личные данные будут удалены в течение 30 дней. Поставщик может
+        приостановить или удалить учетные записи за нарушение этих Условий.
+      </p>
+
+      <h3>9. Изменения Условий</h3>
+      <p>
+        Поставщик оставляет за собой право изменять эти Условия. Вы будете уведомлены о значительных изменениях в приложении. Продолжение
+        использования после вступления изменений в силу означает согласие.
+      </p>
+
+      <h3>10. Применимое Право</h3>
+      <p>Применяется немецкое право. Место подсудности — в той мере, в какой это разрешено законом, место нахождения Поставщика.</p>
+    </div>
+
+    <footer>
+      <a href="terms.html">AGB / Terms of Service</a> &middot; <a href="impressum.html">Impressum</a> &middot;
+      <a href="privacy.html">Datenschutz / Privacy</a>
+    </footer>
+
+    <script>
+      function showLang(lang) {
+        ['de', 'en', 'es', 'fr', 'it', 'ru'].forEach((l) => {
+          document.getElementById('content-' + l).classList.toggle('visible', l === lang);
+          document.getElementById('btn-' + l).classList.toggle('active', l === lang);
+        });
+      }
+      if (navigator.language) {
+        const lang = navigator.language.substring(0, 2).toLowerCase();
+        if (['de', 'en', 'es', 'fr', 'it', 'ru'].includes(lang)) {
+          showLang(lang);
+        } else if (!navigator.language.startsWith('de')) {
+          showLang('en');
+        }
+      }
+    </script>
+  </body>
 </html>

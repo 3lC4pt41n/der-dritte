@@ -1,284 +1,837 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Datenschutzerkl&auml;rung / Privacy Policy &ndash; Der Dritte</title>
-  <style>
-    :root { --bg: #FAFAF8; --text: #2D2D2D; --accent: #6B8F71; --muted: #8B8B8B; --border: #E8E5E0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; padding: 24px; max-width: 720px; margin: 0 auto; }
-    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
-    h2 { font-size: 22px; font-weight: 600; margin-top: 36px; margin-bottom: 12px; color: var(--text); }
-    h3 { font-size: 18px; font-weight: 600; margin-top: 24px; margin-bottom: 8px; }
-    p, li { font-size: 15px; margin-bottom: 12px; }
-    ul { padding-left: 24px; }
-    .date { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
-    .lang-switch { display: flex; gap: 12px; margin-bottom: 24px; }
-    .lang-switch a { padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; border: 2px solid var(--accent); color: var(--accent); }
-    .lang-switch a.active { background: var(--accent); color: #fff; }
-    .section-de, .section-en { display: none; }
-    .section-de.visible, .section-en.visible { display: block; }
-    hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
-    a { color: var(--accent); }
-    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
-  </style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Datenschutzerklärung / Privacy Policy &ndash; Der Dritte</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --text: #2d2d2d;
+        --accent: #6b8f71;
+        --muted: #8b8b8b;
+        --border: #e8e5e0;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        padding: 24px;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--accent);
+      }
+      h2 {
+        font-size: 22px;
+        font-weight: 600;
+        margin-top: 36px;
+        margin-bottom: 12px;
+        color: var(--text);
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-top: 24px;
+        margin-bottom: 8px;
+      }
+      p,
+      li {
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      .date {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+      .lang-switch {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      .lang-switch a {
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        border: 2px solid var(--accent);
+        color: var(--accent);
+      }
+      .lang-switch a.active {
+        background: var(--accent);
+        color: #fff;
+      }
+      .section-de,
+      .section-en,
+      .section-es,
+      .section-fr,
+      .section-it,
+      .section-ru {
+        display: none;
+      }
+      .section-de.visible,
+      .section-en.visible,
+      .section-es.visible,
+      .section-fr.visible,
+      .section-it.visible,
+      .section-ru.visible {
+        display: block;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 32px 0;
+      }
+      a {
+        color: var(--accent);
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Der Dritte</h1>
+    <div class="lang-switch">
+      <a
+        href="#"
+        id="btn-de"
+        class="active"
+        onclick="
+          showLang('de');
+          return false;
+        "
+        >Deutsch</a
+      >
+      <a
+        href="#"
+        id="btn-en"
+        onclick="
+          showLang('en');
+          return false;
+        "
+        >English</a
+      >
+      <a
+        href="#"
+        id="btn-es"
+        onclick="
+          showLang('es');
+          return false;
+        "
+        >Español</a
+      >
+      <a
+        href="#"
+        id="btn-fr"
+        onclick="
+          showLang('fr');
+          return false;
+        "
+        >Français</a
+      >
+      <a
+        href="#"
+        id="btn-it"
+        onclick="
+          showLang('it');
+          return false;
+        "
+        >Italiano</a
+      >
+      <a
+        href="#"
+        id="btn-ru"
+        onclick="
+          showLang('ru');
+          return false;
+        "
+        >Русский</a
+      >
+    </div>
 
-<h1>Der Dritte</h1>
-<div class="lang-switch">
-  <a href="#" id="btn-de" class="active" onclick="showLang('de'); return false;">Deutsch</a>
-  <a href="#" id="btn-en" onclick="showLang('en'); return false;">English</a>
-</div>
+    <!-- ==================== DEUTSCH ==================== -->
+    <div id="content-de" class="section-de visible">
+      <p class="date">Stand: 13. März 2026</p>
 
-<!-- ==================== DEUTSCH ==================== -->
-<div id="content-de" class="section-de visible">
+      <h2>Datenschutzerklärung</h2>
 
-<p class="date">Stand: 13. M&auml;rz 2026</p>
+      <h3>1. Verantwortlicher</h3>
+      <p>
+        Tim Ergenthaler<br />
+        E-Mail: timergenthaler@gmail.com
+      </p>
+      <p>(Vollständige Anschrift wird vor Veröffentlichung ergänzt.)</p>
 
-<h2>Datenschutzerkl&auml;rung</h2>
+      <h3>2. Übersicht der Datenverarbeitung</h3>
+      <p>
+        &bdquo;Der Dritte&ldquo; ist eine Mediation-App, die zwei Personen bei der Lösung von Konflikten unterstützt. Ein KI-basierter
+        Mediator begleitet das Gespräch. Dabei werden personenbezogene Daten verarbeitet, die wir im Folgenden transparent erläutern.
+      </p>
 
-<h3>1. Verantwortlicher</h3>
-<p>
-  Tim Ergenthaler<br>
-  E-Mail: timergenthaler@gmail.com
-</p>
-<p>
-  (Vollst&auml;ndige Anschrift wird vor Ver&ouml;ffentlichung erg&auml;nzt.)
-</p>
+      <h3>3. Welche Daten wir erheben</h3>
 
-<h3>2. &Uuml;bersicht der Datenverarbeitung</h3>
-<p>
-  &bdquo;Der Dritte&ldquo; ist eine Mediation-App, die zwei Personen bei der L&ouml;sung von Konflikten
-  unterst&uuml;tzt. Ein KI-basierter Mediator begleitet das Gespr&auml;ch. Dabei werden personenbezogene
-  Daten verarbeitet, die wir im Folgenden transparent erl&auml;utern.
-</p>
+      <p><strong>3.1 Kontodaten</strong></p>
+      <ul>
+        <li>E-Mail-Adresse (für Registrierung und Login)</li>
+        <li>Anzeigename (frei gewählt)</li>
+        <li>Bevorzugte Sprache</li>
+      </ul>
 
-<h3>3. Welche Daten wir erheben</h3>
+      <p><strong>3.2 Nutzungsdaten</strong></p>
+      <ul>
+        <li>Nachrichten in privaten und gemeinsamen Räumen</li>
+        <li>Vom KI-Mediator generierte Antworten und Essenzen</li>
+        <li>Room-Mitgliedschaften und Einladungscodes</li>
+        <li>Token-Transaktionen (Käufe, Verbrauch)</li>
+      </ul>
 
-<p><strong>3.1 Kontodaten</strong></p>
-<ul>
-  <li>E-Mail-Adresse (f&uuml;r Registrierung und Login)</li>
-  <li>Anzeigename (frei gew&auml;hlt)</li>
-  <li>Bevorzugte Sprache</li>
-</ul>
+      <p><strong>3.3 Technische Daten</strong></p>
+      <ul>
+        <li>IP-Adresse (für Authentifizierung, temporär)</li>
+        <li>Gerätetyp und Betriebssystem (für App-Kompatibilität)</li>
+      </ul>
 
-<p><strong>3.2 Nutzungsdaten</strong></p>
-<ul>
-  <li>Nachrichten in privaten und gemeinsamen R&auml;umen</li>
-  <li>Vom KI-Mediator generierte Antworten und Essenzen</li>
-  <li>Room-Mitgliedschaften und Einladungscodes</li>
-  <li>Token-Transaktionen (K&auml;ufe, Verbrauch)</li>
-</ul>
+      <h3>4. Zweck der Datenverarbeitung</h3>
+      <ul>
+        <li>Bereitstellung des Mediations-Dienstes (Art. 6 Abs. 1 lit. b DSGVO &ndash; Vertragserfüllung)</li>
+        <li>KI-basierte Mediation und Konfliktbegleitung</li>
+        <li>Abwicklung von In-App-Käufen</li>
+        <li>Sicherheit: Erkennung von Krisen-Situationen (Suizid, Gewalt) und Weiterleitung an Hilfsangebote</li>
+      </ul>
 
-<p><strong>3.3 Technische Daten</strong></p>
-<ul>
-  <li>IP-Adresse (f&uuml;r Authentifizierung, tempor&auml;r)</li>
-  <li>Ger&auml;tetyp und Betriebssystem (f&uuml;r App-Kompatibilit&auml;t)</li>
-</ul>
+      <h3>5. Drittanbieter und Datenübermittlung</h3>
 
-<h3>4. Zweck der Datenverarbeitung</h3>
-<ul>
-  <li>Bereitstellung des Mediations-Dienstes (Art. 6 Abs. 1 lit. b DSGVO &ndash; Vertragserf&uuml;llung)</li>
-  <li>KI-basierte Mediation und Konfliktbegleitung</li>
-  <li>Abwicklung von In-App-K&auml;ufen</li>
-  <li>Sicherheit: Erkennung von Krisen-Situationen (Suizid, Gewalt) und Weiterleitung an Hilfsangebote</li>
-</ul>
+      <p><strong>5.1 Supabase (Datenbank &amp; Authentifizierung)</strong></p>
+      <p>
+        Anbieter: Supabase Inc., San Francisco, USA. Daten werden auf Servern in der EU (Frankfurt) gespeichert. Supabase verarbeitet
+        Kontodaten, Nachrichten und Nutzungsdaten in unserem Auftrag.
+      </p>
 
-<h3>5. Drittanbieter und Daten&uuml;bermittlung</h3>
+      <p><strong>5.2 OpenAI (KI-Mediator)</strong></p>
+      <p>
+        Anbieter: OpenAI, L.L.C., San Francisco, USA. Nachrichten werden an die OpenAI-API gesendet, um Mediator-Antworten zu generieren.
+        OpenAI verarbeitet die Daten gemäß ihrer
+        <a href="https://openai.com/enterprise-privacy" target="_blank">Enterprise Privacy Policy</a>. Bei Nutzung der API werden Daten
+        <strong>nicht</strong> für das Training von OpenAI-Modellen verwendet.
+      </p>
 
-<p><strong>5.1 Supabase (Datenbank &amp; Authentifizierung)</strong></p>
-<p>
-  Anbieter: Supabase Inc., San Francisco, USA. Daten werden auf Servern in der EU (Frankfurt) gespeichert.
-  Supabase verarbeitet Kontodaten, Nachrichten und Nutzungsdaten in unserem Auftrag.
-</p>
+      <p><strong>5.3 RevenueCat (In-App-Käufe)</strong></p>
+      <p>
+        Anbieter: RevenueCat Inc., San Francisco, USA. RevenueCat verarbeitet Kaufdaten und Abonnement-Status. Zahlungsdaten (Kreditkarte
+        etc.) werden ausschließlich von Apple/Google verarbeitet.
+      </p>
 
-<p><strong>5.2 OpenAI (KI-Mediator)</strong></p>
-<p>
-  Anbieter: OpenAI, L.L.C., San Francisco, USA. Nachrichten werden an die OpenAI-API gesendet,
-  um Mediator-Antworten zu generieren. OpenAI verarbeitet die Daten gem&auml;&szlig; ihrer
-  <a href="https://openai.com/enterprise-privacy" target="_blank">Enterprise Privacy Policy</a>.
-  Bei Nutzung der API werden Daten <strong>nicht</strong> f&uuml;r das Training von OpenAI-Modellen verwendet.
-</p>
+      <h3>6. Datensicherheit</h3>
+      <p>
+        Alle Daten werden verschlüsselt übertragen (TLS). Die Datenbank nutzt Row-Level Security (RLS), sodass jeder Nutzer nur Zugriff auf
+        seine eigenen Daten und die Daten seiner Räume hat. Private Räume sind für den jeweils anderen Teilnehmer nicht einsehbar.
+      </p>
 
-<p><strong>5.3 RevenueCat (In-App-K&auml;ufe)</strong></p>
-<p>
-  Anbieter: RevenueCat Inc., San Francisco, USA. RevenueCat verarbeitet Kaufdaten und Abonnement-Status.
-  Zahlungsdaten (Kreditkarte etc.) werden ausschlie&szlig;lich von Apple/Google verarbeitet.
-</p>
+      <h3>7. Speicherdauer</h3>
+      <p>
+        Daten werden gespeichert, solange dein Konto aktiv ist. Nach Löschung deines Kontos werden alle personenbezogenen Daten innerhalb
+        von 30 Tagen gelöscht. Safety-Incidents können aus gesetzlichen Gründen länger aufbewahrt werden.
+      </p>
 
-<h3>6. Datensicherheit</h3>
-<p>
-  Alle Daten werden verschl&uuml;sselt &uuml;bertragen (TLS). Die Datenbank nutzt Row-Level Security (RLS),
-  sodass jeder Nutzer nur Zugriff auf seine eigenen Daten und die Daten seiner R&auml;ume hat.
-  Private R&auml;ume sind f&uuml;r den jeweils anderen Teilnehmer nicht einsehbar.
-</p>
+      <h3>8. Deine Rechte (DSGVO)</h3>
+      <p>Du hast das Recht auf:</p>
+      <ul>
+        <li><strong>Auskunft</strong> über deine gespeicherten Daten (Art. 15 DSGVO)</li>
+        <li><strong>Berichtigung</strong> unrichtiger Daten (Art. 16 DSGVO)</li>
+        <li><strong>Löschung</strong> deiner Daten (Art. 17 DSGVO) &ndash; direkt in der App möglich</li>
+        <li><strong>Einschränkung</strong> der Verarbeitung (Art. 18 DSGVO)</li>
+        <li><strong>Datenübertragbarkeit</strong> (Art. 20 DSGVO)</li>
+        <li><strong>Widerspruch</strong> gegen die Verarbeitung (Art. 21 DSGVO)</li>
+        <li><strong>Beschwerde</strong> bei einer Aufsichtsbehörde</li>
+      </ul>
+      <p>Kontaktiere uns unter timergenthaler@gmail.com, um deine Rechte auszuüben.</p>
 
-<h3>7. Speicherdauer</h3>
-<p>
-  Daten werden gespeichert, solange dein Konto aktiv ist. Nach L&ouml;schung deines Kontos werden
-  alle personenbezogenen Daten innerhalb von 30 Tagen gel&ouml;scht. Safety-Incidents k&ouml;nnen
-  aus gesetzlichen Gr&uuml;nden l&auml;nger aufbewahrt werden.
-</p>
+      <h3>9. KI-Transparenz</h3>
+      <p>
+        Der Mediator in &bdquo;Der Dritte&ldquo; ist ein KI-System (Large Language Model). Er ist kein Mensch, kein Therapeut und kein
+        Rechtsberater. Die KI-generierten Antworten dienen als Gesprächemhilfe und ersetzen keine professionelle Beratung.
+      </p>
 
-<h3>8. Deine Rechte (DSGVO)</h3>
-<p>Du hast das Recht auf:</p>
-<ul>
-  <li><strong>Auskunft</strong> &uuml;ber deine gespeicherten Daten (Art. 15 DSGVO)</li>
-  <li><strong>Berichtigung</strong> unrichtiger Daten (Art. 16 DSGVO)</li>
-  <li><strong>L&ouml;schung</strong> deiner Daten (Art. 17 DSGVO) &ndash; direkt in der App m&ouml;glich</li>
-  <li><strong>Einschr&auml;nkung</strong> der Verarbeitung (Art. 18 DSGVO)</li>
-  <li><strong>Daten&uuml;bertragbarkeit</strong> (Art. 20 DSGVO)</li>
-  <li><strong>Widerspruch</strong> gegen die Verarbeitung (Art. 21 DSGVO)</li>
-  <li><strong>Beschwerde</strong> bei einer Aufsichtsbeh&ouml;rde</li>
-</ul>
-<p>Kontaktiere uns unter timergenthaler@gmail.com, um deine Rechte auszu&uuml;ben.</p>
+      <h3>10. Änderungen</h3>
+      <p>Wir können diese Datenschutzerklärung aktualisieren. Über wesentliche Änderungen informieren wir dich in der App.</p>
+    </div>
 
-<h3>9. KI-Transparenz</h3>
-<p>
-  Der Mediator in &bdquo;Der Dritte&ldquo; ist ein KI-System (Large Language Model). Er ist kein Mensch,
-  kein Therapeut und kein Rechtsberater. Die KI-generierten Antworten dienen als Gespr&auml;chshilfe
-  und ersetzen keine professionelle Beratung.
-</p>
+    <!-- ==================== ENGLISH ==================== -->
+    <div id="content-en" class="section-en">
+      <p class="date">Last updated: March 13, 2026</p>
 
-<h3>10. &Auml;nderungen</h3>
-<p>
-  Wir k&ouml;nnen diese Datenschutzerkl&auml;rung aktualisieren. &Uuml;ber wesentliche &Auml;nderungen
-  informieren wir dich in der App.
-</p>
+      <h2>Privacy Policy</h2>
 
-</div>
+      <h3>1. Data Controller</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email: timergenthaler@gmail.com
+      </p>
+      <p>(Full postal address will be added before publication.)</p>
 
-<!-- ==================== ENGLISH ==================== -->
-<div id="content-en" class="section-en">
+      <h3>2. Overview</h3>
+      <p>
+        "Der Dritte" is a mediation app that helps two people resolve conflicts with the support of an AI mediator. This privacy policy
+        explains what personal data we process and why.
+      </p>
 
-<p class="date">Last updated: March 13, 2026</p>
+      <h3>3. Data We Collect</h3>
 
-<h2>Privacy Policy</h2>
+      <p><strong>3.1 Account Data</strong></p>
+      <ul>
+        <li>Email address (for registration and login)</li>
+        <li>Display name (chosen freely)</li>
+        <li>Preferred language</li>
+      </ul>
 
-<h3>1. Data Controller</h3>
-<p>
-  Tim Ergenthaler<br>
-  Email: timergenthaler@gmail.com
-</p>
-<p>
-  (Full postal address will be added before publication.)
-</p>
+      <p><strong>3.2 Usage Data</strong></p>
+      <ul>
+        <li>Messages in private and shared rooms</li>
+        <li>AI mediator responses and essences</li>
+        <li>Room memberships and invite codes</li>
+        <li>Token transactions (purchases, consumption)</li>
+      </ul>
 
-<h3>2. Overview</h3>
-<p>
-  "Der Dritte" is a mediation app that helps two people resolve conflicts with the support
-  of an AI mediator. This privacy policy explains what personal data we process and why.
-</p>
+      <p><strong>3.3 Technical Data</strong></p>
+      <ul>
+        <li>IP address (for authentication, temporary)</li>
+        <li>Device type and operating system (for app compatibility)</li>
+      </ul>
 
-<h3>3. Data We Collect</h3>
+      <h3>4. Purpose of Data Processing</h3>
+      <ul>
+        <li>Providing the mediation service (GDPR Art. 6(1)(b) &ndash; contract performance)</li>
+        <li>AI-based mediation and conflict guidance</li>
+        <li>Processing in-app purchases</li>
+        <li>Safety: detecting crisis situations (suicide, violence) and providing crisis resources</li>
+      </ul>
 
-<p><strong>3.1 Account Data</strong></p>
-<ul>
-  <li>Email address (for registration and login)</li>
-  <li>Display name (chosen freely)</li>
-  <li>Preferred language</li>
-</ul>
+      <h3>5. Third-Party Services</h3>
 
-<p><strong>3.2 Usage Data</strong></p>
-<ul>
-  <li>Messages in private and shared rooms</li>
-  <li>AI mediator responses and essences</li>
-  <li>Room memberships and invite codes</li>
-  <li>Token transactions (purchases, consumption)</li>
-</ul>
+      <p><strong>5.1 Supabase (Database &amp; Authentication)</strong></p>
+      <p>
+        Provider: Supabase Inc., San Francisco, USA. Data is stored on EU servers (Frankfurt). Supabase processes account data, messages,
+        and usage data on our behalf.
+      </p>
 
-<p><strong>3.3 Technical Data</strong></p>
-<ul>
-  <li>IP address (for authentication, temporary)</li>
-  <li>Device type and operating system (for app compatibility)</li>
-</ul>
+      <p><strong>5.2 OpenAI (AI Mediator)</strong></p>
+      <p>
+        Provider: OpenAI, L.L.C., San Francisco, USA. Messages are sent to the OpenAI API to generate mediator responses. Under the API
+        terms, data is
+        <strong>not</strong> used to train OpenAI models.
+      </p>
 
-<h3>4. Purpose of Data Processing</h3>
-<ul>
-  <li>Providing the mediation service (GDPR Art. 6(1)(b) &ndash; contract performance)</li>
-  <li>AI-based mediation and conflict guidance</li>
-  <li>Processing in-app purchases</li>
-  <li>Safety: detecting crisis situations (suicide, violence) and providing crisis resources</li>
-</ul>
+      <p><strong>5.3 RevenueCat (In-App Purchases)</strong></p>
+      <p>
+        Provider: RevenueCat Inc., San Francisco, USA. RevenueCat processes purchase data and subscription status. Payment details (credit
+        cards etc.) are processed exclusively by Apple/Google.
+      </p>
 
-<h3>5. Third-Party Services</h3>
+      <h3>6. Data Security</h3>
+      <p>
+        All data is transmitted encrypted (TLS). The database uses Row-Level Security (RLS), ensuring each user can only access their own
+        data and their rooms' data. Private rooms are not visible to the other participant.
+      </p>
 
-<p><strong>5.1 Supabase (Database &amp; Authentication)</strong></p>
-<p>
-  Provider: Supabase Inc., San Francisco, USA. Data is stored on EU servers (Frankfurt).
-  Supabase processes account data, messages, and usage data on our behalf.
-</p>
+      <h3>7. Data Retention</h3>
+      <p>
+        Data is stored as long as your account is active. After account deletion, all personal data is deleted within 30 days. Safety
+        incidents may be retained longer for legal reasons.
+      </p>
 
-<p><strong>5.2 OpenAI (AI Mediator)</strong></p>
-<p>
-  Provider: OpenAI, L.L.C., San Francisco, USA. Messages are sent to the OpenAI API
-  to generate mediator responses. Under the API terms, data is <strong>not</strong> used
-  to train OpenAI models.
-</p>
+      <h3>8. Your Rights (GDPR)</h3>
+      <p>You have the right to:</p>
+      <ul>
+        <li><strong>Access</strong> your stored data (Art. 15 GDPR)</li>
+        <li><strong>Rectification</strong> of inaccurate data (Art. 16 GDPR)</li>
+        <li><strong>Erasure</strong> of your data (Art. 17 GDPR) &ndash; available directly in the app</li>
+        <li><strong>Restriction</strong> of processing (Art. 18 GDPR)</li>
+        <li><strong>Data portability</strong> (Art. 20 GDPR)</li>
+        <li><strong>Object</strong> to processing (Art. 21 GDPR)</li>
+        <li><strong>Lodge a complaint</strong> with a supervisory authority</li>
+      </ul>
+      <p>Contact us at timergenthaler@gmail.com to exercise your rights.</p>
 
-<p><strong>5.3 RevenueCat (In-App Purchases)</strong></p>
-<p>
-  Provider: RevenueCat Inc., San Francisco, USA. RevenueCat processes purchase data and
-  subscription status. Payment details (credit cards etc.) are processed exclusively by Apple/Google.
-</p>
+      <h3>9. AI Transparency</h3>
+      <p>
+        The mediator in "Der Dritte" is an AI system (Large Language Model). It is not a human, not a therapist, and not a legal advisor.
+        AI-generated responses serve as conversation aids and do not replace professional counseling.
+      </p>
 
-<h3>6. Data Security</h3>
-<p>
-  All data is transmitted encrypted (TLS). The database uses Row-Level Security (RLS),
-  ensuring each user can only access their own data and their rooms' data.
-  Private rooms are not visible to the other participant.
-</p>
+      <h3>10. Changes</h3>
+      <p>We may update this privacy policy. We will notify you of significant changes within the app.</p>
+    </div>
 
-<h3>7. Data Retention</h3>
-<p>
-  Data is stored as long as your account is active. After account deletion, all personal
-  data is deleted within 30 days. Safety incidents may be retained longer for legal reasons.
-</p>
+    <!-- ==================== ESPAÑOL ==================== -->
+    <div id="content-es" class="section-es">
+      <p class="date">Última actualización: 13 de marzo de 2026</p>
 
-<h3>8. Your Rights (GDPR)</h3>
-<p>You have the right to:</p>
-<ul>
-  <li><strong>Access</strong> your stored data (Art. 15 GDPR)</li>
-  <li><strong>Rectification</strong> of inaccurate data (Art. 16 GDPR)</li>
-  <li><strong>Erasure</strong> of your data (Art. 17 GDPR) &ndash; available directly in the app</li>
-  <li><strong>Restriction</strong> of processing (Art. 18 GDPR)</li>
-  <li><strong>Data portability</strong> (Art. 20 GDPR)</li>
-  <li><strong>Object</strong> to processing (Art. 21 GDPR)</li>
-  <li><strong>Lodge a complaint</strong> with a supervisory authority</li>
-</ul>
-<p>Contact us at timergenthaler@gmail.com to exercise your rights.</p>
+      <h2>Política de Privacidad</h2>
 
-<h3>9. AI Transparency</h3>
-<p>
-  The mediator in "Der Dritte" is an AI system (Large Language Model). It is not a human,
-  not a therapist, and not a legal advisor. AI-generated responses serve as conversation
-  aids and do not replace professional counseling.
-</p>
+      <h3>1. Responsable del Tratamiento</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Correo electrónico: timergenthaler@gmail.com
+      </p>
+      <p>(La dirección postal completa se añadirá antes de la publicación.)</p>
 
-<h3>10. Changes</h3>
-<p>
-  We may update this privacy policy. We will notify you of significant changes within the app.
-</p>
+      <h3>2. Descripción General</h3>
+      <p>
+        "Der Dritte" es una aplicación de mediación que ayuda a dos personas a resolver conflictos con el apoyo de un mediador de
+        inteligencia artificial. Esta política de privacidad explica qué datos personales procesamos y por qué.
+      </p>
 
-</div>
+      <h3>3. Datos que Recopilamos</h3>
 
-<footer>
-  <a href="terms.html">AGB / Terms of Service</a> &middot;
-  <a href="impressum.html">Impressum</a> &middot;
-  <a href="privacy.html">Datenschutz / Privacy</a>
-</footer>
+      <p><strong>3.1 Datos de Cuenta</strong></p>
+      <ul>
+        <li>Dirección de correo electrónico (para registro e inicio de sesión)</li>
+        <li>Nombre para mostrar (elegido libremente)</li>
+        <li>Idioma preferido</li>
+      </ul>
 
-<script>
-function showLang(lang) {
-  document.getElementById('content-de').classList.toggle('visible', lang === 'de');
-  document.getElementById('content-en').classList.toggle('visible', lang === 'en');
-  document.getElementById('btn-de').classList.toggle('active', lang === 'de');
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-}
-if (navigator.language && !navigator.language.startsWith('de')) showLang('en');
-</script>
+      <p><strong>3.2 Datos de Uso</strong></p>
+      <ul>
+        <li>Mensajes en salas privadas y compartidas</li>
+        <li>Respuestas del mediador de IA y resúmenes</li>
+        <li>Membresías de salas y códigos de invitación</li>
+        <li>Transacciones de tokens (compras, consumo)</li>
+      </ul>
 
-</body>
+      <p><strong>3.3 Datos Técnicos</strong></p>
+      <ul>
+        <li>Dirección IP (para autenticación, temporal)</li>
+        <li>Tipo de dispositivo y sistema operativo (para compatibilidad)</li>
+      </ul>
+
+      <h3>4. Propósito del Tratamiento de Datos</h3>
+      <ul>
+        <li>Proporcionar el servicio de mediación (RGPD Art. 6(1)(b) &ndash; ejecución del contrato)</li>
+        <li>Mediación basada en IA y orientación en resolución de conflictos</li>
+        <li>Procesamiento de compras en la aplicación</li>
+        <li>Seguridad: detección de situaciones de crisis (suicidio, violencia) y provisión de recursos de crisis</li>
+      </ul>
+
+      <h3>5. Servicios de Terceros</h3>
+
+      <p><strong>5.1 Supabase (Base de Datos &amp; Autenticación)</strong></p>
+      <p>
+        Proveedor: Supabase Inc., San Francisco, USA. Los datos se almacenan en servidores de la UE (Frankfurt). Supabase procesa datos de
+        cuenta, mensajes y datos de uso en nuestro nombre.
+      </p>
+
+      <p><strong>5.2 OpenAI (Mediador de IA)</strong></p>
+      <p>
+        Proveedor: OpenAI, L.L.C., San Francisco, USA. Los mensajes se envían a la API de OpenAI para generar respuestas del mediador. Según
+        los términos de la API, los datos <strong>no</strong> se utilizan para entrenar modelos de OpenAI.
+      </p>
+
+      <p><strong>5.3 RevenueCat (Compras en la Aplicación)</strong></p>
+      <p>
+        Proveedor: RevenueCat Inc., San Francisco, USA. RevenueCat procesa datos de compra y estado de suscripción. Los detalles de pago
+        (tarjetas de crédito, etc.) son procesados exclusivamente por Apple/Google.
+      </p>
+
+      <h3>6. Seguridad de Datos</h3>
+      <p>
+        Todos los datos se transmiten cifrados (TLS). La base de datos utiliza Row-Level Security (RLS), asegurando que cada usuario solo
+        pueda acceder a sus propios datos y datos de sus salas. Las salas privadas no son visibles para el otro participante.
+      </p>
+
+      <h3>7. Retención de Datos</h3>
+      <p>
+        Los datos se almacenan mientras tu cuenta esté activa. Después de la eliminación de la cuenta, todos los datos personales se
+        eliminan dentro de 30 días. Los incidentes de seguridad pueden retenerse más tiempo por razones legales.
+      </p>
+
+      <h3>8. Tus Derechos (RGPD)</h3>
+      <p>Tienes derecho a:</p>
+      <ul>
+        <li><strong>Acceso</strong> a tus datos almacenados (Art. 15 RGPD)</li>
+        <li><strong>Rectificación</strong> de datos inexactos (Art. 16 RGPD)</li>
+        <li><strong>Supresión</strong> de tus datos (Art. 17 RGPD) &ndash; disponible directamente en la aplicación</li>
+        <li><strong>Limitación</strong> del tratamiento (Art. 18 RGPD)</li>
+        <li><strong>Portabilidad de datos</strong> (Art. 20 RGPD)</li>
+        <li><strong>Oposición</strong> al tratamiento (Art. 21 RGPD)</li>
+        <li><strong>Presentar una reclamación</strong> ante una autoridad de control</li>
+      </ul>
+      <p>Contáctanos en timergenthaler@gmail.com para ejercer tus derechos.</p>
+
+      <h3>9. Transparencia de IA</h3>
+      <p>
+        El mediador en "Der Dritte" es un sistema de IA (Large Language Model). No es una persona, no es un terapeuta y no es un asesor
+        legal. Las respuestas generadas por IA sirven como auxiliares de conversación y no reemplazan la orientación profesional.
+      </p>
+
+      <h3>10. Cambios</h3>
+      <p>Podemos actualizar esta política de privacidad. Te notificaremos sobre cambios significativos dentro de la aplicación.</p>
+    </div>
+
+    <!-- ==================== FRANÇAIS ==================== -->
+    <div id="content-fr" class="section-fr">
+      <p class="date">Dernière mise à jour : 13 mars 2026</p>
+
+      <h2>Politique de Confidentialité</h2>
+
+      <h3>1. Responsable du Traitement</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email : timergenthaler@gmail.com
+      </p>
+      <p>(L'adresse postale complète sera ajoutée avant la publication.)</p>
+
+      <h3>2. Aperçu</h3>
+      <p>
+        "Der Dritte" est une application de médiation qui aide deux personnes à résoudre des conflits avec le soutien d'un médiateur IA.
+        Cette politique de confidentialité explique quelles données personnelles nous traitons et pourquoi.
+      </p>
+
+      <h3>3. Données que nous Collectons</h3>
+
+      <p><strong>3.1 Données de Compte</strong></p>
+      <ul>
+        <li>Adresse email (pour l'enregistrement et la connexion)</li>
+        <li>Nom d'affichage (choisi librement)</li>
+        <li>Langue préférée</li>
+      </ul>
+
+      <p><strong>3.2 Données d'Utilisation</strong></p>
+      <ul>
+        <li>Messages dans les salons privés et partagés</li>
+        <li>Réponses du médiateur IA et résumés</li>
+        <li>Appartenances aux salons et codes d'invitation</li>
+        <li>Transactions de jetons (achats, consommation)</li>
+      </ul>
+
+      <p><strong>3.3 Données Techniques</strong></p>
+      <ul>
+        <li>Adresse IP (pour l'authentification, temporaire)</li>
+        <li>Type de dispositif et système d'exploitation (pour la compatibilité)</li>
+      </ul>
+
+      <h3>4. Finalité du Traitement des Données</h3>
+      <ul>
+        <li>Fournir le service de médiation (RGPD Art. 6(1)(b) &ndash; exécution du contrat)</li>
+        <li>Médiation basée sur l'IA et orientation en résolution de conflits</li>
+        <li>Traitement des achats in-app</li>
+        <li>Sécurité : détection des situations de crise (suicide, violence) et fourniture de ressources d'aide</li>
+      </ul>
+
+      <h3>5. Services Tiers</h3>
+
+      <p><strong>5.1 Supabase (Base de Données &amp; Authentification)</strong></p>
+      <p>
+        Prestataire : Supabase Inc., San Francisco, USA. Les données sont stockées sur des serveurs de l'UE (Francfort). Supabase traite les
+        données de compte, les messages et les données d'utilisation en notre nom.
+      </p>
+
+      <p><strong>5.2 OpenAI (Médiateur IA)</strong></p>
+      <p>
+        Prestataire : OpenAI, L.L.C., San Francisco, USA. Les messages sont envoyés à l'API OpenAI pour générer les réponses du médiateur.
+        Selon les conditions de l'API, les données <strong>ne sont pas</strong>
+        utilisées pour entraîner les modèles OpenAI.
+      </p>
+
+      <p><strong>5.3 RevenueCat (Achats In-App)</strong></p>
+      <p>
+        Prestataire : RevenueCat Inc., San Francisco, USA. RevenueCat traite les données d'achat et l'état de l'abonnement. Les détails de
+        paiement (cartes de crédit, etc.) sont traités exclusivement par Apple/Google.
+      </p>
+
+      <h3>6. Sécurité des Données</h3>
+      <p>
+        Toutes les données sont transmises chiffrées (TLS). La base de données utilise Row-Level Security (RLS), garantissant que chaque
+        utilisateur ne peut accéder qu'à ses propres données et données de ses salons. Les salons privés ne sont pas visibles pour l'autre
+        participant.
+      </p>
+
+      <h3>7. Conservation des Données</h3>
+      <p>
+        Les données sont stockées tant que votre compte est actif. Après la suppression du compte, toutes les données personnelles sont
+        supprimées dans les 30 jours. Les incidents de sécurité peuvent être conservés plus longtemps pour des raisons légales.
+      </p>
+
+      <h3>8. Vos Droits (RGPD)</h3>
+      <p>Vous avez le droit à :</p>
+      <ul>
+        <li><strong>L'accès</strong> à vos données stockées (Art. 15 RGPD)</li>
+        <li><strong>La rectification</strong> de données inexactes (Art. 16 RGPD)</li>
+        <li><strong>L'effacement</strong> de vos données (Art. 17 RGPD) &ndash; disponible directement dans l'application</li>
+        <li><strong>La limitation</strong> du traitement (Art. 18 RGPD)</li>
+        <li><strong>La portabilité des données</strong> (Art. 20 RGPD)</li>
+        <li><strong>L'opposition</strong> au traitement (Art. 21 RGPD)</li>
+        <li><strong>Introduire une plainte</strong> auprès d'une autorité de contrôle</li>
+      </ul>
+      <p>Contactez-nous à timergenthaler@gmail.com pour exercer vos droits.</p>
+
+      <h3>9. Transparence de l'IA</h3>
+      <p>
+        Le médiateur dans "Der Dritte" est un système IA (Large Language Model). Ce n'est pas un humain, ce n'est pas un thérapeute et ce
+        n'est pas un conseiller juridique. Les réponses générées par l'IA servent d'aides à la conversation et ne remplacent pas le conseil
+        professionnel.
+      </p>
+
+      <h3>10. Modifications</h3>
+      <p>
+        Nous pouvons mettre à jour cette politique de confidentialité. Nous vous notifierons les changements importants dans l'application.
+      </p>
+    </div>
+
+    <!-- ==================== ITALIANO ==================== -->
+    <div id="content-it" class="section-it">
+      <p class="date">Ultimo aggiornamento: 13 marzo 2026</p>
+
+      <h2>Politica sulla Privacy</h2>
+
+      <h3>1. Titolare del Trattamento</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email: timergenthaler@gmail.com
+      </p>
+      <p>(L'indirizzo postale completo sarà aggiunto prima della pubblicazione.)</p>
+
+      <h3>2. Panoramica</h3>
+      <p>
+        "Der Dritte" è un'applicazione di mediazione che aiuta due persone a risolvere i conflitti con il supporto di un mediatore IA.
+        Questa politica sulla privacy spiega quali dati personali elaboriamo e perché.
+      </p>
+
+      <h3>3. Dati che Raccogliamo</h3>
+
+      <p><strong>3.1 Dati dell'Account</strong></p>
+      <ul>
+        <li>Indirizzo email (per la registrazione e l'accesso)</li>
+        <li>Nome visualizzato (scelto liberamente)</li>
+        <li>Lingua preferita</li>
+      </ul>
+
+      <p><strong>3.2 Dati di Utilizzo</strong></p>
+      <ul>
+        <li>Messaggi in stanze private e condivise</li>
+        <li>Risposte del mediatore IA e riassunti</li>
+        <li>Appartenenze alle stanze e codici di invito</li>
+        <li>Transazioni di token (acquisti, consumo)</li>
+      </ul>
+
+      <p><strong>3.3 Dati Tecnici</strong></p>
+      <ul>
+        <li>Indirizzo IP (per l'autenticazione, temporaneo)</li>
+        <li>Tipo di dispositivo e sistema operativo (per la compatibilità)</li>
+      </ul>
+
+      <h3>4. Finalità del Trattamento dei Dati</h3>
+      <ul>
+        <li>Fornire il servizio di mediazione (GDPR Art. 6(1)(b) &ndash; esecuzione del contratto)</li>
+        <li>Mediazione basata su IA e orientamento nella risoluzione dei conflitti</li>
+        <li>Elaborazione degli acquisti in-app</li>
+        <li>Sicurezza: rilevamento di situazioni di crisi (suicidio, violenza) e fornitura di risorse di aiuto</li>
+      </ul>
+
+      <h3>5. Servizi di Terze Parti</h3>
+
+      <p>
+        <strong>5.1 Supabase (Database &amp; Autenticazione)</strong>
+      </p>
+      <p>
+        Provider: Supabase Inc., San Francisco, USA. I dati sono archiviati su server dell'UE (Francoforte). Supabase elabora i dati
+        dell'account, i messaggi e i dati di utilizzo per nostro conto.
+      </p>
+
+      <p><strong>5.2 OpenAI (Mediatore IA)</strong></p>
+      <p>
+        Provider: OpenAI, L.L.C., San Francisco, USA. I messaggi vengono inviati all'API OpenAI per generare le risposte del mediatore.
+        Secondo i termini dell'API, i dati <strong>non</strong> vengono utilizzati per addestrare i modelli OpenAI.
+      </p>
+
+      <p><strong>5.3 RevenueCat (Acquisti In-App)</strong></p>
+      <p>
+        Provider: RevenueCat Inc., San Francisco, USA. RevenueCat elabora i dati di acquisto e lo stato dell'abbonamento. I dettagli di
+        pagamento (carte di credito, ecc.) sono elaborati esclusivamente da Apple/Google.
+      </p>
+
+      <h3>6. Sicurezza dei Dati</h3>
+      <p>
+        Tutti i dati vengono trasmessi crittografati (TLS). Il database utilizza Row-Level Security (RLS), garantendo che ogni utente possa
+        accedere solo ai propri dati e ai dati delle proprie stanze. Le stanze private non sono visibili all'altro partecipante.
+      </p>
+
+      <h3>7. Conservazione dei Dati</h3>
+      <p>
+        I dati vengono archiviati fino a quando il tuo account è attivo. Dopo l'eliminazione dell'account, tutti i dati personali vengono
+        eliminati entro 30 giorni. Gli incidenti di sicurezza possono essere conservati più a lungo per motivi legali.
+      </p>
+
+      <h3>8. I Tuoi Diritti (GDPR)</h3>
+      <p>Hai il diritto di:</p>
+      <ul>
+        <li><strong>Accedere</strong> ai tuoi dati archiviati (Art. 15 GDPR)</li>
+        <li><strong>Rettificare</strong> i dati inesatti (Art. 16 GDPR)</li>
+        <li><strong>Cancellare</strong> i tuoi dati (Art. 17 GDPR) &ndash; disponibile direttamente nell'app</li>
+        <li><strong>Limitare</strong> il trattamento (Art. 18 GDPR)</li>
+        <li><strong>Portabilità dei dati</strong> (Art. 20 GDPR)</li>
+        <li><strong>Opporti</strong> al trattamento (Art. 21 GDPR)</li>
+        <li><strong>Presentare un reclamo</strong> a un'autorità di controllo</li>
+      </ul>
+      <p>Contattaci a timergenthaler@gmail.com per esercitare i tuoi diritti.</p>
+
+      <h3>9. Trasparenza dell'IA</h3>
+      <p>
+        Il mediatore in "Der Dritte" è un sistema IA (Large Language Model). Non è un umano, non è un terapeuta e non è un consulente
+        legale. Le risposte generate dall'IA servono come ausili alla conversazione e non sostituiscono la consulenza professionale.
+      </p>
+
+      <h3>10. Modifiche</h3>
+      <p>Possiamo aggiornare questa politica sulla privacy. Ti notificheremo i cambiamenti significativi all'interno dell'app.</p>
+    </div>
+
+    <!-- ==================== РУССКИЙ ==================== -->
+    <div id="content-ru" class="section-ru">
+      <p class="date">Последнее обновление: 13 марта 2026 г.</p>
+
+      <h2>Политика Конфиденциальности</h2>
+
+      <h3>1. Ответственное Лицо</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email: timergenthaler@gmail.com
+      </p>
+      <p>(Полный почтовый адрес будет добавлен перед публикацией.)</p>
+
+      <h3>2. Обзор</h3>
+      <p>
+        "Der Dritte" — это приложение для медиации, которое помогает двум людям разрешить конфликты с поддержкой ИИ-медиатора. Эта политика
+        конфиденциальности объясняет, какие личные данные мы обрабатываем и почему.
+      </p>
+
+      <h3>3. Данные, которые мы Собираем</h3>
+
+      <p><strong>3.1 Данные Учетной Записи</strong></p>
+      <ul>
+        <li>Адрес электронной почты (для регистрации и входа)</li>
+        <li>Отображаемое имя (выбирается свободно)</li>
+        <li>Предпочитаемый язык</li>
+      </ul>
+
+      <p><strong>3.2 Данные Использования</strong></p>
+      <ul>
+        <li>Сообщения в приватных и общих комнатах</li>
+        <li>Ответы ИИ-медиатора и краткие описания</li>
+        <li>Членство в комнатах и коды приглашений</li>
+        <li>Транзакции токенов (покупки, использование)</li>
+      </ul>
+
+      <p><strong>3.3 Технические Данные</strong></p>
+      <ul>
+        <li>IP-адрес (для аутентификации, временно)</li>
+        <li>Тип устройства и операционная система (для совместимости)</li>
+      </ul>
+
+      <h3>4. Цель Обработки Данных</h3>
+      <ul>
+        <li>Предоставление услуги медиации (GDPR Art. 6(1)(b) &ndash; исполнение контракта)</li>
+        <li>Медиация на основе ИИ и рекомендации по разрешению конфликтов</li>
+        <li>Обработка покупок в приложении</li>
+        <li>Безопасность: обнаружение кризисных ситуаций (суицид, насилие) и предоставление кризисных ресурсов</li>
+      </ul>
+
+      <h3>5. Услуги Третьих Сторон</h3>
+
+      <p>
+        <strong>5.1 Supabase (База Данных &amp; Аутентификация)</strong>
+      </p>
+      <p>
+        Поставщик: Supabase Inc., Сан-Франциско, США. Данные хранятся на серверах ЕС (Франкфурт). Supabase обрабатывает данные учетной
+        записи, сообщения и данные использования от нашего имени.
+      </p>
+
+      <p><strong>5.2 OpenAI (ИИ-Медиатор)</strong></p>
+      <p>
+        Поставщик: OpenAI, L.L.C., Сан-Франциско, США. Сообщения отправляются в API OpenAI для генерации ответов медиатора. В соответствии с
+        условиями API данные <strong>не</strong> используются для обучения моделей OpenAI.
+      </p>
+
+      <p><strong>5.3 RevenueCat (Покупки в Приложении)</strong></p>
+      <p>
+        Поставщик: RevenueCat Inc., Сан-Франциско, США. RevenueCat обрабатывает данные покупки и статус подписки. Детали платежа (кредитные
+        карты и т.д.) обрабатываются исключительно Apple/Google.
+      </p>
+
+      <h3>6. Безопасность Данных</h3>
+      <p>
+        Все данные передаются в зашифрованном виде (TLS). База данных использует Row-Level Security (RLS), гарантируя, что каждый
+        пользователь может получить доступ только к своим данным и данным своих комнат. Приватные комнаты не видны другому участнику.
+      </p>
+
+      <h3>7. Сроки Хранения Данных</h3>
+      <p>
+        Данные хранятся, пока ваша учетная запись активна. После удаления учетной записи все личные данные удаляются в течение 30 дней.
+        Инциденты безопасности могут храниться дольше по юридическим причинам.
+      </p>
+
+      <h3>8. Ваши Права (GDPR)</h3>
+      <p>Вы имеете право на:</p>
+      <ul>
+        <li><strong>Доступ</strong> к своим сохраненным данным (Art. 15 GDPR)</li>
+        <li><strong>Исправление</strong> неточных данных (Art. 16 GDPR)</li>
+        <li><strong>Удаление</strong> своих данных (Art. 17 GDPR) &ndash; доступно прямо в приложении</li>
+        <li><strong>Ограничение</strong> обработки (Art. 18 GDPR)</li>
+        <li><strong>Портативность данных</strong> (Art. 20 GDPR)</li>
+        <li><strong>Возражение</strong> против обработки (Art. 21 GDPR)</li>
+        <li><strong>Подать жалобу</strong> в надзорный орган</li>
+      </ul>
+      <p>Свяжитесь с нами по адресу timergenthaler@gmail.com для реализации своих прав.</p>
+
+      <h3>9. Прозрачность ИИ</h3>
+      <p>
+        Медиатор в "Der Dritte" — это система ИИ (Large Language Model). Это не человек, не терапевт и не юрист. Ответы, генерируемые ИИ,
+        служат вспомогательным средством для беседы и не заменяют профессиональную консультацию.
+      </p>
+
+      <h3>10. Изменения</h3>
+      <p>Мы можем обновить эту политику конфиденциальности. Мы уведомим вас об значительных изменениях в приложении.</p>
+    </div>
+
+    <footer>
+      <a href="terms.html">AGB / Terms of Service</a> &middot; <a href="impressum.html">Impressum</a> &middot;
+      <a href="privacy.html">Datenschutz / Privacy</a>
+    </footer>
+
+    <script>
+      function showLang(lang) {
+        ['de', 'en', 'es', 'fr', 'it', 'ru'].forEach((l) => {
+          document.getElementById('content-' + l).classList.toggle('visible', l === lang);
+          document.getElementById('btn-' + l).classList.toggle('active', l === lang);
+        });
+      }
+      if (navigator.language) {
+        const lang = navigator.language.substring(0, 2).toLowerCase();
+        if (['de', 'en', 'es', 'fr', 'it', 'ru'].includes(lang)) {
+          showLang(lang);
+        } else if (!navigator.language.startsWith('de')) {
+          showLang('en');
+        }
+      }
+    </script>
+  </body>
 </html>

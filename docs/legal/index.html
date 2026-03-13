@@ -1,42 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Der Dritte &ndash; Rechtliches / Legal</title>
-  <style>
-    :root { --bg: #FAFAF8; --text: #2D2D2D; --accent: #6B8F71; --muted: #8B8B8B; --border: #E8E5E0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; padding: 24px; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; justify-content: center; }
-    h1 { font-size: 36px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
-    .subtitle { font-size: 16px; color: var(--muted); margin-bottom: 40px; }
-    .links { display: flex; flex-direction: column; gap: 16px; }
-    .links a { display: block; padding: 20px 24px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 17px; color: var(--text); background: #fff; border: 1px solid var(--border); transition: all 0.2s; }
-    .links a:hover { border-color: var(--accent); background: #f0f7f1; }
-    .links a .desc { font-weight: 400; font-size: 14px; color: var(--muted); margin-top: 4px; }
-  </style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Der Dritte &ndash; Rechtliches / Legal</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --text: #2d2d2d;
+        --accent: #6b8f71;
+        --muted: #8b8b8b;
+        --border: #e8e5e0;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        padding: 24px;
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        justify-content: center;
+      }
+      h1 {
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        font-size: 16px;
+        color: var(--muted);
+        margin-bottom: 40px;
+      }
+      .links {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .links a {
+        display: block;
+        padding: 20px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 17px;
+        color: var(--text);
+        background: #fff;
+        border: 1px solid var(--border);
+        transition: all 0.2s;
+      }
+      .links a:hover {
+        border-color: var(--accent);
+        background: #f0f7f1;
+      }
+      .links a .desc {
+        font-weight: 400;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>Der Dritte</h1>
+      <p class="subtitle">Ein gemeinsamer digitaler Freund zur Verst&auml;ndigung</p>
 
-<div>
-  <h1>Der Dritte</h1>
-  <p class="subtitle">Ein gemeinsamer digitaler Freund zur Verst&auml;ndigung</p>
-
-  <div class="links">
-    <a href="privacy.html">
-      Datenschutzerkl&auml;rung / Privacy Policy
-      <div class="desc">Welche Daten wir verarbeiten und warum</div>
-    </a>
-    <a href="terms.html">
-      AGB / Terms of Service
-      <div class="desc">Nutzungsbedingungen f&uuml;r die App</div>
-    </a>
-    <a href="impressum.html">
-      Impressum / Legal Notice
-      <div class="desc">Angaben gem&auml;&szlig; &sect; 5 DDG</div>
-    </a>
-  </div>
-</div>
-
-</body>
+      <div class="links">
+        <a href="privacy.html">
+          Datenschutzerkl&auml;rung / Privacy Policy
+          <div class="desc">Welche Daten wir verarbeiten und warum</div>
+        </a>
+        <a href="terms.html">
+          AGB / Terms of Service
+          <div class="desc">Nutzungsbedingungen f&uuml;r die App</div>
+        </a>
+        <a href="impressum.html">
+          Impressum / Legal Notice
+          <div class="desc">Angaben gem&auml;&szlig; &sect; 5 DDG</div>
+        </a>
+      </div>
+    </div>
+  </body>
 </html>
