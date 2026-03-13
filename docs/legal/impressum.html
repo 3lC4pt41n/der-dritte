@@ -1,120 +1,378 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Impressum / Legal Notice &ndash; Der Dritte</title>
-  <style>
-    :root { --bg: #FAFAF8; --text: #2D2D2D; --accent: #6B8F71; --muted: #8B8B8B; --border: #E8E5E0; }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; padding: 24px; max-width: 720px; margin: 0 auto; }
-    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
-    h2 { font-size: 22px; font-weight: 600; margin-top: 36px; margin-bottom: 12px; color: var(--text); }
-    h3 { font-size: 18px; font-weight: 600; margin-top: 24px; margin-bottom: 8px; }
-    p, li { font-size: 15px; margin-bottom: 12px; }
-    .date { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
-    .lang-switch { display: flex; gap: 12px; margin-bottom: 24px; }
-    .lang-switch a { padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; border: 2px solid var(--accent); color: var(--accent); }
-    .lang-switch a.active { background: var(--accent); color: #fff; }
-    .section-de, .section-en { display: none; }
-    .section-de.visible, .section-en.visible { display: block; }
-    a { color: var(--accent); }
-    .placeholder { background: #FFF3CD; border: 1px solid #FFCC02; border-radius: 8px; padding: 16px; margin: 16px 0; font-size: 14px; }
-    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
-  </style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Impressum / Legal Notice &ndash; Der Dritte</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --text: #2d2d2d;
+        --accent: #6b8f71;
+        --muted: #8b8b8b;
+        --border: #e8e5e0;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        padding: 24px;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--accent);
+      }
+      h2 {
+        font-size: 22px;
+        font-weight: 600;
+        margin-top: 36px;
+        margin-bottom: 12px;
+        color: var(--text);
+      }
+      h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-top: 24px;
+        margin-bottom: 8px;
+      }
+      p,
+      li {
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+      ul {
+        padding-left: 24px;
+      }
+      .date {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+      .lang-switch {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      .lang-switch a {
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        border: 2px solid var(--accent);
+        color: var(--accent);
+      }
+      .lang-switch a.active {
+        background: var(--accent);
+        color: #fff;
+      }
+      .section-de,
+      .section-en,
+      .section-es,
+      .section-fr,
+      .section-it,
+      .section-ru {
+        display: none;
+      }
+      .section-de.visible,
+      .section-en.visible,
+      .section-es.visible,
+      .section-fr.visible,
+      .section-it.visible,
+      .section-ru.visible {
+        display: block;
+      }
+      a {
+        color: var(--accent);
+      }
+      .placeholder {
+        background: #fff3cd;
+        border: 1px solid #ffcc02;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 16px 0;
+        font-size: 14px;
+      }
+      footer {
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Der Dritte</h1>
+    <div class="lang-switch">
+      <a
+        href="#"
+        id="btn-de"
+        class="active"
+        onclick="
+          showLang('de');
+          return false;
+        "
+        >Deutsch</a
+      >
+      <a
+        href="#"
+        id="btn-en"
+        onclick="
+          showLang('en');
+          return false;
+        "
+        >English</a
+      >
+      <a
+        href="#"
+        id="btn-es"
+        onclick="
+          showLang('es');
+          return false;
+        "
+        >Español</a
+      >
+      <a
+        href="#"
+        id="btn-fr"
+        onclick="
+          showLang('fr');
+          return false;
+        "
+        >Français</a
+      >
+      <a
+        href="#"
+        id="btn-it"
+        onclick="
+          showLang('it');
+          return false;
+        "
+        >Italiano</a
+      >
+      <a
+        href="#"
+        id="btn-ru"
+        onclick="
+          showLang('ru');
+          return false;
+        "
+        >Русский</a
+      >
+    </div>
 
-<h1>Der Dritte</h1>
-<div class="lang-switch">
-  <a href="#" id="btn-de" class="active" onclick="showLang('de'); return false;">Deutsch</a>
-  <a href="#" id="btn-en" onclick="showLang('en'); return false;">English</a>
-</div>
+    <!-- ==================== DEUTSCH ==================== -->
+    <div id="content-de" class="section-de visible">
+      <h2>Impressum</h2>
+      <p class="date">Angaben gemäß § 5 DDG</p>
 
-<!-- ==================== DEUTSCH ==================== -->
-<div id="content-de" class="section-de visible">
+      <h3>Verantwortlich</h3>
+      <p>
+        Tim Ergenthaler<br />
+        E-Mail: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+      </p>
 
-<h2>Impressum</h2>
-<p class="date">Angaben gem&auml;&szlig; &sect; 5 DDG</p>
+      <div class="placeholder">
+        <strong>TODO vor Veröffentlichung:</strong> Vollständige postalische Anschrift ergänzen. Bei gewerblicher Nutzung ggf.
+        Handelsregister-Nr. und USt-IdNr.
+      </div>
 
-<h3>Verantwortlich</h3>
-<p>
-  Tim Ergenthaler<br>
-  E-Mail: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
-</p>
+      <h3>Haftung für Inhalte</h3>
+      <p>
+        Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich.
+        Der KI-Mediator generiert Antworten automatisch &ndash; wir übernehmen keine Gewähr für deren Richtigkeit oder Angemessenheit.
+      </p>
 
-<div class="placeholder">
-  <strong>TODO vor Ver&ouml;ffentlichung:</strong> Vollst&auml;ndige postalische Anschrift erg&auml;nzen.
-  Bei gewerblicher Nutzung ggf. Handelsregister-Nr. und USt-IdNr.
-</div>
+      <h3>Streitbeilegung</h3>
+      <p>
+        Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung bereit:
+        <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>. Wir sind nicht bereit oder
+        verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+      </p>
+    </div>
 
-<h3>Haftung f&uuml;r Inhalte</h3>
-<p>
-  Als Diensteanbieter sind wir gem&auml;&szlig; &sect; 7 Abs. 1 DDG f&uuml;r eigene Inhalte
-  auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Der KI-Mediator generiert
-  Antworten automatisch &ndash; wir &uuml;bernehmen keine Gew&auml;hr f&uuml;r deren Richtigkeit
-  oder Angemessenheit.
-</p>
+    <!-- ==================== ENGLISH ==================== -->
+    <div id="content-en" class="section-en">
+      <h2>Legal Notice</h2>
+      <p class="date">Information pursuant to § 5 DDG (German Digital Services Act)</p>
 
-<h3>Streitbeilegung</h3>
-<p>
-  Die Europ&auml;ische Kommission stellt eine Plattform zur Online-Streitbeilegung bereit:
-  <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>.
-  Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
-  Verbraucherschlichtungsstelle teilzunehmen.
-</p>
+      <h3>Responsible</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+      </p>
 
-</div>
+      <div class="placeholder">
+        <strong>TODO before publication:</strong> Add full postal address. If applicable, trade register number and VAT ID.
+      </div>
 
-<!-- ==================== ENGLISH ==================== -->
-<div id="content-en" class="section-en">
+      <h3>Liability for Content</h3>
+      <p>
+        As a service provider, we are responsible for our own content on these pages in accordance with general laws. The AI mediator
+        generates responses automatically &ndash; we do not guarantee their accuracy or appropriateness.
+      </p>
 
-<h2>Legal Notice</h2>
-<p class="date">Information pursuant to &sect; 5 DDG (German Digital Services Act)</p>
+      <h3>Dispute Resolution</h3>
+      <p>
+        The European Commission provides a platform for online dispute resolution:
+        <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>. We are neither willing nor
+        obliged to participate in dispute resolution proceedings before a consumer arbitration board.
+      </p>
+    </div>
 
-<h3>Responsible</h3>
-<p>
-  Tim Ergenthaler<br>
-  Email: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
-</p>
+    <!-- ==================== ESPAÑOL ==================== -->
+    <div id="content-es" class="section-es">
+      <h2>Aviso Legal</h2>
+      <p class="date">Información de conformidad con § 5 DDG</p>
 
-<div class="placeholder">
-  <strong>TODO before publication:</strong> Add full postal address.
-  If applicable, trade register number and VAT ID.
-</div>
+      <h3>Responsable</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Correo electrónico:
+        <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+      </p>
 
-<h3>Liability for Content</h3>
-<p>
-  As a service provider, we are responsible for our own content on these pages in accordance
-  with general laws. The AI mediator generates responses automatically &ndash; we do not
-  guarantee their accuracy or appropriateness.
-</p>
+      <div class="placeholder">
+        <strong>TODO antes de la publicación:</strong> Añadir dirección postal completa. Si es aplicable, número de registro mercantil e ID
+        de IVA.
+      </div>
 
-<h3>Dispute Resolution</h3>
-<p>
-  The European Commission provides a platform for online dispute resolution:
-  <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>.
-  We are neither willing nor obliged to participate in dispute resolution proceedings
-  before a consumer arbitration board.
-</p>
+      <h3>Responsabilidad por el Contenido</h3>
+      <p>
+        Como proveedor de servicios, somos responsables de nuestro propio contenido en estas páginas de conformidad con las leyes generales.
+        El mediador de IA genera respuestas automáticamente &ndash; no garantizamos su exactitud o idoneidad.
+      </p>
 
-</div>
+      <h3>Resolución de Disputas</h3>
+      <p>
+        La Comisión Europea proporciona una plataforma para la resolución de disputas en línea:
+        <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>. No estamos dispuestos ni
+        obligados a participar en procedimientos de resolución de disputas ante una junta de arbitraje del consumidor.
+      </p>
+    </div>
 
-<footer>
-  <a href="terms.html">AGB / Terms of Service</a> &middot;
-  <a href="impressum.html">Impressum</a> &middot;
-  <a href="privacy.html">Datenschutz / Privacy</a>
-</footer>
+    <!-- ==================== FRANÇAIS ==================== -->
+    <div id="content-fr" class="section-fr">
+      <h2>Mentions Légales</h2>
+      <p class="date">Informations conformes à l'article 5 DDG</p>
 
-<script>
-function showLang(lang) {
-  document.getElementById('content-de').classList.toggle('visible', lang === 'de');
-  document.getElementById('content-en').classList.toggle('visible', lang === 'en');
-  document.getElementById('btn-de').classList.toggle('active', lang === 'de');
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-}
-if (navigator.language && !navigator.language.startsWith('de')) showLang('en');
-</script>
+      <h3>Responsable</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email :
+        <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+      </p>
 
-</body>
+      <div class="placeholder">
+        <strong>TODO avant la publication :</strong> Ajouter l'adresse postale complète. Le cas échéant, numéro d'immatriculation au
+        registre du commerce et numéro de TVA.
+      </div>
+
+      <h3>Responsabilité du Contenu</h3>
+      <p>
+        En tant que prestataire de services, nous sommes responsables de nos propres contenus sur ces pages conformément aux lois générales.
+        Le médiateur IA génère les réponses automatiquement &ndash; nous ne garantissons pas leur exactitude ou leur adéquation.
+      </p>
+
+      <h3>Résolution des Litiges</h3>
+      <p>
+        La Commission européenne fournit une plateforme de résolution des litiges en ligne :
+        <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>. Nous ne sommes ni disposés ni
+        obligés de participer à des procédures de résolution des litiges devant un organisme arbitral de consommateurs.
+      </p>
+    </div>
+
+    <!-- ==================== ITALIANO ==================== -->
+    <div id="content-it" class="section-it">
+      <h2>Note Legali</h2>
+      <p class="date">Informazioni secondo § 5 DDG</p>
+
+      <h3>Responsabile</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+      </p>
+
+      <div class="placeholder">
+        <strong>TODO prima della pubblicazione:</strong> Aggiungere l'indirizzo postale completo. Se applicabile, numero di registrazione
+        del registro dei commerci e numero di partita IVA.
+      </div>
+
+      <h3>Responsabilità per i Contenuti</h3>
+      <p>
+        In qualità di fornitore di servizi, siamo responsabili dei nostri contenuti su queste pagine in conformità alle leggi generali. Il
+        mediatore IA genera risposte automaticamente &ndash; non garantiamo la loro accuratezza o appropriatezza.
+      </p>
+
+      <h3>Risoluzione delle Controversie</h3>
+      <p>
+        La Commissione europea fornisce una piattaforma per la risoluzione delle controversie online:
+        <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>. Non siamo disposti né obbligati
+        a partecipare a procedimenti di risoluzione delle controversie dinanzi a un organismo arbitrale dei consumatori.
+      </p>
+    </div>
+
+    <!-- ==================== РУССКИЙ ==================== -->
+    <div id="content-ru" class="section-ru">
+      <h2>Правовая Информация</h2>
+      <p class="date">Информация в соответствии с § 5 DDG</p>
+
+      <h3>Ответственное Лицо</h3>
+      <p>
+        Tim Ergenthaler<br />
+        Email: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+      </p>
+
+      <div class="placeholder">
+        <strong>TODO перед публикацией:</strong> Добавить полный почтовый адрес. При необходимости номер торгового реестра и номер НДС.
+      </div>
+
+      <h3>Ответственность за Содержание</h3>
+      <p>
+        В качестве поставщика услуг мы несем ответственность за наше собственное содержание на этих страницах в соответствии с общими
+        законами. ИИ-медиатор генерирует ответы автоматически &ndash; мы не гарантируем их точность или надлежащесть.
+      </p>
+
+      <h3>Разрешение Споров</h3>
+      <p>
+        Европейская комиссия предоставляет платформу для онлайн-разрешения споров:
+        <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>. Мы не готовы и не обязаны
+        участвовать в разбирательствах по разрешению споров перед органом по потребительским претензиям.
+      </p>
+    </div>
+
+    <footer>
+      <a href="terms.html">AGB / Terms of Service</a> &middot; <a href="impressum.html">Impressum</a> &middot;
+      <a href="privacy.html">Datenschutz / Privacy</a>
+    </footer>
+
+    <script>
+      function showLang(lang) {
+        ['de', 'en', 'es', 'fr', 'it', 'ru'].forEach((l) => {
+          document.getElementById('content-' + l).classList.toggle('visible', l === lang);
+          document.getElementById('btn-' + l).classList.toggle('active', l === lang);
+        });
+      }
+      if (navigator.language) {
+        const lang = navigator.language.substring(0, 2).toLowerCase();
+        if (['de', 'en', 'es', 'fr', 'it', 'ru'].includes(lang)) {
+          showLang(lang);
+        } else if (!navigator.language.startsWith('de')) {
+          showLang('en');
+        }
+      }
+    </script>
+  </body>
 </html>
