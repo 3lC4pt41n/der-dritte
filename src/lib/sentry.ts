@@ -2,12 +2,14 @@
 // DER DRITTE – Sentry Error Tracking Configuration
 // ============================================================
 // DSN is read from EXPO_PUBLIC_SENTRY_DSN environment variable.
+// Fallback to hardcoded DSN for production builds.
 // In development (no DSN set), Sentry is a no-op.
 // ============================================================
 
 import * as Sentry from '@sentry/react-native';
 
-const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN ?? '';
+const FALLBACK_DSN = '<SENTRY-DSN-REDACTED>';
+const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN || FALLBACK_DSN;
 
 export function initSentry(): void {
   if (!DSN) {
@@ -27,6 +29,13 @@ export function initSentry(): void {
     environment: __DEV__ ? 'development' : 'production',
     // Attach stack traces to all messages
     attachStacktrace: true,
+    // Enable Sentry Logs
+    enableLogs: true,
+    // Session Replay — capture 10% of sessions, 100% on error
+    replaysSessionSampleRate: 0.1,
+    replaysOnErrorSampleRate: 1,
+    // Integrations: Mobile Replay + User Feedback widget
+    integrations: [Sentry.mobileReplayIntegration(), Sentry.feedbackIntegration()],
     // Before sending, strip any LLM API keys that might leak into breadcrumbs
     beforeSend(event) {
       if (event.breadcrumbs) {
