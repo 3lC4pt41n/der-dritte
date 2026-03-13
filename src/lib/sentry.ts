@@ -34,8 +34,8 @@ export function initSentry(): void {
     // Session Replay — capture 10% of sessions, 100% on error
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1,
-    // Integrations: Mobile Replay + User Feedback widget
-    integrations: [Sentry.mobileReplayIntegration(), Sentry.feedbackIntegration()],
+    // Integrations: Mobile Replay (feedback via Sentry.captureFeedback() API)
+    integrations: [Sentry.mobileReplayIntegration()],
     // Before sending, strip any LLM API keys that might leak into breadcrumbs
     beforeSend(event) {
       if (event.breadcrumbs) {

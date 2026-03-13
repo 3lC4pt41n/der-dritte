@@ -47,9 +47,12 @@ module.exports = {
   },
   overrides: [
     {
-      files: ['*.cjs', 'scripts/**/*.js', 'tests/**/*.js'],
+      files: ['*.cjs', 'metro.config.js', 'scripts/**/*.js', 'tests/**/*.js'],
       env: {
         node: true,
+      },
+      rules: {
+        '@typescript-eslint/no-var-requires': 'off',
       },
     },
     {
