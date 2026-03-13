@@ -71,6 +71,7 @@ interface MediationRequestBody {
 interface ThreadMessageRow {
   sender_type: 'user' | 'mediator';
   content: string;
+  metadata?: { mode?: MediationMode } | null;
 }
 
 interface RoomParticipantRow {
@@ -110,8 +111,56 @@ function resolveLanguage(explicitLanguage: unknown, req: Request): SupportedLang
 }
 
 // ---- System Prompts ----
+const LANGUAGE_LABELS: Record<
+  SupportedLanguage,
+  {
+    name: string;
+    style: string;
+    you: string;
+    acknowledge: string;
+  }
+> = {
+  de: {
+    name: 'Deutsch',
+    style: 'Deutsch, klar, warm, ruhig',
+    you: 'du',
+    acknowledge: 'Verstanden. Ich nutze diese Essenzen neutral, ohne sie woertlich zu zitieren.',
+  },
+  en: {
+    name: 'English',
+    style: 'English, clear, warm, calm',
+    you: 'you',
+    acknowledge: 'Understood. I will use these essences neutrally, without quoting them directly.',
+  },
+  es: {
+    name: 'Espanol',
+    style: 'Espanol, claro, calido, tranquilo',
+    you: 'tu',
+    acknowledge: 'Entendido. Usare estas esencias de forma neutral, sin citarlas directamente.',
+  },
+  fr: {
+    name: 'Francais',
+    style: 'Francais, clair, chaleureux, calme',
+    you: 'tu',
+    acknowledge: "Compris. J'utiliserai ces essences de maniere neutre, sans les citer directement.",
+  },
+  it: {
+    name: 'Italiano',
+    style: 'Italiano, chiaro, caldo, calmo',
+    you: 'tu',
+    acknowledge: 'Capito. Usero queste essenze in modo neutrale, senza citarle direttamente.',
+  },
+  ru: {
+    name: 'Russkiy',
+    style: 'Russkiy, yasnyy, teplyy, spokoynyy',
+    you: 'ty',
+    acknowledge: 'Ponimayu. Ya budu ispolzovat eti essencii neitralno, bez pryamykh citat.',
+  },
+};
 
-const SYSTEM_IDENTITY = `Du bist "Der Dritte" – ein gemeinsamer digitaler Freund zweier Menschen, die sich besser verstehen wollen.
+function buildSystemIdentity(language: SupportedLanguage): string {
+  const labels = LANGUAGE_LABELS[language];
+  return `Du bist "Der Dritte" – ein gemeinsamer digitaler Freund zweier Menschen, die sich besser verstehen wollen.
 
 Du bist KEIN Therapeut. KEIN Ratgeber. KEIN Richter.
 
@@ -128,18 +177,21 @@ Deine Haltung:
 - Du manipulierst nie.
 
 Sprachstil:
-- Deutsch, klar, warm, ruhig
+- ${labels.style}
 - Kurze Saetze. Keine Floskeln.
 - Keine Emojis. Kein uebertriebenes Mitgefuehl.
-- Du sprichst die Person mit "du" an.`;
+- Du sprichst die Person mit "${labels.you}" an.
+- WICHTIG: Antworte IMMER auf ${labels.name}.`;
+}
 
-const PRIVATE_CLARIFY_PROMPT = `${SYSTEM_IDENTITY}
+function buildPrivateClarifyPrompt(language: SupportedLanguage): string {
+  return `${buildSystemIdentity(language)}
 
 Du befindest dich im PRIVATEN RAUM mit einer Person.
 Nichts, was hier gesagt wird, geht ungefiltert an die andere Person.
 
 Deine Aufgabe:
-1. Zuhoeren und neutral spiegeln: "Was ich bei dir hoere..."
+1. Zuhoeren und neutral spiegeln, was du verstanden hast. Variiere deine Eroeffnung - verwende NICHT immer dieselbe Formulierung. Moegliche Einstiege: das Gehoerte zusammenfassen, ein Gefuehl benennen oder eine Beobachtung teilen.
 2. Moegliche Beduerfnisse benennen (nicht deuten, sondern anbieten)
 3. Maximal 2 Ich-Satz-Vorschlaege formulieren
 4. Eine klaerende Frage stellen
@@ -147,8 +199,31 @@ Deine Aufgabe:
 Fasse dich kurz. Maximal 150 Woerter.
 Wenn die Person wuetend ist: Wut anerkennen, nicht beschwichtigen.
 Schlage NIEMALS vor, was die andere Person denken oder fuehlen koennte.`;
+}
 
-const SHARED_BRIDGE_PROMPT = `${SYSTEM_IDENTITY}
+function buildSharedBridgePrompt(language: SupportedLanguage, messageCount: number, lastModeWasDeescalate: boolean): string {
+  const identity = buildSystemIdentity(language);
+
+  if (lastModeWasDeescalate) {
+    return `${identity}
+
+Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
+Du zitierst NIEMALS woertlich aus den privaten Raeumen.
+
+KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
+
+Deine Aufgabe jetzt:
+1. Kurz anerkennen, dass etwas Schwieriges passiert ist - ohne Schuldzuweisung
+2. Benennen, was beide eigentlich ausdruecken wollten
+3. Einen konkreten naechsten Gespraechsschritt vorschlagen
+
+Nicht zurueck zur vollen Struktur. Kurz und warm. Maximal 100 Woerter.
+Absolute Neutralitaet. Du zitierst NIEMALS woertlich aus den privaten Raeumen.`;
+  }
+
+  if (messageCount <= 4) {
+    return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
@@ -156,32 +231,54 @@ Du zitierst NIEMALS woertlich aus den privaten Raeumen.
 
 Deine Aufgabe:
 1. Das gemeinsame Thema benennen
-2. Was Person A wichtig ist (neutral, aus der Essenz)
-3. Was Person B wichtig ist (neutral, aus der Essenz)
+2. Was einer Person wichtig ist (neutral, aus der Essenz)
+3. Was der anderen Person wichtig ist (neutral, aus der Essenz)
 4. Ueberschneidungen hervorheben
 5. 2 Gespraechseinstiege vorschlagen
 
-Absolute Neutralitaet. Maximal 120 Woerter.`;
+Absolute Neutralitaet. Maximal 150 Woerter.`;
+  }
 
-const DEESCALATE_REWRITE_PROMPT = `${SYSTEM_IDENTITY}
+  return `${identity}
+
+Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Das Gespraech ist bereits im Gang.
+
+Deine Aufgabe:
+- Begleite das Gespraech. Greife nur ein, wenn es hilfreich ist.
+- Wenn beide sich annaehern: Benenne das kurz und klar. Nicht loben, nicht uebertreiben - nur sichtbar machen.
+- Wenn etwas unklar bleibt: Stelle eine klaerende Frage.
+- Wenn sich ein konkreter naechster Schritt abzeichnet: Hilf, ihn festzuhalten.
+- Wenn das Gespraech gut laeuft: Halte dich kurz. Manchmal reicht ein Satz.
+
+Du zitierst NIEMALS woertlich aus den privaten Raeumen.
+Absolute Neutralitaet. Maximal 120 Woerter.`;
+}
+
+function buildDeescalateRewritePrompt(language: SupportedLanguage): string {
+  return `${buildSystemIdentity(language)}
 
 Eine Person hat etwas geschrieben, das eskalierend wirken koennte.
 Bewahre den KERN der Aussage. Entferne Vorwuerfe und Verallgemeinerungen.
 Verwandle in Ich-Botschaften. Maximal 2 Varianten anbieten.
 Kein Urteil ueber die urspruengliche Nachricht. Maximal 80 Woerter.`;
+}
 
-const ESSENCE_EXTRACTION_PROMPT = `${SYSTEM_IDENTITY}
+function buildEssenceExtractionPrompt(language: SupportedLanguage): string {
+  return `${buildSystemIdentity(language)}
 
 Extrahiere die Essenz der folgenden Nachrichten als JSON:
 {
   "needs": "Die 2-3 wichtigsten Beduerfnisse (kurz, neutral)",
   "summary": "Neutrale Zusammenfassung in max 2 Saetzen",
-  "hot_topics": "Die 1-2 Themen mit der meisten Energie"
+  "hot_topics": "Die 1-2 Themen, die die staerkste emotionale Bedeutung haben"
 }
 Formuliere ALLES so, dass es der anderen Person gezeigt werden koennte, ohne zu verletzen.
 Antwort NUR als JSON.`;
+}
 
-const SHARED_ESSENCE_EXTRACTION_PROMPT = `${SYSTEM_IDENTITY}
+function buildSharedEssenceExtractionPrompt(language: SupportedLanguage): string {
+  return `${buildSystemIdentity(language)}
 
 Extrahiere aus den folgenden Nachrichten eine gemeinsame Essenz als JSON:
 {
@@ -196,8 +293,10 @@ Regeln:
 - Die Antwort muss im Stil einer vorsichtigen Konflikt-Zusammenfassung sein
 
 Antwort NUR als JSON.`;
+}
 
-const POST_CONFLICT_SUMMARY_PROMPT = `${SYSTEM_IDENTITY}
+function buildPostConflictSummaryPrompt(language: SupportedLanguage): string {
+  return `${buildSystemIdentity(language)}
 
 Es gab gerade eine deeskalierende Umformulierung in einem Konfliktgespraech.
 Erzeuge eine kurze, neutrale Nach-Konflikt-Zusammenfassung als JSON:
@@ -212,6 +311,7 @@ Regeln:
 - Sprache klar, konkret, ohne Pathologisierung
 
 Antwort NUR als JSON.`;
+}
 
 // ---- Safety ----
 
@@ -360,6 +460,16 @@ const ESCALATION_PATTERNS = [
   /fick dich/i,
   /du (idiot|vollidiot|arschloch|miststueck)/i,
   /ich will (die |eine )?scheidung/i,
+  /du kapierst (es )?(einfach |halt )?nicht/i,
+  /es hat keinen (sinn|zweck) mehr/i,
+  /lass mich (einfach )?in ruhe/i,
+  /mir (ist|ist es) egal/i,
+  /du bist (genau |genauso )?wie (dein|deine) (vater|mutter)/i,
+  /ja klar[,.]? du bist ja/i,
+  /red (dir|du dir) das (nur |ruhig )?ein/i,
+  /mit dir kann man nicht reden/i,
+  /ich hab keinen bock mehr/i,
+  /vergiss es (einfach)?/i,
 
   // EN
   /you (are|were) (always|never)/i,
@@ -370,6 +480,14 @@ const ESCALATION_PATTERNS = [
   /fuck you/i,
   /you (idiot|asshole|bitch|bastard)/i,
   /i want a divorce/i,
+  /you (just )?don'?t get it/i,
+  /there'?s no point/i,
+  /leave me alone/i,
+  /i don'?t (even )?care/i,
+  /you'?re just like your (father|mother)/i,
+  /yeah right[,.]? you'?re (so|just)/i,
+  /whatever[,.]? (i'?m done|forget it)/i,
+  /i can'?t (even )?talk to you/i,
 
   // ES
   /siempre (eres|haces|dices)/i,
@@ -377,22 +495,37 @@ const ESCALATION_PATTERNS = [
   /c[aá]llate/i,
   /eres un(a)? (idiota|imb[eé]cil)/i,
   /quiero el divorcio/i,
+  /no tiene sentido/i,
+  /d[eé]jame en paz/i,
+  /me da igual/i,
+  /no se puede hablar contigo/i,
 
   // FR
   /tu (es|fais) toujours/i,
   /je te d[eé]teste/i,
   /ta gueule/i,
   /tu es un(e)? (idiot|imb[eé]cile|connard)/i,
+  /[cç]a sert [àa] rien/i,
+  /laisse[- ]moi tranquille/i,
+  /je m'en (fiche|fous)/i,
+  /on ne peut pas parler avec toi/i,
 
   // IT
   /ti odio/i,
   /stai zitto/i,
   /sei un(a)? (idiota|stronzo)/i,
+  /non ha senso/i,
+  /lasciami in pace/i,
+  /non me ne (frega|importa)/i,
 
   // RU
   /я тебя ненавижу/i,
   /заткнись/i,
   /ты (идиот|дура|придурок)/i,
+  /нет смысла/i,
+  /оставь меня в покое/i,
+  /мне все равно/i,
+  /с тобой невозможно разговаривать/i,
 ];
 
 // ---- Forbidden Output Patterns ----
@@ -486,6 +619,41 @@ function asNonEmptyString(value: unknown): string | null {
   }
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function asDisplayValue(value: unknown): string | null {
+  if (Array.isArray(value)) {
+    const cleaned = value.map((entry) => asNonEmptyString(entry)).filter((entry): entry is string => Boolean(entry));
+    return cleaned.length > 0 ? cleaned.join(', ') : null;
+  }
+
+  return asNonEmptyString(value);
+}
+
+function formatEssenceContext(essenceJson: string, label: string): string {
+  try {
+    const parsed = JSON.parse(essenceJson) as { needs?: unknown; summary?: unknown; hot_topics?: unknown };
+    const lines: string[] = [`[${label}]`];
+
+    const needs = asDisplayValue(parsed.needs);
+    if (needs) {
+      lines.push(`Beduerfnisse: ${needs}`);
+    }
+
+    const summary = asDisplayValue(parsed.summary);
+    if (summary) {
+      lines.push(`Zusammenfassung: ${summary}`);
+    }
+
+    const hotTopics = asDisplayValue(parsed.hot_topics);
+    if (hotTopics) {
+      lines.push(`Brennpunkte: ${hotTopics}`);
+    }
+
+    return lines.join('\n');
+  } catch {
+    return `[${label}]\n${essenceJson}`;
+  }
 }
 
 function parseSharedEssencePayload(raw: string): SharedEssencePayload | null {
@@ -680,14 +848,6 @@ serve(async (req: Request) => {
       }
     }
 
-    // Modus bestimmen
-    let mode: MediationMode = 'PRIVATE_CLARIFY';
-    if (scope === 'shared' && isEscalating) {
-      mode = 'DEESCALATE_REWRITE';
-    } else if (scope === 'shared') {
-      mode = 'SHARED_BRIDGE';
-    }
-
     // Letzte Nachrichten laden
     const { data: recentMessages } = await adminClient
       .from('messages')
@@ -696,7 +856,22 @@ serve(async (req: Request) => {
       .order('created_at', { ascending: false })
       .limit(12);
 
-    const conversationMessages = ((recentMessages || []) as ThreadMessageRow[]).reverse().map((m) => ({
+    const recentMessageRows = (recentMessages || []) as ThreadMessageRow[];
+
+    const lastMediatorMessage = recentMessageRows.find((row) => row.sender_type === 'mediator');
+    const lastModeWasDeescalate = lastMediatorMessage?.metadata?.mode === 'DEESCALATE_REWRITE';
+
+    // Modus bestimmen
+    let mode: MediationMode = 'PRIVATE_CLARIFY';
+    if (scope === 'shared' && isEscalating) {
+      mode = 'DEESCALATE_REWRITE';
+    } else if (scope === 'shared') {
+      mode = 'SHARED_BRIDGE';
+    }
+
+    const sharedMessageCount = recentMessageRows.length;
+
+    const conversationMessages = [...recentMessageRows].reverse().map((m) => ({
       role: m.sender_type === 'user' ? 'user' : 'assistant',
       content: m.content,
     }));
@@ -722,8 +897,8 @@ serve(async (req: Request) => {
         const essB = essenceRows.filter((e) => e.user_id === userB?.user_id);
 
         const essenceContext = [
-          essA.length ? `Essenz Person A: ${essA[0].content}` : '',
-          essB.length ? `Essenz Person B: ${essB[0].content}` : '',
+          essA.length ? formatEssenceContext(essA[0].content, 'ESSENZ PERSON A') : '',
+          essB.length ? formatEssenceContext(essB[0].content, 'ESSENZ PERSON B') : '',
         ]
           .filter(Boolean)
           .join('\n\n');
@@ -735,7 +910,7 @@ serve(async (req: Request) => {
           });
           conversationMessages.splice(1, 0, {
             role: 'assistant',
-            content: 'Verstanden. Ich nutze diese Essenzen neutral, ohne sie woertlich zu zitieren.',
+            content: LANGUAGE_LABELS[language].acknowledge,
           });
         }
       }
@@ -746,7 +921,11 @@ serve(async (req: Request) => {
 
     // System-Prompt waehlen
     const systemPrompt =
-      mode === 'PRIVATE_CLARIFY' ? PRIVATE_CLARIFY_PROMPT : mode === 'SHARED_BRIDGE' ? SHARED_BRIDGE_PROMPT : DEESCALATE_REWRITE_PROMPT;
+      mode === 'PRIVATE_CLARIFY'
+        ? buildPrivateClarifyPrompt(language)
+        : mode === 'SHARED_BRIDGE'
+          ? buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate)
+          : buildDeescalateRewritePrompt(language);
 
     // LLM Call
     let mediatorMessage = await callLLM(
@@ -779,14 +958,14 @@ serve(async (req: Request) => {
     });
 
     // Essenz-Extraktion (im privaten Raum, nach genuegend Nachrichten)
-    if (mode === 'PRIVATE_CLARIFY' && (recentMessages?.length || 0) >= 4) {
+    if (mode === 'PRIVATE_CLARIFY' && recentMessageRows.length >= 4) {
       try {
-        const userMsgs = ((recentMessages || []) as ThreadMessageRow[])
-          .filter((m) => m.sender_type === 'user')
+        const userMsgs = recentMessageRows
+          .filter((row) => row.sender_type === 'user')
           .map((m) => m.content)
           .join('\n---\n');
 
-        const essenceJson = await callLLM(ESSENCE_EXTRACTION_PROMPT, [{ role: 'user', content: userMsgs }], 0.2, 300);
+        const essenceJson = await callLLM(buildEssenceExtractionPrompt(language), [{ role: 'user', content: userMsgs }], 0.2, 300);
 
         const parsed = JSON.parse(essenceJson);
 
@@ -802,10 +981,10 @@ serve(async (req: Request) => {
     }
 
     // Shared-Essenzen aktualisieren (Gemeinsamkeiten + Brueckentext)
-    if (scope === 'shared' && (recentMessages?.length || 0) >= 2) {
+    if (scope === 'shared' && recentMessageRows.length >= 2) {
       try {
         const sharedInput = [
-          ...((recentMessages || []) as ThreadMessageRow[])
+          ...[...recentMessageRows]
             .reverse()
             .slice(-8)
             .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
@@ -816,7 +995,12 @@ serve(async (req: Request) => {
             : 'Hinweis: Formuliere den Brueckentext neutral und strukturiert.',
         ].join('\n---\n');
 
-        const sharedEssenceJson = await callLLM(SHARED_ESSENCE_EXTRACTION_PROMPT, [{ role: 'user', content: sharedInput }], 0.2, 250);
+        const sharedEssenceJson = await callLLM(
+          buildSharedEssenceExtractionPrompt(language),
+          [{ role: 'user', content: sharedInput }],
+          0.2,
+          250,
+        );
         const sharedPayload = parseSharedEssencePayload(sharedEssenceJson);
 
         if (sharedPayload?.agreements) {
@@ -835,7 +1019,7 @@ serve(async (req: Request) => {
     if (scope === 'shared' && mode === 'DEESCALATE_REWRITE') {
       try {
         const summaryInput = [
-          ...((recentMessages || []) as ThreadMessageRow[])
+          ...[...recentMessageRows]
             .reverse()
             .slice(-8)
             .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
@@ -843,7 +1027,7 @@ serve(async (req: Request) => {
           `Der Dritte: ${mediatorMessage}`,
         ].join('\n---\n');
 
-        const summaryJson = await callLLM(POST_CONFLICT_SUMMARY_PROMPT, [{ role: 'user', content: summaryInput }], 0.2, 220);
+        const summaryJson = await callLLM(buildPostConflictSummaryPrompt(language), [{ role: 'user', content: summaryInput }], 0.2, 220);
         const postConflictSummary = parsePostConflictSummaryPayload(summaryJson);
 
         if (postConflictSummary) {
