@@ -39,8 +39,13 @@ jobs:
           fi
 
           if grep -q "Found local migration files to be inserted before the last migration on remote database" "${log_file}"; then
-            echo "::notice::Detected out-of-order local migration history. Retrying with --include-all."
-            supabase db push --include-all
+            echo "::notice::Detected out-of-order local migration history."
+            echo "::notice::Repairing known baseline migration versions (001-004) as applied on remote history."
+            for version in 001 002 003 004; do
+              supabase migration repair "${version}" --status applied --yes || true
+            done
+            echo "::notice::Retrying migration push with --include-all --yes."
+            supabase db push --include-all --yes
             exit 0
           fi
 
