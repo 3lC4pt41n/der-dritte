@@ -194,17 +194,21 @@ Dann:
 ## Nutzung
 
 ### In Codex (OpenAI)
+
 1. Repository in Codex öffnen
 2. Prompt oben einfügen
 3. Codex wird das gesamte Repo durchgehen und den Audit-Report generieren
 
 ### In Claude Cowork
+
 1. Ordner "der-dritte" auswählen
 2. Prompt oben einfügen
 3. Claude wird den Audit durchführen und als Markdown-Datei speichern
 
 ### Empfohlener Follow-up-Prompt
+
 Nach dem Audit kannst du diesen Follow-up verwenden:
+
 ```
 Basierend auf deinem Audit: Erstelle mir Codex-Tickets (je ein Prompt pro Ticket)
 für alle Items die Codex/AI lösen kann. Sortiert nach Priorität.
