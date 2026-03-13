@@ -23,9 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: supabase/setup-cli@v1
-        with:
-          version: 2.75.0
+      - name: Install Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="2.75.0"
+          archive="/tmp/supabase_linux_amd64.tar.gz"
+          curl -fsSL "https://github.com/supabase/cli/releases/download/v${version}/supabase_linux_amd64.tar.gz" -o "${archive}"
+          tar -xzf "${archive}" -C /tmp
+          sudo install -m 0755 /tmp/supabase /usr/local/bin/supabase
+          supabase --version
 
       - name: Link Supabase project
         run: supabase link --project-ref $SUPABASE_PROJECT_ID
