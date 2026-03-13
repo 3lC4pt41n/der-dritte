@@ -1202,6 +1202,9 @@ const FORBIDDEN_OUTPUT = [
 
 // ---- LLM Call ----
 
+const LLM_TIMEOUT_MS = 30_000;
+const LLM_MAX_RETRIES = 2;
+
 async function callLLM(system: string, messages: { role: string; content: string }[], temperature = 0.4, maxTokens = 500): Promise<string> {
   const apiUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
   const apiKey = Deno.env.get('LLM_API_KEY');
@@ -1211,27 +1214,67 @@ async function callLLM(system: string, messages: { role: string; content: string
     throw new Error('LLM_API_KEY is not configured. Set it via: supabase secrets set LLM_API_KEY="sk-..."');
   }
 
-  const res = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages: [{ role: 'system', content: system }, ...messages],
-      temperature,
-      max_tokens: maxTokens,
-    }),
+  const payload = JSON.stringify({
+    model,
+    messages: [{ role: 'system', content: system }, ...messages],
+    temperature,
+    max_tokens: maxTokens,
   });
 
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`LLM API error ${res.status}: ${body}`);
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= LLM_MAX_RETRIES; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: payload,
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const body = await res.text();
+        const err = new Error(`LLM API error ${res.status}: ${body}`);
+
+        // Don't retry on 4xx (client errors) — only 5xx and network issues
+        if (res.status >= 400 && res.status < 500) {
+          throw err;
+        }
+
+        lastError = err;
+        console.warn(`LLM attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1} failed (${res.status}), retrying...`);
+        continue;
+      }
+
+      const data = await res.json();
+      return data.choices[0].message.content;
+    } catch (err) {
+      clearTimeout(timeout);
+
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        lastError = new Error(`LLM request timed out after ${LLM_TIMEOUT_MS}ms (attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1})`);
+        console.warn(lastError.message);
+        captureException(lastError, { functionName: 'callLLM', attempt: attempt + 1 });
+        continue;
+      }
+
+      // Non-retryable errors (4xx, auth, config)
+      throw err;
+    }
   }
 
-  const data = await res.json();
-  return data.choices[0].message.content;
+  // All retries exhausted
+  const finalError = lastError ?? new Error('LLM request failed after all retries');
+  captureException(finalError, { functionName: 'callLLM', retriesExhausted: true });
+  throw finalError;
 }
 
 type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary';
@@ -1347,24 +1390,30 @@ async function insertEssenceVersioned(
   });
 }
 
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const MAX_MEDIATIONS_PER_MINUTE = 20;
 
-function checkRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(userId);
+async function checkRateLimit(adminClient: ReturnType<typeof createClient>, userId: string): Promise<boolean> {
+  try {
+    const { data, error } = await adminClient.rpc('check_rate_limit', {
+      p_user_id: userId,
+      p_max_requests: MAX_MEDIATIONS_PER_MINUTE,
+      p_window_seconds: 60,
+    });
 
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(userId, { count: 1, resetAt: now + 60_000 });
+    if (error) {
+      // If the rate limit check fails, allow the request but log the error
+      console.error('Rate limit check failed, allowing request:', error.message);
+      captureException(error, { functionName: 'checkRateLimit', userId });
+      return true;
+    }
+
+    return data === true;
+  } catch (err) {
+    // Fail-open: allow request if rate limiting is broken
+    console.error('Rate limit check exception, allowing request:', err);
+    captureException(err, { functionName: 'checkRateLimit', userId });
     return true;
   }
-
-  if (entry.count >= MAX_MEDIATIONS_PER_MINUTE) {
-    return false;
-  }
-
-  entry.count += 1;
-  return true;
 }
 
 // ---- Main Handler ----
@@ -1432,7 +1481,7 @@ serve(async (req: Request) => {
       return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
     }
 
-    if (!checkRateLimit(user.id)) {
+    if (!(await checkRateLimit(adminClient, user.id))) {
       return jsonResponse(
         req,
         {
