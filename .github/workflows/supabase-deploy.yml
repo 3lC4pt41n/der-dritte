@@ -76,3 +76,33 @@ jobs:
             SAFETY_ALERT_WEBHOOK_URL=${{ secrets.SAFETY_ALERT_WEBHOOK_URL }} \
             SAFETY_ALERT_WEBHOOK_BEARER_TOKEN=${{ secrets.SAFETY_ALERT_WEBHOOK_BEARER_TOKEN }} \
             SAFETY_ALERT_TIMEOUT_MS=${{ secrets.SAFETY_ALERT_TIMEOUT_MS }}
+
+      - name: Smoke test mediate function
+        shell: bash
+        run: |
+          set -euo pipefail
+          function_url="https://${SUPABASE_PROJECT_ID}.functions.supabase.co/mediate"
+
+          options_status="$(curl -sS -o /tmp/mediate_options_body.txt -w "%{http_code}" -X OPTIONS "${function_url}")"
+          if [[ "${options_status}" != "200" ]]; then
+            echo "::error::OPTIONS smoke test failed with status ${options_status}"
+            cat /tmp/mediate_options_body.txt
+            exit 1
+          fi
+
+          post_status="$(curl -sS -o /tmp/mediate_post_body.txt -w "%{http_code}" \
+            -X POST "${function_url}" \
+            -H "Content-Type: application/json" \
+            --data '{"room_id":"smoke-room","thread_id":"smoke-thread","scope":"shared","message":"smoke"}')"
+
+          if [[ "${post_status}" != "401" ]]; then
+            echo "::error::POST smoke test failed with status ${post_status}, expected 401 without auth"
+            cat /tmp/mediate_post_body.txt
+            exit 1
+          fi
+
+          if ! grep -q '"error"' /tmp/mediate_post_body.txt; then
+            echo "::error::POST smoke test response did not include error payload"
+            cat /tmp/mediate_post_body.txt
+            exit 1
+          fi

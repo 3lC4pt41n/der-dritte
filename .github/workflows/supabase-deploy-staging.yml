@@ -1,0 +1,189 @@
+name: Deploy to Supabase (Staging)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/supabase-deploy-staging.yml'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+concurrency:
+  group: supabase-staging-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+      missing: ${{ steps.check.outputs.missing }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_STAGING_PROJECT_ID: ${{ secrets.SUPABASE_STAGING_PROJECT_ID }}
+      SUPABASE_STAGING_DB_PASSWORD: ${{ secrets.SUPABASE_STAGING_DB_PASSWORD }}
+    steps:
+      - name: Check staging deploy secrets
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+
+          if [[ -z "${SUPABASE_ACCESS_TOKEN:-}" ]]; then missing+=("SUPABASE_ACCESS_TOKEN"); fi
+          if [[ -z "${SUPABASE_STAGING_PROJECT_ID:-}" ]]; then missing+=("SUPABASE_STAGING_PROJECT_ID"); fi
+          if [[ -z "${SUPABASE_STAGING_DB_PASSWORD:-}" ]]; then missing+=("SUPABASE_STAGING_DB_PASSWORD"); fi
+
+          if (( ${#missing[@]} > 0 )); then
+            joined="$(IFS=,; echo "${missing[*]}")"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "missing=${joined}" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping staging deploy; missing secrets: ${joined}"
+            exit 0
+          fi
+
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "missing=" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_STAGING_PROJECT_ID }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_STAGING_DB_PASSWORD }}
+      LLM_API_KEY_STAGING: ${{ secrets.LLM_API_KEY_STAGING }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_API_URL_STAGING: ${{ secrets.LLM_API_URL_STAGING }}
+      LLM_API_URL: ${{ secrets.LLM_API_URL }}
+      LLM_MODEL_STAGING: ${{ secrets.LLM_MODEL_STAGING }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      CORS_ALLOWED_ORIGINS_STAGING: ${{ secrets.CORS_ALLOWED_ORIGINS_STAGING }}
+      CORS_ALLOWED_ORIGINS: ${{ secrets.CORS_ALLOWED_ORIGINS }}
+      SAFETY_ALERT_WEBHOOK_URL_STAGING: ${{ secrets.SAFETY_ALERT_WEBHOOK_URL_STAGING }}
+      SAFETY_ALERT_WEBHOOK_URL: ${{ secrets.SAFETY_ALERT_WEBHOOK_URL }}
+      SAFETY_ALERT_WEBHOOK_BEARER_TOKEN_STAGING: ${{ secrets.SAFETY_ALERT_WEBHOOK_BEARER_TOKEN_STAGING }}
+      SAFETY_ALERT_WEBHOOK_BEARER_TOKEN: ${{ secrets.SAFETY_ALERT_WEBHOOK_BEARER_TOKEN }}
+      SAFETY_ALERT_TIMEOUT_MS_STAGING: ${{ secrets.SAFETY_ALERT_TIMEOUT_MS_STAGING }}
+      SAFETY_ALERT_TIMEOUT_MS: ${{ secrets.SAFETY_ALERT_TIMEOUT_MS }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="2.75.0"
+          archive="/tmp/supabase_linux_amd64.tar.gz"
+          curl -fsSL "https://github.com/supabase/cli/releases/download/v${version}/supabase_linux_amd64.tar.gz" -o "${archive}"
+          tar -xzf "${archive}" -C /tmp
+          sudo install -m 0755 /tmp/supabase /usr/local/bin/supabase
+          supabase --version
+
+      - name: Link Supabase staging project
+        run: supabase link --project-ref $SUPABASE_PROJECT_ID
+
+      - name: Push database migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+
+          if supabase db push 2>&1 | tee "${log_file}"; then
+            exit 0
+          fi
+
+          if grep -q "Found local migration files to be inserted before the last migration on remote database" "${log_file}"; then
+            echo "::notice::Detected out-of-order local migration history."
+            echo "::notice::Repairing known baseline migration versions (001-004) as applied on remote history."
+            for version in 001 002 003 004; do
+              supabase migration repair "${version}" --status applied --yes || true
+            done
+            echo "::notice::Retrying migration push with --include-all --yes."
+            supabase db push --include-all --yes
+            exit 0
+          fi
+
+          echo "::error::supabase db push failed."
+          exit 1
+
+      - name: Deploy Edge Functions
+        run: |
+          supabase functions deploy mediate \
+            --no-verify-jwt=false
+
+      - name: Set Edge Function secrets (staging-aware fallback)
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          choose() {
+            local primary="$1"
+            local fallback="$2"
+            if [[ -n "${primary}" ]]; then
+              printf '%s' "${primary}"
+            else
+              printf '%s' "${fallback}"
+            fi
+          }
+
+          llm_api_key="$(choose "${LLM_API_KEY_STAGING:-}" "${LLM_API_KEY:-}")"
+          llm_api_url="$(choose "${LLM_API_URL_STAGING:-}" "${LLM_API_URL:-}")"
+          llm_model="$(choose "${LLM_MODEL_STAGING:-}" "${LLM_MODEL:-}")"
+          cors_allowed_origins="$(choose "${CORS_ALLOWED_ORIGINS_STAGING:-}" "${CORS_ALLOWED_ORIGINS:-}")"
+          safety_alert_webhook_url="$(choose "${SAFETY_ALERT_WEBHOOK_URL_STAGING:-}" "${SAFETY_ALERT_WEBHOOK_URL:-}")"
+          safety_alert_webhook_bearer_token="$(choose "${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN_STAGING:-}" "${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN:-}")"
+          safety_alert_timeout_ms="$(choose "${SAFETY_ALERT_TIMEOUT_MS_STAGING:-}" "${SAFETY_ALERT_TIMEOUT_MS:-}")"
+
+          supabase secrets set \
+            LLM_API_KEY="${llm_api_key}" \
+            LLM_API_URL="${llm_api_url}" \
+            LLM_MODEL="${llm_model}" \
+            CORS_ALLOWED_ORIGINS="${cors_allowed_origins}" \
+            SAFETY_ALERT_WEBHOOK_URL="${safety_alert_webhook_url}" \
+            SAFETY_ALERT_WEBHOOK_BEARER_TOKEN="${safety_alert_webhook_bearer_token}" \
+            SAFETY_ALERT_TIMEOUT_MS="${safety_alert_timeout_ms}"
+
+      - name: Smoke test mediate function
+        shell: bash
+        run: |
+          set -euo pipefail
+          function_url="https://${SUPABASE_PROJECT_ID}.functions.supabase.co/mediate"
+
+          options_status="$(curl -sS -o /tmp/mediate_options_body.txt -w "%{http_code}" -X OPTIONS "${function_url}")"
+          if [[ "${options_status}" != "200" ]]; then
+            echo "::error::OPTIONS smoke test failed with status ${options_status}"
+            cat /tmp/mediate_options_body.txt
+            exit 1
+          fi
+
+          post_status="$(curl -sS -o /tmp/mediate_post_body.txt -w "%{http_code}" \
+            -X POST "${function_url}" \
+            -H "Content-Type: application/json" \
+            --data '{"room_id":"smoke-room","thread_id":"smoke-thread","scope":"shared","message":"smoke"}')"
+
+          if [[ "${post_status}" != "401" ]]; then
+            echo "::error::POST smoke test failed with status ${post_status}, expected 401 without auth"
+            cat /tmp/mediate_post_body.txt
+            exit 1
+          fi
+
+          if ! grep -q '"error"' /tmp/mediate_post_body.txt; then
+            echo "::error::POST smoke test response did not include error payload"
+            cat /tmp/mediate_post_body.txt
+            exit 1
+          fi
+
+  skipped:
+    needs: preflight
+    if: needs.preflight.outputs.ready != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Staging deploy skipped
+        run: |
+          echo "Staging deploy skipped due to missing secrets: ${{ needs.preflight.outputs.missing }}"
