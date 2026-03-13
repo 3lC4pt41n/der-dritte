@@ -400,19 +400,19 @@ Tag 11+:   BETA LAUNCH
 
 ## Aufgabenverteilung
 
-| Wer | Aufgaben | Geschätzter Aufwand |
-|-----|----------|-------------------|
-| **Tim (Mensch)** | EAS ID setzen, RevenueCat Key, CORS Secret, Safety Webhook, Impressum-Inhalte, Anwalt beauftragen | ~4–6h |
-| **Codex/AI** | PW-Reset, setup.sh Fix, Auth Cleanup, LLM-Key Validation, Dead Code, Sentry-Integration, Onboarding, Analytics, Account-Löschung (Code) | ~20–30h |
-| **Claude** | Privacy Policy Entwurf, AGB Entwurf, Legal Screen Templates | ~6–10h |
-| **Anwalt** | Privacy Policy Review, AGB Review, DSGVO-Prüfung | extern |
+| Wer              | Aufgaben                                                                                                                                | Geschätzter Aufwand |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| **Tim (Mensch)** | EAS ID setzen, RevenueCat Key, CORS Secret, Safety Webhook, Impressum-Inhalte, Anwalt beauftragen                                       | ~4–6h               |
+| **Codex/AI**     | PW-Reset, setup.sh Fix, Auth Cleanup, LLM-Key Validation, Dead Code, Sentry-Integration, Onboarding, Analytics, Account-Löschung (Code) | ~20–30h             |
+| **Claude**       | Privacy Policy Entwurf, AGB Entwurf, Legal Screen Templates                                                                             | ~6–10h              |
+| **Anwalt**       | Privacy Policy Review, AGB Review, DSGVO-Prüfung                                                                                        | extern              |
 
 ---
 
 ## Validierung: Was sagt dieses Audit über den v3-Audit?
 
 Der v3-Audit (9/10) war eine **rein technische Code-Bewertung** und in diesem Scope nicht falsch.
-Die Architektur, RLS, Safety-System und i18n *sind* tatsächlich auf einem hohen Niveau.
+Die Architektur, RLS, Safety-System und i18n _sind_ tatsächlich auf einem hohen Niveau.
 
 Aber ein Beta-Readiness-Audit muss breiter schauen: Legal, Monitoring, Release-Readiness,
 UX-Completeness. In diesen Dimensionen hat das Projekt echte Lücken — alle behebbar,
@@ -423,4 +423,4 @@ aber aktuell nicht ausreichend für einen öffentlichen Beta-Launch.
 
 ---
 
-*Dieser Plan basiert auf zwei unabhängigen Audits vom 13. März 2026.*
+_Dieser Plan basiert auf zwei unabhängigen Audits vom 13. März 2026._
