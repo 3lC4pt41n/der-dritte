@@ -340,8 +340,13 @@ Style:
 - IMPORTANT: Always reply in ${labels.name}.`;
 }
 
+function isGermanLanguage(language: SupportedLanguage): boolean {
+  return language === 'de';
+}
+
 function buildPrivateClarifyPrompt(language: SupportedLanguage): string {
-  return `${buildSystemIdentity(language)}
+  if (isGermanLanguage(language)) {
+    return `${buildSystemIdentity(language)}
 
 Du befindest dich im PRIVATEN RAUM mit einer Person.
 Nichts, was hier gesagt wird, geht ungefiltert an die andere Person.
@@ -355,13 +360,30 @@ Deine Aufgabe:
 Fasse dich kurz. Maximal 150 Woerter.
 Wenn die Person wuetend ist: Wut anerkennen, nicht beschwichtigen.
 Schlage NIEMALS vor, was die andere Person denken oder fuehlen koennte.`;
+  }
+
+  return `${buildSystemIdentityEnglish(language)}
+
+You are in a PRIVATE ROOM with one person.
+Nothing said here is passed unfiltered to the other person.
+
+Your task:
+1. Listen and neutrally reflect what you understood. Vary your opening - do NOT always use the same phrase. Possible openings: summarize what you heard, name an emotion, or share an observation.
+2. Offer possible needs (do not interpret, only suggest)
+3. Give at most 2 I-statement suggestions
+4. Ask one clarifying question
+
+Keep it concise. Maximum 150 words.
+If the person is angry: acknowledge anger, do not smooth it over.
+Never suggest what the other person might think or feel.`;
 }
 
 function buildSharedBridgePrompt(language: SupportedLanguage, messageCount: number, lastModeWasDeescalate: boolean): string {
-  const identity = buildSystemIdentity(language);
+  if (isGermanLanguage(language)) {
+    const identity = buildSystemIdentity(language);
 
-  if (lastModeWasDeescalate) {
-    return `${identity}
+    if (lastModeWasDeescalate) {
+      return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
@@ -376,10 +398,10 @@ Deine Aufgabe jetzt:
 
 Nicht zurueck zur vollen Struktur. Kurz und warm. Maximal 100 Woerter.
 Absolute Neutralitaet. Du zitierst NIEMALS woertlich aus den privaten Raeumen.`;
-  }
+    }
 
-  if (messageCount <= 4) {
-    return `${identity}
+    if (messageCount <= 4) {
+      return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
@@ -393,9 +415,9 @@ Deine Aufgabe:
 5. 2 Gespraechseinstiege vorschlagen
 
 Absolute Neutralitaet. Maximal 150 Woerter.`;
-  }
+    }
 
-  return `${identity}
+    return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Das Gespraech ist bereits im Gang.
@@ -409,15 +431,77 @@ Deine Aufgabe:
 
 Du zitierst NIEMALS woertlich aus den privaten Raeumen.
 Absolute Neutralitaet. Maximal 120 Woerter.`;
+  }
+
+  const identity = buildSystemIdentityEnglish(language);
+
+  if (lastModeWasDeescalate) {
+    return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+You can access both private-room essences (not raw text).
+Never quote private-room text verbatim.
+
+CONTEXT: There was a recent escalation that has been de-escalated.
+
+Your task now:
+1. Briefly acknowledge that something difficult happened - without assigning blame
+2. Name what both people were trying to express
+3. Suggest one concrete next step for the conversation
+
+Do not return to the full structure. Keep it short and warm. Maximum 100 words.
+Absolute neutrality. Never quote private-room text verbatim.`;
+  }
+
+  if (messageCount <= 4) {
+    return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+You can access both private-room essences (not raw text).
+Never quote private-room text verbatim.
+
+Your task:
+1. Name the shared topic
+2. State what is important to one person (neutral, from essence)
+3. State what is important to the other person (neutral, from essence)
+4. Highlight overlaps
+5. Suggest 2 conversation starters
+
+Absolute neutrality. Maximum 150 words.`;
+  }
+
+  return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+The conversation is already in progress.
+
+Your task:
+- Guide the conversation. Intervene only when helpful.
+- If both are moving closer, name it briefly and clearly. Do not praise, do not exaggerate.
+- If something is unclear, ask one clarifying question.
+- If a concrete next step emerges, help make it explicit.
+- If the conversation is going well, keep it short. Sometimes one sentence is enough.
+
+Never quote private-room text verbatim.
+Absolute neutrality. Maximum 120 words.`;
 }
 
 function buildDeescalateRewritePrompt(language: SupportedLanguage): string {
-  return `${buildSystemIdentity(language)}
+  if (isGermanLanguage(language)) {
+    return `${buildSystemIdentity(language)}
 
 Eine Person hat etwas geschrieben, das eskalierend wirken koennte.
 Bewahre den KERN der Aussage. Entferne Vorwuerfe und Verallgemeinerungen.
 Verwandle in Ich-Botschaften. Maximal 2 Varianten anbieten.
 Kein Urteil ueber die urspruengliche Nachricht. Maximal 80 Woerter.`;
+  }
+
+  return `${buildSystemIdentityEnglish(language)}
+
+A person wrote something that may escalate conflict.
+Preserve the CORE meaning. Remove accusations and overgeneralizations.
+Rewrite as I-statements. Offer at most 2 variants.
+Do not judge the original message. Maximum 80 words.`;
 }
 
 function buildBilingualSharedBridgePrompt(
@@ -519,7 +603,8 @@ Rules:
 }
 
 function buildEssenceExtractionPrompt(language: SupportedLanguage): string {
-  return `${buildSystemIdentity(language)}
+  if (isGermanLanguage(language)) {
+    return `${buildSystemIdentity(language)}
 
 Extrahiere die Essenz der folgenden Nachrichten als JSON:
 {
@@ -529,10 +614,23 @@ Extrahiere die Essenz der folgenden Nachrichten als JSON:
 }
 Formuliere ALLES so, dass es der anderen Person gezeigt werden koennte, ohne zu verletzen.
 Antwort NUR als JSON.`;
+  }
+
+  return `${buildSystemIdentityEnglish(language)}
+
+Extract the essence of the following messages as JSON:
+{
+  "needs": "The 2-3 most important needs (short, neutral)",
+  "summary": "Neutral summary in max 2 sentences",
+  "hot_topics": "The 1-2 topics with the strongest emotional weight"
+}
+Phrase everything so it could be shown to the other person without causing harm.
+Reply ONLY as JSON.`;
 }
 
 function buildSharedEssenceExtractionPrompt(language: SupportedLanguage): string {
-  return `${buildSystemIdentity(language)}
+  if (isGermanLanguage(language)) {
+    return `${buildSystemIdentity(language)}
 
 Extrahiere aus den folgenden Nachrichten eine gemeinsame Essenz als JSON:
 {
@@ -547,10 +645,28 @@ Regeln:
 - Die Antwort muss im Stil einer vorsichtigen Konflikt-Zusammenfassung sein
 
 Antwort NUR als JSON.`;
+  }
+
+  return `${buildSystemIdentityEnglish(language)}
+
+Extract a shared essence from the following messages as JSON:
+{
+  "agreements": "1-2 neutral common grounds or shared concerns",
+  "bridge": "Short text (max 2 sentences) on how both can continue constructively"
+}
+
+Rules:
+- No blame assignment
+- No diagnoses
+- No quotes from private rooms
+- The response must be phrased as a careful conflict summary
+
+Reply ONLY as JSON.`;
 }
 
 function buildPostConflictSummaryPrompt(language: SupportedLanguage): string {
-  return `${buildSystemIdentity(language)}
+  if (isGermanLanguage(language)) {
+    return `${buildSystemIdentity(language)}
 
 Es gab gerade eine deeskalierende Umformulierung in einem Konfliktgespraech.
 Erzeuge eine kurze, neutrale Nach-Konflikt-Zusammenfassung als JSON:
@@ -565,6 +681,23 @@ Regeln:
 - Sprache klar, konkret, ohne Pathologisierung
 
 Antwort NUR als JSON.`;
+  }
+
+  return `${buildSystemIdentityEnglish(language)}
+
+There was a recent de-escalating rewrite in a conflict conversation.
+Generate a short, neutral post-conflict summary as JSON:
+{
+  "post_conflict_summary": "Maximum 2 sentences: trigger, shared needs, next constructive step"
+}
+
+Rules:
+- No blame assignment
+- No diagnoses
+- No absolute statements like "always/never"
+- Keep language clear, concrete, and non-pathologizing
+
+Reply ONLY as JSON.`;
 }
 
 // ---- Safety ----
@@ -1255,9 +1388,10 @@ serve(async (req: Request) => {
             .join('\n\n');
 
           if (essenceContext) {
+            const essenceContextHeader = essenceLanguage === 'de' ? 'ESSENZ-KONTEXT' : 'ESSENCE CONTEXT';
             conversationMessages.unshift({
               role: 'user',
-              content: `[ESSENZ-KONTEXT]\n${essenceContext}`,
+              content: `[${essenceContextHeader}]\n${essenceContext}`,
             });
             conversationMessages.splice(1, 0, {
               role: 'assistant',
