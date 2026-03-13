@@ -20,6 +20,7 @@ import RoomOverviewScreen from '../screens/RoomOverviewScreen';
 import PrivateRoomScreen from '../screens/PrivateRoomScreen';
 import SharedRoomScreen from '../screens/SharedRoomScreen';
 import PaywallScreen from '../screens/PaywallScreen';
+import LegalScreen from '../screens/LegalScreen';
 import LanguagePickerScreen from '../screens/LanguagePickerScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -91,6 +92,7 @@ export default function AppNavigator() {
         ) : (
           <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
         )}
+        <Stack.Screen name="Legal" component={LegalScreen} options={{ title: t('nav.legal') }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
