@@ -21,6 +21,8 @@ import PrivateRoomScreen from '../screens/PrivateRoomScreen';
 import SharedRoomScreen from '../screens/SharedRoomScreen';
 import PaywallScreen from '../screens/PaywallScreen';
 import LegalScreen from '../screens/LegalScreen';
+import LegalWebViewScreen from '../screens/LegalWebViewScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 import LanguagePickerScreen from '../screens/LanguagePickerScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -88,11 +90,17 @@ export default function AppNavigator() {
             <Stack.Screen name="RoomOverview" component={RoomOverviewScreen} options={{ title: t('nav.room') }} />
             <Stack.Screen name="PrivateRoom" component={PrivateRoomScreen} options={{ title: t('nav.privateRoom') }} />
             <Stack.Screen name="SharedRoom" component={SharedRoomScreen} options={{ title: t('nav.sharedRoom') }} />
+            <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: t('nav.settings') }} />
           </>
         ) : (
           <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
         )}
         <Stack.Screen name="Legal" component={LegalScreen} options={{ title: t('nav.legal') }} />
+        <Stack.Screen
+          name="LegalWebView"
+          component={LegalWebViewScreen}
+          options={({ route }) => ({ title: (route.params as { title?: string })?.title ?? t('nav.legal') })}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

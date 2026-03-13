@@ -1,12 +1,17 @@
 {
   "expo": {
     "name": "Der Dritte",
-    "slug": "der-dritte",
+    "slug": "derdritte",
+    "owner": "timergenthaler",
     "version": "0.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
+      "image": "./assets/splash.png",
       "backgroundColor": "#FAFAF8",
       "resizeMode": "contain"
     },
@@ -15,19 +20,35 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.derdritte.app",
       "infoPlist": {
-        "CFBundleDisplayName": "Der Dritte"
+        "CFBundleDisplayName": "Der Dritte",
+        "NSCameraUsageDescription": "Der Dritte benötigt Zugriff auf die Kamera für dein Profilbild.",
+        "NSPhotoLibraryUsageDescription": "Der Dritte benötigt Zugriff auf deine Fotos für dein Profilbild."
       }
     },
     "android": {
       "package": "com.derdritte.app",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
       }
     },
+    "updates": {
+      "url": "https://u.expo.dev/312fa8ba-abed-4a40-8783-1ab8bfcfaf55"
+    },
     "extra": {
       "eas": {
-        "projectId": "your-eas-project-id"
+        "projectId": "312fa8ba-abed-4a40-8783-1ab8bfcfaf55"
       }
-    }
+    },
+    "plugins": [
+      "expo-localization",
+      [
+        "@sentry/react-native/expo",
+        {
+          "organization": "timergenthaler",
+          "project": "derdritte"
+        }
+      ]
+    ]
   }
 }

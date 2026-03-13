@@ -1,26 +1,45 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
+import type { RootStackParamList } from '../types';
 
 const LEGAL_BASE_URL = 'https://3lc4pt41n.github.io/der_dritte/legal';
 
+type LegalScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Legal'>;
+
 const LegalScreen = () => {
   const { t } = useTranslation();
+  const navigation = useNavigation<LegalScreenNavigationProp>();
 
-  const openLink = (path: string) => {
-    Linking.openURL(`${LEGAL_BASE_URL}/${path}`);
+  const openLegalPage = (path: string, title: string) => {
+    navigation.navigate('LegalWebView', {
+      url: `${LEGAL_BASE_URL}/${path}`,
+      title,
+    });
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>{t('legal.title')}</Text>
 
-      <TouchableOpacity testID="legal-privacy-button" style={styles.linkCard} onPress={() => openLink('privacy.html')} activeOpacity={0.7}>
+      <TouchableOpacity
+        testID="legal-privacy-button"
+        style={styles.linkCard}
+        onPress={() => openLegalPage('privacy.html', t('legal.privacy'))}
+        activeOpacity={0.7}
+      >
         <Text style={styles.linkTitle}>{t('legal.privacy')}</Text>
         <Text style={styles.linkDesc}>{t('legal.privacyDesc')}</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity testID="legal-terms-button" style={styles.linkCard} onPress={() => openLink('terms.html')} activeOpacity={0.7}>
+      <TouchableOpacity
+        testID="legal-terms-button"
+        style={styles.linkCard}
+        onPress={() => openLegalPage('terms.html', t('legal.terms'))}
+        activeOpacity={0.7}
+      >
         <Text style={styles.linkTitle}>{t('legal.terms')}</Text>
         <Text style={styles.linkDesc}>{t('legal.termsDesc')}</Text>
       </TouchableOpacity>
@@ -28,7 +47,7 @@ const LegalScreen = () => {
       <TouchableOpacity
         testID="legal-impressum-button"
         style={styles.linkCard}
-        onPress={() => openLink('impressum.html')}
+        onPress={() => openLegalPage('impressum.html', t('legal.impressum'))}
         activeOpacity={0.7}
       >
         <Text style={styles.linkTitle}>{t('legal.impressum')}</Text>

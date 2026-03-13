@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Alert,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +62,24 @@ const AuthScreen = () => {
     }
   };
 
+  const handlePasswordReset = async () => {
+    if (!email.trim()) {
+      setError(t('auth.resetEnterEmail'));
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim());
+      if (resetError) throw resetError;
+      Alert.alert(t('auth.resetSentTitle'), t('auth.resetSentMessage'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('auth.error')));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const isValid = email.length > 0 && password.length > 0 && (mode === 'login' || displayName.length > 0);
 
   return (
@@ -97,6 +125,12 @@ const AuthScreen = () => {
             editable={!loading}
             secureTextEntry
           />
+
+          {mode === 'login' && (
+            <TouchableOpacity testID="auth-reset-password-button" onPress={handlePasswordReset} disabled={loading} style={styles.resetLink}>
+              <Text style={styles.resetText}>{t('auth.forgotPassword')}</Text>
+            </TouchableOpacity>
+          )}
 
           {error && (
             <Text testID="auth-error-text" style={styles.error}>
@@ -170,6 +204,8 @@ const styles = StyleSheet.create({
   toggle: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   toggleText: { fontSize: 14, color: '#8B8B8B' },
   toggleLink: { fontSize: 14, color: '#6B8F71', fontWeight: '600' },
+  resetLink: { alignSelf: 'flex-end', marginBottom: 8, marginTop: -8 },
+  resetText: { fontSize: 13, color: '#6B8F71' },
   legalLink: { marginTop: 24, alignItems: 'center' },
   legalText: { fontSize: 12, color: '#B8B5B0', textAlign: 'center' },
 });

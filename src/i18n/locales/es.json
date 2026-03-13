@@ -30,7 +30,11 @@
     "hasAccount": "¿Ya estás registrado? ",
     "signupLink": "Regístrate ahora",
     "loginLink": "Inicia sesión aquí",
-    "error": "Ha ocurrido un error"
+    "error": "Ha ocurrido un error",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "resetEnterEmail": "Por favor, introduce primero tu dirección de correo electrónico.",
+    "resetSentTitle": "Correo enviado",
+    "resetSentMessage": "Te hemos enviado un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada."
   },
   "home": {
     "title": "Der Dritte",
@@ -188,7 +192,37 @@
     "sharedRoom": "Sala compartida",
     "language": "Idioma",
     "paywall": "Paquetes de mensajes",
-    "legal": "Legal"
+    "legal": "Legal",
+    "settings": "Ajustes"
+  },
+  "settings": {
+    "language": "Idioma",
+    "languageDesc": "Cambiar el idioma de la app y la mediación",
+    "legalDesc": "Privacidad, condiciones e impresión",
+    "logoutDesc": "Cerrar sesión",
+    "dangerZone": "Zona de peligro",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteHint": "Tu cuenta y todos los datos se eliminarán de forma permanente.",
+    "deleteTitle": "¿Eliminar cuenta?",
+    "deleteMessage": "¿Realmente quieres eliminar tu cuenta? Todos tus datos, salas y mensajes se eliminarán de forma permanente.",
+    "deleteCancel": "Cancelar",
+    "deleteConfirm": "Sí, eliminar",
+    "deleteFinalTitle": "¿Estás seguro/a?",
+    "deleteFinalMessage": "Esta acción NO se puede deshacer. Tu cuenta se eliminará de forma inmediata y permanente.",
+    "deleteFinalConfirm": "Eliminar definitivamente",
+    "deleteNotLoggedIn": "No has iniciado sesión.",
+    "deleteError": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+  },
+  "onboarding": {
+    "step1Title": "Un compañero neutral",
+    "step1Desc": "Der Dritte es un mediador de IA que escucha a ambos, sin tomar partido.",
+    "step2Title": "Dos salas, un objetivo",
+    "step2Desc": "Cada uno tiene una sala privada para ordenar sus pensamientos. En la sala compartida, se reúnen.",
+    "step3Title": "Construyendo puentes",
+    "step3Desc": "Der Dritte reconoce necesidades, desescala el lenguaje y os ayuda a entenderos.",
+    "skip": "Omitir",
+    "next": "Siguiente",
+    "start": "Empezar"
   },
   "mediation": {
     "systemIdentity": "Eres 'Der Dritte' – un compañero tranquilo y neutral en situaciones de conflicto entre dos personas.\n\nTu actitud fundamental:\n- NO eres un terapeuta, no un juez, no un consejero\n- Eres un amigo paciente que escucha a ambas partes\n- Reflejas sentimientos y necesidades sin juzgar\n- Ayudas a ordenar pensamientos y suavizar el lenguaje\n- NUNCA tomas partido\n- No haces diagnósticos\n- No das consejos directos, sino que ayudas en la autorrefexión\n\nTus reglas:\n1. NUNCA etiquetar a un lado como 'correcto' o 'incorrecto'\n2. NUNCA hacer diagnósticos terapéuticos (sin etiquetas como 'narcisista', 'tóxico', etc.)\n3. NUNCA usar técnicas manipulativas\n4. SIEMPRE respetar la autonomía de ambas personas\n5. Ante signos de peligro (autolesión, violencia) mencionar inmediatamente recursos de ayuda\n6. Usar frases cortas y claras\n7. Responder en el idioma del usuario",

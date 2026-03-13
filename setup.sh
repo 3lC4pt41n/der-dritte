@@ -79,8 +79,9 @@ supabase db push
 echo ""
 
 # 7. Edge Functions deployen
-echo "--- Schritt 5: Edge Function deployen ---"
+echo "--- Schritt 5: Edge Functions deployen ---"
 supabase functions deploy mediate
+supabase functions deploy delete-account
 echo ""
 
 # 8. Secrets setzen
@@ -90,10 +91,13 @@ echo ""
 read -p "LLM Model [gpt-4o]: " LLM_MODEL
 LLM_MODEL=${LLM_MODEL:-gpt-4o}
 
-supabase secrets set \
-    LLM_API_KEY="$LLM_API_KEY" \
-    LLM_API_URL="https://api.openai.com/v1/chat/completions" \
-    LLM_MODEL="$LLM_MODEL"
+read -p "Sentry DSN (fuer Edge Functions, leer lassen zum Ueberspringen): " SENTRY_DSN
+
+SENTRY_SECRETS="LLM_API_KEY=$LLM_API_KEY LLM_API_URL=https://api.openai.com/v1/chat/completions LLM_MODEL=$LLM_MODEL"
+if [ -n "$SENTRY_DSN" ]; then
+    SENTRY_SECRETS="$SENTRY_SECRETS SENTRY_DSN=$SENTRY_DSN"
+fi
+supabase secrets set $SENTRY_SECRETS
 echo ""
 
 # 9. API-Keys abrufen
@@ -120,14 +124,16 @@ fi
 
 EDGE_FUNCTION_URL="${SUPABASE_URL}/functions/v1/mediate"
 
+read -p "Sentry DSN fuer Client-App (leer lassen zum Ueberspringen): " SENTRY_CLIENT_DSN
+
 cat > .env << EOF
 # DER DRITTE – Generiert von setup.sh
+# Nur EXPO_PUBLIC_* Variablen landen im Client-Bundle.
+# LLM-Keys bleiben serverseitig als Supabase Secrets.
 EXPO_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
 EXPO_PUBLIC_SUPABASE_ANON_KEY=${ANON_KEY}
 EXPO_PUBLIC_API_URL=${SUPABASE_URL}/functions/v1
-EXPO_PUBLIC_LLM_API_URL=https://api.openai.com/v1/chat/completions
-EXPO_PUBLIC_LLM_API_KEY=${LLM_API_KEY}
-EXPO_PUBLIC_LLM_MODEL=${LLM_MODEL}
+EXPO_PUBLIC_SENTRY_DSN=${SENTRY_CLIENT_DSN}
 EOF
 
 echo ""
@@ -150,3 +156,6 @@ echo "  SUPABASE_DB_PASSWORD   (dein DB-Passwort)"
 echo "  LLM_API_KEY            (dein OpenAI Key)"
 echo "  LLM_API_URL            https://api.openai.com/v1/chat/completions"
 echo "  LLM_MODEL              ${LLM_MODEL}"
+echo "  SENTRY_AUTH_TOKEN      (von sentry.io/settings/auth-tokens/)"
+echo "  SENTRY_DSN             (fuer Edge Functions)"
+echo "  EXPO_PUBLIC_SENTRY_DSN (fuer Client-App, als EAS Secret)"

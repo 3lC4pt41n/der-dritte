@@ -21,5 +21,12 @@ Thumbs.db
 # Build
 *.tsbuildinfo
 
+# EAS
+.eas/
+
 # Supabase
 supabase/.temp/
+
+# Credentials (never commit)
+google-services.json
+GoogleService-Info.plist

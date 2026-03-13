@@ -64,14 +64,6 @@ const HomeScreen = () => {
     }, [loadRooms, refreshState]),
   );
 
-  const handleLogout = async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (err) {
-      console.error('Logout error:', err);
-    }
-  };
-
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'waiting':
@@ -157,21 +149,9 @@ const HomeScreen = () => {
         <Text testID="home-title" style={styles.headerTitle}>
           {t('home.title')}
         </Text>
-        <View style={styles.headerActions}>
-          <TouchableOpacity testID="home-legal-button" style={styles.headerActionButton} onPress={() => navigation.navigate('Legal')}>
-            <Text style={styles.headerActionText}>{t('legal.link')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            testID="home-language-button"
-            style={styles.headerActionButton}
-            onPress={() => navigation.navigate('LanguagePicker')}
-          >
-            <Text style={styles.headerActionText}>{t('home.language')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity testID="home-logout-button" style={styles.headerActionButton} onPress={handleLogout}>
-            <Text style={styles.headerActionText}>{t('common.logout')}</Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity testID="home-settings-button" style={styles.headerActionButton} onPress={() => navigation.navigate('Settings')}>
+          <Text style={styles.headerActionText}>{t('nav.settings')}</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Token Balance Bar */}
