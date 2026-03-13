@@ -25,8 +25,8 @@
     "production": {
       "ios": {
         "appleId": "timergenthaler@gmail.com",
-        "ascAppId": "YOUR_APP_STORE_CONNECT_APP_ID",
-        "appleTeamId": "YOUR_APPLE_TEAM_ID"
+        "ascAppId": "6760568568",
+        "appleTeamId": "2B8N88X5M8"
       },
       "android": {
         "serviceAccountKeyPath": "./google-services.json",
