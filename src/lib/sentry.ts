@@ -11,7 +11,7 @@ const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN ?? '';
 
 export function initSentry(): void {
   if (!DSN) {
-    console.log('[Sentry] No DSN configured – error tracking disabled');
+    console.log('[Sentry] No DSN configured – error tracking disabled'); // eslint-disable-line no-console
     return;
   }
 

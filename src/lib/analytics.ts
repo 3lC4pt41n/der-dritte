@@ -21,11 +21,11 @@ let _enabled = false;
  */
 export function initAnalytics(): void {
   if (!POSTHOG_API_KEY) {
-    if (__DEV__) console.log('[Analytics] No API key – tracking disabled');
+    if (__DEV__) console.log('[Analytics] No API key – tracking disabled'); // eslint-disable-line no-console
     return;
   }
   _enabled = true;
-  if (__DEV__) console.log('[Analytics] Initialized');
+  if (__DEV__) console.log('[Analytics] Initialized'); // eslint-disable-line no-console
 }
 
 /**
@@ -34,7 +34,7 @@ export function initAnalytics(): void {
 export function identify(userId: string, traits?: EventProperties): void {
   _userId = userId;
   if (!_enabled) {
-    if (__DEV__) console.log('[Analytics] identify', userId, traits);
+    if (__DEV__) console.log('[Analytics] identify', userId, traits); // eslint-disable-line no-console
     return;
   }
 
@@ -59,7 +59,7 @@ export function resetAnalytics(): void {
  */
 export function track(event: string, properties?: EventProperties): void {
   if (!_enabled) {
-    if (__DEV__) console.log('[Analytics] track', event, properties);
+    if (__DEV__) console.log('[Analytics] track', event, properties); // eslint-disable-line no-console
     return;
   }
 
