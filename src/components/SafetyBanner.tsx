@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Linking, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { getSafetyContacts } from '../lib/safetyContacts';
 
 interface SafetyBannerProps {
   onDismiss: () => void;
 }
 
 const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const contacts = getSafetyContacts(i18n.language);
 
   const callNumber = async (number: string) => {
     const url = `tel:${number}`;
@@ -20,22 +22,22 @@ const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
   };
 
   const handleCallHotline = async () => {
-    await callNumber(t('safety.hotlineNumber'));
+    await callNumber(contacts.crisis.dialNumber);
   };
 
   const handleCallViolenceHotline = async () => {
-    await callNumber(t('safety.violenceNumber'));
+    await callNumber(contacts.violence.dialNumber);
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
         <TouchableOpacity style={styles.hotlineButton} onPress={handleCallHotline}>
-          <Text style={styles.hotlineText}>{t('safety.callHotline')}</Text>
+          <Text style={styles.hotlineText}>{`${contacts.crisis.label}\n${contacts.crisis.displayNumber}`}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.hotlineButton} onPress={handleCallViolenceHotline}>
-          <Text style={styles.hotlineText}>{t('safety.violenceHotline')}</Text>
+          <Text style={styles.hotlineText}>{`${contacts.violence.label}\n${contacts.violence.displayNumber}`}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.dismissButton} onPress={onDismiss}>

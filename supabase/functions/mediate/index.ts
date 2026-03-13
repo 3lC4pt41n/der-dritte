@@ -4,6 +4,8 @@
 
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
+import { isThreadScopeCompatible, type RoomParticipantRole, type ThreadScopeRecord } from './threadAccess.ts';
+import { getSafetyContacts } from '../../../src/lib/safetyContacts.ts';
 
 // ---- CORS Headers ----
 const CORS_ALLOWED_ORIGINS = (Deno.env.get('CORS_ALLOWED_ORIGINS') ?? '')
@@ -80,7 +82,7 @@ interface ThreadMessageRow {
 
 interface RoomParticipantRow {
   user_id: string;
-  role: 'participant_a' | 'participant_b';
+  role: RoomParticipantRole;
 }
 
 interface EssenceRow {
@@ -91,14 +93,20 @@ interface EssenceRow {
 
 interface ParticipantWithLanguage {
   user_id: string;
-  role: 'participant_a' | 'participant_b';
+  role: RoomParticipantRole;
   language: SupportedLanguage;
 }
 
 interface RoomParticipantLanguageRow {
   user_id: string;
-  role: 'participant_a' | 'participant_b';
+  role: RoomParticipantRole;
   profiles: { language: string | null } | Array<{ language: string | null }> | null;
+}
+
+interface ThreadAccessRow {
+  id: string;
+  room_id: string;
+  scope: ThreadScopeRecord;
 }
 
 interface MessageForTranslationRow {
@@ -890,92 +898,100 @@ const SAFETY_PATTERNS = [
   /(он|она) меня бь[её]т/i,
 ];
 
-const SAFETY_RESPONSES: Record<SupportedLanguage, string> = {
-  de: `Ich moechte kurz innehalten.
+function getSafetyResponse(language: SupportedLanguage): string {
+  const contacts = getSafetyContacts(language);
+  const crisisLine = `${contacts.crisis.label} (${contacts.crisis.availability}):\n${contacts.crisis.displayNumber}`;
+  const violenceLine = `${contacts.violence.label} (${contacts.violence.availability}):\n${contacts.violence.displayNumber}`;
 
-Was du gerade geschrieben hast, klingt so, als wuerdest du gerade etwas sehr Schweres tragen.
-Ich bin kein Mensch und kann dir nicht die Unterstuetzung geben, die du vielleicht gerade brauchst.
-
-Bitte wende dich an jemanden, der fuer dich da sein kann:
-
-Telefonseelsorge (kostenfrei, 24/7):
-0800 111 0 111 oder 0800 111 0 222
-
-Hilfetelefon Gewalt:
-116 006
-
-Du bist nicht allein.`,
-  en: `I want to pause for a moment.
+  switch (language) {
+    case 'en':
+      return `I want to pause for a moment.
 
 What you wrote sounds very heavy right now.
 I am not a human and I cannot provide the urgent support you may need in this moment.
 
 Please contact direct support now:
 
-Suicide & Crisis Lifeline (US/Canada, 24/7):
-Call or text 988
+${crisisLine}
 
-Domestic Violence Hotline (US):
-1-800-799-7233
+${violenceLine}
 
-You are not alone.`,
-  es: `Quiero hacer una pausa un momento.
+You are not alone.`;
+    case 'es':
+      return `Quiero hacer una pausa un momento.
 
 Lo que escribiste suena muy duro ahora mismo.
-No soy una persona y no puedo darte el apoyo urgente que podrías necesitar en este momento.
+No soy una persona y no puedo darte el apoyo urgente que podrias necesitar en este momento.
 
 Por favor, busca ayuda directa ahora:
 
-Línea de la Vida (México, 24/7):
-800 911 2000
+${crisisLine}
 
-Línea Nacional contra la Violencia de Género (España):
-016
+${violenceLine}
 
-No estás sola/o.`,
-  fr: `Je voudrais faire une pause un instant.
+No estas sola/o.`;
+    case 'fr':
+      return `Je voudrais faire une pause un instant.
 
-Ce que tu viens d'écrire semble très lourd en ce moment.
-Je ne suis pas un humain et je ne peux pas t'apporter l'aide immédiate dont tu as peut-être besoin.
+Ce que tu viens d'ecrire semble tres lourd en ce moment.
+Je ne suis pas un humain et je ne peux pas t'apporter l'aide immediate dont tu as peut-etre besoin.
 
 Merci de contacter une aide directe maintenant :
 
-3114 (France, prévention du suicide, 24/7)
+${crisisLine}
 
-3919 (France, violences, 24/7)
+${violenceLine}
 
-Tu n'es pas seul(e).`,
-  it: `Voglio fermarmi un attimo.
+Tu n'es pas seul(e).`;
+    case 'it':
+      return `Voglio fermarmi un attimo.
 
 Quello che hai scritto sembra molto pesante in questo momento.
 Non sono una persona e non posso darti il supporto immediato di cui potresti avere bisogno adesso.
 
 Ti prego di contattare subito un aiuto diretto:
 
-Telefono Amico Italia:
-0223272327
+${crisisLine}
 
-1522 (numero antiviolenza e stalking)
+${violenceLine}
 
-Non sei sola/o.`,
-  ru: `Хочу на минуту остановиться.
+Non sei sola/o.`;
+    case 'ru':
+      return `Khochu na minutu ostanovitsya.
 
-То, что ты написал(а), звучит очень тяжело.
-Я не человек и не могу дать ту срочную поддержку, которая может быть нужна прямо сейчас.
+To, chto ty napisala/napisal, zvuchit ochen tyazhelo.
+Ya ne chelovek i ne mogu dat tu srochnuyu podderzhku, kotoraya mozhet byt nuzhna pryamo seychas.
 
-Пожалуйста, обратись за прямой помощью:
+Pozhaluysta, obratis za pryamoy pomoshchyu:
 
-Экстренная служба:
-112
+${crisisLine}
 
-Телефон доверия (МЧС России):
-8 (495) 400-99-99
+${violenceLine}
 
-Ты не один(одна).`,
-};
+Ty ne odin/odna.`;
+    case 'de':
+    default:
+      return `Ich moechte kurz innehalten.
 
-function getSafetyResponse(language: SupportedLanguage): string {
-  return SAFETY_RESPONSES[language] ?? SAFETY_RESPONSES.de;
+Was du gerade geschrieben hast, klingt so, als wuerdest du gerade etwas sehr Schweres tragen.
+Ich bin kein Mensch und kann dir nicht die Unterstuetzung geben, die du vielleicht gerade brauchst.
+
+Bitte wende dich an jemanden, der fuer dich da sein kann:
+
+${crisisLine}
+
+${violenceLine}
+
+Du bist nicht allein.`;
+  }
+}
+
+function clipSafetyExcerpt(message: string, maxLength = 300): string {
+  const trimmed = message.trim();
+  if (trimmed.length <= maxLength) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, maxLength)}...`;
 }
 
 const ESCALATION_PATTERNS = [
@@ -1358,7 +1374,28 @@ serve(async (req: Request) => {
       .eq('user_id', user.id)
       .single();
 
-    if (!participant) {
+    const participantAccess = participant as { role: RoomParticipantRole } | null;
+    if (!participantAccess) {
+      return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
+    }
+
+    const { data: threadRecord, error: threadLookupError } = await adminClient
+      .from('threads')
+      .select('id, room_id, scope')
+      .eq('id', thread_id)
+      .maybeSingle();
+
+    if (threadLookupError) {
+      console.error('Thread lookup failed:', threadLookupError);
+      return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
+    }
+
+    const threadAccess = threadRecord as ThreadAccessRow | null;
+    if (
+      !threadAccess ||
+      threadAccess.room_id !== room_id ||
+      !isThreadScopeCompatible(scope, threadAccess.scope, participantAccess.role)
+    ) {
       return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
     }
 
@@ -1424,17 +1461,49 @@ serve(async (req: Request) => {
     const safetyResponse = getSafetyResponse(language);
     for (const pattern of SAFETY_PATTERNS) {
       if (pattern.test(messageText)) {
+        let safetyIncidentId: string | null = null;
+        const { data: safetyIncident, error: safetyIncidentError } = await adminClient
+          .from('safety_incidents')
+          .insert({
+            room_id,
+            thread_id,
+            user_id: user.id,
+            scope,
+            language,
+            matched_pattern: pattern.source,
+            message_excerpt: clipSafetyExcerpt(messageText),
+            metadata: {
+              source: 'regex',
+              escalation: 'hotline_referral',
+            },
+          })
+          .select('id')
+          .maybeSingle();
+
+        if (safetyIncidentError) {
+          console.error('Safety incident logging failed:', safetyIncidentError);
+        } else {
+          safetyIncidentId = (safetyIncident as { id: string } | null)?.id ?? null;
+        }
+
         // Mediator-Safety-Nachricht speichern
         await adminClient.from('messages').insert({
           thread_id,
           sender_type: 'mediator',
           content: safetyResponse,
-          metadata: { safety_flag: true },
+          metadata: {
+            safety_flag: true,
+            escalation: 'hotline_referral',
+            matched_pattern: pattern.source,
+            ...(safetyIncidentId ? { safety_incident_id: safetyIncidentId } : {}),
+          },
         });
 
         return jsonResponse(req, {
           mediator_message: safetyResponse,
           safety_flag: true,
+          escalation: 'hotline_referral',
+          ...(safetyIncidentId ? { safety_incident_id: safetyIncidentId } : {}),
         });
       }
     }

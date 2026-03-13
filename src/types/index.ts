@@ -85,6 +85,8 @@ export interface MediationResponse {
   essence_updates?: Partial<Essence>[];
   suggested_rewrites?: string[];
   safety_flag?: boolean;
+  escalation?: 'hotline_referral';
+  safety_incident_id?: string;
 }
 
 // ---- Mediation Engine Types ----
