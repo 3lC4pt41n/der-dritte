@@ -135,12 +135,10 @@ const AuthScreen = () => {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          testID="auth-legal-button"
-          style={styles.legalLink}
-          onPress={() => navigation.navigate('Legal')}
-        >
-          <Text style={styles.legalText}>{t('legal.privacy')} · {t('legal.terms')} · {t('legal.impressum')}</Text>
+        <TouchableOpacity testID="auth-legal-button" style={styles.legalLink} onPress={() => navigation.navigate('Legal')}>
+          <Text style={styles.legalText}>
+            {t('legal.privacy')} · {t('legal.terms')} · {t('legal.impressum')}
+          </Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

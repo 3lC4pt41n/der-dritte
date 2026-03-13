@@ -15,22 +15,12 @@ const LegalScreen = () => {
     <View style={styles.container}>
       <Text style={styles.heading}>{t('legal.title')}</Text>
 
-      <TouchableOpacity
-        testID="legal-privacy-button"
-        style={styles.linkCard}
-        onPress={() => openLink('privacy.html')}
-        activeOpacity={0.7}
-      >
+      <TouchableOpacity testID="legal-privacy-button" style={styles.linkCard} onPress={() => openLink('privacy.html')} activeOpacity={0.7}>
         <Text style={styles.linkTitle}>{t('legal.privacy')}</Text>
         <Text style={styles.linkDesc}>{t('legal.privacyDesc')}</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        testID="legal-terms-button"
-        style={styles.linkCard}
-        onPress={() => openLink('terms.html')}
-        activeOpacity={0.7}
-      >
+      <TouchableOpacity testID="legal-terms-button" style={styles.linkCard} onPress={() => openLink('terms.html')} activeOpacity={0.7}>
         <Text style={styles.linkTitle}>{t('legal.terms')}</Text>
         <Text style={styles.linkDesc}>{t('legal.termsDesc')}</Text>
       </TouchableOpacity>
