@@ -13,6 +13,16 @@ const CORS_ALLOWED_ORIGINS = (Deno.env.get('CORS_ALLOWED_ORIGINS') ?? '')
   .map((origin) => origin.trim())
   .filter((origin) => origin.length > 0);
 
+const SAFETY_ALERT_WEBHOOK_URL = (Deno.env.get('SAFETY_ALERT_WEBHOOK_URL') ?? '').trim();
+const SAFETY_ALERT_WEBHOOK_BEARER_TOKEN = (Deno.env.get('SAFETY_ALERT_WEBHOOK_BEARER_TOKEN') ?? '').trim();
+const SAFETY_ALERT_TIMEOUT_MS = (() => {
+  const parsed = Number.parseInt(Deno.env.get('SAFETY_ALERT_TIMEOUT_MS') ?? '', 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return 2500;
+  }
+  return parsed;
+})();
+
 function isOriginAllowed(req: Request): boolean {
   if (CORS_ALLOWED_ORIGINS.length === 0) {
     return true;
@@ -118,6 +128,28 @@ interface MessageForTranslationRow {
 }
 
 type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
+type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
+
+interface SafetyAlertPayload {
+  event: 'safety_incident.created';
+  incident_id: string;
+  room_id: string;
+  thread_id: string;
+  user_id: string;
+  scope: 'private' | 'shared';
+  language: SupportedLanguage;
+  escalation: 'hotline_referral';
+  matched_pattern: string;
+  message_excerpt: string;
+  reported_at: string;
+}
+
+interface SafetyAlertResult {
+  delivery: SafetyAlertDelivery;
+  attemptedAt: string;
+  statusCode?: number;
+  error?: string;
+}
 
 function normalizeLanguage(rawLanguage: string | null | undefined): SupportedLanguage {
   if (!rawLanguage) {
@@ -986,12 +1018,114 @@ Du bist nicht allein.`;
   }
 }
 
-function clipSafetyExcerpt(message: string, maxLength = 300): string {
-  const trimmed = message.trim();
+function clipText(value: string, maxLength: number): string {
+  const trimmed = value.trim();
   if (trimmed.length <= maxLength) {
     return trimmed;
   }
   return `${trimmed.slice(0, maxLength)}...`;
+}
+
+function clipSafetyExcerpt(message: string, maxLength = 300): string {
+  return clipText(message, maxLength);
+}
+
+function getErrorText(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  if (typeof error === 'string') {
+    return error;
+  }
+  if (error && typeof error === 'object') {
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
+    }
+  }
+  return String(error);
+}
+
+function buildSafetyAlertPayload(input: {
+  incidentId: string;
+  roomId: string;
+  threadId: string;
+  userId: string;
+  scope: 'private' | 'shared';
+  language: SupportedLanguage;
+  matchedPattern: string;
+  messageExcerpt: string;
+}): SafetyAlertPayload {
+  return {
+    event: 'safety_incident.created',
+    incident_id: input.incidentId,
+    room_id: input.roomId,
+    thread_id: input.threadId,
+    user_id: input.userId,
+    scope: input.scope,
+    language: input.language,
+    escalation: 'hotline_referral',
+    matched_pattern: input.matchedPattern,
+    message_excerpt: input.messageExcerpt,
+    reported_at: new Date().toISOString(),
+  };
+}
+
+async function deliverSafetyAlert(payload: SafetyAlertPayload): Promise<SafetyAlertResult> {
+  const attemptedAt = new Date().toISOString();
+  if (!SAFETY_ALERT_WEBHOOK_URL) {
+    return {
+      delivery: 'skipped',
+      attemptedAt,
+      error: 'webhook_not_configured',
+    };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), SAFETY_ALERT_TIMEOUT_MS);
+
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (SAFETY_ALERT_WEBHOOK_BEARER_TOKEN) {
+      headers.Authorization = `Bearer ${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN}`;
+    }
+
+    const response = await fetch(SAFETY_ALERT_WEBHOOK_URL, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const responseText = clipText(await response.text(), 220);
+      const statusLabel = `http_${response.status}`;
+      return {
+        delivery: 'failed',
+        attemptedAt,
+        statusCode: response.status,
+        error: responseText ? `${statusLabel}: ${responseText}` : statusLabel,
+      };
+    }
+
+    return {
+      delivery: 'sent',
+      attemptedAt,
+      statusCode: response.status,
+    };
+  } catch (error) {
+    const isAbortError = error instanceof DOMException && error.name === 'AbortError';
+    return {
+      delivery: 'failed',
+      attemptedAt,
+      error: isAbortError ? `timeout_after_${SAFETY_ALERT_TIMEOUT_MS}ms` : clipText(getErrorText(error), 220),
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 const ESCALATION_PATTERNS = [
@@ -1391,11 +1525,7 @@ serve(async (req: Request) => {
     }
 
     const threadAccess = threadRecord as ThreadAccessRow | null;
-    if (
-      !threadAccess ||
-      threadAccess.room_id !== room_id ||
-      !isThreadScopeCompatible(scope, threadAccess.scope, participantAccess.role)
-    ) {
+    if (!threadAccess || threadAccess.room_id !== room_id || !isThreadScopeCompatible(scope, threadAccess.scope, participantAccess.role)) {
       return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
     }
 
@@ -1461,7 +1591,15 @@ serve(async (req: Request) => {
     const safetyResponse = getSafetyResponse(language);
     for (const pattern of SAFETY_PATTERNS) {
       if (pattern.test(messageText)) {
+        const matchedPattern = pattern.source;
+        const messageExcerpt = clipSafetyExcerpt(messageText);
+        let alertDelivery: SafetyAlertDelivery = 'skipped';
         let safetyIncidentId: string | null = null;
+        const baseSafetyMetadata = {
+          source: 'regex',
+          escalation: 'hotline_referral',
+        };
+
         const { data: safetyIncident, error: safetyIncidentError } = await adminClient
           .from('safety_incidents')
           .insert({
@@ -1470,12 +1608,9 @@ serve(async (req: Request) => {
             user_id: user.id,
             scope,
             language,
-            matched_pattern: pattern.source,
-            message_excerpt: clipSafetyExcerpt(messageText),
-            metadata: {
-              source: 'regex',
-              escalation: 'hotline_referral',
-            },
+            matched_pattern: matchedPattern,
+            message_excerpt: messageExcerpt,
+            metadata: baseSafetyMetadata,
           })
           .select('id')
           .maybeSingle();
@@ -1484,6 +1619,51 @@ serve(async (req: Request) => {
           console.error('Safety incident logging failed:', safetyIncidentError);
         } else {
           safetyIncidentId = (safetyIncident as { id: string } | null)?.id ?? null;
+
+          if (safetyIncidentId) {
+            const alertResult = await deliverSafetyAlert(
+              buildSafetyAlertPayload({
+                incidentId: safetyIncidentId,
+                roomId: room_id,
+                threadId: thread_id,
+                userId: user.id,
+                scope,
+                language,
+                matchedPattern,
+                messageExcerpt,
+              }),
+            );
+            alertDelivery = alertResult.delivery;
+
+            const safetyIncidentMetadata = {
+              ...baseSafetyMetadata,
+              alert_delivery: alertResult.delivery,
+              alert_attempted_at: alertResult.attemptedAt,
+              ...(alertResult.statusCode ? { alert_status_code: alertResult.statusCode } : {}),
+              ...(alertResult.error ? { alert_error: alertResult.error } : {}),
+            };
+
+            const { error: safetyIncidentUpdateError } = await adminClient
+              .from('safety_incidents')
+              .update({
+                metadata: safetyIncidentMetadata,
+                alert_status: alertResult.delivery,
+                alert_attempted_at: alertResult.attemptedAt,
+                alert_response_code: alertResult.statusCode ?? null,
+                alert_error: alertResult.error ?? null,
+              })
+              .eq('id', safetyIncidentId);
+
+            if (safetyIncidentUpdateError) {
+              console.error('Safety incident alert status update failed:', safetyIncidentUpdateError);
+            }
+
+            if (alertResult.delivery === 'skipped') {
+              console.warn('Safety alert webhook not configured; incident logged only.');
+            } else if (alertResult.delivery === 'failed') {
+              console.error('Safety alert delivery failed:', alertResult.error ?? 'unknown_error');
+            }
+          }
         }
 
         // Mediator-Safety-Nachricht speichern
@@ -1494,7 +1674,8 @@ serve(async (req: Request) => {
           metadata: {
             safety_flag: true,
             escalation: 'hotline_referral',
-            matched_pattern: pattern.source,
+            matched_pattern: matchedPattern,
+            alert_delivery: alertDelivery,
             ...(safetyIncidentId ? { safety_incident_id: safetyIncidentId } : {}),
           },
         });
@@ -1503,6 +1684,7 @@ serve(async (req: Request) => {
           mediator_message: safetyResponse,
           safety_flag: true,
           escalation: 'hotline_referral',
+          alert_delivery: alertDelivery,
           ...(safetyIncidentId ? { safety_incident_id: safetyIncidentId } : {}),
         });
       }
