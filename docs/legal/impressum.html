@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impressum / Legal Notice &ndash; Der Dritte</title>
+  <style>
+    :root { --bg: #FAFAF8; --text: #2D2D2D; --accent: #6B8F71; --muted: #8B8B8B; --border: #E8E5E0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; padding: 24px; max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--accent); }
+    h2 { font-size: 22px; font-weight: 600; margin-top: 36px; margin-bottom: 12px; color: var(--text); }
+    h3 { font-size: 18px; font-weight: 600; margin-top: 24px; margin-bottom: 8px; }
+    p, li { font-size: 15px; margin-bottom: 12px; }
+    .date { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .lang-switch { display: flex; gap: 12px; margin-bottom: 24px; }
+    .lang-switch a { padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; border: 2px solid var(--accent); color: var(--accent); }
+    .lang-switch a.active { background: var(--accent); color: #fff; }
+    .section-de, .section-en { display: none; }
+    .section-de.visible, .section-en.visible { display: block; }
+    a { color: var(--accent); }
+    .placeholder { background: #FFF3CD; border: 1px solid #FFCC02; border-radius: 8px; padding: 16px; margin: 16px 0; font-size: 14px; }
+    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<h1>Der Dritte</h1>
+<div class="lang-switch">
+  <a href="#" id="btn-de" class="active" onclick="showLang('de'); return false;">Deutsch</a>
+  <a href="#" id="btn-en" onclick="showLang('en'); return false;">English</a>
+</div>
+
+<!-- ==================== DEUTSCH ==================== -->
+<div id="content-de" class="section-de visible">
+
+<h2>Impressum</h2>
+<p class="date">Angaben gem&auml;&szlig; &sect; 5 DDG</p>
+
+<h3>Verantwortlich</h3>
+<p>
+  Tim Ergenthaler<br>
+  E-Mail: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+</p>
+
+<div class="placeholder">
+  <strong>TODO vor Ver&ouml;ffentlichung:</strong> Vollst&auml;ndige postalische Anschrift erg&auml;nzen.
+  Bei gewerblicher Nutzung ggf. Handelsregister-Nr. und USt-IdNr.
+</div>
+
+<h3>Haftung f&uuml;r Inhalte</h3>
+<p>
+  Als Diensteanbieter sind wir gem&auml;&szlig; &sect; 7 Abs. 1 DDG f&uuml;r eigene Inhalte
+  auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Der KI-Mediator generiert
+  Antworten automatisch &ndash; wir &uuml;bernehmen keine Gew&auml;hr f&uuml;r deren Richtigkeit
+  oder Angemessenheit.
+</p>
+
+<h3>Streitbeilegung</h3>
+<p>
+  Die Europ&auml;ische Kommission stellt eine Plattform zur Online-Streitbeilegung bereit:
+  <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>.
+  Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
+  Verbraucherschlichtungsstelle teilzunehmen.
+</p>
+
+</div>
+
+<!-- ==================== ENGLISH ==================== -->
+<div id="content-en" class="section-en">
+
+<h2>Legal Notice</h2>
+<p class="date">Information pursuant to &sect; 5 DDG (German Digital Services Act)</p>
+
+<h3>Responsible</h3>
+<p>
+  Tim Ergenthaler<br>
+  Email: <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a>
+</p>
+
+<div class="placeholder">
+  <strong>TODO before publication:</strong> Add full postal address.
+  If applicable, trade register number and VAT ID.
+</div>
+
+<h3>Liability for Content</h3>
+<p>
+  As a service provider, we are responsible for our own content on these pages in accordance
+  with general laws. The AI mediator generates responses automatically &ndash; we do not
+  guarantee their accuracy or appropriateness.
+</p>
+
+<h3>Dispute Resolution</h3>
+<p>
+  The European Commission provides a platform for online dispute resolution:
+  <a href="https://ec.europa.eu/consumers/odr" target="_blank">https://ec.europa.eu/consumers/odr</a>.
+  We are neither willing nor obliged to participate in dispute resolution proceedings
+  before a consumer arbitration board.
+</p>
+
+</div>
+
+<footer>
+  <a href="terms.html">AGB / Terms of Service</a> &middot;
+  <a href="impressum.html">Impressum</a> &middot;
+  <a href="privacy.html">Datenschutz / Privacy</a>
+</footer>
+
+<script>
+function showLang(lang) {
+  document.getElementById('content-de').classList.toggle('visible', lang === 'de');
+  document.getElementById('content-en').classList.toggle('visible', lang === 'en');
+  document.getElementById('btn-de').classList.toggle('active', lang === 'de');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+}
+if (navigator.language && !navigator.language.startsWith('de')) showLang('en');
+</script>
+
+</body>
+</html>
