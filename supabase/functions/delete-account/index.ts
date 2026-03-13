@@ -76,6 +76,7 @@ serve(async (req: Request) => {
       return jsonResponse(req, { error: 'Account deletion failed. Please try again or contact support.' }, 500);
     }
 
+    // eslint-disable-next-line no-console
     console.log('Account deleted successfully:', user.id);
 
     return jsonResponse(req, { success: true });
