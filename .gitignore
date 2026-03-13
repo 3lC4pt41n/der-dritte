@@ -30,3 +30,5 @@ supabase/.temp/
 # Credentials (never commit)
 google-services.json
 GoogleService-Info.plist
+
+.env.local
