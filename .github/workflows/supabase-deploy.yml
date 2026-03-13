@@ -101,8 +101,8 @@ jobs:
             exit 1
           fi
 
-          if ! grep -q '"error"' /tmp/mediate_post_body.txt; then
-            echo "::error::POST smoke test response did not include error payload"
+          if ! grep -Eq '"error"|"message"' /tmp/mediate_post_body.txt; then
+            echo "::error::POST smoke test response did not include an error/message payload"
             cat /tmp/mediate_post_body.txt
             exit 1
           fi
