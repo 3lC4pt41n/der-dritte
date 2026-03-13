@@ -1,0 +1,115 @@
+export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
+
+export interface SafetyResource {
+  label: string;
+  displayNumber: string;
+  dialNumber: string;
+  availability: string;
+}
+
+export interface SafetyContactSet {
+  crisis: SafetyResource;
+  violence: SafetyResource;
+}
+
+const SAFETY_CONTACTS: Record<SafetyLanguage, SafetyContactSet> = {
+  de: {
+    crisis: {
+      label: 'Telefonseelsorge',
+      displayNumber: '0800 111 0 111',
+      dialNumber: '08001110111',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Hilfetelefon Gewalt',
+      displayNumber: '116 006',
+      dialNumber: '116006',
+      availability: '24/7',
+    },
+  },
+  en: {
+    crisis: {
+      label: 'Suicide & Crisis Lifeline (US/Canada)',
+      displayNumber: '988',
+      dialNumber: '988',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Domestic Violence Hotline (US)',
+      displayNumber: '1-800-799-7233',
+      dialNumber: '18007997233',
+      availability: '24/7',
+    },
+  },
+  es: {
+    crisis: {
+      label: 'Linea de la Vida (Mexico)',
+      displayNumber: '800 911 2000',
+      dialNumber: '8009112000',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Linea Nacional contra la Violencia de Genero (Espana)',
+      displayNumber: '016',
+      dialNumber: '016',
+      availability: '24/7',
+    },
+  },
+  fr: {
+    crisis: {
+      label: '3114 (France, prevention du suicide)',
+      displayNumber: '3114',
+      dialNumber: '3114',
+      availability: '24/7',
+    },
+    violence: {
+      label: '3919 (France, violences)',
+      displayNumber: '3919',
+      dialNumber: '3919',
+      availability: '24/7',
+    },
+  },
+  it: {
+    crisis: {
+      label: 'Telefono Amico Italia',
+      displayNumber: '02 2327 2327',
+      dialNumber: '0223272327',
+      availability: '24/7',
+    },
+    violence: {
+      label: '1522 (Numero antiviolenza e stalking)',
+      displayNumber: '1522',
+      dialNumber: '1522',
+      availability: '24/7',
+    },
+  },
+  ru: {
+    crisis: {
+      label: 'Ekstrennaya sluzhba',
+      displayNumber: '112',
+      dialNumber: '112',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Telefon doveriya (MCHS Rossii)',
+      displayNumber: '8 (495) 400-99-99',
+      dialNumber: '84954009999',
+      availability: '24/7',
+    },
+  },
+};
+
+export function normalizeSafetyLanguage(value: string | null | undefined): SafetyLanguage {
+  const normalized = value?.toLowerCase().split(',')[0].trim().split('-')[0] ?? 'de';
+
+  if (normalized === 'en') return 'en';
+  if (normalized === 'es') return 'es';
+  if (normalized === 'fr') return 'fr';
+  if (normalized === 'it') return 'it';
+  if (normalized === 'ru') return 'ru';
+  return 'de';
+}
+
+export function getSafetyContacts(value: string | null | undefined): SafetyContactSet {
+  return SAFETY_CONTACTS[normalizeSafetyLanguage(value)];
+}
