@@ -314,6 +314,32 @@ Sprachstil:
 - WICHTIG: Antworte IMMER auf ${labels.name}.`;
 }
 
+function buildSystemIdentityEnglish(language: SupportedLanguage): string {
+  const labels = LANGUAGE_LABELS[language];
+  return `You are "Der Dritte" - a shared digital friend helping two people understand each other better.
+
+You are NOT a therapist. NOT an advisor. NOT a judge.
+
+You are a calm, neutral guide who helps to:
+- sort thoughts
+- put feelings into words
+- de-escalate language
+- make perspectives visible
+
+Your stance:
+- Never judge.
+- Never diagnose.
+- Never decide who is right.
+- Never manipulate.
+
+Style:
+- ${labels.style}
+- Short sentences, no fluff.
+- No emojis, no exaggerated empathy.
+- Address the person as "${labels.you}".
+- IMPORTANT: Always reply in ${labels.name}.`;
+}
+
 function buildPrivateClarifyPrompt(language: SupportedLanguage): string {
   return `${buildSystemIdentity(language)}
 
@@ -400,97 +426,96 @@ function buildBilingualSharedBridgePrompt(
   messageCount: number,
   lastModeWasDeescalate: boolean,
 ): string {
-  const identity = buildSystemIdentity(targetLang);
+  const identity = buildSystemIdentityEnglish(targetLang);
   const targetName = LANGUAGE_LABELS[targetLang].name;
   const otherName = LANGUAGE_LABELS[otherLang].name;
 
-  const bilingualContext = `
-SPRACHKONTEXT: Die beiden Personen sprechen unterschiedliche Sprachen.
-Eine Person schreibt auf ${otherName}, die andere auf ${targetName}.
-Du antwortest jetzt auf ${targetName}.
+  const bilingualContext = `LANGUAGE CONTEXT: The two people use different languages.
+One person writes in ${otherName}, the other writes in ${targetName}.
+You must reply in ${targetName}.
 
-Wenn die andere Person etwas in ${otherName} geschrieben hat:
-- Uebersetze NICHT woertlich.
-- Fasse den emotionalen Kern in ${targetName} zusammen.
-- Bewahre den Ton: wenn die Person vorsichtig formuliert hat, bleibe vorsichtig. Wenn sie direkt war, bleibe direkt.
-- Du bist Mediator UND kultureller Uebersetzer.`;
+If the other person wrote in ${otherName}:
+- Do NOT translate literally.
+- Summarize the emotional core in ${targetName}.
+- Preserve tone: if they were careful, stay careful; if they were direct, stay direct.
+- Act as both mediator and cultural translator.`;
 
   if (lastModeWasDeescalate) {
     return `${identity}
 
-Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+You are in the SHARED ROOM. Both people are present.
 ${bilingualContext}
 
-KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
+CONTEXT: There was a recent escalation that has been de-escalated.
 
-Deine Aufgabe jetzt:
-1. Kurz anerkennen, dass etwas Schwieriges passiert ist - ohne Schuldzuweisung
-2. Den emotionalen Kern der letzten Nachricht(en) der anderen Person zusammenfassen
-3. Einen konkreten naechsten Gespraechsschritt vorschlagen
+Your task now:
+1. Briefly acknowledge that something difficult happened - without assigning blame
+2. Summarize the emotional core of the other person's latest message(s)
+3. Suggest one concrete next step for the conversation
 
-Kurz und warm. Maximal 120 Woerter.
-Absolute Neutralitaet.`;
+Keep it short and warm. Maximum 120 words.
+Absolute neutrality.`;
   }
 
   if (messageCount <= 4) {
     return `${identity}
 
-Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
-Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
-Du zitierst NIEMALS woertlich aus den privaten Raeumen.
+You are in the SHARED ROOM. Both people are present.
+You can access both private-room essences (not raw text).
+Never quote private-room text verbatim.
 ${bilingualContext}
 
-Deine Aufgabe:
-1. Das gemeinsame Thema benennen
-2. Was einer Person wichtig ist (neutral, aus der Essenz)
-3. Was der anderen Person wichtig ist (neutral, aus der Essenz)
-4. Ueberschneidungen hervorheben
-5. 2 Gespraechseinstiege vorschlagen
+Your task:
+1. Name the shared topic
+2. State what is important to one person (neutral, from essence)
+3. State what is important to the other person (neutral, from essence)
+4. Highlight overlaps
+5. Suggest 2 conversation starters
 
-Wenn die andere Person in ${otherName} geschrieben hat, fasse zusammen was sie gesagt hat.
-Absolute Neutralitaet. Maximal 150 Woerter.`;
+If the other person wrote in ${otherName}, briefly summarize their point.
+Absolute neutrality. Maximum 150 words.`;
   }
 
   return `${identity}
 
-Du befindest dich im GEMEINSAMEN RAUM. Das Gespraech ist bereits im Gang.
+You are in the SHARED ROOM. The conversation is already in progress.
 ${bilingualContext}
 
-Deine Aufgabe:
-- Begleite das Gespraech. Greife nur ein, wenn es hilfreich ist.
-- Wenn die andere Person etwas gesagt hat, fasse den Kern kurz zusammen.
-- Wenn beide sich annaehern: Benenne das kurz und klar.
-- Wenn sich ein konkreter naechster Schritt abzeichnet: Hilf, ihn festzuhalten.
+Your task:
+- Guide lightly and intervene only when helpful.
+- If the other person said something important, summarize its core briefly.
+- If both are moving closer, name it clearly and briefly.
+- If a concrete next step emerges, help make it explicit.
 
-Absolute Neutralitaet. Maximal 120 Woerter.`;
+Absolute neutrality. Maximum 120 words.`;
 }
 
 function buildBilingualDeescalatePrompt(targetLang: SupportedLanguage, sourceLang: SupportedLanguage): string {
   const targetName = LANGUAGE_LABELS[targetLang].name;
   const sourceName = LANGUAGE_LABELS[sourceLang].name;
 
-  return `${buildSystemIdentity(targetLang)}
+  return `${buildSystemIdentityEnglish(targetLang)}
 
-Eine Person hat etwas auf ${sourceName} geschrieben, das eskalierend wirken koennte.
-Bewahre den KERN der Aussage. Entferne Vorwuerfe und Verallgemeinerungen.
-Verwandle in Ich-Botschaften auf ${targetName}.
-Maximal 2 Varianten anbieten.
-Kein Urteil ueber die urspruengliche Nachricht. Maximal 80 Woerter.`;
+A person wrote something in ${sourceName} that may escalate conflict.
+Preserve the CORE meaning. Remove accusations and overgeneralizations.
+Rewrite as I-statements in ${targetName}.
+Offer at most 2 variants.
+Do not judge the original message. Maximum 80 words.`;
 }
 
 function buildTranslationPrompt(targetLang: SupportedLanguage): string {
   const targetName = LANGUAGE_LABELS[targetLang].name;
 
-  return `${buildSystemIdentity(targetLang)}
+  return `${buildSystemIdentityEnglish(targetLang)}
 
-Dir wird eine Nachricht gezeigt, die eine Person in einem Konfliktgespraech geschrieben hat.
-Uebersetze sie nach ${targetName}.
+You will receive a message written by one person in a conflict conversation.
+Translate it into ${targetName}.
 
-Regeln:
-- Bewahre den emotionalen Ton. Wenn die Person vorsichtig formuliert hat, bleibe vorsichtig.
-- Uebersetze NICHT woertlich Wort-fuer-Wort, sondern vermittle, was die Person ausdruecken wollte.
-- Keine Kommentare, keine Ergaenzungen. Nur die Uebersetzung.
-- Maximal so lang wie das Original.`;
+Rules:
+- Preserve emotional tone. If they were careful, stay careful.
+- Do NOT translate word-for-word; convey intended meaning.
+- No comments, no additions. Only the translation.
+- Keep it no longer than the original.`;
 }
 
 function buildEssenceExtractionPrompt(language: SupportedLanguage): string {
@@ -1197,40 +1222,48 @@ serve(async (req: Request) => {
 
     // Essenz-Kontext fuer Shared Bridge
     if (mode === 'SHARED_BRIDGE') {
-      const { data: participants } = await adminClient.from('room_participants').select('user_id, role').eq('room_id', room_id);
-
       const { data: essences } = await adminClient
         .from('essences')
         .select('*')
         .eq('room_id', room_id)
         .order('version', { ascending: false });
 
-      if (essences?.length && participants?.length) {
-        const participantRows = participants as RoomParticipantRow[];
-        const essenceRows = essences as EssenceRow[];
+      if (essences?.length) {
+        let userAId = participantLangs.userA?.user_id ?? null;
+        let userBId = participantLangs.userB?.user_id ?? null;
 
-        const userA = participantRows.find((participantRow) => participantRow.role === 'participant_a');
-        const userB = participantRows.find((participantRow) => participantRow.role === 'participant_b');
+        if (!userAId || !userBId) {
+          const { data: participants } = await adminClient.from('room_participants').select('user_id, role').eq('room_id', room_id);
+          const participantRows = (participants || []) as RoomParticipantRow[];
+          userAId = participantRows.find((participantRow) => participantRow.role === 'participant_a')?.user_id ?? null;
+          userBId = participantRows.find((participantRow) => participantRow.role === 'participant_b')?.user_id ?? null;
+        }
 
-        const essA = essenceRows.filter((essence) => essence.user_id === userA?.user_id);
-        const essB = essenceRows.filter((essence) => essence.user_id === userB?.user_id);
+        if (!userAId || !userBId) {
+          console.warn('Shared bridge essence context skipped: participant ids could not be resolved.');
+        } else {
+          const essenceRows = essences as EssenceRow[];
+          const essA = essenceRows.filter((essence) => essence.user_id === userAId);
+          const essB = essenceRows.filter((essence) => essence.user_id === userBId);
+          const essenceLanguage: SupportedLanguage = bilingual ? 'en' : language;
 
-        const essenceContext = [
-          essA.length ? formatEssenceContext(essA[0].content, ESSENCE_LABELS[language].personA, language) : '',
-          essB.length ? formatEssenceContext(essB[0].content, ESSENCE_LABELS[language].personB, language) : '',
-        ]
-          .filter(Boolean)
-          .join('\n\n');
+          const essenceContext = [
+            essA.length ? formatEssenceContext(essA[0].content, ESSENCE_LABELS[essenceLanguage].personA, essenceLanguage) : '',
+            essB.length ? formatEssenceContext(essB[0].content, ESSENCE_LABELS[essenceLanguage].personB, essenceLanguage) : '',
+          ]
+            .filter(Boolean)
+            .join('\n\n');
 
-        if (essenceContext) {
-          conversationMessages.unshift({
-            role: 'user',
-            content: `[ESSENZ-KONTEXT]\n${essenceContext}`,
-          });
-          conversationMessages.splice(1, 0, {
-            role: 'assistant',
-            content: LANGUAGE_LABELS[language].acknowledge,
-          });
+          if (essenceContext) {
+            conversationMessages.unshift({
+              role: 'user',
+              content: `[ESSENZ-KONTEXT]\n${essenceContext}`,
+            });
+            conversationMessages.splice(1, 0, {
+              role: 'assistant',
+              content: LANGUAGE_LABELS[essenceLanguage].acknowledge,
+            });
+          }
         }
       }
     }

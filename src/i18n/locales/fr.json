@@ -117,6 +117,7 @@
     "whatDidTheySay": "Qu'a dit l'autre personne ?",
     "translating": "Traduction en cours...",
     "translation": "Traduction",
+    "deescalatedHint": "Note : ce message a ete desamorce.",
     "readOnlyPaused": "Ce salon est en pause. L'envoi est actuellement désactivé.",
     "readOnlyClosed": "Ce salon est fermé. L'envoi n'est plus possible.",
     "readOnlyWaiting": "Ce salon attend les deux participants. L'envoi n'est pas encore disponible."

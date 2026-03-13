@@ -117,6 +117,7 @@
     "whatDidTheySay": "¿Qué dijo?",
     "translating": "Traduciendo...",
     "translation": "Traducción",
+    "deescalatedHint": "Nota: Este mensaje fue suavizado.",
     "readOnlyPaused": "Esta sala est\u00e1 en pausa. El env\u00edo est\u00e1 desactivado por ahora.",
     "readOnlyClosed": "Esta sala est\u00e1 cerrada. Ya no se pueden enviar mensajes.",
     "readOnlyWaiting": "Esta sala est\u00e1 esperando a ambas personas. El env\u00edo a\u00fan no est\u00e1 disponible."
