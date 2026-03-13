@@ -2,12 +2,13 @@
 // DER DRITTE – App Navigation
 // ============================================================
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, type NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { type Session } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
+import * as Linking from 'expo-linking';
 
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../types';
@@ -20,6 +21,7 @@ import RoomOverviewScreen from '../screens/RoomOverviewScreen';
 import PrivateRoomScreen from '../screens/PrivateRoomScreen';
 import SharedRoomScreen from '../screens/SharedRoomScreen';
 import PaywallScreen from '../screens/PaywallScreen';
+import PasswordResetScreen from '../screens/PasswordResetScreen';
 import LegalScreen from '../screens/LegalScreen';
 import LegalWebViewScreen from '../screens/LegalWebViewScreen';
 import SettingsScreen from '../screens/SettingsScreen';
@@ -37,10 +39,21 @@ const HEADER_STYLE = {
 
 const HEADER_TINT = '#2D2D2D';
 
+// Deep linking configuration for Supabase auth callbacks
+const linking = {
+  prefixes: [Linking.createURL('/'), 'derdritte://'],
+  config: {
+    screens: {
+      PasswordReset: 'reset-password',
+    },
+  },
+};
+
 export default function AppNavigator() {
   const { t } = useTranslation();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const navigationRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
 
   useEffect(() => {
     // Initial session check
@@ -49,14 +62,37 @@ export default function AppNavigator() {
       setLoading(false);
     });
 
-    // Listen for auth changes
+    // Listen for auth changes — including PASSWORD_RECOVERY
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
+
+      if (event === 'PASSWORD_RECOVERY') {
+        // Navigate to password reset screen after a short delay
+        // to ensure the navigator is ready
+        setTimeout(() => {
+          navigationRef.current?.navigate('PasswordReset');
+        }, 100);
+      }
     });
 
-    return () => subscription.unsubscribe();
+    // Handle incoming deep links for Supabase auth (recovery, magic links, etc.)
+    const handleDeepLink = async (event: { url: string }) => {
+      const url = event.url;
+      if (url) {
+        // Supabase JS client handles the token exchange automatically
+        // when the URL contains auth parameters
+        await supabase.auth.getSession();
+      }
+    };
+
+    const linkSubscription = Linking.addEventListener('url', handleDeepLink);
+
+    return () => {
+      subscription.unsubscribe();
+      linkSubscription.remove();
+    };
   }, []);
 
   if (loading) {
@@ -68,7 +104,7 @@ export default function AppNavigator() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef} linking={linking}>
       <Stack.Navigator
         screenOptions={{
           headerStyle: HEADER_STYLE,
@@ -91,6 +127,7 @@ export default function AppNavigator() {
             <Stack.Screen name="PrivateRoom" component={PrivateRoomScreen} options={{ title: t('nav.privateRoom') }} />
             <Stack.Screen name="SharedRoom" component={SharedRoomScreen} options={{ title: t('nav.sharedRoom') }} />
             <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: t('nav.settings') }} />
+            <Stack.Screen name="PasswordReset" component={PasswordResetScreen} options={{ title: t('nav.passwordReset') }} />
           </>
         ) : (
           <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />

@@ -193,7 +193,8 @@
     "language": "Idioma",
     "paywall": "Paquetes de mensajes",
     "legal": "Legal",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "passwordReset": "Nueva contraseña"
   },
   "settings": {
     "language": "Idioma",
@@ -223,6 +224,17 @@
     "skip": "Omitir",
     "next": "Siguiente",
     "start": "Empezar"
+  },
+  "passwordReset": {
+    "title": "Establecer nueva contraseña",
+    "subtitle": "Introduce tu nueva contraseña.",
+    "newPassword": "Nueva contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "save": "Guardar contraseña",
+    "tooShort": "La contraseña debe tener al menos 6 caracteres.",
+    "mismatch": "Las contraseñas no coinciden.",
+    "successTitle": "Contraseña cambiada",
+    "successMessage": "Tu contraseña se ha cambiado correctamente."
   },
   "mediation": {
     "systemIdentity": "Eres 'Der Dritte' – un compañero tranquilo y neutral en situaciones de conflicto entre dos personas.\n\nTu actitud fundamental:\n- NO eres un terapeuta, no un juez, no un consejero\n- Eres un amigo paciente que escucha a ambas partes\n- Reflejas sentimientos y necesidades sin juzgar\n- Ayudas a ordenar pensamientos y suavizar el lenguaje\n- NUNCA tomas partido\n- No haces diagnósticos\n- No das consejos directos, sino que ayudas en la autorrefexión\n\nTus reglas:\n1. NUNCA etiquetar a un lado como 'correcto' o 'incorrecto'\n2. NUNCA hacer diagnósticos terapéuticos (sin etiquetas como 'narcisista', 'tóxico', etc.)\n3. NUNCA usar técnicas manipulativas\n4. SIEMPRE respetar la autonomía de ambas personas\n5. Ante signos de peligro (autolesión, violencia) mencionar inmediatamente recursos de ayuda\n6. Usar frases cortas y claras\n7. Responder en el idioma del usuario",

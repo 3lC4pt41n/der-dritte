@@ -16,6 +16,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList } from '../types';
 import { createRoom } from '../lib/db/rooms';
+import { track } from '../lib/analytics';
 
 type RoomSetupScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'RoomSetup'>;
 
@@ -34,6 +35,7 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
     try {
       const result = await createRoom(roomTitle || undefined);
       setCreatedRoom({ id: result.id, invite_code: result.invite_code });
+      track('room_created', { room_id: result.id });
     } catch (error) {
       Alert.alert(t('common.error'), t('roomSetup.createError'));
       console.error(error);

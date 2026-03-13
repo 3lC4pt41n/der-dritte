@@ -4,6 +4,7 @@ import { getMessages, sendMessage as persistMessage, subscribeToMessages } from 
 import { canSendMessage, consumeToken } from '../lib/purchases';
 import { supabase } from '../lib/supabase';
 import i18n from '../i18n';
+import { track } from '../lib/analytics';
 import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
 import type { Message, RoomStatus } from '../types';
 
@@ -221,8 +222,8 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   const latestSafetyMessageId = useMemo(() => getLatestSafetyMessageId(messages), [messages]);
   const showSafetyBanner = Boolean(latestSafetyMessageId) && latestSafetyMessageId !== dismissedSafetyMessageId;
 
-  const sendMessage = async (): Promise<SendChatMessageResult> =>
-    executeSendMessageFlow({
+  const sendMessage = async (): Promise<SendChatMessageResult> => {
+    const result = await executeSendMessageFlow({
       context: {
         readOnlyReason,
         messageText,
@@ -301,6 +302,14 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
         },
       },
     });
+
+    if (result.status === 'sent') {
+      track('message_sent', { scope, room_id: roomId });
+      track('mediation_received', { scope, room_id: roomId });
+    }
+
+    return result;
+  };
 
   return {
     messages,

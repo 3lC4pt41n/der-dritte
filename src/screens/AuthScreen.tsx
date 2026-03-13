@@ -70,7 +70,9 @@ const AuthScreen = () => {
     setLoading(true);
     setError('');
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim());
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: 'derdritte://reset-password',
+      });
       if (resetError) throw resetError;
       Alert.alert(t('auth.resetSentTitle'), t('auth.resetSentMessage'));
     } catch (err: unknown) {
