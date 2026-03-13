@@ -111,6 +111,7 @@ export interface MediationContext {
 export type RootStackParamList = {
   Auth: undefined;
   Home: undefined;
+  Legal: undefined;
   LanguagePicker: undefined;
   Paywall: undefined;
   RoomSetup: undefined;

@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { resolveSupportedLanguage, supabase } from '../lib/supabase';
 import { getErrorMessage } from '../lib/errors';
+import type { RootStackParamList } from '../types';
 
 type AuthMode = 'login' | 'signup';
 
+type AuthScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Auth'>;
+
 const AuthScreen = () => {
   const { t, i18n } = useTranslation();
+  const navigation = useNavigation<AuthScreenNavigationProp>();
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -128,6 +134,14 @@ const AuthScreen = () => {
             <Text style={styles.toggleLink}>{mode === 'login' ? t('auth.signupLink') : t('auth.loginLink')}</Text>
           </TouchableOpacity>
         </View>
+
+        <TouchableOpacity
+          testID="auth-legal-button"
+          style={styles.legalLink}
+          onPress={() => navigation.navigate('Legal')}
+        >
+          <Text style={styles.legalText}>{t('legal.privacy')} · {t('legal.terms')} · {t('legal.impressum')}</Text>
+        </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
@@ -158,6 +172,8 @@ const styles = StyleSheet.create({
   toggle: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   toggleText: { fontSize: 14, color: '#8B8B8B' },
   toggleLink: { fontSize: 14, color: '#6B8F71', fontWeight: '600' },
+  legalLink: { marginTop: 24, alignItems: 'center' },
+  legalText: { fontSize: 12, color: '#B8B5B0', textAlign: 'center' },
 });
 
 export default AuthScreen;
