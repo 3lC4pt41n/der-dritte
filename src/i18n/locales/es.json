@@ -14,7 +14,10 @@
     "chatMessage": "La pantalla del chat no pudo cargarse correctamente. Puedes intentarlo de nuevo ahora.",
     "retry": "Intentar de nuevo"
   },
-  "languagePicker": { "title": "Elegir idioma", "subtitle": "Selecciona el idioma para la aplicación y la mediación" },
+  "languagePicker": {
+    "title": "Elegir idioma",
+    "subtitle": "Selecciona el idioma para la aplicación y la mediación"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "Un amigo común para el entendimiento",

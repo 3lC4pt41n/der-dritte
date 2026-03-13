@@ -14,7 +14,10 @@
     "chatMessage": "L'écran de chat n'a pas pu être affiché correctement. Vous pouvez réessayer maintenant.",
     "retry": "Réessayer"
   },
-  "languagePicker": { "title": "Choisir la langue", "subtitle": "Sélectionnez la langue pour l'application et la médiation" },
+  "languagePicker": {
+    "title": "Choisir la langue",
+    "subtitle": "Sélectionnez la langue pour l'application et la médiation"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "Un ami commun pour la compréhension",
