@@ -72,4 +72,7 @@ jobs:
             LLM_API_KEY=${{ secrets.LLM_API_KEY }} \
             LLM_API_URL=${{ secrets.LLM_API_URL }} \
             LLM_MODEL=${{ secrets.LLM_MODEL }} \
-            CORS_ALLOWED_ORIGINS=${{ secrets.CORS_ALLOWED_ORIGINS }}
+            CORS_ALLOWED_ORIGINS=${{ secrets.CORS_ALLOWED_ORIGINS }} \
+            SAFETY_ALERT_WEBHOOK_URL=${{ secrets.SAFETY_ALERT_WEBHOOK_URL }} \
+            SAFETY_ALERT_WEBHOOK_BEARER_TOKEN=${{ secrets.SAFETY_ALERT_WEBHOOK_BEARER_TOKEN }} \
+            SAFETY_ALERT_TIMEOUT_MS=${{ secrets.SAFETY_ALERT_TIMEOUT_MS }}
