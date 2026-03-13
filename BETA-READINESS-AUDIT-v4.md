@@ -54,17 +54,17 @@ Durchgängig konsistent: camelCase für Variablen/Funktionen, PascalCase für Ko
 
 **Supabase RLS — Vollständige Prüfung ALLER Tabellen:**
 
-| Tabelle | RLS enabled | Policies | Status |
-| ------------------- | ----------- | ------------------------------------------------------------ | ------ |
-| `profiles` | ✅ 001 Z.20 | Select (eigenes + Raumteilnehmer via 003), Insert, Update | ✅ |
-| `rooms` | ✅ 001 Z.66 | Select (Teilnehmer), Insert (Ersteller), Update (Ersteller) | ✅ |
-| `room_participants` | ✅ 001 Z.83 | Select (Raumteilnehmer), Insert (eigener User) | ✅ |
-| `threads` | ✅ 001 Z.131 | Select (scope-basiert: private nur eigener, shared für beide) | ✅ |
-| `messages` | ✅ 001 Z.198 | Select (Thread-scope + target_user_id via 006), Insert (nur user + eigener sender_user_id) | ✅ |
-| `essences` | ✅ 001 Z.274 | Select (Raumteilnehmer + eigene/raumbezogene) | ✅ |
-| `user_tokens` | ✅ 002 Z.19 | Select (eigene), Insert (eigene) | ✅ |
-| `token_transactions` | ✅ 002 Z.56 | Select (eigene) | ✅ |
-| `safety_incidents` | ✅ 007 Z.17 | **Keine Client-Policies** (bewusst, nur Server-Side) | ✅ |
+| Tabelle              | RLS enabled  | Policies                                                                                   | Status |
+| -------------------- | ------------ | ------------------------------------------------------------------------------------------ | ------ |
+| `profiles`           | ✅ 001 Z.20  | Select (eigenes + Raumteilnehmer via 003), Insert, Update                                  | ✅     |
+| `rooms`              | ✅ 001 Z.66  | Select (Teilnehmer), Insert (Ersteller), Update (Ersteller)                                | ✅     |
+| `room_participants`  | ✅ 001 Z.83  | Select (Raumteilnehmer), Insert (eigener User)                                             | ✅     |
+| `threads`            | ✅ 001 Z.131 | Select (scope-basiert: private nur eigener, shared für beide)                              | ✅     |
+| `messages`           | ✅ 001 Z.198 | Select (Thread-scope + target_user_id via 006), Insert (nur user + eigener sender_user_id) | ✅     |
+| `essences`           | ✅ 001 Z.274 | Select (Raumteilnehmer + eigene/raumbezogene)                                              | ✅     |
+| `user_tokens`        | ✅ 002 Z.19  | Select (eigene), Insert (eigene)                                                           | ✅     |
+| `token_transactions` | ✅ 002 Z.56  | Select (eigene)                                                                            | ✅     |
+| `safety_incidents`   | ✅ 007 Z.17  | **Keine Client-Policies** (bewusst, nur Server-Side)                                       | ✅     |
 
 **Ergebnis: ALLE 9 Tabellen haben RLS aktiviert. Policies sind korrekt und granular.**
 
@@ -165,30 +165,30 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 
 ### Kategorie 4: Funktionale Vollständigkeit (MVP) — **Note: 8/10**
 
-| Feature | Status | Datei-Referenz |
-| ----------------------------------------- | ------ | -------------------------------------------------------------------- |
-| Auth (Registrierung, Login, Logout) | ✅ | `AuthScreen.tsx` (Login/Signup), `HomeScreen.tsx` Z.48 (Logout) |
-| Passwort-Reset | ❌ | Nicht implementiert — kein Screen, kein Flow |
-| Room erstellen | ✅ | `RoomSetupScreen.tsx`, `src/lib/db/rooms.ts` |
-| Room beitreten (via Code) | ✅ | `JoinRoomScreen.tsx`, `join_room_by_code()` SQL-RPC |
-| Private Klärung (PRIVATE_CLARIFY) | ✅ | `PrivateRoomScreen.tsx`, Edge Function Z. 528-559 |
-| Shared Bridge (SHARED_BRIDGE) | ✅ | `SharedRoomScreen.tsx`, Edge Function Z. 562-668 |
-| Deeskalation (DEESCALATE_REWRITE) | ✅ | Edge Function Z. 670-686, Escalation Patterns Z. 1131-1207 |
-| Essence-System (needs) | ✅ | Edge Function Z. 1840-1848 |
-| Essence-System (summary) | ✅ | Edge Function Z. 1840-1848 |
-| Essence-System (hot_topics) | ✅ | Edge Function Z. 1840-1848 |
-| Essence-System (agreements) | ✅ | Edge Function Z. 1874-1875 |
-| Essence-System (bridge) | ✅ | Edge Function Z. 1878-1879 |
-| Essence-System (post_conflict_summary) | ✅ | Edge Function Z. 1886-1906 |
-| Token-/Credit-System | ✅ | `src/hooks/usePurchases.ts`, `src/lib/purchases.ts`, `002_token_system.sql` |
-| Dual-Language Support | ✅ | Edge Function Z. 1914-2030 (bilingual path) |
-| Message Translation | ✅ | Edge Function Z. 1532-1588 |
-| Paywall / Subscription | ✅ | `PaywallScreen.tsx`, `usePurchases.ts` |
-| i18n (de, en, es, fr, it, ru) | ✅ | `src/i18n/locales/*.json` — alle 6 Sprachen vorhanden |
-| i18n Edge Function | ✅ | Lokalisierte Error Messages, Safety Responses, System Prompts |
-| EssenceCard Anzeige | ✅ | `src/components/EssenceCard.tsx` |
-| Safety Flagging | ✅ | Edge Function Z. 884-1019 |
-| Forbidden Output Filter | ✅ | Edge Function Z. 1211-1251 |
+| Feature                                | Status | Datei-Referenz                                                              |
+| -------------------------------------- | ------ | --------------------------------------------------------------------------- |
+| Auth (Registrierung, Login, Logout)    | ✅     | `AuthScreen.tsx` (Login/Signup), `HomeScreen.tsx` Z.48 (Logout)             |
+| Passwort-Reset                         | ❌     | Nicht implementiert — kein Screen, kein Flow                                |
+| Room erstellen                         | ✅     | `RoomSetupScreen.tsx`, `src/lib/db/rooms.ts`                                |
+| Room beitreten (via Code)              | ✅     | `JoinRoomScreen.tsx`, `join_room_by_code()` SQL-RPC                         |
+| Private Klärung (PRIVATE_CLARIFY)      | ✅     | `PrivateRoomScreen.tsx`, Edge Function Z. 528-559                           |
+| Shared Bridge (SHARED_BRIDGE)          | ✅     | `SharedRoomScreen.tsx`, Edge Function Z. 562-668                            |
+| Deeskalation (DEESCALATE_REWRITE)      | ✅     | Edge Function Z. 670-686, Escalation Patterns Z. 1131-1207                  |
+| Essence-System (needs)                 | ✅     | Edge Function Z. 1840-1848                                                  |
+| Essence-System (summary)               | ✅     | Edge Function Z. 1840-1848                                                  |
+| Essence-System (hot_topics)            | ✅     | Edge Function Z. 1840-1848                                                  |
+| Essence-System (agreements)            | ✅     | Edge Function Z. 1874-1875                                                  |
+| Essence-System (bridge)                | ✅     | Edge Function Z. 1878-1879                                                  |
+| Essence-System (post_conflict_summary) | ✅     | Edge Function Z. 1886-1906                                                  |
+| Token-/Credit-System                   | ✅     | `src/hooks/usePurchases.ts`, `src/lib/purchases.ts`, `002_token_system.sql` |
+| Dual-Language Support                  | ✅     | Edge Function Z. 1914-2030 (bilingual path)                                 |
+| Message Translation                    | ✅     | Edge Function Z. 1532-1588                                                  |
+| Paywall / Subscription                 | ✅     | `PaywallScreen.tsx`, `usePurchases.ts`                                      |
+| i18n (de, en, es, fr, it, ru)          | ✅     | `src/i18n/locales/*.json` — alle 6 Sprachen vorhanden                       |
+| i18n Edge Function                     | ✅     | Lokalisierte Error Messages, Safety Responses, System Prompts               |
+| EssenceCard Anzeige                    | ✅     | `src/components/EssenceCard.tsx`                                            |
+| Safety Flagging                        | ✅     | Edge Function Z. 884-1019                                                   |
+| Forbidden Output Filter                | ✅     | Edge Function Z. 1211-1251                                                  |
 
 **Fehlend für Beta:**
 
@@ -241,7 +241,6 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 **GitHub Actions Workflows:**
 
 1. **`ci.yml`** — Vollständiger CI-Pipeline:
-
    - Lint (`npm run lint`)
    - TypeCheck (`npm run typecheck`)
    - Unit Tests (`npm run test:unit`)
@@ -252,13 +251,11 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 2. **`lint-pr.yml`** — PR-Title-Linting (Conventional Commits Format)
 
 3. **`supabase-deploy.yml`** — Production-Deploy:
-
    - Migrations (`supabase db push`)
    - Edge Functions Deploy (`supabase functions deploy mediate`)
    - Trigger: Push auf `main` mit Änderungen in `supabase/`
 
 4. **`supabase-deploy-staging.yml`** — Staging-Deploy:
-
    - Preflight-Checks und Fallback-Secrets
    - Deploy auf Staging-Projekt
    - Trigger: PRs mit Änderungen in `supabase/`
@@ -352,25 +349,25 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 
 ## TEIL 2: Beta-Blocker (Go/No-Go)
 
-| #   | Blocker | Kategorie | Schwere | Aufwand | AI-lösbar? |
-| --- | ------- | --------- | ------- | ------- | ---------- |
-| 1 | Keine Privacy Policy / Datenschutzerklärung | Rechtliches | **Critical** | 4-8h | Ja (Entwurf) + Anwalt-Review |
-| 2 | Keine AGB / Terms of Service | Rechtliches | **Critical** | 4-8h | Ja (Entwurf) + Anwalt-Review |
-| 3 | Kein Account-Lösch-Mechanismus (DSGVO + App Store Pflicht) | Rechtliches | **Critical** | 4-6h | Ja (Supabase Edge Function + UI) |
-| 4 | Kein Error Tracking (Sentry o.ä.) | Monitoring | **High** | 2-3h | Ja |
-| 5 | Kein Passwort-Reset-Flow | Funktional | **High** | 2-4h | Ja |
-| 6 | `app.json` EAS Project ID ist Platzhalter | Deployment | **High** | 15min | Mensch |
-| 7 | CORS erlaubt alle Origins in Production | Sicherheit | **High** | 30min | Mensch (Supabase Secret setzen) |
-| 8 | Kein Impressum (DACH-Pflicht) | Rechtliches | **High** | 1h | Teilweise |
-| 9 | LLM_API_KEY Non-Null-Assertion ohne Validierung | Sicherheit | **Medium** | 15min | Ja |
-| 10 | Kein Onboarding/Tutorial für neue User | UX | **Medium** | 4-8h | Ja |
-| 11 | Keine Analytics/Telemetrie | Monitoring | **Medium** | 2-4h | Ja |
-| 12 | Empty State auf HomeScreen ohne Erklärtext | UX | **Medium** | 1h | Ja |
-| 13 | Kein Accessibility (Screenreader-Labels) | UX | **Medium** | 4-6h | Ja |
-| 14 | Edge Function Monolith (2042 Zeilen) | Code-Qualität | **Medium** | 8-16h | Teilweise |
-| 15 | Rate Limiting nur In-Memory | Sicherheit | **Medium** | 2-4h | Ja |
-| 16 | RevenueCat API Key noch Platzhalter in .env | Funktional | **High** | 15min | Mensch |
-| 17 | Leeres `server/`-Verzeichnis | Code-Qualität | **Low** | 1min | Ja |
+| #   | Blocker                                                    | Kategorie     | Schwere      | Aufwand | AI-lösbar?                       |
+| --- | ---------------------------------------------------------- | ------------- | ------------ | ------- | -------------------------------- |
+| 1   | Keine Privacy Policy / Datenschutzerklärung                | Rechtliches   | **Critical** | 4-8h    | Ja (Entwurf) + Anwalt-Review     |
+| 2   | Keine AGB / Terms of Service                               | Rechtliches   | **Critical** | 4-8h    | Ja (Entwurf) + Anwalt-Review     |
+| 3   | Kein Account-Lösch-Mechanismus (DSGVO + App Store Pflicht) | Rechtliches   | **Critical** | 4-6h    | Ja (Supabase Edge Function + UI) |
+| 4   | Kein Error Tracking (Sentry o.ä.)                          | Monitoring    | **High**     | 2-3h    | Ja                               |
+| 5   | Kein Passwort-Reset-Flow                                   | Funktional    | **High**     | 2-4h    | Ja                               |
+| 6   | `app.json` EAS Project ID ist Platzhalter                  | Deployment    | **High**     | 15min   | Mensch                           |
+| 7   | CORS erlaubt alle Origins in Production                    | Sicherheit    | **High**     | 30min   | Mensch (Supabase Secret setzen)  |
+| 8   | Kein Impressum (DACH-Pflicht)                              | Rechtliches   | **High**     | 1h      | Teilweise                        |
+| 9   | LLM_API_KEY Non-Null-Assertion ohne Validierung            | Sicherheit    | **Medium**   | 15min   | Ja                               |
+| 10  | Kein Onboarding/Tutorial für neue User                     | UX            | **Medium**   | 4-8h    | Ja                               |
+| 11  | Keine Analytics/Telemetrie                                 | Monitoring    | **Medium**   | 2-4h    | Ja                               |
+| 12  | Empty State auf HomeScreen ohne Erklärtext                 | UX            | **Medium**   | 1h      | Ja                               |
+| 13  | Kein Accessibility (Screenreader-Labels)                   | UX            | **Medium**   | 4-6h    | Ja                               |
+| 14  | Edge Function Monolith (2042 Zeilen)                       | Code-Qualität | **Medium**   | 8-16h   | Teilweise                        |
+| 15  | Rate Limiting nur In-Memory                                | Sicherheit    | **Medium**   | 2-4h    | Ja                               |
+| 16  | RevenueCat API Key noch Platzhalter in .env                | Funktional    | **High**     | 15min   | Mensch                           |
+| 17  | Leeres `server/`-Verzeichnis                               | Code-Qualität | **Low**      | 1min    | Ja                               |
 
 ---
 
@@ -379,43 +376,36 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 ### 1. Sofort (vor Beta-Start)
 
 - [ ] **Privacy Policy erstellen und in App verlinken**
-
   - Wer: Claude/Codex (Entwurf) + Anwalt (Review)
   - Aufwand: 4-8h
   - Dateien: Neuer Screen `PrivacyPolicyScreen.tsx`, Verlinkung in Auth + Settings
 
 - [ ] **AGB / Terms of Service erstellen und in App verlinken**
-
   - Wer: Claude/Codex (Entwurf) + Anwalt (Review)
   - Aufwand: 4-8h
   - Dateien: Neuer Screen `TermsScreen.tsx`, Verlinkung in Auth + Settings
 
 - [ ] **Account-Lösch-Funktion implementieren**
-
   - Wer: Codex / Claude
   - Aufwand: 4-6h
   - Dateien: Neue Edge Function oder RPC, UI in Settings/Profil, Supabase-Migration
 
 - [ ] **Passwort-Reset implementieren**
-
   - Wer: Codex / Claude
   - Aufwand: 2-4h
   - Dateien: `AuthScreen.tsx` (Link hinzufügen), neuer Screen oder Modal, `supabase.auth.resetPasswordForEmail()`
 
 - [ ] **EAS Project ID in `app.json` setzen**
-
   - Wer: Mensch (Tim)
   - Aufwand: 15 min
   - Dateien: `app.json` Z.17
 
 - [ ] **RevenueCat API Key konfigurieren**
-
   - Wer: Mensch (Tim)
   - Aufwand: 15 min
   - Dateien: `.env` (RevenueCat Key)
 
 - [ ] **CORS_ALLOWED_ORIGINS in Supabase Secrets setzen**
-
   - Wer: Mensch (Supabase Dashboard)
   - Aufwand: 30 min
   - Dateien: Keine Code-Änderung, nur Secret setzen
@@ -428,43 +418,36 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 ### 2. Erste Beta-Woche
 
 - [ ] **Sentry/Error-Tracking integrieren**
-
   - Wer: Codex / Claude
   - Aufwand: 2-3h
   - Dateien: `package.json`, `App.tsx`, `ScreenErrorBoundary.tsx`
 
 - [ ] **LLM_API_KEY Validierung in Edge Function**
-
   - Wer: Codex
   - Aufwand: 15 min
   - Dateien: `supabase/functions/mediate/index.ts` Z. 1256-1258
 
 - [ ] **Onboarding-Screen(s) für neue User**
-
   - Wer: Claude / Codex
   - Aufwand: 4-8h
   - Dateien: Neue Screens, `AppNavigator.tsx`
 
 - [ ] **Empty State auf HomeScreen verbessern**
-
   - Wer: Codex
   - Aufwand: 1h
   - Dateien: `src/screens/HomeScreen.tsx`
 
 - [ ] **Safety Alert Webhook konfigurieren**
-
   - Wer: Mensch (Tim)
   - Aufwand: 2-4h
   - Dateien: Supabase Secrets + Webhook-Empfänger einrichten
 
 - [ ] **Analytics-Integration (PostHog, Mixpanel o.ä.)**
-
   - Wer: Codex / Claude
   - Aufwand: 2-4h
   - Dateien: `package.json`, `App.tsx`, Key Events instrumentieren
 
 - [ ] **Leeres `server/` Verzeichnis entfernen**
-
   - Wer: Codex
   - Aufwand: 1 min
   - Dateien: `server/`
@@ -477,49 +460,41 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 ### 3. Vor Public Launch (GA)
 
 - [ ] **Edge Function in Module aufteilen (Refactoring)**
-
   - Wer: Codex / Claude
   - Aufwand: 8-16h
   - Dateien: `supabase/functions/mediate/index.ts` → mehrere Module
 
 - [ ] **Persistentes Rate Limiting (Redis/DB-basiert)**
-
   - Wer: Codex
   - Aufwand: 2-4h
   - Dateien: `supabase/functions/mediate/index.ts`
 
 - [ ] **Accessibility Labels für Screenreader**
-
   - Wer: Codex / Claude
   - Aufwand: 4-6h
   - Dateien: Alle Screen-Dateien
 
 - [ ] **Fehlende Unit Tests ergänzen**
-
   - Wer: Codex
   - Aufwand: 8-12h
   - Dateien: `tests/unit/` (neue Test-Dateien)
 
 - [ ] **Edge Function Tests erweitern (Safety, Translation, Bilingual)**
-
   - Wer: Codex
   - Aufwand: 4-6h
   - Dateien: `supabase/functions/mediate/` (neue Test-Dateien)
 
 - [ ] **E2E-Tests für Private Chat, Shared Bridge, Token-Kauf erweitern**
-
   - Wer: Codex
   - Aufwand: 6-8h
   - Dateien: `tests/e2e/flows/`
 
 - [ ] **DSGVO-Dokumentation (Datenverarbeitung, Auftragsverarbeitung OpenAI)**
-
   - Wer: Mensch + Anwalt
   - Aufwand: Variable
   - Dateien: Externe Dokumente
 
 - [ ] **Performance Monitoring (LLM-Latenz, API-Latenz)**
-
   - Wer: Codex
   - Aufwand: 2-4h
   - Dateien: Edge Function + Client
@@ -533,16 +508,16 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 
 ## TEIL 4: Gesamtbewertung
 
-| Kategorie                   | Note (1-10) | Status für Beta |
-| --------------------------- | ----------- | --------------- |
-| Code-Qualität & Architektur | 7           | ⚠️              |
-| Sicherheit & Datenschutz    | 8           | ✅              |
-| Test-Abdeckung              | 6           | ⚠️              |
-| Funktionale Vollständigkeit | 8           | ⚠️              |
-| UX & Onboarding             | 6           | ⚠️              |
-| CI/CD & Deployment          | 8           | ✅              |
-| Monitoring & Observability  | 3           | ❌              |
-| Rechtliches & Compliance    | 2           | ❌              |
+| Kategorie                   | Note (1-10) | Status für Beta     |
+| --------------------------- | ----------- | ------------------- |
+| Code-Qualität & Architektur | 7           | ⚠️                  |
+| Sicherheit & Datenschutz    | 8           | ✅                  |
+| Test-Abdeckung              | 6           | ⚠️                  |
+| Funktionale Vollständigkeit | 8           | ⚠️                  |
+| UX & Onboarding             | 6           | ⚠️                  |
+| CI/CD & Deployment          | 8           | ✅                  |
+| Monitoring & Observability  | 3           | ❌                  |
+| Rechtliches & Compliance    | 2           | ❌                  |
 | **GESAMT**                  | **6.0**     | **NO-GO (bedingt)** |
 
 ---
@@ -573,13 +548,13 @@ Hauptrisiken:
 
 ### Empfohlener Timeline bis Beta-Launch
 
-| Phase             | Aufwand | Beschreibung |
-| ----------------- | ------- | ------------ |
-| Woche 1, Tag 1-3  | 3 Tage  | Critical Blocker: Privacy Policy, AGB, Account-Löschung, Passwort-Reset |
-| Woche 1, Tag 4-5  | 2 Tage  | Konfiguration: EAS ID, RevenueCat Key, CORS, Impressum |
-| Woche 2, Tag 1-2  | 2 Tage  | Monitoring: Sentry integrieren, Safety Webhook konfigurieren |
-| Woche 2, Tag 3-5  | 3 Tage  | UX Polish: Onboarding, Empty States, LLM_API_KEY Validierung |
-| **Gesamt**        | **~10 Arbeitstage** | Beta-Launch möglich |
+| Phase            | Aufwand             | Beschreibung                                                            |
+| ---------------- | ------------------- | ----------------------------------------------------------------------- |
+| Woche 1, Tag 1-3 | 3 Tage              | Critical Blocker: Privacy Policy, AGB, Account-Löschung, Passwort-Reset |
+| Woche 1, Tag 4-5 | 2 Tage              | Konfiguration: EAS ID, RevenueCat Key, CORS, Impressum                  |
+| Woche 2, Tag 1-2 | 2 Tage              | Monitoring: Sentry integrieren, Safety Webhook konfigurieren            |
+| Woche 2, Tag 3-5 | 3 Tage              | UX Polish: Onboarding, Empty States, LLM_API_KEY Validierung            |
+| **Gesamt**       | **~10 Arbeitstage** | Beta-Launch möglich                                                     |
 
 ---
 
