@@ -1,5 +1,6 @@
-const { getSentryExpoConfig } = require('@sentry/react-native/metro');
+// Learn more https://docs.expo.dev/guides/customizing-metro
+const { getDefaultConfig } = require('expo/metro-config');
 
-const config = getSentryExpoConfig(__dirname);
+const config = getDefaultConfig(__dirname);
 
 module.exports = config;
