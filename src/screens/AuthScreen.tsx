@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../lib/supabase';
+import { resolveSupportedLanguage, supabase } from '../lib/supabase';
 import { getErrorMessage } from '../lib/errors';
 
 type AuthMode = 'login' | 'signup';
 
 const AuthScreen = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,6 +33,7 @@ const AuthScreen = () => {
           options: {
             data: {
               display_name: displayName,
+              language: resolveSupportedLanguage(i18n.language),
             },
           },
         });

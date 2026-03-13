@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import { type RootStackParamList, type Message } from '../types';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
+import { supabase } from '../lib/supabase';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
@@ -32,8 +33,31 @@ interface MediatorSuggestion {
   text: string;
 }
 
+interface TranslationMetadata {
+  is_translation?: unknown;
+  source_message_id?: unknown;
+}
+
+interface TranslationResponsePayload {
+  translation?: unknown;
+}
+
+function getTranslationSourceMessageId(message: Message): string | null {
+  if (message.sender_type !== 'mediator') {
+    return null;
+  }
+
+  const metadata = message.metadata as TranslationMetadata | null | undefined;
+  if (metadata?.is_translation !== true) {
+    return null;
+  }
+
+  const sourceMessageId = metadata.source_message_id;
+  return typeof sourceMessageId === 'string' && sourceMessageId.length > 0 ? sourceMessageId : null;
+}
+
 const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { room_id, thread_id } = route.params;
 
@@ -59,7 +83,11 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   });
 
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
+  const [translationLoading, setTranslationLoading] = useState<Record<string, boolean>>({});
+  const [translations, setTranslations] = useState<Record<string, string>>({});
   const flatListRef = useRef<FlatList<Message>>(null);
+
+  const visibleMessages = useMemo(() => messages.filter((messageItem) => !getTranslationSourceMessageId(messageItem)), [messages]);
 
   const scrollToBottom = () => {
     requestAnimationFrame(() => {
@@ -72,6 +100,24 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       Alert.alert(t('common.error'), t('chat.loadError'));
     }
   }, [loadError, t]);
+
+  useEffect(() => {
+    setTranslations((previousTranslations) => {
+      const nextTranslations = { ...previousTranslations };
+      let hasChanges = false;
+
+      for (const messageItem of messages) {
+        const sourceMessageId = getTranslationSourceMessageId(messageItem);
+        if (!sourceMessageId || nextTranslations[sourceMessageId]) {
+          continue;
+        }
+        nextTranslations[sourceMessageId] = messageItem.content;
+        hasChanges = true;
+      }
+
+      return hasChanges ? nextTranslations : previousTranslations;
+    });
+  }, [messages]);
 
   const getReadOnlyMessage = (): string => {
     switch (readOnlyReason) {
@@ -116,9 +162,62 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     setSuggestions([]);
   };
 
+  const requestTranslation = async (messageId: string) => {
+    if (translationLoading[messageId] || translations[messageId]) {
+      return;
+    }
+
+    setTranslationLoading((previous) => ({ ...previous, [messageId]: true }));
+
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          room_id,
+          thread_id,
+          message: '',
+          scope: 'shared',
+          action: 'translate',
+          message_id: messageId,
+          language: i18n.language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Translation request failed');
+      }
+
+      const data = (await response.json()) as TranslationResponsePayload;
+      const translation = data.translation;
+      if (typeof translation === 'string' && translation.trim().length > 0) {
+        setTranslations((previous) => ({
+          ...previous,
+          [messageId]: translation,
+        }));
+      }
+    } catch (error) {
+      Alert.alert(t('common.error'), t('chat.sendError'));
+      console.error('Translation request failed:', error);
+    } finally {
+      setTranslationLoading((previous) => ({ ...previous, [messageId]: false }));
+    }
+  };
+
   const renderMessage: ListRenderItem<Message> = ({ item }) => {
     const isMediator = item.sender_type === 'mediator';
     const isUserOwn = item.sender_user_id === currentUserId;
+    const isForeignMessage = Boolean(currentUserId) && item.sender_type === 'user' && item.sender_user_id !== currentUserId;
+    const translatedText = translations[item.id];
+    const isTranslationInFlight = Boolean(translationLoading[item.id]);
+
     if (isMediator) {
       return (
         <View style={styles.mediatorMessageRow}>
@@ -131,8 +230,23 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     }
     return (
       <View style={[styles.messageRow, isUserOwn ? styles.userMessageRow : styles.otherMessageRow]}>
-        <View style={[styles.messageBubble, isUserOwn ? styles.userBubble : styles.otherBubble]}>
-          <Text style={[styles.messageText, isUserOwn && styles.userMessageText]}>{item.content}</Text>
+        <View style={styles.messageStack}>
+          <View style={[styles.messageBubble, isUserOwn ? styles.userBubble : styles.otherBubble]}>
+            <Text style={[styles.messageText, isUserOwn && styles.userMessageText]}>{item.content}</Text>
+          </View>
+
+          {isForeignMessage && !translatedText && (
+            <TouchableOpacity style={styles.translateButton} onPress={() => requestTranslation(item.id)} disabled={isTranslationInFlight}>
+              <Text style={styles.translateButtonText}>{isTranslationInFlight ? t('chat.translating') : t('chat.whatDidTheySay')}</Text>
+            </TouchableOpacity>
+          )}
+
+          {translatedText && (
+            <View style={styles.translationBubble}>
+              <Text style={styles.translationLabel}>{t('chat.translation')}</Text>
+              <Text style={styles.translationText}>{translatedText}</Text>
+            </View>
+          )}
         </View>
       </View>
     );
@@ -157,7 +271,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
         <>
           <FlatList
             ref={flatListRef}
-            data={messages}
+            data={visibleMessages}
             keyExtractor={(item) => item.id}
             renderItem={renderMessage}
             contentContainerStyle={styles.messageList}
@@ -251,9 +365,30 @@ const styles = StyleSheet.create({
   userMessageRow: { justifyContent: 'flex-end' },
   otherMessageRow: { justifyContent: 'flex-start' },
   mediatorMessageRow: { flexDirection: 'row', justifyContent: 'center', marginVertical: 6 },
-  messageBubble: { maxWidth: '80%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
+  messageStack: { maxWidth: '80%', gap: 6 },
+  messageBubble: { maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   userBubble: { backgroundColor: '#6B8F71' },
   otherBubble: { backgroundColor: '#E8E5E0' },
+  translateButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#EFF3FF',
+    borderWidth: 1,
+    borderColor: '#D6E2FF',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  translateButtonText: { fontSize: 12, fontWeight: '600', color: '#3659A8' },
+  translationBubble: {
+    backgroundColor: '#F5F8FF',
+    borderWidth: 1,
+    borderColor: '#DDE7FF',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  translationLabel: { fontSize: 11, color: '#5C6B8A', fontWeight: '600', marginBottom: 4 },
+  translationText: { fontSize: 14, color: '#2D2D2D', lineHeight: 19 },
   mediatorBubble: { backgroundColor: '#F0EDE8', maxWidth: '85%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   typingBubble: { opacity: 0.9 },
   senderName: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 4 },

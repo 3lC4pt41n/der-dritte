@@ -114,6 +114,9 @@
     "sharedBanner": "Gemeinsamer Raum. Der Dritte moderiert.",
     "suggestions": "Vorschläge zum Umformulieren:",
     "mediatorTyping": "Der Dritte schreibt...",
+    "whatDidTheySay": "Was hat er/sie gesagt?",
+    "translating": "Wird uebersetzt...",
+    "translation": "Uebersetzung",
     "readOnlyPaused": "Dieser Raum ist pausiert. Senden ist aktuell deaktiviert.",
     "readOnlyClosed": "Dieser Raum ist geschlossen. Senden ist nicht mehr möglich.",
     "readOnlyWaiting": "Dieser Raum wartet auf beide Teilnehmenden. Senden ist noch nicht verfügbar."
