@@ -30,7 +30,11 @@
     "hasAccount": "Already registered? ",
     "signupLink": "Sign up now",
     "loginLink": "Log in here",
-    "error": "An error occurred"
+    "error": "An error occurred",
+    "forgotPassword": "Forgot password?",
+    "resetEnterEmail": "Please enter your email address first.",
+    "resetSentTitle": "Email sent",
+    "resetSentMessage": "We've sent you a password reset link. Please check your inbox."
   },
   "home": {
     "title": "Der Dritte",
@@ -188,7 +192,37 @@
     "sharedRoom": "Shared room",
     "language": "Language",
     "paywall": "Message Packages",
-    "legal": "Legal"
+    "legal": "Legal",
+    "settings": "Settings"
+  },
+  "settings": {
+    "language": "Language",
+    "languageDesc": "Change the app and mediation language",
+    "legalDesc": "Privacy policy, terms and imprint",
+    "logoutDesc": "Sign out of your account",
+    "dangerZone": "Danger zone",
+    "deleteAccount": "Delete account",
+    "deleteHint": "Your account and all data will be permanently deleted.",
+    "deleteTitle": "Delete account?",
+    "deleteMessage": "Do you really want to delete your account? All your data, rooms and messages will be permanently removed.",
+    "deleteCancel": "Cancel",
+    "deleteConfirm": "Yes, delete",
+    "deleteFinalTitle": "Are you sure?",
+    "deleteFinalMessage": "This action CANNOT be undone. Your account will be immediately and permanently deleted.",
+    "deleteFinalConfirm": "Delete permanently",
+    "deleteNotLoggedIn": "You are not logged in.",
+    "deleteError": "Account could not be deleted. Please try again."
+  },
+  "onboarding": {
+    "step1Title": "A Neutral Companion",
+    "step1Desc": "Der Dritte is an AI mediator that listens to both of you – without taking sides.",
+    "step2Title": "Two Rooms, One Goal",
+    "step2Desc": "Each of you has a private room to sort your thoughts. In the shared room, you come together.",
+    "step3Title": "Building Bridges",
+    "step3Desc": "Der Dritte recognizes needs, de-escalates language, and helps you understand each other.",
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Get Started"
   },
   "mediation": {
     "systemIdentity": "You are 'Der Dritte' – a calm, neutral companion in conflict situations between two people.\n\nYour basic attitude:\n- You are NOT a therapist, not a judge, not an advisor\n- You are a patient friend who listens to both sides\n- You mirror feelings and needs without judging\n- You help sort thoughts and defuse language\n- You NEVER take sides\n- You do not make diagnoses\n- You do not give direct advice, but help with self-reflection\n\nYour rules:\n1. NEVER label one side as 'right' or 'wrong'\n2. NEVER make therapeutic diagnoses (no labels like 'narcissistic', 'toxic', etc.)\n3. NEVER use manipulative techniques\n4. ALWAYS respect the autonomy of both people\n5. When there are signs of danger (self-harm, violence) immediately mention help resources\n6. Use short, clear sentences\n7. Respond in the user's language",

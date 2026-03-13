@@ -6,12 +6,8 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 import { isThreadScopeCompatible, type RoomParticipantRole, type ThreadScopeRecord } from './threadAccess.ts';
 import { getSafetyContacts } from '../../../src/lib/safetyContacts.ts';
-
-// ---- CORS Headers ----
-const CORS_ALLOWED_ORIGINS = (Deno.env.get('CORS_ALLOWED_ORIGINS') ?? '')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter((origin) => origin.length > 0);
+import { corsPreflightResponse, isOriginAllowed, jsonResponse } from '../_shared/cors.ts';
+import { captureException } from '../_shared/sentry.ts';
 
 const SAFETY_ALERT_WEBHOOK_URL = (Deno.env.get('SAFETY_ALERT_WEBHOOK_URL') ?? '').trim();
 const SAFETY_ALERT_WEBHOOK_BEARER_TOKEN = (Deno.env.get('SAFETY_ALERT_WEBHOOK_BEARER_TOKEN') ?? '').trim();
@@ -22,52 +18,6 @@ const SAFETY_ALERT_TIMEOUT_MS = (() => {
   }
   return parsed;
 })();
-
-function isOriginAllowed(req: Request): boolean {
-  if (CORS_ALLOWED_ORIGINS.length === 0) {
-    return true;
-  }
-
-  const origin = req.headers.get('origin');
-  if (!origin) {
-    return true;
-  }
-
-  return CORS_ALLOWED_ORIGINS.includes(origin);
-}
-
-function resolveCorsOrigin(req: Request): string {
-  if (CORS_ALLOWED_ORIGINS.length === 0) {
-    return '*';
-  }
-
-  const origin = req.headers.get('origin');
-  if (!origin) {
-    return CORS_ALLOWED_ORIGINS[0];
-  }
-
-  if (CORS_ALLOWED_ORIGINS.includes(origin)) {
-    return origin;
-  }
-
-  return 'null';
-}
-
-function corsHeaders(req: Request): Record<string, string> {
-  return {
-    'Access-Control-Allow-Origin': resolveCorsOrigin(req),
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    Vary: 'Origin',
-  };
-}
-
-function jsonResponse(req: Request, payload: unknown, status = 200): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { ...corsHeaders(req), 'Content-Type': 'application/json' },
-  });
-}
 
 // ---- Types ----
 type MediationMode = 'PRIVATE_CLARIFY' | 'SHARED_BRIDGE' | 'DEESCALATE_REWRITE';
@@ -1254,8 +1204,12 @@ const FORBIDDEN_OUTPUT = [
 
 async function callLLM(system: string, messages: { role: string; content: string }[], temperature = 0.4, maxTokens = 500): Promise<string> {
   const apiUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
-  const apiKey = Deno.env.get('LLM_API_KEY')!;
+  const apiKey = Deno.env.get('LLM_API_KEY');
   const model = Deno.env.get('LLM_MODEL') || 'gpt-4o';
+
+  if (!apiKey) {
+    throw new Error('LLM_API_KEY is not configured. Set it via: supabase secrets set LLM_API_KEY="sk-..."');
+  }
 
   const res = await fetch(apiUrl, {
     method: 'POST',
@@ -1421,7 +1375,7 @@ serve(async (req: Request) => {
     if (!isOriginAllowed(req)) {
       return jsonResponse(req, { error: ERROR_MESSAGES.de.originNotAllowed }, 403);
     }
-    return new Response('ok', { headers: corsHeaders(req) });
+    return corsPreflightResponse(req);
   }
 
   let language: SupportedLanguage = 'de';
@@ -2029,7 +1983,7 @@ serve(async (req: Request) => {
       bilingual: true,
     });
   } catch (error) {
-    console.error('Mediation error:', error);
+    captureException(error, { functionName: 'mediate', extra: { language } });
     return jsonResponse(
       req,
       {

@@ -6,19 +6,74 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n, { getStoredLanguage } from './src/i18n';
 import { initPurchases } from './src/lib/purchases';
 import { supabase, syncProfileLanguage } from './src/lib/supabase';
 import AppNavigator from './src/navigation/AppNavigator';
 import LanguagePickerScreen from './src/screens/LanguagePickerScreen';
+import OnboardingScreen from './src/screens/OnboardingScreen';
+import { initSentry, setSentryUser, clearSentryUser, Sentry } from './src/lib/sentry';
+import { initAnalytics, identify as identifyUser, resetAnalytics, track } from './src/lib/analytics';
 
-export default function App() {
+const ONBOARDING_KEY = '@derdritte/onboarding_completed';
+
+// Initialize Sentry and Analytics as early as possible
+initSentry();
+initAnalytics();
+
+function App() {
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
+  const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
   const purchasesInitialized = useRef(false);
 
   useEffect(() => {
     checkLanguage();
-    initRevenueCat();
+    checkOnboarding();
+
+    // Init RevenueCat for current session (if any)
+    const initCurrentSession = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (session?.user) {
+          setSentryUser(session.user.id, session.user.email);
+          identifyUser(session.user.id, { email: session.user.email ?? '' });
+          await initPurchases(session.user.id);
+          await syncProfileLanguage(i18n.language);
+          purchasesInitialized.current = true;
+        }
+      } catch (err) {
+        console.error('RevenueCat init error:', err);
+      }
+    };
+    initCurrentSession();
+
+    // Listen for auth changes to init later if not logged in yet
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!session?.user) {
+        clearSentryUser();
+        resetAnalytics();
+        return;
+      }
+      // Set Sentry + Analytics user context
+      setSentryUser(session.user.id, session.user.email);
+      identifyUser(session.user.id, { email: session.user.email ?? '' });
+      try {
+        if (!purchasesInitialized.current) {
+          await initPurchases(session.user.id);
+          purchasesInitialized.current = true;
+        }
+        await syncProfileLanguage(i18n.language);
+      } catch (error) {
+        console.error('Post-auth init error:', error);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   const checkLanguage = async () => {
@@ -26,40 +81,18 @@ export default function App() {
     setLanguageSelected(stored !== null);
   };
 
-  const initRevenueCat = async () => {
-    if (purchasesInitialized.current) return;
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session?.user) {
-        await initPurchases(session.user.id);
-        await syncProfileLanguage(i18n.language);
-        purchasesInitialized.current = true;
-      }
-      // Listen for auth changes to init later if not logged in yet
-      supabase.auth.onAuthStateChange(async (_event, session) => {
-        if (!session?.user) {
-          return;
-        }
-
-        try {
-          if (!purchasesInitialized.current) {
-            await initPurchases(session.user.id);
-            purchasesInitialized.current = true;
-          }
-
-          await syncProfileLanguage(i18n.language);
-        } catch (error) {
-          console.error('Post-auth init error:', error);
-        }
-      });
-    } catch (err) {
-      console.error('RevenueCat init error:', err);
-    }
+  const checkOnboarding = async () => {
+    const done = await AsyncStorage.getItem(ONBOARDING_KEY);
+    setOnboardingDone(done === 'true');
   };
 
-  if (languageSelected === null) {
+  const completeOnboarding = async () => {
+    await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
+    track('onboarding_completed');
+    setOnboardingDone(true);
+  };
+
+  if (languageSelected === null || onboardingDone === null) {
     return (
       <>
         <StatusBar style="dark" />
@@ -81,6 +114,15 @@ export default function App() {
     );
   }
 
+  if (!onboardingDone) {
+    return (
+      <>
+        <StatusBar style="dark" />
+        <OnboardingScreen onComplete={completeOnboarding} />
+      </>
+    );
+  }
+
   return (
     <>
       <StatusBar style="dark" />
@@ -88,6 +130,9 @@ export default function App() {
     </>
   );
 }
+
+// Wrap with Sentry for automatic error boundary and performance tracking
+export default Sentry.wrap(App);
 
 const styles = StyleSheet.create({
   loadingContainer: {
