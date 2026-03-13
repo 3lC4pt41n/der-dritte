@@ -6,11 +6,14 @@ Kein Therapeut, kein Ratgeber, kein Richter. Die App begleitet ruhig, neutral un
 ## Architektur
 
 ```text
-React Native (Expo SDK 55)
+React Native (Expo SDK 55, CNG)
   -> Supabase (Auth, Postgres, Realtime, RLS, Edge Functions)
-  -> LLM API (OpenAI-kompatibel)
-  -> Mediation Edge Function (Prompts, Guardrails, Essenz-Extraktion)
-  -> i18n (UI + Mediation in 6 Sprachen)
+  -> LLM API (OpenAI-kompatibel, mit Timeout + Retry)
+  -> Mediation Edge Function (Prompts, Guardrails, Essenz-Extraktion, Rate Limiting)
+  -> RevenueCat (In-App Purchases / Paywall)
+  -> Sentry (Crash Reporting, Session Replay, User Feedback)
+  -> PostHog (Analytics via HTTP API, kein SDK)
+  -> i18n (UI + Mediation in 6 Sprachen: de, en, es, fr, it, ru)
 ```
 
 ## Kernfunktionen
@@ -22,21 +25,32 @@ React Native (Expo SDK 55)
 - Message-Translation im Shared Room (nur fremde User-Nachrichten, nicht eigene).
 - Essence-System (`needs`, `summary`, `hot_topics`, `agreements`, `bridge`, `post_conflict_summary`) mit Versionierung.
 - Token-basierter Send-Flow inkl. Optimistic UI und Realtime-Updates.
+- 3-Step Onboarding nach Registrierung mit Skip-Option.
+- Passwort-Recovery via Deep-Link (`derdritte://reset-password`).
+- Account-Loeschung mit Doppel-Bestaetigung (DSGVO-konform).
+- Safety-Flagging mit Eskalationspfad und Kontaktliste.
 
 ## Projektstruktur
 
 ```text
 der-dritte/
-├── App.tsx
+├── App.tsx                          # Entry Point
+├── app.json                         # Expo Config (scheme: derdritte)
+├── eas.json                         # EAS Build + Submit Config
+├── metro.config.js                  # Metro + Sentry Source Maps
 ├── package.json
-├── .env.example
+├── .env.example                     # Alle Env-Variablen dokumentiert
+├── .env.local                       # Sentry Auth Token (gitignored)
 ├── scripts/
 │   ├── validate-build.sh
 │   └── run-maestro.sh
 ├── .github/workflows/
-│   ├── ci.yml
-│   ├── lint-pr.yml
-│   └── supabase-deploy.yml
+│   ├── ci.yml                       # Lint, Format, Typecheck, Tests, E2E
+│   ├── lint-pr.yml                  # Schneller PR-Check
+│   ├── eas-build.yml                # EAS Build Trigger
+│   ├── auto-format.yml              # Prettier Auto-Format + Commit
+│   ├── supabase-deploy.yml          # Production Deploy (main)
+│   └── supabase-deploy-staging.yml  # Staging Deploy (PRs)
 ├── supabase/
 │   ├── config.toml
 │   ├── migrations/
@@ -46,20 +60,64 @@ der-dritte/
 │   │   ├── 004_join_room_error_precision.sql
 │   │   ├── 005_post_conflict_summary_essence.sql
 │   │   ├── 006_dual_language.sql
-│   │   └── 20260312*_remote_history_sync.sql
-│   └── functions/mediate/index.ts
+│   │   ├── 007_safety_incidents.sql
+│   │   ├── 008_safety_alert_delivery.sql
+│   │   ├── 009_account_deletion.sql       # FK-Kaskaden
+│   │   └── 010_rate_limiting.sql          # Distributed Rate Limiting
+│   └── functions/
+│       ├── _shared/
+│       │   ├── cors.ts                    # CORS Allowlist
+│       │   └── sentry.ts                  # Lightweight Sentry (HTTP)
+│       ├── mediate/index.ts               # Haupt-Edge-Function
+│       └── delete-account/index.ts        # Account-Loeschung
 ├── src/
-│   ├── i18n/
-│   ├── navigation/
-│   ├── screens/
 │   ├── components/
+│   │   ├── EssenceCard.tsx
+│   │   ├── SafetyBanner.tsx
+│   │   └── ScreenErrorBoundary.tsx
 │   ├── hooks/
+│   │   ├── chatRoom/sendMessageFlow.ts    # Kern-Send-Flow (DI, unit-tested)
+│   │   ├── useChatRoom.ts
+│   │   └── usePurchases.ts
+│   ├── i18n/locales/                      # de, en, es, fr, it, ru
 │   ├── lib/
-│   └── types/
-└── tests/
-    ├── unit/
-    ├── e2e/
-    └── README.md
+│   │   ├── analytics.ts                   # PostHog HTTP API
+│   │   ├── purchases.ts                   # RevenueCat
+│   │   ├── sentry.ts                      # Sentry Init + User Context
+│   │   ├── supabase.ts
+│   │   ├── errors.ts
+│   │   ├── safetyContacts.ts
+│   │   ├── db/                            # DB-Queries
+│   │   └── mediation/                     # Mediations-Logik
+│   ├── navigation/AppNavigator.tsx        # Stack Nav + Deep Linking
+│   ├── screens/
+│   │   ├── AuthScreen.tsx                 # Login/Signup + Passwort-Reset
+│   │   ├── PasswordResetScreen.tsx        # Deep-Link Reset Flow
+│   │   ├── OnboardingScreen.tsx           # 3-Step Swipeable
+│   │   ├── HomeScreen.tsx                 # Room-Liste
+│   │   ├── RoomSetupScreen.tsx            # Room erstellen
+│   │   ├── JoinRoomScreen.tsx
+│   │   ├── RoomOverviewScreen.tsx
+│   │   ├── PrivateRoomScreen.tsx
+│   │   ├── SharedRoomScreen.tsx
+│   │   ├── PaywallScreen.tsx              # RevenueCat Paywall
+│   │   ├── SettingsScreen.tsx             # Sprache, Legal, Logout, Account-Loeschung
+│   │   ├── LegalScreen.tsx                # Legal-Uebersicht
+│   │   ├── LegalWebViewScreen.tsx         # In-App WebView
+│   │   └── LanguagePickerScreen.tsx
+│   └── types/index.ts
+├── tests/
+│   ├── unit/sendMessageFlow.test.js       # 8 Unit Tests
+│   └── e2e/flows/
+│       ├── auth.test.yaml
+│       ├── core-feature.test.yaml
+│       ├── navigation.test.yaml
+│       ├── onboarding.test.yaml
+│       ├── legal.test.yaml
+│       └── settings.test.yaml
+└── docs/
+    ├── legal/                             # GitHub Pages (terms, privacy, impressum)
+    └── ALERTING-RUNBOOK.md                # Sentry Alerts + PostHog Events
 ```
 
 ## Setup
@@ -70,11 +128,13 @@ der-dritte/
 - npm
 - Expo CLI via `npx expo ...`
 - Supabase CLI (fuer Migrations/Functions)
+- EAS CLI: `npm install -g eas-cli`
 
 ### 2. App konfigurieren
 
 ```bash
 cp .env.example .env
+# Werte in .env ausfuellen (Supabase URL/Key, RevenueCat, etc.)
 npm install
 npx expo start
 ```
@@ -85,72 +145,131 @@ npx expo start
 supabase link --project-ref <PROJECT_REF>
 supabase db push
 supabase functions deploy mediate --no-verify-jwt=false
+supabase functions deploy delete-account --no-verify-jwt=false
 ```
 
-Edge-Function-Secrets:
+### 4. EAS Build
 
-- `LLM_API_KEY`
-- `LLM_API_URL`
-- `LLM_MODEL`
-- `CORS_ALLOWED_ORIGINS`
+```bash
+eas build --platform ios --profile preview
+eas build --platform android --profile preview
+```
 
-Client-`.env` Variablen (siehe `.env.example`):
+### Umgebungsvariablen
 
-- `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
-- `EXPO_PUBLIC_API_URL`
-- `EXPO_PUBLIC_REVENUECAT_API_KEY`
+**Client (`.env`):**
+
+| Variable                         | Beschreibung                            |
+| -------------------------------- | --------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`       | Supabase Projekt-URL                    |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY`  | Supabase Anon Key                       |
+| `EXPO_PUBLIC_API_URL`            | Edge Function Base URL                  |
+| `EXPO_PUBLIC_REVENUECAT_API_KEY` | RevenueCat Public API Key               |
+| `EXPO_PUBLIC_SENTRY_DSN`         | Sentry DSN (Fallback hardcoded)         |
+| `EXPO_PUBLIC_POSTHOG_API_KEY`    | PostHog API Key                         |
+| `EXPO_PUBLIC_LEGAL_BASE_URL`     | Legal Pages URL (Default: GitHub Pages) |
+
+**Edge Function Secrets (Supabase Dashboard):**
+
+| Secret                 | Beschreibung                   |
+| ---------------------- | ------------------------------ |
+| `LLM_API_KEY`          | OpenAI-kompatibler API Key     |
+| `LLM_API_URL`          | LLM Endpoint URL               |
+| `LLM_MODEL`            | Modell-Name                    |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated Allowlist      |
+| `SAFETY_WEBHOOK_URL`   | Webhook fuer Safety-Alerts     |
+| `SENTRY_DSN`           | Sentry DSN fuer Edge Functions |
 
 ## Qualitaet, Build und Tests
 
 ```bash
-npm run lint
-npm run lint:fix
-npm run format
-npm run format:check
-npm run typecheck
-npm run test:unit
-npm run build:check
-npm run test:e2e
-npm run test:e2e:headless
+npm run lint          # ESLint
+npm run lint:fix      # ESLint Auto-Fix
+npm run format        # Prettier (printWidth 140, singleQuote, semi)
+npm run format:check  # Prettier Check
+npm run typecheck     # TypeScript
+npm run test:unit     # Jest Unit Tests
+npm run build:check   # Expo Build Validation
+npm run test:e2e      # Maestro E2E (Emulator)
 ```
 
-Details zu Teststrategie, Maestro-Flows und Artefakten: `tests/README.md`.
+Teststrategie und Maestro-Flows: `tests/README.md`.
 
 ## CI/CD
 
-### `.github/workflows/ci.yml`
+### `ci.yml` — Hauptpipeline
 
-- Job 1: Lint + Format Check
-- Job 2: Typecheck + Unit Tests + Build Validation
-- Job 3: Maestro E2E (mit Android Emulator, Artifacts + JUnit Report)
+Trigger: Push auf `main`/`develop`, Pull Requests.
 
-Hinweise:
+- **Job 1:** Lint + Format Check
+- **Job 2:** Typecheck + Unit Tests + Build Validation
+- **Job 3:** Maestro E2E (Android Emulator, Artifacts + JUnit Report)
 
-- Trigger: Push auf `main` und `develop`, plus Pull Requests.
-- E2E wird im PR-Kontext ohne Secrets (z. B. Dependabot) automatisch sauber geskippt.
-- Concurrency aktiviert, damit alte Runs bei schnellen Folge-Pushes abgebrochen werden.
+Concurrency aktiviert — alte Runs werden bei Folge-Pushes abgebrochen. E2E wird bei fehlenden Secrets (Dependabot) sauber geskippt.
 
-### `.github/workflows/lint-pr.yml`
+### `supabase-deploy.yml` / `supabase-deploy-staging.yml`
 
-- Schneller PR-Check nur fuer Lint + Format.
+- **Production:** Deploy bei Push auf `main` mit Aenderungen unter `supabase/**`
+- **Staging:** Deploy bei PRs mit Aenderungen unter `supabase/**`
+- Deployed: `mediate` + `delete-account` Edge Functions + Smoke Tests
+- Recovery-Logik fuer Out-of-Order-Migration-Historien (Repair 001-004, dann Retry)
 
-### `.github/workflows/supabase-deploy.yml`
+### `auto-format.yml`
 
-- Deploy von Migrationen + `mediate` Function auf Push nach `main` bei Aenderungen unter `supabase/**`.
-- Enthaltene Recovery-Logik fuer bekannte Out-of-Order-Migration-Historien (Repair 001-004, dann Retry mit `--include-all --yes`).
+Prettier Auto-Format bei Push, committet mit `[skip ci]`.
+
+### `eas-build.yml`
+
+EAS Build Trigger fuer iOS und Android.
+
+## Sicherheit
+
+- RLS auf allen Kern-Tabellen in Supabase.
+- Output-Validation mit Retry bei Guardrail-Verletzungen.
+- Safety-Flagging im Chatverlauf mit Webhook-Eskalation.
+- Distributed Rate Limiting via PostgreSQL RPC (instanzuebergreifend, fail-open).
+- LLM-Aufrufe mit 30s AbortController Timeout + max 2 Retries (nur 5xx/Timeout).
+- Shared Room nutzt nur Essenzen, keine ungefilterten privaten Rohtexte.
+- CORS Origin-Allowlist via Supabase Secret.
+- Sensitive Header-Redaction in Sentry `beforeSend`.
+- Account-Loeschung mit FK-Kaskaden (Migration 009).
+
+## Monitoring & Observability
+
+- **Sentry** (Org: `digitaler-gaertner`, Projekt: `der-dritte`): Crash Reporting, Session Replay (10%/100% on error), User Feedback Widget, Sentry Logs. Source Maps via `metro.config.js`.
+- **PostHog** (HTTP API, kein SDK): Events `room_created`, `message_sent`, `mediation_received`, `paywall_viewed`, `purchase_completed`. Kein Session Recording client-seitig.
+- **Edge Function Sentry**: Lightweight HTTP Envelope API in `supabase/functions/_shared/sentry.ts`.
+- Alert-Regeln und Triage: `docs/ALERTING-RUNBOOK.md`.
 
 ## i18n und Dual-Language
 
 - Unterstuetzte Sprachen: `de`, `en`, `es`, `fr`, `it`, `ru`.
-- UI-Strings liegen in `src/i18n/locales/*.json`.
+- UI-Strings in `src/i18n/locales/*.json`.
 - Die Edge Function lokalisiert Prompting, User-facing Fehler und Kontext-Texte pro Sprache.
 - Bei bilingualen Shared-Rooms werden zwei Mediator-Nachrichten erzeugt, jeweils zielsprachlich und nutzerspezifisch ausgeliefert.
 
-## Sicherheit
+## Store-Konfiguration
 
-- RLS auf Kern-Tabellen in Supabase.
-- Output-Validation mit Retry bei Guardrail-Verletzungen.
-- Safety-Flagging im Chatverlauf.
-- Rate-Limit in der Edge Function gegen Spam und Kosten-Spitzen.
-- Shared Room nutzt nur Essenzen, keine ungefilterten privaten Rohtexte.
+| Store           | ID                                                  | Status                     |
+| --------------- | --------------------------------------------------- | -------------------------- |
+| Apple App Store | ASC App ID `6760568568`, Bundle `com.derdritte.app` | Erstellt (In Vorbereitung) |
+| Google Play     | Package `com.derdritte.app`, Konto ElCaptain        | Erstellt (Entwurf)         |
+| Apple Team ID   | `2B8N88X5M8`                                        | In `eas.json`              |
+
+## Rechtliches
+
+Legal-Seiten werden via GitHub Pages aus `docs/legal/` serviert (6 Sprachen). Konfigurierbare Base-URL ueber `EXPO_PUBLIC_LEGAL_BASE_URL`.
+
+- Datenschutzerklaerung (Privacy Policy)
+- Allgemeine Geschaeftsbedingungen (Terms)
+- Impressum
+
+## Weitergehende Dokumentation
+
+| Dokument                               | Inhalt                                       |
+| -------------------------------------- | -------------------------------------------- |
+| `HANDOFF.md`                           | Session-Uebergabe mit aktuellem Projektstand |
+| `BETA-COMPLETION-PLAN.md`              | 5-Tage-Plan fuer die letzten Beta-Luecken    |
+| `BETA-READINESS-RECHECK-2026-03-13.md` | Recheck-Report (8.4/10)                      |
+| `docs/ALERTING-RUNBOOK.md`             | Sentry Alerts, PostHog Events, Triage        |
+| `tests/README.md`                      | Teststrategie und Maestro-Flows              |

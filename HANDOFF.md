@@ -1,6 +1,6 @@
 # Handoff — Der Dritte
 
-> **Stand:** 13. März 2026
+> **Stand:** 13. März 2026 (nach Beta-Readiness-Recheck)
 > **Letzter Bearbeiter:** Claude Opus 4.6 (Cowork)
 > **Zweck:** Dieses Dokument gibt den aktuellen Projektstand an die nächste Claude-Session weiter.
 
@@ -44,74 +44,95 @@ Niemals manuell `supabase db push` auf Production laufen lassen, wenn es vermeid
 
 ---
 
-## Beta-Readiness Audit — Aktueller Stand
+## Beta-Readiness — Aktueller Stand
 
-Zwei unabhängige Audits (Claude Opus v4 + OpenAI Codex) kamen zum identischen Ergebnis: **6.0/10, NO-GO → GO nach Fixes.**
+### Gesamtbewertung
 
-Die technische Basis ist stark (Architektur, RLS, Safety, i18n). Die Lücken liegen in Legal/Compliance, Monitoring und Release-Readiness.
+| Datum               |      Score | Quelle                             | Entscheidung                     |
+| ------------------- | ---------: | ---------------------------------- | -------------------------------- |
+| 13. März (Audit v4) |     6.0/10 | Claude Opus + OpenAI Codex         | NO-GO                            |
+| 13. März (Recheck)  | **8.4/10** | Lokale Verifikation nach Phase 1–3 | **Closed Beta: GO mit Auflagen** |
 
-Vollständige Audit-Dokumente:
+### Scores nach Kategorie (Recheck)
 
-- `BETA-READINESS-AUDIT-v4.md` — Detaillierter Audit-Report mit Bewertungen nach 8 Kategorien
-- `BETA-LAUNCH-PLAN.md` — 10-Tage-Implementierungsplan mit konkreten Tasks
-- `docs/BETA-READINESS-AUDIT-PROMPT.md` — Wiederverwendbarer Audit-Prompt für zukünftige Audits
+| Kategorie                   | Score |
+| --------------------------- | ----: |
+| Code/Architektur            |   8.8 |
+| Funktionale Vollständigkeit |   8.9 |
+| Rechtliches/Compliance      |   8.6 |
+| UX/Onboarding               |   8.4 |
+| Sicherheit/Datenschutz      |   8.2 |
+| CI/CD                       |   7.8 |
+| Monitoring/Observability    |   7.2 |
+| Tests                       |   6.8 |
 
-### Phase 1: CRITICAL BLOCKER (Tag 1–3) — Ohne diese kein Beta-Launch
+### Erledigte Phasen (alles ✅)
 
-| #   | Task                                           | Status      | Hinweise                                                                                                                                                                                         |
-| --- | ---------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1.1 | Privacy Policy erstellen und verlinken         | ✅ erledigt | `docs/legal/privacy.html` + `docs/legal/impressum.html` — Name korrigiert (Tim Mergenthaler), Adresse (Mindener Straße 24, 10589 Berlin) in allen 6 Sprachen ergänzt, TODO-Platzhalter entfernt. |
-| 1.2 | AGB / Terms of Service erstellen und verlinken | ✅ erledigt | `docs/legal/terms.html` auf GitHub Pages + In-App WebView via `LegalWebViewScreen.tsx`.                                                                                                          |
-| 1.3 | Account-Löschung implementieren                | ✅ erledigt | Edge Function `delete-account`, Migration `009_account_deletion.sql` (FK-Kaskaden), `SettingsScreen.tsx` mit Doppel-Bestätigung, i18n 6 Sprachen. HomeScreen hat jetzt Settings-Button.          |
-| 1.4 | Impressum (DACH-Pflicht)                       | ✅ erledigt | `docs/legal/impressum.html` auf GitHub Pages + In-App WebView via `LegalWebViewScreen.tsx`.                                                                                                      |
+**Phase 1 — Critical Blocker:** Privacy Policy, AGB/Terms, Account-Löschung, Impressum
+**Phase 2 — High Priority:** Passwort-Reset, setup.sh Security Fix, EAS Project ID (teilweise — Apple Team ID + RevenueCat Keys offen), CORS, Sentry
+**Phase 3 — Quality & Hardening:** Auth Listener Cleanup, LLM-Key Validierung, Dead Code, Safety Alert Webhook, Onboarding-Screens, Analytics
 
-### Phase 2: HIGH-PRIORITY FIXES (Tag 3–5)
+### Verbleibende 8 Lücken bis 10/10 — Status nach Session 10
 
-| #   | Task                                 | Status       | Hinweise                                                                                                                                                                                                                                                                                                                                         |
-| --- | ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2.1 | Passwort-Reset                       | ✅ erledigt  | "Passwort vergessen?" Link in `AuthScreen.tsx`, `supabase.auth.resetPasswordForEmail()`, i18n in 6 Sprachen.                                                                                                                                                                                                                                     |
-| 2.2 | setup.sh Security Fix (LLM-Key Leak) | ✅ erledigt  | `EXPO_PUBLIC_LLM_*` Zeilen entfernt, LLM-Keys bleiben nur als Supabase Secrets. `delete-account` Deploy ergänzt.                                                                                                                                                                                                                                 |
-| 2.3 | EAS Project ID + RevenueCat Key      | ✅ teilweise | Expo-Config fertig: `app.json` (slug, owner, updates, plugins, Project ID `312fa8ba-...`), `eas.json` (dev/preview/prod builds, submit config), Placeholder-Assets. **Offen:** Apple Team ID + ASC App ID in `eas.json`, RevenueCat API Keys.                                                                                                    |
-| 2.4 | CORS in Production einschränken      | ✅ erledigt  | Shared `_shared/cors.ts` Modul erstellt. `mediate` und `delete-account` nutzen jetzt beide `CORS_ALLOWED_ORIGINS` aus Supabase Secrets. Ohne Secret = `*` (Dev). In Prod: `supabase secrets set CORS_ALLOWED_ORIGINS="..."`                                                                                                                      |
-| 2.5 | Error Tracking (Sentry)              | ✅ erledigt  | Client: `@sentry/react-native ~6.6.0`, `src/lib/sentry.ts` (init, user context, beforeSend-Redaction), `Sentry.wrap(App)`. Edge Functions: `_shared/sentry.ts` (lightweight HTTP envelope API). DSN via `EXPO_PUBLIC_SENTRY_DSN` (Client) + `SENTRY_DSN` (Edge). **Setup:** Sentry-Projekt anlegen, DSN als EAS Secret + Supabase Secret setzen. |
+Details → `BETA-COMPLETION-PLAN.md`
 
-### Phase 3: QUALITY & HARDENING (Tag 6–8)
+| #   | Lücke                                                    | Status      | Was gemacht                                                                         |
+| --- | -------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------- |
+| 1   | E2E-Tests defekt + zu schmal                             | ✅ Erledigt | Logout-Selector gefixt, Onboarding-Skip, 3 neue Flows (legal, settings, onboarding) |
+| 2   | Supabase Deploy-Pipeline deployed `delete-account` nicht | ✅ Erledigt | Beide Workflows + Smoke-Tests erweitert                                             |
+| 3   | EAS Submit mit Platzhaltern (Apple Team ID, ASC App ID)  | ✅ Erledigt | `eas.json` aktualisiert: Team ID `2B8N88X5M8`, ASC App ID `6760568568`              |
+| 4   | Rate Limiting in-memory statt instanzübergreifend        | ✅ Erledigt | Migration 010 + DB-RPC `check_rate_limit`, fail-open                                |
+| 5   | LLM-Aufruf ohne Timeout/Retry                            | ✅ Erledigt | 30s AbortController + max 2 Retries + Sentry                                        |
+| 6   | Passwort-Recovery nicht Ende-zu-Ende                     | ✅ Erledigt | `PasswordResetScreen`, Deep-Link (scheme `derdritte://`), i18n 6 Sprachen           |
+| 7   | Legal-Delivery fragil + Namensinkonsistenz               | ✅ Erledigt | `Ergenthaler` → `Mergenthaler` in terms.html, URL konfigurierbar via Env            |
+| 8   | Typinkonsistenz `rooms.created_by`                       | ✅ Erledigt | `string` → `string \| null` in types                                                |
 
-| #   | Task                               | Status      | Hinweise                                                                                                                                                                                                            |
-| --- | ---------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 3.1 | Auth Listener Cleanup in App.tsx   | ✅ erledigt | `onAuthStateChange` Subscription wird jetzt in useEffect-Cleanup unsubscribed.                                                                                                                                      |
-| 3.2 | LLM_API_KEY Validierung            | ✅ erledigt | Non-null assertion `!` entfernt, expliziter Check mit hilfreicher Fehlermeldung in `callLLM()`.                                                                                                                     |
-| 3.3 | Dead Code entfernen                | ✅ erledigt | `MessageBubble.tsx`, leeres `server/`, `AUDIT-REPORT*.md` gelöscht.                                                                                                                                                 |
-| 3.4 | Safety Alert Webhook konfigurieren | ✅ erledigt | Code war bereits komplett (Payload-Builder, Timeout, Bearer-Token, Retry-Logik). Aktivierung: `supabase secrets set SAFETY_ALERT_WEBHOOK_URL="..." SAFETY_ALERT_WEBHOOK_BEARER_TOKEN="..."`                         |
-| 3.5 | Onboarding-Screens                 | ✅ erledigt | 3-Step-Swipeable `OnboardingScreen.tsx` (Neutral Companion → Two Rooms → Building Bridges). Gezeigt nach Language Picker, vor Navigator. AsyncStorage Flag `@derdritte/onboarding_completed`. i18n in 6 Sprachen.   |
-| 3.6 | Analytics-Integration              | ✅ erledigt | `src/lib/analytics.ts` — PostHog HTTP API (kein SDK). `track()`, `identify()`, `resetAnalytics()`. Ohne `EXPO_PUBLIC_POSTHOG_API_KEY` → Console-only (Dev). Events: `onboarding_completed`, User Identify bei Auth. |
+**Store-IDs (eingetragen am 13. März 2026):**
+
+- **Apple Team ID:** `2B8N88X5M8`
+- **Apple ASC App ID:** `6760568568` (Bundle: `com.derdritte.app`)
+- **Google Play App:** `com.derdritte.app` (Entwicklerkonto: ElCaptain, Konto-ID: `5789227369169506686`)
+
+**Sentry (konfiguriert am 14. März 2026):**
+
+- **Org:** digitaler-gaertner, **Projekt:** der-dritte
+- **DSN:** `https://82cc03fe6f050a6a80d7cf7babbe8f72@o4510994144493568.ingest.de.sentry.io/4511039659376720`
+- Session Replay (10% normal, 100% bei Fehler), Feedback Widget, Logs aktiviert
+- Auth Token in `.env.local` (gitignored), Source Maps Upload via `metro.config.js`
+
+**Verbleibend für Tim:**
+
+- Secrets setzen (PostHog Key, Webhook URL, CORS Origins, RevenueCat Keys)
+- PostHog-Dashboard einrichten (Funnel, DAU)
 
 ---
 
 ## Wichtige Dateien & Verzeichnisse
 
-| Pfad                                           | Beschreibung                                                                                       |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `supabase/functions/mediate/index.ts`          | Edge Function Monolith (2042 Zeilen) — Prompts, Safety, LLM, Essences, Rate Limiting               |
-| `src/hooks/chatRoom/sendMessageFlow.ts`        | Kern-Send-Flow mit Dependency Injection, Unit-getestet                                             |
-| `src/screens/AuthScreen.tsx`                   | Auth-Screen (Login/Signup) mit Passwort-Reset                                                      |
-| `src/screens/LegalWebViewScreen.tsx`           | In-App WebView für Legal-Seiten (Privacy, Terms, Impressum)                                        |
-| `src/screens/SettingsScreen.tsx`               | Settings: Sprache, Legal, Logout, Account-Löschung (Doppel-Bestätigung)                            |
-| `src/lib/sentry.ts`                            | Sentry-Client-Init, User Context, beforeSend-Redaction                                             |
-| `src/lib/analytics.ts`                         | Analytics-Abstraktion (PostHog HTTP API), track/identify/reset                                     |
-| `src/screens/OnboardingScreen.tsx`             | 3-Step-Swipeable Onboarding nach Registrierung                                                     |
-| `supabase/functions/_shared/cors.ts`           | Shared CORS-Modul: Origin-Allowlist via `CORS_ALLOWED_ORIGINS` Secret, Preflight, JSON-Response    |
-| `supabase/functions/_shared/sentry.ts`         | Lightweight Sentry für Edge Functions (HTTP Envelope API, kein SDK nötig)                          |
-| `supabase/functions/delete-account/index.ts`   | Edge Function für Account-Löschung (service_role, JWT-verifiziert)                                 |
-| `supabase/migrations/009_account_deletion.sql` | FK-Kaskaden für saubere Account-Löschung                                                           |
-| `src/screens/HomeScreen.tsx`                   | Room-Liste mit Settings-Button — Empty State fehlt                                                 |
-| `src/navigation/AppNavigator.tsx`              | Stack-basierte Navigation                                                                          |
-| `docs/legal/`                                  | GitHub Pages Legal-Seiten (terms, privacy, impressum, index) in 6 Sprachen mit JS-Sprachumschalter |
-| `.github/workflows/ci.yml`                     | CI: Lint, Format, Typecheck, Unit Tests, Build, E2E                                                |
-| `.github/workflows/supabase-deploy.yml`        | Auto-Deploy bei Supabase-Änderungen                                                                |
-| `.prettierrc.json`                             | Prettier-Config (printWidth 140, singleQuote, semi, trailingComma all)                             |
-| `tests/unit/sendMessageFlow.test.js`           | 8 Unit Tests für den kritischen Send-Flow                                                          |
-| `tests/e2e/flows/`                             | Maestro E2E-Flows (auth, core-feature, navigation)                                                 |
+| Pfad                                           | Beschreibung                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `supabase/functions/mediate/index.ts`          | Edge Function Monolith (2042 Zeilen) — Prompts, Safety, LLM, Essences, Rate Limiting |
+| `src/hooks/chatRoom/sendMessageFlow.ts`        | Kern-Send-Flow mit Dependency Injection, Unit-getestet                               |
+| `src/screens/AuthScreen.tsx`                   | Auth-Screen (Login/Signup) mit Passwort-Reset                                        |
+| `src/screens/LegalWebViewScreen.tsx`           | In-App WebView für Legal-Seiten (Privacy, Terms, Impressum)                          |
+| `src/screens/SettingsScreen.tsx`               | Settings: Sprache, Legal, Logout, Account-Löschung (Doppel-Bestätigung)              |
+| `src/lib/sentry.ts`                            | Sentry-Client-Init, User Context, beforeSend-Redaction                               |
+| `src/lib/analytics.ts`                         | Analytics-Abstraktion (PostHog HTTP API), track/identify/reset                       |
+| `src/screens/OnboardingScreen.tsx`             | 3-Step-Swipeable Onboarding nach Registrierung                                       |
+| `supabase/functions/_shared/cors.ts`           | Shared CORS-Modul: Origin-Allowlist via `CORS_ALLOWED_ORIGINS` Secret                |
+| `supabase/functions/_shared/sentry.ts`         | Lightweight Sentry für Edge Functions (HTTP Envelope API)                            |
+| `supabase/functions/delete-account/index.ts`   | Edge Function für Account-Löschung (service_role, JWT-verifiziert)                   |
+| `supabase/migrations/009_account_deletion.sql` | FK-Kaskaden für saubere Account-Löschung                                             |
+| `src/screens/HomeScreen.tsx`                   | Room-Liste mit Settings-Button                                                       |
+| `src/navigation/AppNavigator.tsx`              | Stack-basierte Navigation                                                            |
+| `docs/legal/`                                  | GitHub Pages Legal-Seiten (terms, privacy, impressum) in 6 Sprachen                  |
+| `.github/workflows/ci.yml`                     | CI: Lint, Format, Typecheck, Unit Tests, Build, E2E                                  |
+| `.github/workflows/supabase-deploy.yml`        | Auto-Deploy bei Supabase-Änderungen                                                  |
+| `.prettierrc.json`                             | Prettier-Config (printWidth 140, singleQuote, semi, trailingComma all)               |
+| `tests/unit/sendMessageFlow.test.js`           | 8 Unit Tests für den kritischen Send-Flow                                            |
+| `tests/e2e/flows/`                             | Maestro E2E-Flows (auth, core-feature, navigation)                                   |
+| `BETA-READINESS-RECHECK-2026-03-13.md`         | Aktueller Recheck-Report (8.4/10)                                                    |
+| `BETA-COMPLETION-PLAN.md`                      | 5-Tage-Plan für die letzten 8 Lücken                                                 |
 
 ---
 
@@ -131,13 +152,13 @@ Vollständige Audit-Dokumente:
 
 ## Nächste Schritte (Priorität)
 
-1. **CI grün bekommen** — `package-lock.json` wurde lokal restored, muss noch gepusht und CI verifiziert werden
-2. **Phase 1 Critical Blocker** — ✅ Alle erledigt
-3. **Phase 2 High-Priority** — ✅ Alle erledigt, nur 2.3 teilweise (Apple Team ID + RevenueCat Keys offen)
-4. **Phase 3 Quality & Hardening** — ✅ Alle erledigt (3.1–3.6)
-5. **Verbleibende Arbeit:** Secrets in Prod setzen (Sentry DSN, PostHog Key, Webhook URL, CORS Origins), Apple Team ID + RevenueCat Keys, `npm install` + Build testen
-6. Am Ende jeder Session: **Dieses HANDOFF.md aktualisieren**
+1. ~~**Tim: Secrets + IDs setzen** — Apple Team ID, ASC App ID~~ ✅ erledigt via Browser (App Store Connect + Google Play Console)
+1. **Tim: Secrets setzen** — RevenueCat Keys, Sentry DSN, PostHog Key, Webhook URLs
+1. **Tim: PostHog-Dashboard einrichten** — DAU, Kern-Funnel, Paywall-Conversion (→ `docs/ALERTING-RUNBOOK.md`)
+1. **Tim: Maestro lokal testen** — E2E-Flows in `tests/e2e/flows/` auf Expo Dev Client verifizieren
+1. **Final-Audit** — Exit-Gate-Kriterien aus `BETA-COMPLETION-PLAN.md` durchgehen
+1. Am Ende jeder Session: **Dieses HANDOFF.md aktualisieren**
 
 ---
 
-_Zuletzt aktualisiert: 13. März 2026, Session 9 — Phase 3 komplett (3.2, 3.4, 3.5, 3.6)_
+_Zuletzt aktualisiert: 14. März 2026, Session 11 — 8/8 Recheck-Lücken geschlossen, App in App Store Connect + Google Play Console erstellt, Sentry vollständig konfiguriert_
