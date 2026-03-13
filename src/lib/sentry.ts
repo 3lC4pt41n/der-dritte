@@ -29,8 +29,6 @@ export function initSentry(): void {
     environment: __DEV__ ? 'development' : 'production',
     // Attach stack traces to all messages
     attachStacktrace: true,
-    // Enable Sentry Logs
-    enableLogs: true,
     // Session Replay — capture 10% of sessions, 100% on error
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1,
