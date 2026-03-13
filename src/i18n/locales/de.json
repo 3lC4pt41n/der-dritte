@@ -14,7 +14,10 @@
     "chatMessage": "Der Chat-Bildschirm konnte nicht korrekt geladen werden. Du kannst es direkt erneut versuchen.",
     "retry": "Erneut versuchen"
   },
-  "languagePicker": { "title": "Sprache wählen", "subtitle": "Wähle die Sprache für die App und die Mediation" },
+  "languagePicker": {
+    "title": "Sprache wählen",
+    "subtitle": "Wähle die Sprache für die App und die Mediation"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "Ein gemeinsamer Freund zur Verständigung",
