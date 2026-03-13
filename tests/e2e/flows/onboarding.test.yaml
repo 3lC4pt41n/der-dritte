@@ -1,0 +1,22 @@
+appId: host.exp.exponent
+name: Onboarding flow (3 steps, skip, and full walkthrough)
+---
+# Test full onboarding walkthrough
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+# Onboarding step 1
+- assertVisible: A Neutral Companion
+- tapOn: Next
+# Onboarding step 2
+- assertVisible: Two Rooms, One Goal
+- tapOn: Next
+# Onboarding step 3
+- assertVisible: Building Bridges
+- tapOn: Get Started
+# Should now be on Auth screen
+- assertVisible:
+    id: auth-email-input
+- stopApp

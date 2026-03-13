@@ -1,21 +1,27 @@
 appId: host.exp.exponent
-name: Navigation flow (auth mode toggle)
+name: Navigation flow (auth mode toggle, password reset link)
 ---
 - launchApp:
     clearState: true
 - assertVisible: Der Dritte
 - tapOn:
     id: language-option-en
+- tapOn: Skip
 - assertVisible:
     id: auth-email-input
 - assertVisible:
     id: auth-password-input
+# Toggle to signup mode
 - tapOn:
     id: auth-toggle-mode-button
 - assertVisible:
     id: auth-name-input
+# Toggle back to login mode
 - tapOn:
     id: auth-toggle-mode-button
 - assertNotVisible:
     id: auth-name-input
+# Verify forgot password link is visible in login mode
+- assertVisible:
+    id: auth-reset-password-button
 - stopApp

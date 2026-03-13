@@ -6,6 +6,7 @@ name: Core feature flow (create room and join validation)
 - assertVisible: Der Dritte
 - tapOn:
     id: language-option-en
+- tapOn: Skip
 - runFlow: ../helpers/login.yaml
 - runScript:
     file: ../helpers/test-utils.js

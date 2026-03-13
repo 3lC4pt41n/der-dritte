@@ -1,16 +1,23 @@
 appId: host.exp.exponent
-name: Auth flow (language selection, login, logout)
+name: Auth flow (language selection, login, settings logout)
 ---
 - launchApp:
     clearState: true
 - assertVisible: Der Dritte
 - tapOn:
     id: language-option-en
+# Skip onboarding
+- tapOn: Skip
 - assertVisible:
     id: auth-email-input
 - runFlow: ../helpers/login.yaml
+# Navigate to Settings then Logout
 - tapOn:
-    id: home-logout-button
+    id: home-settings-button
+- assertVisible:
+    id: settings-logout-button
+- tapOn:
+    id: settings-logout-button
 - assertVisible:
     id: auth-email-input
 - stopApp

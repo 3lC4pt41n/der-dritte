@@ -1,0 +1,27 @@
+appId: host.exp.exponent
+name: Settings flow (language, legal, delete account visibility)
+---
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+- tapOn: Skip
+- runFlow: ../helpers/login.yaml
+# Open settings
+- tapOn:
+    id: home-settings-button
+# Verify all settings items are visible
+- assertVisible:
+    id: settings-language-button
+- assertVisible:
+    id: settings-legal-button
+- assertVisible:
+    id: settings-logout-button
+- assertVisible:
+    id: settings-delete-account-button
+# Go back to home
+- back
+- assertVisible:
+    id: home-title
+- stopApp
