@@ -158,11 +158,7 @@ const HomeScreen = () => {
           {t('home.title')}
         </Text>
         <View style={styles.headerActions}>
-          <TouchableOpacity
-            testID="home-legal-button"
-            style={styles.headerActionButton}
-            onPress={() => navigation.navigate('Legal')}
-          >
+          <TouchableOpacity testID="home-legal-button" style={styles.headerActionButton} onPress={() => navigation.navigate('Legal')}>
             <Text style={styles.headerActionText}>{t('legal.link')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
