@@ -66,12 +66,16 @@ interface MediationRequestBody {
   message: string;
   scope: 'private' | 'shared';
   language?: string;
+  action?: 'mediate' | 'translate';
+  message_id?: string;
 }
 
 interface ThreadMessageRow {
   sender_type: 'user' | 'mediator';
+  sender_user_id?: string | null;
+  target_user_id?: string | null;
   content: string;
-  metadata?: { mode?: MediationMode } | null;
+  metadata?: { mode?: MediationMode; is_translation?: boolean } | null;
 }
 
 interface RoomParticipantRow {
@@ -83,6 +87,26 @@ interface EssenceRow {
   user_id: string | null;
   content: string;
   version: number;
+}
+
+interface ParticipantWithLanguage {
+  user_id: string;
+  role: 'participant_a' | 'participant_b';
+  language: SupportedLanguage;
+}
+
+interface RoomParticipantLanguageRow {
+  user_id: string;
+  role: 'participant_a' | 'participant_b';
+  profiles: { language: string | null } | Array<{ language: string | null }> | null;
+}
+
+interface MessageForTranslationRow {
+  id: string;
+  thread_id: string;
+  sender_type: 'user' | 'mediator';
+  sender_user_id: string | null;
+  content: string;
 }
 
 type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
@@ -108,6 +132,58 @@ function resolveLanguage(explicitLanguage: unknown, req: Request): SupportedLang
   }
 
   return normalizeLanguage(req.headers.get('accept-language'));
+}
+
+function getProfileLanguage(profiles: RoomParticipantLanguageRow['profiles']): SupportedLanguage {
+  if (Array.isArray(profiles)) {
+    return normalizeLanguage(profiles[0]?.language);
+  }
+  return normalizeLanguage(profiles?.language);
+}
+
+async function getParticipantLanguages(
+  adminClient: ReturnType<typeof createClient>,
+  roomId: string,
+): Promise<{ userA: ParticipantWithLanguage | null; userB: ParticipantWithLanguage | null }> {
+  const { data, error } = await adminClient
+    .from('room_participants')
+    .select('user_id, role, profiles!inner(language)')
+    .eq('room_id', roomId);
+
+  if (error) {
+    console.error('Participant language lookup failed:', error);
+    return { userA: null, userB: null };
+  }
+
+  if (!data?.length) {
+    return { userA: null, userB: null };
+  }
+
+  const rows = (data as RoomParticipantLanguageRow[]).map((row) => ({
+    user_id: row.user_id,
+    role: row.role,
+    language: getProfileLanguage(row.profiles),
+  }));
+
+  return {
+    userA: rows.find((row) => row.role === 'participant_a') ?? null,
+    userB: rows.find((row) => row.role === 'participant_b') ?? null,
+  };
+}
+
+function isBilingual(userA: ParticipantWithLanguage | null, userB: ParticipantWithLanguage | null): boolean {
+  if (!userA || !userB) {
+    return false;
+  }
+  return userA.language !== userB.language;
+}
+
+function extractRewrites(mediatorMessage: string): string[] | undefined {
+  const matches = mediatorMessage.match(/"([^"]+)"/g);
+  if (!matches) {
+    return undefined;
+  }
+  return matches.slice(0, 2).map((match) => match.replace(/"/g, ''));
 }
 
 // ---- System Prompts ----
@@ -155,6 +231,60 @@ const LANGUAGE_LABELS: Record<
     style: 'Russkiy, yasnyy, teplyy, spokoynyy',
     you: 'ty',
     acknowledge: 'Ponimayu. Ya budu ispolzovat eti essencii neitralno, bez pryamykh citat.',
+  },
+};
+
+const ESSENCE_LABELS: Record<
+  SupportedLanguage,
+  {
+    needs: string;
+    summary: string;
+    hotTopics: string;
+    personA: string;
+    personB: string;
+  }
+> = {
+  de: {
+    needs: 'Beduerfnisse',
+    summary: 'Zusammenfassung',
+    hotTopics: 'Brennpunkte',
+    personA: 'ESSENZ PERSON A',
+    personB: 'ESSENZ PERSON B',
+  },
+  en: {
+    needs: 'Needs',
+    summary: 'Summary',
+    hotTopics: 'Key tensions',
+    personA: 'ESSENCE PERSON A',
+    personB: 'ESSENCE PERSON B',
+  },
+  es: {
+    needs: 'Necesidades',
+    summary: 'Resumen',
+    hotTopics: 'Puntos clave',
+    personA: 'ESENCIA PERSONA A',
+    personB: 'ESENCIA PERSONA B',
+  },
+  fr: {
+    needs: 'Besoins',
+    summary: 'Resume',
+    hotTopics: 'Points sensibles',
+    personA: 'ESSENCE PERSONNE A',
+    personB: 'ESSENCE PERSONNE B',
+  },
+  it: {
+    needs: 'Bisogni',
+    summary: 'Sintesi',
+    hotTopics: 'Punti critici',
+    personA: 'ESSENZA PERSONA A',
+    personB: 'ESSENZA PERSONA B',
+  },
+  ru: {
+    needs: 'Potrebnosti',
+    summary: 'Obzor',
+    hotTopics: 'Klyuchevye tochki',
+    personA: 'ESSENCIYA PERSONA A',
+    personB: 'ESSENCIYA PERSONA B',
   },
 };
 
@@ -262,6 +392,105 @@ Eine Person hat etwas geschrieben, das eskalierend wirken koennte.
 Bewahre den KERN der Aussage. Entferne Vorwuerfe und Verallgemeinerungen.
 Verwandle in Ich-Botschaften. Maximal 2 Varianten anbieten.
 Kein Urteil ueber die urspruengliche Nachricht. Maximal 80 Woerter.`;
+}
+
+function buildBilingualSharedBridgePrompt(
+  targetLang: SupportedLanguage,
+  otherLang: SupportedLanguage,
+  messageCount: number,
+  lastModeWasDeescalate: boolean,
+): string {
+  const identity = buildSystemIdentity(targetLang);
+  const targetName = LANGUAGE_LABELS[targetLang].name;
+  const otherName = LANGUAGE_LABELS[otherLang].name;
+
+  const bilingualContext = `
+SPRACHKONTEXT: Die beiden Personen sprechen unterschiedliche Sprachen.
+Eine Person schreibt auf ${otherName}, die andere auf ${targetName}.
+Du antwortest jetzt auf ${targetName}.
+
+Wenn die andere Person etwas in ${otherName} geschrieben hat:
+- Uebersetze NICHT woertlich.
+- Fasse den emotionalen Kern in ${targetName} zusammen.
+- Bewahre den Ton: wenn die Person vorsichtig formuliert hat, bleibe vorsichtig. Wenn sie direkt war, bleibe direkt.
+- Du bist Mediator UND kultureller Uebersetzer.`;
+
+  if (lastModeWasDeescalate) {
+    return `${identity}
+
+Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+${bilingualContext}
+
+KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
+
+Deine Aufgabe jetzt:
+1. Kurz anerkennen, dass etwas Schwieriges passiert ist - ohne Schuldzuweisung
+2. Den emotionalen Kern der letzten Nachricht(en) der anderen Person zusammenfassen
+3. Einen konkreten naechsten Gespraechsschritt vorschlagen
+
+Kurz und warm. Maximal 120 Woerter.
+Absolute Neutralitaet.`;
+  }
+
+  if (messageCount <= 4) {
+    return `${identity}
+
+Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
+Du zitierst NIEMALS woertlich aus den privaten Raeumen.
+${bilingualContext}
+
+Deine Aufgabe:
+1. Das gemeinsame Thema benennen
+2. Was einer Person wichtig ist (neutral, aus der Essenz)
+3. Was der anderen Person wichtig ist (neutral, aus der Essenz)
+4. Ueberschneidungen hervorheben
+5. 2 Gespraechseinstiege vorschlagen
+
+Wenn die andere Person in ${otherName} geschrieben hat, fasse zusammen was sie gesagt hat.
+Absolute Neutralitaet. Maximal 150 Woerter.`;
+  }
+
+  return `${identity}
+
+Du befindest dich im GEMEINSAMEN RAUM. Das Gespraech ist bereits im Gang.
+${bilingualContext}
+
+Deine Aufgabe:
+- Begleite das Gespraech. Greife nur ein, wenn es hilfreich ist.
+- Wenn die andere Person etwas gesagt hat, fasse den Kern kurz zusammen.
+- Wenn beide sich annaehern: Benenne das kurz und klar.
+- Wenn sich ein konkreter naechster Schritt abzeichnet: Hilf, ihn festzuhalten.
+
+Absolute Neutralitaet. Maximal 120 Woerter.`;
+}
+
+function buildBilingualDeescalatePrompt(targetLang: SupportedLanguage, sourceLang: SupportedLanguage): string {
+  const targetName = LANGUAGE_LABELS[targetLang].name;
+  const sourceName = LANGUAGE_LABELS[sourceLang].name;
+
+  return `${buildSystemIdentity(targetLang)}
+
+Eine Person hat etwas auf ${sourceName} geschrieben, das eskalierend wirken koennte.
+Bewahre den KERN der Aussage. Entferne Vorwuerfe und Verallgemeinerungen.
+Verwandle in Ich-Botschaften auf ${targetName}.
+Maximal 2 Varianten anbieten.
+Kein Urteil ueber die urspruengliche Nachricht. Maximal 80 Woerter.`;
+}
+
+function buildTranslationPrompt(targetLang: SupportedLanguage): string {
+  const targetName = LANGUAGE_LABELS[targetLang].name;
+
+  return `${buildSystemIdentity(targetLang)}
+
+Dir wird eine Nachricht gezeigt, die eine Person in einem Konfliktgespraech geschrieben hat.
+Uebersetze sie nach ${targetName}.
+
+Regeln:
+- Bewahre den emotionalen Ton. Wenn die Person vorsichtig formuliert hat, bleibe vorsichtig.
+- Uebersetze NICHT woertlich Wort-fuer-Wort, sondern vermittle, was die Person ausdruecken wollte.
+- Keine Kommentare, keine Ergaenzungen. Nur die Uebersetzung.
+- Maximal so lang wie das Original.`;
 }
 
 function buildEssenceExtractionPrompt(language: SupportedLanguage): string {
@@ -630,24 +859,24 @@ function asDisplayValue(value: unknown): string | null {
   return asNonEmptyString(value);
 }
 
-function formatEssenceContext(essenceJson: string, label: string): string {
+function formatEssenceContext(essenceJson: string, label: string, lang: SupportedLanguage = 'de'): string {
   try {
     const parsed = JSON.parse(essenceJson) as { needs?: unknown; summary?: unknown; hot_topics?: unknown };
     const lines: string[] = [`[${label}]`];
 
     const needs = asDisplayValue(parsed.needs);
     if (needs) {
-      lines.push(`Beduerfnisse: ${needs}`);
+      lines.push(`${ESSENCE_LABELS[lang].needs}: ${needs}`);
     }
 
     const summary = asDisplayValue(parsed.summary);
     if (summary) {
-      lines.push(`Zusammenfassung: ${summary}`);
+      lines.push(`${ESSENCE_LABELS[lang].summary}: ${summary}`);
     }
 
     const hotTopics = asDisplayValue(parsed.hot_topics);
     if (hotTopics) {
-      lines.push(`Brennpunkte: ${hotTopics}`);
+      lines.push(`${ESSENCE_LABELS[lang].hotTopics}: ${hotTopics}`);
     }
 
     return lines.join('\n');
@@ -779,10 +1008,22 @@ serve(async (req: Request) => {
     }
 
     // Request Body
-    const { room_id, thread_id, message, scope, language: preferredLanguage } = (await req.json()) as Partial<MediationRequestBody>;
+    const body = (await req.json()) as Partial<MediationRequestBody>;
+    const { room_id, thread_id, message, scope, language: preferredLanguage, action: rawAction, message_id: messageIdToTranslate } = body;
     const language = resolveLanguage(preferredLanguage, req);
 
-    if (!room_id || !thread_id || !message || !scope) {
+    if (!room_id || !thread_id || !scope) {
+      return jsonResponse(req, { error: 'Fehlende Parameter' }, 400);
+    }
+
+    if (rawAction && rawAction !== 'mediate' && rawAction !== 'translate') {
+      return jsonResponse(req, { error: 'Ungueltige Aktion' }, 400);
+    }
+
+    const action = rawAction ?? 'mediate';
+    const messageText = typeof message === 'string' ? message.trim() : '';
+
+    if (action === 'mediate' && !messageText) {
       return jsonResponse(req, { error: 'Fehlende Parameter' }, 400);
     }
 
@@ -820,10 +1061,68 @@ serve(async (req: Request) => {
       return jsonResponse(req, { error: 'Kein Zugriff' }, 403);
     }
 
+    if (action === 'translate') {
+      if (scope !== 'shared') {
+        return jsonResponse(req, { error: 'Uebersetzung nur im gemeinsamen Raum' }, 400);
+      }
+
+      if (!messageIdToTranslate) {
+        return jsonResponse(req, { error: 'message_id fehlt' }, 400);
+      }
+
+      const { data: messageToTranslate, error: translationMessageError } = await adminClient
+        .from('messages')
+        .select('id, thread_id, sender_type, sender_user_id, content')
+        .eq('id', messageIdToTranslate)
+        .eq('thread_id', thread_id)
+        .maybeSingle();
+
+      if (translationMessageError) {
+        console.error('Translation message lookup failed:', translationMessageError);
+      }
+
+      const translationSource = messageToTranslate as MessageForTranslationRow | null;
+      if (!translationSource) {
+        return jsonResponse(req, { error: 'Nachricht nicht gefunden' }, 404);
+      }
+
+      if (translationSource.sender_type !== 'user') {
+        return jsonResponse(req, { error: 'Nur User-Nachrichten sind uebersetzbar' }, 400);
+      }
+
+      if (translationSource.sender_user_id === user.id) {
+        return jsonResponse(req, { error: 'Eigene Nachricht' }, 400);
+      }
+
+      const translatedMessage = await callLLM(
+        buildTranslationPrompt(language),
+        [{ role: 'user', content: translationSource.content }],
+        0.2,
+        400,
+      );
+
+      await adminClient.from('messages').insert({
+        thread_id,
+        sender_type: 'mediator',
+        content: translatedMessage,
+        target_user_id: user.id,
+        metadata: {
+          is_translation: true,
+          source_message_id: messageIdToTranslate,
+          language,
+        },
+      });
+
+      return jsonResponse(req, {
+        translation: translatedMessage,
+        source_message_id: messageIdToTranslate,
+      });
+    }
+
     // Safety Check
     const safetyResponse = getSafetyResponse(language);
     for (const pattern of SAFETY_PATTERNS) {
-      if (pattern.test(message)) {
+      if (pattern.test(messageText)) {
         // Mediator-Safety-Nachricht speichern
         await adminClient.from('messages').insert({
           thread_id,
@@ -842,7 +1141,7 @@ serve(async (req: Request) => {
     // Eskalation erkennen
     let isEscalating = false;
     for (const pattern of ESCALATION_PATTERNS) {
-      if (pattern.test(message)) {
+      if (pattern.test(messageText)) {
         isEscalating = true;
         break;
       }
@@ -856,7 +1155,7 @@ serve(async (req: Request) => {
       .order('created_at', { ascending: false })
       .limit(12);
 
-    const recentMessageRows = (recentMessages || []) as ThreadMessageRow[];
+    const recentMessageRows = ((recentMessages || []) as ThreadMessageRow[]).filter((row) => row.metadata?.is_translation !== true);
 
     const lastMediatorMessage = recentMessageRows.find((row) => row.sender_type === 'mediator');
     const lastModeWasDeescalate = lastMediatorMessage?.metadata?.mode === 'DEESCALATE_REWRITE';
@@ -871,10 +1170,30 @@ serve(async (req: Request) => {
 
     const sharedMessageCount = recentMessageRows.length;
 
-    const conversationMessages = [...recentMessageRows].reverse().map((m) => ({
-      role: m.sender_type === 'user' ? 'user' : 'assistant',
-      content: m.content,
+    const conversationMessages = [...recentMessageRows].reverse().map((row) => ({
+      role: row.sender_type === 'user' ? 'user' : 'assistant',
+      content: row.content,
     }));
+
+    let participantLangs: { userA: ParticipantWithLanguage | null; userB: ParticipantWithLanguage | null } = {
+      userA: null,
+      userB: null,
+    };
+
+    if (scope === 'shared') {
+      participantLangs = await getParticipantLanguages(adminClient, room_id);
+    }
+
+    const bilingual = scope === 'shared' && isBilingual(participantLangs.userA, participantLangs.userB);
+
+    const currentParticipant =
+      participantLangs.userA?.user_id === user.id
+        ? participantLangs.userA
+        : participantLangs.userB?.user_id === user.id
+          ? participantLangs.userB
+          : null;
+
+    const otherParticipant = currentParticipant === participantLangs.userA ? participantLangs.userB : participantLangs.userA;
 
     // Essenz-Kontext fuer Shared Bridge
     if (mode === 'SHARED_BRIDGE') {
@@ -890,15 +1209,15 @@ serve(async (req: Request) => {
         const participantRows = participants as RoomParticipantRow[];
         const essenceRows = essences as EssenceRow[];
 
-        const userA = participantRows.find((p) => p.role === 'participant_a');
-        const userB = participantRows.find((p) => p.role === 'participant_b');
+        const userA = participantRows.find((participantRow) => participantRow.role === 'participant_a');
+        const userB = participantRows.find((participantRow) => participantRow.role === 'participant_b');
 
-        const essA = essenceRows.filter((e) => e.user_id === userA?.user_id);
-        const essB = essenceRows.filter((e) => e.user_id === userB?.user_id);
+        const essA = essenceRows.filter((essence) => essence.user_id === userA?.user_id);
+        const essB = essenceRows.filter((essence) => essence.user_id === userB?.user_id);
 
         const essenceContext = [
-          essA.length ? formatEssenceContext(essA[0].content, 'ESSENZ PERSON A') : '',
-          essB.length ? formatEssenceContext(essB[0].content, 'ESSENZ PERSON B') : '',
+          essA.length ? formatEssenceContext(essA[0].content, ESSENCE_LABELS[language].personA, language) : '',
+          essB.length ? formatEssenceContext(essB[0].content, ESSENCE_LABELS[language].personB, language) : '',
         ]
           .filter(Boolean)
           .join('\n\n');
@@ -917,30 +1236,157 @@ serve(async (req: Request) => {
     }
 
     // Aktuelle Nachricht anfuegen
-    conversationMessages.push({ role: 'user', content: message });
+    conversationMessages.push({ role: 'user', content: messageText });
 
-    // System-Prompt waehlen
-    const systemPrompt =
-      mode === 'PRIVATE_CLARIFY'
-        ? buildPrivateClarifyPrompt(language)
-        : mode === 'SHARED_BRIDGE'
-          ? buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate)
-          : buildDeescalateRewritePrompt(language);
+    // Single-Language Path
+    if (!bilingual || !currentParticipant || !otherParticipant) {
+      const systemPrompt =
+        mode === 'PRIVATE_CLARIFY'
+          ? buildPrivateClarifyPrompt(language)
+          : mode === 'SHARED_BRIDGE'
+            ? buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate)
+            : buildDeescalateRewritePrompt(language);
 
-    // LLM Call
-    let mediatorMessage = await callLLM(
-      systemPrompt,
-      conversationMessages,
-      mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5,
-      mode === 'DEESCALATE_REWRITE' ? 200 : 400,
-    );
+      let mediatorMessage = await callLLM(
+        systemPrompt,
+        conversationMessages,
+        mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5,
+        mode === 'DEESCALATE_REWRITE' ? 200 : 400,
+      );
 
-    // Output Validation
+      for (const pattern of FORBIDDEN_OUTPUT) {
+        if (pattern.test(mediatorMessage)) {
+          console.warn(`Output-Regelbruch: ${pattern.source}`);
+          mediatorMessage = await callLLM(
+            `${systemPrompt}\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.`,
+            conversationMessages,
+            0.2,
+            400,
+          );
+          break;
+        }
+      }
+
+      await adminClient.from('messages').insert({
+        thread_id,
+        sender_type: 'mediator',
+        content: mediatorMessage,
+        metadata: { mode },
+      });
+
+      if (mode === 'PRIVATE_CLARIFY' && recentMessageRows.length >= 4) {
+        try {
+          const userMsgs = recentMessageRows
+            .filter((row) => row.sender_type === 'user')
+            .map((row) => row.content)
+            .join('\n---\n');
+
+          const essenceJson = await callLLM(buildEssenceExtractionPrompt(language), [{ role: 'user', content: userMsgs }], 0.2, 300);
+          const parsed = JSON.parse(essenceJson) as Record<string, unknown>;
+
+          for (const kind of ['needs', 'summary', 'hot_topics'] as const) {
+            const value = asNonEmptyString(parsed[kind]);
+            if (value) {
+              await insertEssenceVersioned(adminClient, room_id, kind, value, user.id);
+            }
+          }
+        } catch (error) {
+          console.error('Essence extraction failed:', error);
+        }
+      }
+
+      if (scope === 'shared' && recentMessageRows.length >= 2) {
+        try {
+          const sharedInput = [
+            ...[...recentMessageRows]
+              .reverse()
+              .slice(-8)
+              .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
+            `Person: ${messageText}`,
+            `Der Dritte: ${mediatorMessage}`,
+            mode === 'DEESCALATE_REWRITE'
+              ? 'Hinweis: Es gab Eskalationsanzeichen. Formuliere den Brueckentext bewusst deeskalierend.'
+              : 'Hinweis: Formuliere den Brueckentext neutral und strukturiert.',
+          ].join('\n---\n');
+
+          const sharedEssenceJson = await callLLM(
+            buildSharedEssenceExtractionPrompt(language),
+            [{ role: 'user', content: sharedInput }],
+            0.2,
+            250,
+          );
+          const sharedPayload = parseSharedEssencePayload(sharedEssenceJson);
+
+          if (sharedPayload?.agreements) {
+            await insertEssenceVersioned(adminClient, room_id, 'agreements', sharedPayload.agreements, null);
+          }
+
+          if (sharedPayload?.bridge) {
+            await insertEssenceVersioned(adminClient, room_id, 'bridge', sharedPayload.bridge, null);
+          }
+        } catch (error) {
+          console.error('Shared essence extraction failed:', error);
+        }
+      }
+
+      if (scope === 'shared' && mode === 'DEESCALATE_REWRITE') {
+        try {
+          const summaryInput = [
+            ...[...recentMessageRows]
+              .reverse()
+              .slice(-8)
+              .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
+            `Person: ${messageText}`,
+            `Der Dritte: ${mediatorMessage}`,
+          ].join('\n---\n');
+
+          const summaryJson = await callLLM(buildPostConflictSummaryPrompt(language), [{ role: 'user', content: summaryInput }], 0.2, 220);
+          const postConflictSummary = parsePostConflictSummaryPayload(summaryJson);
+
+          if (postConflictSummary) {
+            await insertEssenceVersioned(adminClient, room_id, 'post_conflict_summary', postConflictSummary, null);
+          }
+        } catch (error) {
+          console.error('Post-conflict summary extraction failed:', error);
+        }
+      }
+
+      return jsonResponse(req, {
+        mediator_message: mediatorMessage,
+        suggested_rewrites: mode === 'DEESCALATE_REWRITE' ? extractRewrites(mediatorMessage) : undefined,
+      });
+    }
+
+    // Bilingual dual-response path
+    const langCurrent = currentParticipant.language;
+    const langOther = otherParticipant.language;
+
+    const promptCurrent =
+      mode === 'DEESCALATE_REWRITE'
+        ? buildBilingualDeescalatePrompt(langCurrent, langCurrent)
+        : buildBilingualSharedBridgePrompt(langCurrent, langOther, sharedMessageCount, lastModeWasDeescalate);
+
+    const promptOther =
+      mode === 'DEESCALATE_REWRITE'
+        ? buildBilingualDeescalatePrompt(langOther, langCurrent)
+        : buildBilingualSharedBridgePrompt(langOther, langCurrent, sharedMessageCount, lastModeWasDeescalate);
+
+    const temperature = mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
+    const maxTokens = mode === 'DEESCALATE_REWRITE' ? 200 : 400;
+
+    const [responseCurrent, responseOther] = await Promise.all([
+      callLLM(promptCurrent, conversationMessages, temperature, maxTokens),
+      callLLM(promptOther, conversationMessages, temperature, maxTokens),
+    ]);
+
+    let validatedCurrent = responseCurrent;
+    let validatedOther = responseOther;
+
     for (const pattern of FORBIDDEN_OUTPUT) {
-      if (pattern.test(mediatorMessage)) {
-        console.warn(`Output-Regelbruch: ${pattern.source}`);
-        mediatorMessage = await callLLM(
-          systemPrompt + '\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.',
+      if (pattern.test(validatedCurrent)) {
+        console.warn(`Output-Regelbruch (current): ${pattern.source}`);
+        validatedCurrent = await callLLM(
+          `${promptCurrent}\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.`,
           conversationMessages,
           0.2,
           400,
@@ -949,54 +1395,52 @@ serve(async (req: Request) => {
       }
     }
 
-    // Mediator-Nachricht speichern
-    await adminClient.from('messages').insert({
-      thread_id,
-      sender_type: 'mediator',
-      content: mediatorMessage,
-      metadata: { mode },
-    });
-
-    // Essenz-Extraktion (im privaten Raum, nach genuegend Nachrichten)
-    if (mode === 'PRIVATE_CLARIFY' && recentMessageRows.length >= 4) {
-      try {
-        const userMsgs = recentMessageRows
-          .filter((row) => row.sender_type === 'user')
-          .map((m) => m.content)
-          .join('\n---\n');
-
-        const essenceJson = await callLLM(buildEssenceExtractionPrompt(language), [{ role: 'user', content: userMsgs }], 0.2, 300);
-
-        const parsed = JSON.parse(essenceJson);
-
-        for (const kind of ['needs', 'summary', 'hot_topics'] as const) {
-          const value = asNonEmptyString(parsed[kind]);
-          if (value) {
-            await insertEssenceVersioned(adminClient, room_id, kind, value, user.id);
-          }
-        }
-      } catch (e) {
-        console.error('Essence extraction failed:', e);
+    for (const pattern of FORBIDDEN_OUTPUT) {
+      if (pattern.test(validatedOther)) {
+        console.warn(`Output-Regelbruch (other): ${pattern.source}`);
+        validatedOther = await callLLM(
+          `${promptOther}\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.`,
+          conversationMessages,
+          0.2,
+          400,
+        );
+        break;
       }
     }
 
-    // Shared-Essenzen aktualisieren (Gemeinsamkeiten + Brueckentext)
-    if (scope === 'shared' && recentMessageRows.length >= 2) {
+    await adminClient.from('messages').insert([
+      {
+        thread_id,
+        sender_type: 'mediator',
+        content: validatedCurrent,
+        target_user_id: currentParticipant.user_id,
+        metadata: { mode, language: langCurrent, bilingual: true },
+      },
+      {
+        thread_id,
+        sender_type: 'mediator',
+        content: validatedOther,
+        target_user_id: otherParticipant.user_id,
+        metadata: { mode, language: langOther, bilingual: true },
+      },
+    ]);
+
+    if (recentMessageRows.length >= 2) {
       try {
         const sharedInput = [
           ...[...recentMessageRows]
             .reverse()
             .slice(-8)
             .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
-          `Person: ${message}`,
-          `Der Dritte: ${mediatorMessage}`,
+          `Person: ${messageText}`,
+          `Der Dritte: ${validatedCurrent}`,
           mode === 'DEESCALATE_REWRITE'
             ? 'Hinweis: Es gab Eskalationsanzeichen. Formuliere den Brueckentext bewusst deeskalierend.'
             : 'Hinweis: Formuliere den Brueckentext neutral und strukturiert.',
         ].join('\n---\n');
 
         const sharedEssenceJson = await callLLM(
-          buildSharedEssenceExtractionPrompt(language),
+          buildSharedEssenceExtractionPrompt('en'),
           [{ role: 'user', content: sharedInput }],
           0.2,
           250,
@@ -1011,45 +1455,36 @@ serve(async (req: Request) => {
           await insertEssenceVersioned(adminClient, room_id, 'bridge', sharedPayload.bridge, null);
         }
       } catch (error) {
-        console.error('Shared essence extraction failed:', error);
+        console.error('Shared essence extraction (bilingual) failed:', error);
       }
     }
 
-    // Nach einer Deeskalation eine kompakte Konflikt-Zusammenfassung speichern.
-    if (scope === 'shared' && mode === 'DEESCALATE_REWRITE') {
+    if (mode === 'DEESCALATE_REWRITE') {
       try {
         const summaryInput = [
           ...[...recentMessageRows]
             .reverse()
             .slice(-8)
             .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
-          `Person: ${message}`,
-          `Der Dritte: ${mediatorMessage}`,
+          `Person: ${messageText}`,
+          `Der Dritte: ${validatedCurrent}`,
         ].join('\n---\n');
 
-        const summaryJson = await callLLM(buildPostConflictSummaryPrompt(language), [{ role: 'user', content: summaryInput }], 0.2, 220);
+        const summaryJson = await callLLM(buildPostConflictSummaryPrompt('en'), [{ role: 'user', content: summaryInput }], 0.2, 220);
         const postConflictSummary = parsePostConflictSummaryPayload(summaryJson);
 
         if (postConflictSummary) {
           await insertEssenceVersioned(adminClient, room_id, 'post_conflict_summary', postConflictSummary, null);
         }
       } catch (error) {
-        console.error('Post-conflict summary extraction failed:', error);
-      }
-    }
-
-    // Suggested Rewrites extrahieren
-    let suggestedRewrites: string[] | undefined;
-    if (mode === 'DEESCALATE_REWRITE') {
-      const matches = mediatorMessage.match(/"([^"]+)"/g);
-      if (matches) {
-        suggestedRewrites = matches.slice(0, 2).map((m: string) => m.replace(/"/g, ''));
+        console.error('Post-conflict summary (bilingual) failed:', error);
       }
     }
 
     return jsonResponse(req, {
-      mediator_message: mediatorMessage,
-      suggested_rewrites: suggestedRewrites,
+      mediator_message: validatedCurrent,
+      suggested_rewrites: mode === 'DEESCALATE_REWRITE' ? extractRewrites(validatedCurrent) : undefined,
+      bilingual: true,
     });
   } catch (error) {
     console.error('Mediation error:', error);

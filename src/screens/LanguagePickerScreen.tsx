@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage, storeLanguage } from '../i18n';
+import { syncProfileLanguage } from '../lib/supabase';
 
 interface Props {
   onLanguageSelected: () => void;
@@ -13,6 +14,7 @@ const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
   const handleSelectLanguage = async (lang: SupportedLanguage) => {
     await i18n.changeLanguage(lang);
     await storeLanguage(lang);
+    await syncProfileLanguage(lang);
     onLanguageSelected();
   };
 

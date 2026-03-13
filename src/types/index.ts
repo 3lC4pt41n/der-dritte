@@ -16,6 +16,7 @@ export interface Profile {
   id: string;
   display_name: string;
   avatar_url: string | null;
+  language?: string;
   created_at: string;
   updated_at: string;
 }
@@ -50,6 +51,7 @@ export interface Message {
   thread_id: string;
   sender_type: SenderType;
   sender_user_id: string | null;
+  target_user_id?: string | null;
   content: string;
   metadata: Record<string, unknown>;
   created_at: string;

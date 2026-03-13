@@ -6,9 +6,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { getStoredLanguage } from './src/i18n';
+import i18n, { getStoredLanguage } from './src/i18n';
 import { initPurchases } from './src/lib/purchases';
-import { supabase } from './src/lib/supabase';
+import { supabase, syncProfileLanguage } from './src/lib/supabase';
 import AppNavigator from './src/navigation/AppNavigator';
 import LanguagePickerScreen from './src/screens/LanguagePickerScreen';
 
@@ -34,13 +34,24 @@ export default function App() {
       } = await supabase.auth.getSession();
       if (session?.user) {
         await initPurchases(session.user.id);
+        await syncProfileLanguage(i18n.language);
         purchasesInitialized.current = true;
       }
       // Listen for auth changes to init later if not logged in yet
       supabase.auth.onAuthStateChange(async (_event, session) => {
-        if (session?.user && !purchasesInitialized.current) {
-          await initPurchases(session.user.id);
-          purchasesInitialized.current = true;
+        if (!session?.user) {
+          return;
+        }
+
+        try {
+          if (!purchasesInitialized.current) {
+            await initPurchases(session.user.id);
+            purchasesInitialized.current = true;
+          }
+
+          await syncProfileLanguage(i18n.language);
+        } catch (error) {
+          console.error('Post-auth init error:', error);
         }
       });
     } catch (err) {

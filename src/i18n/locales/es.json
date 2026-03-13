@@ -114,6 +114,9 @@
     "sharedBanner": "Sala compartida. Der Dritte modera.",
     "suggestions": "Sugerencias para reformular:",
     "mediatorTyping": "Der Dritte está escribiendo...",
+    "whatDidTheySay": "¿Qué dijo?",
+    "translating": "Traduciendo...",
+    "translation": "Traducción",
     "readOnlyPaused": "Esta sala est\u00e1 en pausa. El env\u00edo est\u00e1 desactivado por ahora.",
     "readOnlyClosed": "Esta sala est\u00e1 cerrada. Ya no se pueden enviar mensajes.",
     "readOnlyWaiting": "Esta sala est\u00e1 esperando a ambas personas. El env\u00edo a\u00fan no est\u00e1 disponible."

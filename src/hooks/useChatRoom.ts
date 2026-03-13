@@ -179,6 +179,10 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
 
   useEffect(() => {
     const unsubscribe = subscribeToMessages(threadId, (newMessage) => {
+      if (newMessage.target_user_id && (!currentUserId || newMessage.target_user_id !== currentUserId)) {
+        return;
+      }
+
       setMessages((prev) => {
         if (prev.some((msg) => msg.id === newMessage.id)) return prev;
 
@@ -205,7 +209,7 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
     });
 
     return () => unsubscribe();
-  }, [threadId]);
+  }, [threadId, currentUserId]);
 
   const readOnlyReason: ReadOnlyReason | null = useMemo(() => {
     if (roomStatus === 'paused') return 'paused';
