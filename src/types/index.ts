@@ -23,7 +23,7 @@ export interface Profile {
 
 export interface Room {
   id: string;
-  created_by: string;
+  created_by: string | null;
   status: RoomStatus;
   title: string | null;
   invite_code: string;
@@ -116,6 +116,7 @@ export type RootStackParamList = {
   Settings: undefined;
   LanguagePicker: undefined;
   Paywall: undefined;
+  PasswordReset: undefined;
   RoomSetup: undefined;
   JoinRoom: { invite_code?: string } | undefined;
   PrivateRoom: { room_id: string; thread_id: string };

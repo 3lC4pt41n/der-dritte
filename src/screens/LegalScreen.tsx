@@ -5,7 +5,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import type { RootStackParamList } from '../types';
 
-const LEGAL_BASE_URL = 'https://3lc4pt41n.github.io/der_dritte/legal';
+const LEGAL_BASE_URL = process.env.EXPO_PUBLIC_LEGAL_BASE_URL ?? 'https://3lc4pt41n.github.io/der_dritte/legal';
 
 type LegalScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Legal'>;
 

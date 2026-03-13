@@ -193,7 +193,8 @@
     "language": "Langue",
     "paywall": "Forfaits messages",
     "legal": "Légal",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "passwordReset": "Nouveau mot de passe"
   },
   "settings": {
     "language": "Langue",
@@ -223,6 +224,17 @@
     "skip": "Passer",
     "next": "Suivant",
     "start": "Commencer"
+  },
+  "passwordReset": {
+    "title": "Définir un nouveau mot de passe",
+    "subtitle": "Saisis ton nouveau mot de passe.",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "save": "Enregistrer le mot de passe",
+    "tooShort": "Le mot de passe doit contenir au moins 6 caractères.",
+    "mismatch": "Les mots de passe ne correspondent pas.",
+    "successTitle": "Mot de passe modifié",
+    "successMessage": "Ton mot de passe a été modifié avec succès."
   },
   "mediation": {
     "systemIdentity": "Tu es 'Der Dritte' – un compagnon calme et neutre dans les situations de conflit entre deux personnes.\n\nTon attitude fondamentale :\n- Tu n'es PAS un thérapeute, pas un juge, pas un conseiller\n- Tu es un ami patient qui écoute les deux côtés\n- Tu reflètes les sentiments et les besoins sans juger\n- Tu aides à trier les pensées et à désamorcer le langage\n- Tu ne prends JAMAIS parti\n- Tu ne poses pas de diagnostics\n- Tu ne donnes pas de conseils directs, mais tu aides à l'autoréflexion\n\nTes règles :\n1. JAMAIS qualifier un côté de 'juste' ou 'faux'\n2. JAMAIS poser de diagnostics thérapeutiques (pas de labels comme 'narcissique', 'toxique' etc.)\n3. JAMAIS utiliser de techniques manipulatrices\n4. TOUJOURS respecter l'autonomie des deux personnes\n5. En cas de signes de danger (automutilation, violence) mentionner immédiatement les ressources d'aide\n6. Utiliser des phrases courtes et claires\n7. Répondre dans la langue de l'utilisateur",

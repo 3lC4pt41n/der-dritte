@@ -14,6 +14,7 @@ import { type PurchasesPackage } from 'react-native-purchases';
 
 import { usePurchases } from '../hooks/usePurchases';
 import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS } from '../lib/purchases';
+import { track } from '../lib/analytics';
 import type { RootStackParamList } from '../types';
 
 type PaywallNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Paywall'>;
@@ -28,11 +29,17 @@ const PaywallScreen = () => {
   const [restoring, setRestoring] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
+  // Track paywall view on mount
+  React.useEffect(() => {
+    track('paywall_viewed');
+  }, []);
+
   const handlePurchase = async (pkg: PurchasesPackage) => {
     setPurchasing(true);
     try {
       const result = await purchase(pkg);
       if (result.success) {
+        track('purchase_completed', { package_id: pkg.identifier });
         Alert.alert(t('paywall.successTitle'), t('paywall.successMessage'), [{ text: 'OK', onPress: () => navigation.goBack() }]);
       } else if (result.error && result.error !== 'cancelled') {
         Alert.alert(t('common.error'), result.error);
