@@ -117,6 +117,7 @@
     "whatDidTheySay": "What did they say?",
     "translating": "Translating...",
     "translation": "Translation",
+    "deescalatedHint": "Note: This message was de-escalated.",
     "readOnlyPaused": "This room is paused. Sending is currently disabled.",
     "readOnlyClosed": "This room is closed. Sending is no longer possible.",
     "readOnlyWaiting": "This room is waiting for both participants. Sending is not available yet."

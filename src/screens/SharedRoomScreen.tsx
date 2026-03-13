@@ -38,6 +38,11 @@ interface TranslationMetadata {
   source_message_id?: unknown;
 }
 
+interface MediatorMessageMetadata extends TranslationMetadata {
+  mode?: unknown;
+  bilingual?: unknown;
+}
+
 interface TranslationResponsePayload {
   translation?: unknown;
 }
@@ -54,6 +59,15 @@ function getTranslationSourceMessageId(message: Message): string | null {
 
   const sourceMessageId = metadata.source_message_id;
   return typeof sourceMessageId === 'string' && sourceMessageId.length > 0 ? sourceMessageId : null;
+}
+
+function isBilingualDeescalationMessage(message: Message): boolean {
+  if (message.sender_type !== 'mediator') {
+    return false;
+  }
+
+  const metadata = message.metadata as MediatorMessageMetadata | null | undefined;
+  return metadata?.bilingual === true && metadata?.mode === 'DEESCALATE_REWRITE';
 }
 
 const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
@@ -217,12 +231,14 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     const isForeignMessage = Boolean(currentUserId) && item.sender_type === 'user' && item.sender_user_id !== currentUserId;
     const translatedText = translations[item.id];
     const isTranslationInFlight = Boolean(translationLoading[item.id]);
+    const showDeescalationHint = isBilingualDeescalationMessage(item);
 
     if (isMediator) {
       return (
         <View style={styles.mediatorMessageRow}>
           <View style={styles.mediatorBubble}>
             <Text style={styles.mediatorSenderName}>Der Dritte</Text>
+            {showDeescalationHint && <Text style={styles.deescalationHint}>{t('chat.deescalatedHint')}</Text>}
             <Text style={styles.mediatorMessageText}>{item.content}</Text>
           </View>
         </View>
@@ -396,6 +412,12 @@ const styles = StyleSheet.create({
   messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
   userMessageText: { color: '#fff' },
   mediatorMessageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20, fontStyle: 'italic' },
+  deescalationHint: {
+    fontSize: 11,
+    color: '#7A6A4E',
+    marginBottom: 6,
+    fontWeight: '600',
+  },
   typingText: { fontSize: 14, color: '#666', fontStyle: 'italic' },
   suggestionsContainer: {
     paddingHorizontal: 12,
