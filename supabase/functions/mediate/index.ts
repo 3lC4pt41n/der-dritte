@@ -288,6 +288,123 @@ const ESSENCE_LABELS: Record<
   },
 };
 
+const ERROR_MESSAGES: Record<
+  SupportedLanguage,
+  {
+    originNotAllowed: string;
+    notAuthenticated: string;
+    invalidSession: string;
+    missingParams: string;
+    invalidAction: string;
+    noAccess: string;
+    translationSharedOnly: string;
+    messageIdMissing: string;
+    messageNotFound: string;
+    userMessagesOnly: string;
+    ownMessage: string;
+    tooManyRequests: string;
+    internalError: string;
+    internalErrorMessage: string;
+  }
+> = {
+  de: {
+    originNotAllowed: 'Origin nicht erlaubt',
+    notAuthenticated: 'Nicht authentifiziert',
+    invalidSession: 'Ungueltige Sitzung',
+    missingParams: 'Fehlende Parameter',
+    invalidAction: 'Ungueltige Aktion',
+    noAccess: 'Kein Zugriff',
+    translationSharedOnly: 'Uebersetzung nur im gemeinsamen Raum',
+    messageIdMissing: 'message_id fehlt',
+    messageNotFound: 'Nachricht nicht gefunden',
+    userMessagesOnly: 'Nur User-Nachrichten sind uebersetzbar',
+    ownMessage: 'Eigene Nachricht',
+    tooManyRequests: 'Zu viele Anfragen',
+    internalError: 'Interner Fehler',
+    internalErrorMessage: 'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte gleich noch einmal.',
+  },
+  en: {
+    originNotAllowed: 'Origin not allowed',
+    notAuthenticated: 'Not authenticated',
+    invalidSession: 'Invalid session',
+    missingParams: 'Missing parameters',
+    invalidAction: 'Invalid action',
+    noAccess: 'Access denied',
+    translationSharedOnly: 'Translation is only available in the shared room',
+    messageIdMissing: 'message_id is required',
+    messageNotFound: 'Message not found',
+    userMessagesOnly: 'Only user messages can be translated',
+    ownMessage: 'Cannot translate own message',
+    tooManyRequests: 'Too many requests',
+    internalError: 'Internal error',
+    internalErrorMessage: 'Sorry, I could not respond just now. Please try again in a moment.',
+  },
+  es: {
+    originNotAllowed: 'Origen no permitido',
+    notAuthenticated: 'No autenticado',
+    invalidSession: 'Sesion no valida',
+    missingParams: 'Faltan parametros',
+    invalidAction: 'Accion no valida',
+    noAccess: 'Sin acceso',
+    translationSharedOnly: 'La traduccion solo esta disponible en la sala compartida',
+    messageIdMissing: 'Falta message_id',
+    messageNotFound: 'Mensaje no encontrado',
+    userMessagesOnly: 'Solo se pueden traducir mensajes de usuarios',
+    ownMessage: 'No se puede traducir el propio mensaje',
+    tooManyRequests: 'Demasiadas solicitudes',
+    internalError: 'Error interno',
+    internalErrorMessage: 'Disculpa, no pude responder ahora. Intentalo de nuevo en un momento.',
+  },
+  fr: {
+    originNotAllowed: 'Origine non autorisee',
+    notAuthenticated: 'Non authentifie',
+    invalidSession: 'Session non valide',
+    missingParams: 'Parametres manquants',
+    invalidAction: 'Action non valide',
+    noAccess: 'Acces refuse',
+    translationSharedOnly: 'La traduction est disponible uniquement dans la salle partagee',
+    messageIdMissing: 'message_id est requis',
+    messageNotFound: 'Message non trouve',
+    userMessagesOnly: 'Seuls les messages des utilisateurs peuvent etre traduits',
+    ownMessage: 'Impossible de traduire son propre message',
+    tooManyRequests: 'Trop de requetes',
+    internalError: 'Erreur interne',
+    internalErrorMessage: "Desole, je n'ai pas pu repondre. Reessaie dans un instant.",
+  },
+  it: {
+    originNotAllowed: 'Origine non consentita',
+    notAuthenticated: 'Non autenticato',
+    invalidSession: 'Sessione non valida',
+    missingParams: 'Parametri mancanti',
+    invalidAction: 'Azione non valida',
+    noAccess: 'Accesso negato',
+    translationSharedOnly: 'La traduzione e disponibile solo nella stanza condivisa',
+    messageIdMissing: 'message_id mancante',
+    messageNotFound: 'Messaggio non trovato',
+    userMessagesOnly: 'Solo i messaggi degli utenti possono essere tradotti',
+    ownMessage: 'Non puoi tradurre il tuo messaggio',
+    tooManyRequests: 'Troppe richieste',
+    internalError: 'Errore interno',
+    internalErrorMessage: 'Scusa, non sono riuscito a rispondere. Riprova tra poco.',
+  },
+  ru: {
+    originNotAllowed: 'Istochnik ne razreshen',
+    notAuthenticated: 'Ne autentifitsirovan',
+    invalidSession: 'Nedeystvitelnaya sessiya',
+    missingParams: 'Otsutstvuyut parametry',
+    invalidAction: 'Nedopustimoe deystvie',
+    noAccess: 'Net dostupa',
+    translationSharedOnly: 'Perevod dostupen tolko v obshchey komnate',
+    messageIdMissing: 'Trebuetsya message_id',
+    messageNotFound: 'Soobshchenie ne naydeno',
+    userMessagesOnly: 'Mozhno perevodit tolko soobshcheniya polzovateley',
+    ownMessage: 'Nelzya perevesti svoe soobshchenie',
+    tooManyRequests: 'Slishkom mnogo zaprosov',
+    internalError: 'Vnutrennyaya oshibka',
+    internalErrorMessage: 'Izvini, ya ne smog otvetit. Poprobuy snova cherez minutu.',
+  },
+};
+
 function buildSystemIdentity(language: SupportedLanguage): string {
   const labels = LANGUAGE_LABELS[language];
   return `Du bist "Der Dritte" – ein gemeinsamer digitaler Freund zweier Menschen, die sich besser verstehen wollen.
@@ -342,6 +459,30 @@ Style:
 
 function isGermanLanguage(language: SupportedLanguage): boolean {
   return language === 'de';
+}
+
+function forbiddenOutputRetryNotice(language: SupportedLanguage): string {
+  return isGermanLanguage(language)
+    ? 'WICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.'
+    : 'IMPORTANT: No diagnoses, no blame assignment, no judgment.';
+}
+
+function essenceInputLabel(senderType: 'user' | 'mediator', language: SupportedLanguage): string {
+  if (isGermanLanguage(language)) {
+    return senderType === 'user' ? 'Person' : 'Der Dritte';
+  }
+  return senderType === 'user' ? 'Person' : 'The Third';
+}
+
+function essenceHint(mode: MediationMode, language: SupportedLanguage): string {
+  if (isGermanLanguage(language)) {
+    return mode === 'DEESCALATE_REWRITE'
+      ? 'Hinweis: Es gab Eskalationsanzeichen. Formuliere den Brueckentext bewusst deeskalierend.'
+      : 'Hinweis: Formuliere den Brueckentext neutral und strukturiert.';
+  }
+  return mode === 'DEESCALATE_REWRITE'
+    ? 'Note: There were signs of escalation. Phrase the bridge text with conscious de-escalation.'
+    : 'Note: Phrase the bridge text neutrally and in a structured manner.';
 }
 
 function buildPrivateClarifyPrompt(language: SupportedLanguage): string {
@@ -1128,20 +1269,22 @@ serve(async (req: Request) => {
   // CORS preflight
   if (req.method === 'OPTIONS') {
     if (!isOriginAllowed(req)) {
-      return jsonResponse(req, { error: 'Origin nicht erlaubt' }, 403);
+      return jsonResponse(req, { error: ERROR_MESSAGES.de.originNotAllowed }, 403);
     }
     return new Response('ok', { headers: corsHeaders(req) });
   }
 
+  let language: SupportedLanguage = 'de';
+
   try {
     if (!isOriginAllowed(req)) {
-      return jsonResponse(req, { error: 'Origin nicht erlaubt' }, 403);
+      return jsonResponse(req, { error: ERROR_MESSAGES.de.originNotAllowed }, 403);
     }
 
     // Auth
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
-      return jsonResponse(req, { error: 'Nicht authentifiziert' }, 401);
+      return jsonResponse(req, { error: ERROR_MESSAGES.de.notAuthenticated }, 401);
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -1162,34 +1305,34 @@ serve(async (req: Request) => {
       error: userError,
     } = await userClient.auth.getUser();
     if (userError || !user) {
-      return jsonResponse(req, { error: 'Ungueltige Sitzung' }, 401);
+      return jsonResponse(req, { error: ERROR_MESSAGES.de.invalidSession }, 401);
     }
 
     // Request Body
     const body = (await req.json()) as Partial<MediationRequestBody>;
     const { room_id, thread_id, message, scope, language: preferredLanguage, action: rawAction, message_id: messageIdToTranslate } = body;
-    const language = resolveLanguage(preferredLanguage, req);
+    language = resolveLanguage(preferredLanguage, req);
 
     if (!room_id || !thread_id || !scope) {
-      return jsonResponse(req, { error: 'Fehlende Parameter' }, 400);
+      return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
     }
 
     if (rawAction && rawAction !== 'mediate' && rawAction !== 'translate') {
-      return jsonResponse(req, { error: 'Ungueltige Aktion' }, 400);
+      return jsonResponse(req, { error: ERROR_MESSAGES[language].invalidAction }, 400);
     }
 
     const action = rawAction ?? 'mediate';
     const messageText = typeof message === 'string' ? message.trim() : '';
 
     if (action === 'mediate' && !messageText) {
-      return jsonResponse(req, { error: 'Fehlende Parameter' }, 400);
+      return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
     }
 
     if (!checkRateLimit(user.id)) {
       return jsonResponse(
         req,
         {
-          error: 'Zu viele Anfragen',
+          error: ERROR_MESSAGES[language].tooManyRequests,
           mediator_message:
             language === 'en'
               ? 'You are sending very quickly right now. Please take a short pause and try again in a moment.'
@@ -1216,16 +1359,16 @@ serve(async (req: Request) => {
       .single();
 
     if (!participant) {
-      return jsonResponse(req, { error: 'Kein Zugriff' }, 403);
+      return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
     }
 
     if (action === 'translate') {
       if (scope !== 'shared') {
-        return jsonResponse(req, { error: 'Uebersetzung nur im gemeinsamen Raum' }, 400);
+        return jsonResponse(req, { error: ERROR_MESSAGES[language].translationSharedOnly }, 400);
       }
 
       if (!messageIdToTranslate) {
-        return jsonResponse(req, { error: 'message_id fehlt' }, 400);
+        return jsonResponse(req, { error: ERROR_MESSAGES[language].messageIdMissing }, 400);
       }
 
       const { data: messageToTranslate, error: translationMessageError } = await adminClient
@@ -1241,15 +1384,15 @@ serve(async (req: Request) => {
 
       const translationSource = messageToTranslate as MessageForTranslationRow | null;
       if (!translationSource) {
-        return jsonResponse(req, { error: 'Nachricht nicht gefunden' }, 404);
+        return jsonResponse(req, { error: ERROR_MESSAGES[language].messageNotFound }, 404);
       }
 
       if (translationSource.sender_type !== 'user') {
-        return jsonResponse(req, { error: 'Nur User-Nachrichten sind uebersetzbar' }, 400);
+        return jsonResponse(req, { error: ERROR_MESSAGES[language].userMessagesOnly }, 400);
       }
 
       if (translationSource.sender_user_id === user.id) {
-        return jsonResponse(req, { error: 'Eigene Nachricht' }, 400);
+        return jsonResponse(req, { error: ERROR_MESSAGES[language].ownMessage }, 400);
       }
 
       const translatedMessage = await callLLM(
@@ -1424,12 +1567,7 @@ serve(async (req: Request) => {
       for (const pattern of FORBIDDEN_OUTPUT) {
         if (pattern.test(mediatorMessage)) {
           console.warn(`Output-Regelbruch: ${pattern.source}`);
-          mediatorMessage = await callLLM(
-            `${systemPrompt}\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.`,
-            conversationMessages,
-            0.2,
-            400,
-          );
+          mediatorMessage = await callLLM(`${systemPrompt}\n\n${forbiddenOutputRetryNotice(language)}`, conversationMessages, 0.2, 400);
           break;
         }
       }
@@ -1468,12 +1606,10 @@ serve(async (req: Request) => {
             ...[...recentMessageRows]
               .reverse()
               .slice(-8)
-              .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
-            `Person: ${messageText}`,
-            `Der Dritte: ${mediatorMessage}`,
-            mode === 'DEESCALATE_REWRITE'
-              ? 'Hinweis: Es gab Eskalationsanzeichen. Formuliere den Brueckentext bewusst deeskalierend.'
-              : 'Hinweis: Formuliere den Brueckentext neutral und strukturiert.',
+              .map((row) => `${essenceInputLabel(row.sender_type, language)}: ${row.content}`),
+            `${essenceInputLabel('user', language)}: ${messageText}`,
+            `${essenceInputLabel('mediator', language)}: ${mediatorMessage}`,
+            essenceHint(mode, language),
           ].join('\n---\n');
 
           const sharedEssenceJson = await callLLM(
@@ -1502,9 +1638,9 @@ serve(async (req: Request) => {
             ...[...recentMessageRows]
               .reverse()
               .slice(-8)
-              .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
-            `Person: ${messageText}`,
-            `Der Dritte: ${mediatorMessage}`,
+              .map((row) => `${essenceInputLabel(row.sender_type, language)}: ${row.content}`),
+            `${essenceInputLabel('user', language)}: ${messageText}`,
+            `${essenceInputLabel('mediator', language)}: ${mediatorMessage}`,
           ].join('\n---\n');
 
           const summaryJson = await callLLM(buildPostConflictSummaryPrompt(language), [{ role: 'user', content: summaryInput }], 0.2, 220);
@@ -1552,12 +1688,7 @@ serve(async (req: Request) => {
     for (const pattern of FORBIDDEN_OUTPUT) {
       if (pattern.test(validatedCurrent)) {
         console.warn(`Output-Regelbruch (current): ${pattern.source}`);
-        validatedCurrent = await callLLM(
-          `${promptCurrent}\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.`,
-          conversationMessages,
-          0.2,
-          400,
-        );
+        validatedCurrent = await callLLM(`${promptCurrent}\n\n${forbiddenOutputRetryNotice(langCurrent)}`, conversationMessages, 0.2, 400);
         break;
       }
     }
@@ -1565,12 +1696,7 @@ serve(async (req: Request) => {
     for (const pattern of FORBIDDEN_OUTPUT) {
       if (pattern.test(validatedOther)) {
         console.warn(`Output-Regelbruch (other): ${pattern.source}`);
-        validatedOther = await callLLM(
-          `${promptOther}\n\nWICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.`,
-          conversationMessages,
-          0.2,
-          400,
-        );
+        validatedOther = await callLLM(`${promptOther}\n\n${forbiddenOutputRetryNotice(langOther)}`, conversationMessages, 0.2, 400);
         break;
       }
     }
@@ -1598,12 +1724,10 @@ serve(async (req: Request) => {
           ...[...recentMessageRows]
             .reverse()
             .slice(-8)
-            .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
-          `Person: ${messageText}`,
-          `Der Dritte: ${validatedCurrent}`,
-          mode === 'DEESCALATE_REWRITE'
-            ? 'Hinweis: Es gab Eskalationsanzeichen. Formuliere den Brueckentext bewusst deeskalierend.'
-            : 'Hinweis: Formuliere den Brueckentext neutral und strukturiert.',
+            .map((row) => `${essenceInputLabel(row.sender_type, 'en')}: ${row.content}`),
+          `${essenceInputLabel('user', 'en')}: ${messageText}`,
+          `${essenceInputLabel('mediator', 'en')}: ${validatedCurrent}`,
+          essenceHint(mode, 'en'),
         ].join('\n---\n');
 
         const sharedEssenceJson = await callLLM(
@@ -1632,9 +1756,9 @@ serve(async (req: Request) => {
           ...[...recentMessageRows]
             .reverse()
             .slice(-8)
-            .map((row) => `${row.sender_type === 'user' ? 'Person' : 'Der Dritte'}: ${row.content}`),
-          `Person: ${messageText}`,
-          `Der Dritte: ${validatedCurrent}`,
+            .map((row) => `${essenceInputLabel(row.sender_type, 'en')}: ${row.content}`),
+          `${essenceInputLabel('user', 'en')}: ${messageText}`,
+          `${essenceInputLabel('mediator', 'en')}: ${validatedCurrent}`,
         ].join('\n---\n');
 
         const summaryJson = await callLLM(buildPostConflictSummaryPrompt('en'), [{ role: 'user', content: summaryInput }], 0.2, 220);
@@ -1658,8 +1782,8 @@ serve(async (req: Request) => {
     return jsonResponse(
       req,
       {
-        error: 'Interner Fehler',
-        mediator_message: 'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte gleich noch einmal.',
+        error: ERROR_MESSAGES[language].internalError,
+        mediator_message: ERROR_MESSAGES[language].internalErrorMessage,
       },
       500,
     );
