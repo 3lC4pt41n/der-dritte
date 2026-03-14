@@ -29,7 +29,7 @@
         "appleTeamId": "<APPLE-TEAM-ID-REDACTED>"
       },
       "android": {
-        "serviceAccountKeyPath": "./google-services.json",
+        "serviceAccountKeyPath": "<GOOGLE-SA-PATH-REDACTED>",
         "track": "internal"
       }
     }
