@@ -16,14 +16,17 @@
       "backgroundColor": "#FAFAF8",
       "resizeMode": "contain"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.derdritte.app",
       "infoPlist": {
         "CFBundleDisplayName": "Der Dritte",
         "NSCameraUsageDescription": "Der Dritte benötigt Zugriff auf die Kamera für dein Profilbild.",
-        "NSPhotoLibraryUsageDescription": "Der Dritte benötigt Zugriff auf deine Fotos für dein Profilbild."
+        "NSPhotoLibraryUsageDescription": "Der Dritte benötigt Zugriff auf deine Fotos für dein Profilbild.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
