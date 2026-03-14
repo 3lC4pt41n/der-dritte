@@ -12,12 +12,16 @@
 // ============================================================
 
 import Purchases, { type PurchasesOffering, type PurchasesPackage, type CustomerInfo, LOG_LEVEL } from 'react-native-purchases';
+import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import { getErrorMessage } from './errors';
 
 // ---- Constants ----
 
-const REVENUECAT_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || '';
+const REVENUECAT_API_KEY =
+  Platform.OS === 'ios'
+    ? process.env.EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY || process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || ''
+    : process.env.EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY || process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || '';
 
 export const ENTITLEMENT_ID = 'mediation_access';
 
