@@ -1,7 +1,7 @@
 # Handoff — Der Dritte
 
-> **Stand:** 14. März 2026 (nach Session 17 — CI/CD, SSO, Channels)
-> **Letzter Bearbeiter:** Claude Opus 4.6 (Cowork)
+> **Stand:** 14. März 2026 (nach Session 17 + Codex-Nacharbeit)
+> **Letzter Bearbeiter:** Codex (GPT-5)
 > **Zweck:** Dieses Dokument gibt den aktuellen Projektstand an die nächste Claude-Session weiter.
 
 ---
@@ -38,7 +38,7 @@ Niemals manuell `supabase db push` auf Production laufen lassen, wenn es vermeid
 
 - **Prettier:** `.prettierrc.json` — `singleQuote: true, semi: true, trailingComma: "all", printWidth: 140, arrowParens: "always"`
 - **Vor jedem Commit:** `npm run format` laufen lassen, sonst failt CI
-- **CI-Pipeline:** `.github/workflows/ci.yml` — Lint, Format Check, Typecheck, Unit Tests, Build Validation, E2E (Maestro)
+- **CI-Pipeline:** `.github/workflows/ci.yml` — Lint, Format Check, DB-Security-Preflight, Typecheck, Edge-Typecheck, Unit Tests, Build Validation, E2E (Maestro)
 - **Auto-Format Workflow:** `.github/workflows/auto-format.yml` — läuft Prettier automatisch und committet mit `[skip ci]`
 - **Conventional Commits:** Commit-Messages folgen dem Format `type: description` (feat, fix, docs, style, chore, etc.)
 
@@ -71,6 +71,22 @@ Niemals manuell `supabase db push` auf Production laufen lassen, wenn es vermeid
 **Phase 1 — Critical Blocker:** Privacy Policy, AGB/Terms, Account-Löschung, Impressum
 **Phase 2 — High Priority:** Passwort-Reset, setup.sh Security Fix, EAS Project ID (teilweise — Apple Team ID + RevenueCat Keys offen), CORS, Sentry
 **Phase 3 — Quality & Hardening:** Auth Listener Cleanup, LLM-Key Validierung, Dead Code, Safety Alert Webhook, Onboarding-Screens, Analytics
+
+### Statusupdate Codex (14. März 2026)
+
+- ✅ CI: Edge-Function-Typecheck (`npm run test:edge`) integriert inkl. Deno-Setup
+- ✅ CI: Supabase-Migration Security-Preflight (`npm run test:db:security`) integriert
+- ✅ E2E: Paywall-Basisflow ergänzt (`tests/e2e/flows/paywall.test.yaml`)
+- ✅ A11y-Baseline auf Kernscreens ergänzt (`accessibilityRole`/`accessibilityLabel` + zusätzliche `testID`s)
+- ✅ EAS-Workflow auf Multi-Job-Schema umgestellt (`lint` → `test` → `build-android/build-ios` → `submit-*`)
+- ✅ `supabase/functions/mediate/index.ts` Typecheck-Regressions behoben (Join-Typen, `captureException`-Context, Supabase-Client-Typen, Version-Parsing)
+
+Relevante Commits:
+
+- `3b9338f` — CI Edge-Check + Paywall E2E
+- `35e4ad5` — DB Security Preflight + Accessibility Baseline
+- `d37b5d9` — EAS Build/Submit Workflow in getrennte Jobs
+- `1821b27` — Mediate Typecheck Regressions gefixt
 
 ### Verbleibende 8 Lücken bis 10/10 — Status nach Session 10
 
@@ -150,9 +166,13 @@ Details → `BETA-COMPLETION-PLAN.md`
 **CI/CD Workflows & EAS Channels (Session 17):**
 
 - **`.github/workflows/eas-build.yml`:**
-  - Push auf `main` → Preview Build (`eas build --profile preview`)
-  - Version-Tag `v*` → Production Build + Auto-Submit (`eas build --profile production --auto-submit`)
-  - `autoSubmit`/`submitProfile` in eas.json sind deprecated → stattdessen `--auto-submit` CLI-Flag
+  - Multi-Job Workflow analog Gärtner-App:
+  - `lint`
+  - `test`
+  - `build-android` / `build-ios` (mit `--wait`)
+  - `submit-android` / `submit-ios` (getrennte Jobs)
+  - Version-Tag `v*` → Production Build + Submit
+  - `workflow_dispatch` erlaubt `platform`, `profile`, `auto_submit`
 - **`.github/workflows/eas-update.yml`:** OTA-Updates bei Push auf `main` (`eas update --branch production`)
 - **EAS Channels in `eas.json`:**
   - `preview` Profil → `channel: "preview"`
@@ -186,17 +206,19 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 **Verbleibend für Tim:**
 
-- **SSO Dependencies installieren:** `npx expo install @react-native-google-signin/google-signin expo-apple-authentication expo-crypto` (dann committen & pushen)
-- **Google OAuth Consent Screen:** Eigene Google-Adresse als Test-User hinzufügen (oder auf "In production" umstellen) — sonst funktioniert Google Sign-In nicht
-- **`SENTRY_DISABLE_AUTO_UPLOAD` EAS Secret löschen** — Source Maps Upload ist jetzt korrekt konfiguriert (`uploadSourceMaps: true`)
-- JSON-Key in RevenueCat hochladen (Play Store App → Service Account Credentials)
-- `google-service-account.json` ins Projekt-Root kopieren (für EAS Submit)
-- Zahlungsprofil (Händlerkonto) in Google Play Console einrichten — Voraussetzung für In-App Products
-- Store-Products in App Store Connect & Google Play Console erstellen (6 Products)
-- Products in RevenueCat importieren (Product catalog → Products → Import)
-- Play Console: Tester-Liste für Internal Testing erstellen (eigene E-Mail hinzufügen)
-- PostHog Key + Webhook URLs setzen
-- PostHog-Dashboard einrichten
+- **Monitoring (offen, Dashboard-only):**
+  - Sentry Alert Rules aktivieren und Test-Alert auslösen
+  - PostHog Dashboard (DAU/Funnel/Paywall) final aufsetzen
+  - Safety Webhook Alert-Channel (Slack/Ops) End-to-End testen
+- **Security-Verifikation (offen, Dashboard/SQL):**
+  - Produktions-/Staging-DB: RPC Grants/RLS live verifizieren (inkl. `add_tokens_internal`, `refill_subscription_tokens`, `check_rate_limit`)
+- **Store/Ops (offen):**
+  - Google OAuth Consent: Test-User hinzufügen oder auf Production umstellen
+  - `SENTRY_DISABLE_AUTO_UPLOAD` EAS Secret entfernen (falls noch vorhanden)
+  - Zahlungsprofil in Play Console einrichten
+  - Store-Products (6) in ASC/Play final anlegen und mit RevenueCat synchronisieren
+  - Internal-Testing Tester-Liste in Play Console pflegen
+- **Hinweis:** `google-service-account.json` muss für CI nicht im Repo liegen; `submit-android` erzeugt die Datei aus `GOOGLE_SERVICE_ACCOUNT_JSON` Secret.
 
 ---
 
@@ -220,13 +242,13 @@ Details → `BETA-COMPLETION-PLAN.md`
 | `src/screens/HomeScreen.tsx`                   | Room-Liste mit Settings-Button                                                       |
 | `src/navigation/AppNavigator.tsx`              | Stack-basierte Navigation                                                            |
 | `docs/legal/`                                  | GitHub Pages Legal-Seiten (terms, privacy, impressum) in 6 Sprachen                  |
-| `.github/workflows/ci.yml`                     | CI: Lint, Format, Typecheck, Unit Tests, Build, E2E                                  |
-| `.github/workflows/eas-build.yml`              | EAS Build: Preview auf main-Push, Production + Auto-Submit auf Version-Tags          |
+| `.github/workflows/ci.yml`                     | CI: Lint, Format, DB-Security, Typecheck, Edge-Typecheck, Unit Tests, Build, E2E     |
+| `.github/workflows/eas-build.yml`              | EAS Build & Submit als Multi-Job-Pipeline (`lint/test/build*/submit*`)               |
 | `.github/workflows/eas-update.yml`             | OTA-Updates: `eas update --branch production` bei Push auf main                      |
 | `.github/workflows/supabase-deploy.yml`        | Auto-Deploy bei Supabase-Änderungen                                                  |
 | `.prettierrc.json`                             | Prettier-Config (printWidth 140, singleQuote, semi, trailingComma all)               |
 | `tests/unit/sendMessageFlow.test.js`           | 8 Unit Tests für den kritischen Send-Flow                                            |
-| `tests/e2e/flows/`                             | Maestro E2E-Flows (auth, core-feature, navigation)                                   |
+| `tests/e2e/flows/`                             | Maestro E2E-Flows (auth, onboarding, navigation, legal, settings, core, paywall)     |
 | `BETA-READINESS-RECHECK-2026-03-13.md`         | Aktueller Recheck-Report (8.4/10)                                                    |
 | `BETA-COMPLETION-PLAN.md`                      | 5-Tage-Plan für die letzten 8 Lücken                                                 |
 
@@ -250,24 +272,24 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 ## Nächste Schritte (Priorität)
 
-1. ~~**Tim: Secrets + IDs setzen** — Apple Team ID, ASC App ID~~ ✅ erledigt
-1. ~~**Tim: iOS Credentials einrichten** — Ad Hoc Distribution~~ ✅ erledigt
-1. ~~**RevenueCat Setup** — iOS + Android Apps, Service Account, Entitlement, Offering~~ ✅ erledigt (Session 13)
-1. ~~**Google & Apple SSO** — Code, Google Cloud OAuth, Supabase Providers~~ ✅ erledigt (Session 17)
-1. ~~**CI/CD Workflows** — EAS Build (preview/production), EAS Update (OTA), Channels~~ ✅ erledigt (Session 17)
-1. **Tim: SSO Dependencies installieren** — `npx expo install @react-native-google-signin/google-signin expo-apple-authentication expo-crypto` → committen & pushen
-1. **Tim: Google OAuth Test-User** — Google Cloud Console → OAuth Consent Screen → Test Users → eigene E-Mail hinzufügen
-1. **Tim: `SENTRY_DISABLE_AUTO_UPLOAD` EAS Secret löschen** — Source Maps Upload ist jetzt korrekt konfiguriert
-1. **Tim: JSON-Key hochladen** — RevenueCat → Apps & providers → Der Dritte (Play Store)
-1. **Tim: Service Account Key ins Projekt kopieren** — `cp ~/Downloads/digitaler-gaertner-app-a381d333bd91.json ./google-service-account.json`
-1. **Tim: Zahlungsprofil einrichten** — Google Play Console → Monetarisieren → Händlerkonto
-1. **Tim: Store-Products erstellen** — 6 Products in App Store Connect + Google Play Console
-1. **Tim: Products in RevenueCat importieren** — Product catalog → Products → Import
-1. **Tim: PostHog einrichten** — Key setzen, Dashboard (DAU, Funnel, Paywall-Conversion)
-1. **Tim: Maestro lokal testen** — E2E-Flows in `tests/e2e/flows/` auf Expo Dev Client verifizieren
-1. **Final-Audit** — Exit-Gate-Kriterien aus `BETA-COMPLETION-PLAN.md` durchgehen
-1. Am Ende jeder Session: **Dieses HANDOFF.md aktualisieren**
+1. **Tim (Dashboard): Monitoring live scharf schalten**
+   - Sentry Alerts aktivieren + Testalarm
+   - PostHog Dashboard finalisieren
+   - Safety-Webhook Delivery-Test durchführen
+2. **Tim (Supabase SQL Editor): Security live verifizieren**
+   - RPC/Revoke-Status und RLS gegen Staging + Production prüfen
+3. **Tim (Store Operations): Monetization finalisieren**
+   - Google Play Händlerkonto
+   - 6 Produkte in ASC/Play
+   - RevenueCat Produkt-Import + Mapping final prüfen
+4. **Tim: OAuth Consent finalisieren**
+   - Test-User eintragen oder Consent auf Production umstellen
+5. **Tim: Sentry Secret Cleanup**
+   - `SENTRY_DISABLE_AUTO_UPLOAD` entfernen, sofern noch gesetzt
+6. **Tim + Codex: Finales Re-Audit fahren**
+   - Nach Dashboard-/Store-Änderungen einmal kompletter Beta-Gate-Check
+7. Am Ende jeder Session: **Dieses HANDOFF.md aktualisieren**
 
 ---
 
-_Zuletzt aktualisiert: 14. März 2026, Session 17 — CI/CD-Workflows (EAS Build + Update), EAS Channels (preview/production), Google & Apple SSO (sso.ts, AuthScreen, i18n, Google Cloud OAuth Clients, Supabase Providers), Sentry Source Maps Upload aktiviert, expo-crypto PluginError gefixt, autoSubmit→--auto-submit CLI-Flag migriert_
+_Zuletzt aktualisiert: 14. März 2026, Codex-Nacharbeit — CI (DB-Security + Edge-Typecheck), E2E Paywall-Flow, A11y-Baseline + PasswordReset/ScreenErrorBoundary, EAS Build/Submit Multi-Job-Workflow, Mediate-Typecheck-Regression gefixt._
