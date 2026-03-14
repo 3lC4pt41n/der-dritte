@@ -45,18 +45,18 @@ Kurzfazit: RLS/Safety/Auth insgesamt stark, aber ein kritischer RPC-Berechtigung
 
 #### RLS-Status ueber alle Tabellen/Migrations
 
-| Tabelle | RLS aktiv | Evidenz |
-|---|---|---|
-| `profiles` | Ja | `supabase/migrations/001_initial_schema.sql:20` |
-| `rooms` | Ja | `supabase/migrations/001_initial_schema.sql:66` |
-| `room_participants` | Ja | `supabase/migrations/001_initial_schema.sql:83` |
-| `threads` | Ja | `supabase/migrations/001_initial_schema.sql:131` |
-| `messages` | Ja | `supabase/migrations/001_initial_schema.sql:198`, Update fuer `target_user_id` in `006_dual_language.sql:36-74` |
-| `essences` | Ja | `supabase/migrations/001_initial_schema.sql:274` |
-| `user_tokens` | Ja | `supabase/migrations/002_token_system.sql:19` |
-| `token_transactions` | Ja | `supabase/migrations/002_token_system.sql:56` |
-| `safety_incidents` | Ja | `supabase/migrations/007_safety_incidents.sql:19` |
-| `rate_limits` | Ja | `supabase/migrations/010_rate_limiting.sql:16` |
+| Tabelle              | RLS aktiv | Evidenz                                                                                                         |
+| -------------------- | --------- | --------------------------------------------------------------------------------------------------------------- |
+| `profiles`           | Ja        | `supabase/migrations/001_initial_schema.sql:20`                                                                 |
+| `rooms`              | Ja        | `supabase/migrations/001_initial_schema.sql:66`                                                                 |
+| `room_participants`  | Ja        | `supabase/migrations/001_initial_schema.sql:83`                                                                 |
+| `threads`            | Ja        | `supabase/migrations/001_initial_schema.sql:131`                                                                |
+| `messages`           | Ja        | `supabase/migrations/001_initial_schema.sql:198`, Update fuer `target_user_id` in `006_dual_language.sql:36-74` |
+| `essences`           | Ja        | `supabase/migrations/001_initial_schema.sql:274`                                                                |
+| `user_tokens`        | Ja        | `supabase/migrations/002_token_system.sql:19`                                                                   |
+| `token_transactions` | Ja        | `supabase/migrations/002_token_system.sql:56`                                                                   |
+| `safety_incidents`   | Ja        | `supabase/migrations/007_safety_incidents.sql:19`                                                               |
+| `rate_limits`        | Ja        | `supabase/migrations/010_rate_limiting.sql:16`                                                                  |
 
 #### Kritischer Blocker
 
@@ -90,7 +90,7 @@ Kurzfazit: Kern-Unit-Flow gut, E2E-Breite verbessert, aber zentrale Risiko-Pfade
 
 - Unit-Tests fuer sendMessageFlow sind sauber und decken Kernstatus ab: `tests/unit/sendMessageFlow.test.js:133-299`.
 - Edge-Unit fuer Thread-Scope vorhanden: `supabase/functions/mediate/threadAccess.test.ts:4-19`.
-- E2E-Flows vorhanden fuer Auth/Onboarding/Navigation/Legal/Settings/Core: 
+- E2E-Flows vorhanden fuer Auth/Onboarding/Navigation/Legal/Settings/Core:
 - `tests/e2e/flows/auth.test.yaml:1-23`
 - `tests/e2e/flows/onboarding.test.yaml:1-22`
 - `tests/e2e/flows/navigation.test.yaml:1-27`
@@ -106,20 +106,20 @@ Kurzfazit: Kern-Unit-Flow gut, E2E-Breite verbessert, aber zentrale Risiko-Pfade
 
 ### Kategorie 4: Funktionale Vollstaendigkeit (MVP) - 9/10
 
-| Kernfunktion | Status | Evidenz |
-|---|---|---|
-| Auth (Registrierung/Login/Logout) | ✅ | `src/screens/AuthScreen.tsx:37-68`, Logout `src/screens/SettingsScreen.tsx:23-31` |
-| Passwort-Reset | ✅ | Reset-Mail `src/screens/AuthScreen.tsx:96-114`, Deep-Link Routing `src/navigation/AppNavigator.tsx:43-50,71-77`, Reset-Screen `src/screens/PasswordResetScreen.tsx:30-63` |
-| Room erstellen / beitreten | ✅ | `src/screens/RoomSetupScreen.tsx:33-45`, `src/screens/JoinRoomScreen.tsx:49-66`, RPC `supabase/migrations/004_join_room_error_precision.sql:6-63` |
-| PRIVATE_CLARIFY | ✅ | Moduswahl `supabase/functions/mediate/index.ts:1731-1737`, Prompt `478-510` |
-| SHARED_BRIDGE | ✅ | Moduswahl `1731-1737`, Prompt `512-618`, bilingual variant `638-706` |
-| DEESCALATE_REWRITE | ✅ | Erkennung `1709-1716`, Moduswahl `1733-1735`, Prompt `620-636`, bilingual `708-719` |
-| Essence-System (alle Typen) | ✅ | Type inkl. `post_conflict_summary` `supabase/functions/mediate/index.ts:1280`, Insert-Pfade `1859-1863`, `1890-1895`, `1916-1918`, `2008-2013`, `2034-2036`; DB enum update `supabase/migrations/005_post_conflict_summary_essence.sql:6` |
-| Token/Credit-System + RevenueCat | ⚠️ | Implementiert `src/lib/purchases.ts:46-226`, Paywall `src/screens/PaywallScreen.tsx:22-253`, aber kritische RPC-Permission-Luecke in DB (siehe Kategorie 2) |
-| Dual-Language Shared Room | ✅ | Participant-Languages `134-162`, bilingual path `1930-2046`, targeted messages `1971-1986` |
-| Message Translation | ✅ | Action `translate` `1548-1604`, UI trigger `src/screens/SharedRoomScreen.tsx:179-226,254-265` |
-| Paywall / Subscription | ✅ | `src/screens/PaywallScreen.tsx:169-243`, Hook `src/hooks/usePurchases.ts:47-156` |
-| i18n (6 Sprachen UI + Edge) | ✅ | UI-Locales `src/i18n/index.ts:6-20,61-68`; Edge localized errors `supabase/functions/mediate/index.ts:281-396` |
+| Kernfunktion                      | Status | Evidenz                                                                                                                                                                                                                                   |
+| --------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth (Registrierung/Login/Logout) | ✅     | `src/screens/AuthScreen.tsx:37-68`, Logout `src/screens/SettingsScreen.tsx:23-31`                                                                                                                                                         |
+| Passwort-Reset                    | ✅     | Reset-Mail `src/screens/AuthScreen.tsx:96-114`, Deep-Link Routing `src/navigation/AppNavigator.tsx:43-50,71-77`, Reset-Screen `src/screens/PasswordResetScreen.tsx:30-63`                                                                 |
+| Room erstellen / beitreten        | ✅     | `src/screens/RoomSetupScreen.tsx:33-45`, `src/screens/JoinRoomScreen.tsx:49-66`, RPC `supabase/migrations/004_join_room_error_precision.sql:6-63`                                                                                         |
+| PRIVATE_CLARIFY                   | ✅     | Moduswahl `supabase/functions/mediate/index.ts:1731-1737`, Prompt `478-510`                                                                                                                                                               |
+| SHARED_BRIDGE                     | ✅     | Moduswahl `1731-1737`, Prompt `512-618`, bilingual variant `638-706`                                                                                                                                                                      |
+| DEESCALATE_REWRITE                | ✅     | Erkennung `1709-1716`, Moduswahl `1733-1735`, Prompt `620-636`, bilingual `708-719`                                                                                                                                                       |
+| Essence-System (alle Typen)       | ✅     | Type inkl. `post_conflict_summary` `supabase/functions/mediate/index.ts:1280`, Insert-Pfade `1859-1863`, `1890-1895`, `1916-1918`, `2008-2013`, `2034-2036`; DB enum update `supabase/migrations/005_post_conflict_summary_essence.sql:6` |
+| Token/Credit-System + RevenueCat  | ⚠️     | Implementiert `src/lib/purchases.ts:46-226`, Paywall `src/screens/PaywallScreen.tsx:22-253`, aber kritische RPC-Permission-Luecke in DB (siehe Kategorie 2)                                                                               |
+| Dual-Language Shared Room         | ✅     | Participant-Languages `134-162`, bilingual path `1930-2046`, targeted messages `1971-1986`                                                                                                                                                |
+| Message Translation               | ✅     | Action `translate` `1548-1604`, UI trigger `src/screens/SharedRoomScreen.tsx:179-226,254-265`                                                                                                                                             |
+| Paywall / Subscription            | ✅     | `src/screens/PaywallScreen.tsx:169-243`, Hook `src/hooks/usePurchases.ts:47-156`                                                                                                                                                          |
+| i18n (6 Sprachen UI + Edge)       | ✅     | UI-Locales `src/i18n/index.ts:6-20,61-68`; Edge localized errors `supabase/functions/mediate/index.ts:281-396`                                                                                                                            |
 
 Zusatzcheck: Key-Paritaet ueber alle 6 Locale-Dateien ist vollstaendig (213/213 je Sprache, lokal per Script verifiziert).
 
@@ -145,7 +145,7 @@ Kurzfazit: Solider UX-Basisflow, aber Accessibility-Basics sind unvollstaendig.
 Kurzfazit: Gut ausgebaut, inkl. Staging und Smoke-Tests, aber Runtime-Zuverlaessigkeit nicht lokal verifizierbar.
 
 - CI vorhanden mit Lint/Format/Type/Unit/Build + E2E-Gating: `.github/workflows/ci.yml:22-180`.
-- Supabase Deploy automatisiert (prod + staging), inkl. Funktion-Deploy fuer `mediate` und `delete-account`: 
+- Supabase Deploy automatisiert (prod + staging), inkl. Funktion-Deploy fuer `mediate` und `delete-account`:
 - prod: `.github/workflows/supabase-deploy.yml:64-69`
 - staging: `.github/workflows/supabase-deploy-staging.yml:115-120`
 - Smoke-Tests fuer beide Functions vorhanden:
@@ -193,14 +193,14 @@ Kurzfazit: Fuer Beta sehr stark, inklusive AI-Transparenz und Loeschpfad.
 
 ## TEIL 2: Beta-Blocker (Go/No-Go)
 
-| # | Blocker | Kategorie | Schwere | Aufwand | Kann Codex/AI das loesen? |
-|---|---|---|---|---|---|
-| 1 | `add_tokens_internal`/`refill_subscription_tokens` nicht von `PUBLIC` revoked -> potenzieller Token-Minting-Bypass | Sicherheit | Critical | 1-2h | Ja |
-| 2 | Keine E2E-Abdeckung fuer kritische RevenueCat/Paywall/Translation/Safety-Journeys | Tests | High | 1-2 Tage | Teilweise |
-| 3 | Kein TS-Compile-Gate fuer `supabase/functions/**` in CI (zentraler Backend-Pfad untyped im Gate) | Code-Qualitaet/CI | High | 0.5-1 Tag | Ja |
-| 4 | Accessibility-Basics (Screenreader labels/roles) fehlen weitgehend | UX/Compliance | Medium | 1-2 Tage | Ja |
-| 5 | Monitoring-Runbooks vorhanden, aber Alert-Regeln nicht als laufender, verifizierter Betriebszustand im Repo abgesichert | Observability | Medium | 0.5-1 Tag | Teilweise |
-| 6 | Doku-Drift bei Security-Details (z. B. veralteter Hinweis zu Rate-Limit-Verhalten) kann Fehlkonfigurationen verursachen | CI/CD/Operations | Medium | 2-4h | Ja |
+| #   | Blocker                                                                                                                 | Kategorie         | Schwere  | Aufwand   | Kann Codex/AI das loesen? |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ----------------- | -------- | --------- | ------------------------- |
+| 1   | `add_tokens_internal`/`refill_subscription_tokens` nicht von `PUBLIC` revoked -> potenzieller Token-Minting-Bypass      | Sicherheit        | Critical | 1-2h      | Ja                        |
+| 2   | Keine E2E-Abdeckung fuer kritische RevenueCat/Paywall/Translation/Safety-Journeys                                       | Tests             | High     | 1-2 Tage  | Teilweise                 |
+| 3   | Kein TS-Compile-Gate fuer `supabase/functions/**` in CI (zentraler Backend-Pfad untyped im Gate)                        | Code-Qualitaet/CI | High     | 0.5-1 Tag | Ja                        |
+| 4   | Accessibility-Basics (Screenreader labels/roles) fehlen weitgehend                                                      | UX/Compliance     | Medium   | 1-2 Tage  | Ja                        |
+| 5   | Monitoring-Runbooks vorhanden, aber Alert-Regeln nicht als laufender, verifizierter Betriebszustand im Repo abgesichert | Observability     | Medium   | 0.5-1 Tag | Teilweise                 |
+| 6   | Doku-Drift bei Security-Details (z. B. veralteter Hinweis zu Rate-Limit-Verhalten) kann Fehlkonfigurationen verursachen | CI/CD/Operations  | Medium   | 2-4h      | Ja                        |
 
 Beleg fuer Blocker #1:
 
@@ -262,17 +262,17 @@ Beleg fuer Blocker #1:
 
 ## TEIL 4: Gesamtbewertung
 
-| Kategorie | Note (1-10) | Status fuer Beta |
-|---|---:|:---:|
-| Code-Qualitaet & Architektur | 8 | ⚠️ |
-| Sicherheit & Datenschutz | 6 | ❌ |
-| Test-Abdeckung | 6 | ⚠️ |
-| Funktionale Vollstaendigkeit | 9 | ✅ |
-| UX & Onboarding | 8 | ⚠️ |
-| CI/CD & Deployment | 8 | ⚠️ |
-| Monitoring & Observability | 7 | ⚠️ |
-| Rechtliches & Compliance | 9 | ✅ |
-| **GESAMT** | **7.6** | **NO-GO** |
+| Kategorie                    | Note (1-10) | Status fuer Beta |
+| ---------------------------- | ----------: | :--------------: |
+| Code-Qualitaet & Architektur |           8 |        ⚠️        |
+| Sicherheit & Datenschutz     |           6 |        ❌        |
+| Test-Abdeckung               |           6 |        ⚠️        |
+| Funktionale Vollstaendigkeit |           9 |        ✅        |
+| UX & Onboarding              |           8 |        ⚠️        |
+| CI/CD & Deployment           |           8 |        ⚠️        |
+| Monitoring & Observability   |           7 |        ⚠️        |
+| Rechtliches & Compliance     |           9 |        ✅        |
+| **GESAMT**                   |     **7.6** |    **NO-GO**     |
 
 ## GO / NO-GO Empfehlung
 
@@ -300,4 +300,3 @@ Begruendung: Monetization-/Abuse-Sicherheit ist nicht ausreichend abgesichert, s
 - Testing: Kritische User-Journeys (Safety/Translation/Paywall) in E2E stabil abdecken
 - Accessibility: Baseline fuer Screenreader in Kernscreens
 - Operations: Alerting/SLO-Status nicht nur dokumentieren, sondern als aktiv verifiziert nachweisen
-
