@@ -34,7 +34,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
       },
-      "versionCode": 4
+      "versionCode": 6
     },
     "updates": {
       "url": "https://u.expo.dev/312fa8ba-abed-4a40-8783-1ab8bfcfaf55"
@@ -49,9 +49,9 @@
       [
         "@sentry/react-native/expo",
         {
-          "organization": "timergenthaler",
-          "project": "derdritte",
-          "uploadSourceMaps": false
+          "organization": "digitaler-gaertner",
+          "project": "der-dritte",
+          "uploadSourceMaps": true
         }
       ]
     ]

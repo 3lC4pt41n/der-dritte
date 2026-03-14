@@ -1,6 +1,6 @@
 # Handoff — Der Dritte
 
-> **Stand:** 14. März 2026 (nach Session 15 — Google Cloud + Play Console Berechtigungen)
+> **Stand:** 14. März 2026 (nach Session 16 — Android Build + Play Store Upload)
 > **Letzter Bearbeiter:** Claude Opus 4.6 (Cowork)
 > **Zweck:** Dieses Dokument gibt den aktuellen Projektstand an die nächste Claude-Session weiter.
 
@@ -8,7 +8,7 @@
 
 ## Was ist "Der Dritte"?
 
-React Native (Expo SDK 55) Mediation-App. Zwei Personen erstellen einen gemeinsamen Room und bekommen einen KI-Mediator, der bei Konflikten hilft. Tech-Stack: Supabase (Auth, Postgres, Realtime, RLS, Edge Functions), LLM API (OpenAI-kompatibel), RevenueCat, i18n in 6 Sprachen (de, en, es, fr, it, ru).
+React Native (Expo SDK 55, React Native 0.83.2) Mediation-App. Zwei Personen erstellen einen gemeinsamen Room und bekommen einen KI-Mediator, der bei Konflikten hilft. Tech-Stack: Supabase (Auth, Postgres, Realtime, RLS, Edge Functions), LLM API (OpenAI-kompatibel), RevenueCat, i18n in 6 Sprachen (de, en, es, fr, it, ru).
 
 ---
 
@@ -93,12 +93,14 @@ Details → `BETA-COMPLETION-PLAN.md`
 - **Apple ASC App ID:** `<ASC-APP-ID-REDACTED>` (Bundle: `com.derdritte.app`)
 - **Google Play App:** `com.derdritte.app` (Entwicklerkonto: ElCaptain, Konto-ID: `5789227369169506686`)
 
-**Sentry (konfiguriert am 14. März 2026):**
+**Sentry (konfiguriert am 14. März 2026, gefixt Session 16):**
 
-- **Org:** digitaler-gaertner, **Projekt:** der-dritte
+- **Org:** `digitaler-gaertner` (Region: `de.sentry.io`), **Projekt:** `der-dritte`
 - **DSN:** `<SENTRY-DSN-REDACTED>`
 - Session Replay (10% normal, 100% bei Fehler), Feedback via `Sentry.captureFeedback()` API
-- Auth Token in `.env.local` (gitignored), Source Maps Upload via `@sentry/react-native/expo` Plugin in `app.json`
+- Source Maps Upload via `@sentry/react-native/expo` Plugin in `app.json` — **aktuell deaktiviert** (`uploadSourceMaps: false`)
+- EAS Secret `SENTRY_DISABLE_AUTO_UPLOAD=true` gesetzt als zusätzliche Absicherung
+- **TODO:** Sentry Auth Token als EAS Secret setzen und Source Maps Upload reaktivieren (Personal Token mit Scopes `project:releases` + `org:read`)
 
 **iOS Ad-Hoc Credentials (eingerichtet am 14. März 2026):**
 
@@ -143,6 +145,16 @@ Details → `BETA-COMPLETION-PLAN.md`
 - JSON-Key lokal ins Projekt-Root kopieren: `cp ~/Downloads/digitaler-gaertner-app-a381d333bd91.json <GOOGLE-SA-PATH-REDACTED>`
 - Alternativ als EAS Secret: `eas secret:create --scope project --name GOOGLE_SERVICE_ACCOUNT_KEY --type file --value ~/Downloads/digitaler-gaertner-app-a381d333bd91.json`
 
+**Android Build & Play Store (Session 16):**
+
+- **Erster Android Build erfolgreich** — AAB in Play Console Internal Testing Track hochgeladen
+- **Build-Probleme gelöst:**
+  - Kotlin-Compiler-Bug (`source must not be null` in `ReactSettingsExtension.kt`) → Ursache: Expo SDK 55 mit React Native 0.79.2 (Mismatch). Fix: `npx expo install --fix` → RN 0.83.2, Kotlin 2.1.20
+  - Sentry Source Maps Upload fehlgeschlagen → Organisation-Name falsch (`timergenthaler` statt `digitaler-gaertner`), Auth Token fehlte. Temporär deaktiviert.
+- **Versions-Upgrade (Session 16):** RN 0.79.2 → 0.83.2, react-native-purchases 8.2.0 → 9.12.0, @sentry/react-native 6.6.0 → 8.4.0, react-native-screens 4.24.0 → 4.23.0, async-storage 3.0.1 → 2.2.0
+- **versionCode:** 6 (nach mehreren Build-Versuchen hochgezählt)
+- **Play Console Status:** Erster Release in Internal Testing eingereicht, wartet auf Google-Prüfung
+
 **Verbleibend für Tim:**
 
 - JSON-Key in RevenueCat hochladen (Play Store App → Service Account Credentials) — Berechtigungen jetzt korrekt gesetzt, ggf. 15–30 Min. Propagation abwarten
@@ -150,10 +162,10 @@ Details → `BETA-COMPLETION-PLAN.md`
 - Zahlungsprofil (Händlerkonto) in Google Play Console einrichten — Voraussetzung für In-App Products
 - Store-Products in App Store Connect & Google Play Console erstellen (6 Products)
 - Products in RevenueCat importieren (Product catalog → Products → Import)
+- Sentry Auth Token erstellen (Personal Token, Scopes: `project:releases` + `org:read`) und als EAS Secret setzen, dann `uploadSourceMaps` in app.json reaktivieren
+- Play Console: Tester-Liste für Internal Testing erstellen (eigene E-Mail hinzufügen)
 - PostHog Key + Webhook URLs setzen
 - PostHog-Dashboard einrichten
-- EAS Preview Build verifizieren
-- Änderungen von Session 14+15 pushen (`git push` via GitHub Desktop)
 
 ---
 
@@ -198,6 +210,8 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 5. **Git Lock Files** können bei abgebrochenen Operationen entstehen. Fix: `rm -f .git/index.lock`
 
+6. **Expo SDK / React Native Version Mismatch:** Expo SDK 55 erwartet React Native 0.83. Mit RN 0.79 gab es einen Kotlin-Compiler-Bug (`source must not be null` in `ReactSettingsExtension.kt`). Fix: `npx expo install --fix` richtet alle Versionen korrekt aus.
+
 ---
 
 ## Nächste Schritte (Priorität)
@@ -218,4 +232,4 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 ---
 
-_Zuletzt aktualisiert: 14. März 2026, Session 15 — Google Cloud Service Account geprüft (derdritte-revenuecat, Key a381d333bd91), APIs verifiziert (Android Publisher + Pub/Sub), Play Console Kontoberechtigungen gesetzt (App-Info, App-Qualität, Finanzdaten, Bestellungen/Abos), EAS Submit Android-Config auf google-service-account.json umgestellt, .gitignore aktualisiert_
+_Zuletzt aktualisiert: 14. März 2026, Session 16 — React Native 0.79→0.83 Upgrade (Expo SDK 55 Kompatibilität), Kotlin-Build-Fehler behoben, Sentry-Konfiguration gefixt (Organization: digitaler-gaertner, Projekt: der-dritte), Source Maps Upload temporär deaktiviert, erster Android-Build erfolgreich, AAB in Play Console Internal Testing hochgeladen (versionCode 6), wartet auf Google-Prüfung_
