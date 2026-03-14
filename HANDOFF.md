@@ -1,6 +1,6 @@
 # Handoff — Der Dritte
 
-> **Stand:** 13. März 2026 (nach Beta-Readiness-Recheck)
+> **Stand:** 14. März 2026 (nach Build-Fixes + iOS Credentials)
 > **Letzter Bearbeiter:** Claude Opus 4.6 (Cowork)
 > **Zweck:** Dieses Dokument gibt den aktuellen Projektstand an die nächste Claude-Session weiter.
 
@@ -97,13 +97,20 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 - **Org:** digitaler-gaertner, **Projekt:** der-dritte
 - **DSN:** `https://82cc03fe6f050a6a80d7cf7babbe8f72@o4510994144493568.ingest.de.sentry.io/4511039659376720`
-- Session Replay (10% normal, 100% bei Fehler), Feedback Widget, Logs aktiviert
-- Auth Token in `.env.local` (gitignored), Source Maps Upload via `metro.config.js`
+- Session Replay (10% normal, 100% bei Fehler), Feedback via `Sentry.captureFeedback()` API
+- Auth Token in `.env.local` (gitignored), Source Maps Upload via `@sentry/react-native/expo` Plugin in `app.json`
+
+**iOS Ad-Hoc Credentials (eingerichtet am 14. März 2026):**
+
+- Distribution Certificate: `773783931B10916EB739B2A367EFF5AE` (shared mit digitaler-gaertner)
+- Provisioning Profile: `TTCSL9B82C` (Ad Hoc, com.derdritte.app)
+- Registriertes Gerät: MacBook Pro (`00006040-001C01C634A3801C`)
 
 **Verbleibend für Tim:**
 
 - Secrets setzen (PostHog Key, Webhook URL, CORS Origins, RevenueCat Keys)
-- PostHog-Dashboard einrichten (Funnel, DAU)
+- PostHog-Dashboard einrichten
+- EAS Preview Build verifizieren (nach Credentials-Setup) (Funnel, DAU)
 
 ---
 
@@ -153,7 +160,9 @@ Details → `BETA-COMPLETION-PLAN.md`
 ## Nächste Schritte (Priorität)
 
 1. ~~**Tim: Secrets + IDs setzen** — Apple Team ID, ASC App ID~~ ✅ erledigt via Browser (App Store Connect + Google Play Console)
-1. **Tim: Secrets setzen** — RevenueCat Keys, Sentry DSN, PostHog Key, Webhook URLs
+1. ~~**Tim: iOS Credentials einrichten** — Ad Hoc Distribution~~ ✅ erledigt via `eas credentials -p ios`
+1. **Tim: EAS Preview Build triggern** — GitHub Actions → EAS Build → all / preview
+1. **Tim: Secrets setzen** — RevenueCat Keys, PostHog Key, Webhook URLs
 1. **Tim: PostHog-Dashboard einrichten** — DAU, Kern-Funnel, Paywall-Conversion (→ `docs/ALERTING-RUNBOOK.md`)
 1. **Tim: Maestro lokal testen** — E2E-Flows in `tests/e2e/flows/` auf Expo Dev Client verifizieren
 1. **Final-Audit** — Exit-Gate-Kriterien aus `BETA-COMPLETION-PLAN.md` durchgehen
@@ -161,4 +170,4 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 ---
 
-_Zuletzt aktualisiert: 14. März 2026, Session 11 — 8/8 Recheck-Lücken geschlossen, App in App Store Connect + Google Play Console erstellt, Sentry vollständig konfiguriert_
+_Zuletzt aktualisiert: 14. März 2026, Session 12 — Lint/Typecheck/EAS-Build-Fehler behoben (Metro, Sentry, expo-linking), iOS Ad-Hoc Credentials eingerichtet_
