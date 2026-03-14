@@ -9,6 +9,8 @@ import { useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
+import { track, resetAnalytics } from '../lib/analytics';
+import { Sentry } from '../lib/sentry';
 import type { RootStackParamList } from '../types';
 
 type SettingsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Settings'>;
@@ -20,6 +22,8 @@ const SettingsScreen = () => {
 
   const handleLogout = async () => {
     try {
+      track('logout');
+      resetAnalytics();
       await supabase.auth.signOut();
     } catch (err) {
       console.error('Logout error:', err);
@@ -78,9 +82,12 @@ const SettingsScreen = () => {
       }
 
       // Account deleted — sign out locally
+      track('account_deleted');
+      resetAnalytics();
       await supabase.auth.signOut();
     } catch (err) {
       console.error('Account deletion failed:', err);
+      Sentry.captureException(err, { tags: { module: 'settings', operation: 'deleteAccount' } });
       Alert.alert(t('common.error'), t('settings.deleteError'));
     } finally {
       setDeleting(false);

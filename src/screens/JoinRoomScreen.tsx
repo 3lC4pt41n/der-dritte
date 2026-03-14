@@ -5,6 +5,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList } from '../types';
 import { joinRoom, JoinRoomError, normalizeInviteCode } from '../lib/db/rooms';
+import { track } from '../lib/analytics';
 
 type JoinRoomScreenRouteProp = RouteProp<RootStackParamList, 'JoinRoom'>;
 type JoinRoomScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'JoinRoom'>;
@@ -54,6 +55,7 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
     setLoading(true);
     try {
       const result = await joinRoom(normalizedCode);
+      track('room_joined', { room_id: result.id });
       navigation.navigate('RoomOverview', { room_id: result.id });
     } catch (error) {
       Alert.alert(t('common.error'), getJoinErrorMessage(error));
