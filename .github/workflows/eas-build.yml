@@ -93,7 +93,7 @@ jobs:
       # Version tag (v*) — production build with auto-submit
       - name: Build & Submit production (version tag)
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        run: eas build --platform all --profile production --non-interactive --no-wait
+        run: eas build --platform all --profile production --auto-submit --non-interactive --no-wait
 
       # Push to main (no tag) — preview build only
       - name: Build preview (push to main)
