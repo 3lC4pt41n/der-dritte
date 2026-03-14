@@ -117,14 +117,32 @@ Details → `BETA-COMPLETION-PLAN.md`
 - **Code:** `purchases.ts` nutzt plattform-spezifische Keys via `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY` / `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY`
 - Apple In-App-Purchase Key: `TPHPXY3N5B`, ASC API Key: `<ASC-KEY-ID-REDACTED>` (developer-scoped, geteilt mit Gaertner-App)
 
+**Analytics-Events (hinzugefügt in Session 14):**
+
+- `login_success`, `signup_success` (AuthScreen)
+- `logout`, `account_deleted` (SettingsScreen)
+- `room_joined` (JoinRoomScreen)
+- `room_created`, `message_sent`, `mediation_received` (bereits vorhanden)
+- `paywall_viewed`, `purchase_completed` (bereits vorhanden)
+- `onboarding_completed` (bereits vorhanden)
+
+**Sentry Error Reporting (erweitert in Session 14):**
+
+- RevenueCat: init, getOfferings, purchase, getCustomerInfo, restore — alle mit `module: 'purchases'` Tag
+- Token-Consume-Warning nach Mediation → `Sentry.captureMessage` mit Level `warning`
+- Account-Deletion-Fehler → `Sentry.captureException`
+- Mediation-API-Fehler: jetzt mit HTTP-Status und Response-Body (bis 200 Zeichen)
+
 **Verbleibend für Tim:**
 
 - JSON-Key in RevenueCat hochladen (Play Store App → Service Account Credentials)
+- Zahlungsprofil (Händlerkonto) in Google Play Console einrichten — Voraussetzung für In-App Products
 - Store-Products in App Store Connect & Google Play Console erstellen (6 Products)
 - Products in RevenueCat importieren (Product catalog → Products → Import)
 - PostHog Key + Webhook URLs setzen
 - PostHog-Dashboard einrichten
 - EAS Preview Build verifizieren
+- Änderungen von Session 14 pushen (`git push` via GitHub Desktop)
 
 ---
 
@@ -177,6 +195,7 @@ Details → `BETA-COMPLETION-PLAN.md`
 1. ~~**Tim: iOS Credentials einrichten** — Ad Hoc Distribution~~ ✅ erledigt
 1. ~~**RevenueCat Setup** — iOS + Android Apps, Service Account, Entitlement, Offering~~ ✅ erledigt (Session 13)
 1. **Tim: JSON-Key hochladen** — RevenueCat → Apps & providers → Der Dritte (Play Store) → `digitaler-gaertner-app-a381d333bd91.json`
+1. **Tim: Zahlungsprofil einrichten** — Google Play Console → Monetarisieren → Händlerkonto (Voraussetzung für Products)
 1. **Tim: Store-Products erstellen** — 6 Products in App Store Connect + Google Play Console
 1. **Tim: Products in RevenueCat importieren** — Product catalog → Products → Import
 1. **Tim: EAS Preview Build triggern** — GitHub Actions → EAS Build → all / preview
@@ -187,4 +206,4 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 ---
 
-_Zuletzt aktualisiert: 14. März 2026, Session 13 — RevenueCat komplett verdrahtet (iOS + Android Apps, Service Account, Entitlement, Offering, plattform-spezifische API Keys im Code)_
+_Zuletzt aktualisiert: 14. März 2026, Session 14 — Analytics-Events erweitert (login, signup, logout, account_deleted, room_joined), Sentry Error Reporting für RevenueCat + API-Fehler + Token-Consume-Warning, bessere API-Fehlermeldungen in useChatRoom_

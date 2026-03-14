@@ -15,6 +15,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { resolveSupportedLanguage, supabase } from '../lib/supabase';
 import { getErrorMessage } from '../lib/errors';
+import { track } from '../lib/analytics';
 import type { RootStackParamList } from '../types';
 
 type AuthMode = 'login' | 'signup';
@@ -42,6 +43,7 @@ const AuthScreen = () => {
           password,
         });
         if (signInError) throw signInError;
+        track('login_success');
       } else {
         const { error: signUpError } = await supabase.auth.signUp({
           email,
@@ -54,6 +56,7 @@ const AuthScreen = () => {
           },
         });
         if (signUpError) throw signUpError;
+        track('signup_success');
       }
     } catch (err: unknown) {
       setError(getErrorMessage(err, t('auth.error')));

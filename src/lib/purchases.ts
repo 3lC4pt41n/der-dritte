@@ -15,6 +15,7 @@ import Purchases, { type PurchasesOffering, type PurchasesPackage, type Customer
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import { getErrorMessage } from './errors';
+import { Sentry } from './sentry';
 
 // ---- Constants ----
 
@@ -58,6 +59,7 @@ export async function initPurchases(userId: string): Promise<void> {
     isInitialized = true;
   } catch (error) {
     console.error('RevenueCat init failed:', error);
+    Sentry.captureException(error, { tags: { module: 'purchases', operation: 'init' } });
   }
 }
 
@@ -69,6 +71,7 @@ export async function getOfferings(): Promise<PurchasesOffering | null> {
     return offerings.current;
   } catch (error) {
     console.error('Failed to fetch offerings:', error);
+    Sentry.captureException(error, { tags: { module: 'purchases', operation: 'getOfferings' } });
     return null;
   }
 }
@@ -94,6 +97,7 @@ export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success:
       return { success: false, error: 'cancelled' };
     }
     console.error('Purchase failed:', error);
+    Sentry.captureException(error, { tags: { module: 'purchases', operation: 'purchase' } });
     return { success: false, error: getErrorMessage(error) };
   }
 }
@@ -105,6 +109,7 @@ export async function getCustomerInfo(): Promise<CustomerInfo | null> {
     return await Purchases.getCustomerInfo();
   } catch (error) {
     console.error('Failed to get customer info:', error);
+    Sentry.captureException(error, { tags: { module: 'purchases', operation: 'getCustomerInfo' } });
     return null;
   }
 }
@@ -190,6 +195,7 @@ export async function restorePurchases(): Promise<CustomerInfo | null> {
     return customerInfo;
   } catch (error) {
     console.error('Restore failed:', error);
+    Sentry.captureException(error, { tags: { module: 'purchases', operation: 'restore' } });
     return null;
   }
 }

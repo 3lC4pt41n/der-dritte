@@ -5,6 +5,7 @@ import { canSendMessage, consumeToken } from '../lib/purchases';
 import { supabase } from '../lib/supabase';
 import i18n from '../i18n';
 import { track } from '../lib/analytics';
+import { Sentry } from '../lib/sentry';
 import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
 import type { Message, RoomStatus } from '../types';
 
@@ -267,7 +268,8 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
           });
 
           if (!response.ok) {
-            throw new Error('API request failed');
+            const errorBody = await response.text().catch(() => '');
+            throw new Error(`Mediation API failed (HTTP ${response.status}): ${errorBody.slice(0, 200)}`);
           }
 
           return response.json();
@@ -276,6 +278,10 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
         consumeToken,
         onTokenConsumeWarning: () => {
           console.warn('Token could not be consumed after successful mediation');
+          Sentry.captureMessage('Token consume failed after mediation', {
+            level: 'warning',
+            tags: { module: 'chat', operation: 'consumeToken' },
+          });
         },
       },
       mutations: {
