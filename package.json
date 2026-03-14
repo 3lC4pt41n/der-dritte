@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test:edge": "bash ./scripts/check-edge.sh",
     "build:check": "bash ./scripts/validate-build.sh",
     "test:unit": "tsc -p tsconfig.unit.json && node --test tests/unit/*.test.js",
     "test:e2e": "bash ./scripts/run-maestro.sh",

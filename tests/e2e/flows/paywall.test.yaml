@@ -1,0 +1,24 @@
+appId: host.exp.exponent
+name: Paywall flow (entry via token bar and basic UI state)
+---
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+- tapOn: Skip
+- runFlow: ../helpers/login.yaml
+- tapOn:
+    id: home-token-bar
+- extendedWaitUntil:
+    visible:
+      id: paywall-title
+    timeout: 30000
+- assertVisible:
+    id: paywall-title
+- assertVisible:
+    id: paywall-restore-button
+- back
+- assertVisible:
+    id: home-title
+- stopApp
