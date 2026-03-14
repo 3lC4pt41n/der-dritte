@@ -6,8 +6,9 @@ Die Test-Infrastruktur ist in drei Ebenen aufgebaut:
 
 1. Static checks: ESLint + Prettier mit `--max-warnings=0` fuer saubere, konsistente Codequalitaet.
 2. Unit tests: gezielte Business-Logic-Tests fuer den zentralen Chat-Send-Flow (`useChatRoom`).
-3. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
-4. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
+3. Edge checks: Deno-Typecheck fuer alle Supabase Edge Functions (`supabase/functions/**/*.ts`).
+4. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
+5. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
 
 ## Lokale Ausfuehrung
 
@@ -15,6 +16,7 @@ Voraussetzungen:
 
 - Node.js 20+
 - `npm install`
+- Deno 2.x (fuer Edge-Function-Typecheck)
 - Maestro CLI installiert ([Install Guide](https://maestro.mobile.dev/getting-started/installing-maestro))
 - E2E-User vorhanden (in Supabase Auth) mit gueltigen Credentials
 
@@ -26,6 +28,7 @@ npm run lint:fix
 npm run format
 npm run format:check
 npm run typecheck
+npm run test:edge
 npm run test:unit
 npm run build:check
 ```
@@ -55,6 +58,10 @@ Die wichtigsten Flows liegen in `tests/e2e/flows/`:
 - `auth.test.yaml`: Language Selection, Login, Logout
 - `navigation.test.yaml`: Auth-Mode-Umschaltung (Login/Signup)
 - `core-feature.test.yaml`: Raum erstellen, Invite-Code anzeigen, Join-Error-Validierung
+- `onboarding.test.yaml`: Voller First-Use-Onboarding-Durchlauf
+- `settings.test.yaml`: Settings-Eintraege und Logout/Delete-Optionen sichtbar
+- `legal.test.yaml`: Privacy/Terms/Impressum aus Auth und Settings erreichbar
+- `paywall.test.yaml`: Einstieg in Paywall ueber Token-Bar, Basis-UI sichtbar
 
 ## Unit Tests
 
@@ -83,7 +90,7 @@ Gemeinsame Utilities:
 ### `.github/workflows/ci.yml`
 
 - Job 1: `Lint & Format Check` (15 Min)
-- Job 2: `Type Check, Unit Tests & Build` (30 Min, nur bei gruenem Job 1)
+- Job 2: `Type Check, Edge Check, Unit Tests & Build` (30 Min, nur bei gruenem Job 1)
 - Job 3: `E2E Tests (Maestro)` (45 Min, nur bei gruenem Job 1 + 2)
 
 Zusatz:

@@ -234,7 +234,7 @@ const PaywallScreen = () => {
       )}
 
       {/* Restore */}
-      <TouchableOpacity style={styles.restoreButton} onPress={handleRestore} disabled={restoring}>
+      <TouchableOpacity testID="paywall-restore-button" style={styles.restoreButton} onPress={handleRestore} disabled={restoring}>
         {restoring ? (
           <ActivityIndicator size="small" color="#8B8B8B" />
         ) : (
