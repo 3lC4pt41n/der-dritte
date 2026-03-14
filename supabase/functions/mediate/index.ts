@@ -1392,7 +1392,7 @@ async function insertEssenceVersioned(
 
 const MAX_MEDIATIONS_PER_MINUTE = 20;
 
-async function checkRateLimit(adminClient: ReturnType<typeof createClient>, userId: string): Promise<boolean> {
+async function checkRateLimit(adminClient: ReturnType<typeof createClient>, userId: string): Promise<boolean | null> {
   try {
     const { data, error } = await adminClient.rpc('check_rate_limit', {
       p_user_id: userId,
@@ -1401,18 +1401,18 @@ async function checkRateLimit(adminClient: ReturnType<typeof createClient>, user
     });
 
     if (error) {
-      // If the rate limit check fails, allow the request but log the error
-      console.error('Rate limit check failed, allowing request:', error.message);
+      // Fail-closed on RPC errors to avoid bypassing rate limits.
+      console.error('Rate limit check failed:', error.message);
       captureException(error, { functionName: 'checkRateLimit', userId });
-      return true;
+      return null;
     }
 
     return data === true;
   } catch (err) {
-    // Fail-open: allow request if rate limiting is broken
-    console.error('Rate limit check exception, allowing request:', err);
+    // Fail-closed on exceptions to avoid bypassing rate limits.
+    console.error('Rate limit check exception:', err);
     captureException(err, { functionName: 'checkRateLimit', userId });
-    return true;
+    return null;
   }
 }
 
@@ -1481,7 +1481,20 @@ serve(async (req: Request) => {
       return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
     }
 
-    if (!(await checkRateLimit(adminClient, user.id))) {
+    const rateLimitResult = await checkRateLimit(adminClient, user.id);
+
+    if (rateLimitResult === null) {
+      return jsonResponse(
+        req,
+        {
+          error: ERROR_MESSAGES[language].internalError,
+          mediator_message: ERROR_MESSAGES[language].internalErrorMessage,
+        },
+        503,
+      );
+    }
+
+    if (!rateLimitResult) {
       return jsonResponse(
         req,
         {
