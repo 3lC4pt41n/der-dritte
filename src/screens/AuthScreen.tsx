@@ -126,7 +126,14 @@ const AuthScreen = () => {
 
         {/* ---- Social Sign-In Buttons ---- */}
         <View style={styles.ssoSection}>
-          <TouchableOpacity testID="auth-google-button" style={styles.ssoButton} onPress={handleGoogleSignIn} disabled={isAnyLoading}>
+          <TouchableOpacity
+            testID="auth-google-button"
+            style={styles.ssoButton}
+            onPress={handleGoogleSignIn}
+            disabled={isAnyLoading}
+            accessibilityRole="button"
+            accessibilityLabel={t('auth.continueWithGoogle')}
+          >
             {ssoLoading === 'google' ? (
               <ActivityIndicator color="#2D2D2D" size="small" />
             ) : (
@@ -143,6 +150,8 @@ const AuthScreen = () => {
               style={[styles.ssoButton, styles.ssoButtonApple]}
               onPress={handleAppleSignIn}
               disabled={isAnyLoading}
+              accessibilityRole="button"
+              accessibilityLabel={t('auth.continueWithApple')}
             >
               {ssoLoading === 'apple' ? (
                 <ActivityIndicator color="#FAFAF8" size="small" />
@@ -175,6 +184,7 @@ const AuthScreen = () => {
             editable={!isAnyLoading}
             keyboardType="email-address"
             autoCapitalize="none"
+            accessibilityLabel={t('auth.email')}
           />
 
           {mode === 'signup' && (
@@ -186,6 +196,7 @@ const AuthScreen = () => {
               value={displayName}
               onChangeText={setDisplayName}
               editable={!isAnyLoading}
+              accessibilityLabel={t('auth.name')}
             />
           )}
 
@@ -198,6 +209,7 @@ const AuthScreen = () => {
             onChangeText={setPassword}
             editable={!isAnyLoading}
             secureTextEntry
+            accessibilityLabel={t('auth.password')}
           />
 
           {mode === 'login' && (
@@ -206,6 +218,8 @@ const AuthScreen = () => {
               onPress={handlePasswordReset}
               disabled={isAnyLoading}
               style={styles.resetLink}
+              accessibilityRole="button"
+              accessibilityLabel={t('auth.forgotPassword')}
             >
               <Text style={styles.resetText}>{t('auth.forgotPassword')}</Text>
             </TouchableOpacity>
@@ -222,6 +236,8 @@ const AuthScreen = () => {
             style={[styles.button, !isValid && styles.buttonDisabled]}
             onPress={handleAuth}
             disabled={!isValid || isAnyLoading}
+            accessibilityRole="button"
+            accessibilityLabel={mode === 'login' ? t('auth.login') : t('auth.signup')}
           >
             {loading ? (
               <ActivityIndicator color="#FAFAF8" />
@@ -243,12 +259,20 @@ const AuthScreen = () => {
               setDisplayName('');
             }}
             disabled={isAnyLoading}
+            accessibilityRole="button"
+            accessibilityLabel={mode === 'login' ? t('auth.signupLink') : t('auth.loginLink')}
           >
             <Text style={styles.toggleLink}>{mode === 'login' ? t('auth.signupLink') : t('auth.loginLink')}</Text>
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity testID="auth-legal-button" style={styles.legalLink} onPress={() => navigation.navigate('Legal')}>
+        <TouchableOpacity
+          testID="auth-legal-button"
+          style={styles.legalLink}
+          onPress={() => navigation.navigate('Legal')}
+          accessibilityRole="button"
+          accessibilityLabel={t('legal.title')}
+        >
           <Text style={styles.legalText}>
             {t('legal.privacy')} · {t('legal.terms')} · {t('legal.impressum')}
           </Text>

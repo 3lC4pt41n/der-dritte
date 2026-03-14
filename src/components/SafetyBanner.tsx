@@ -32,15 +32,33 @@ const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <TouchableOpacity style={styles.hotlineButton} onPress={handleCallHotline}>
+        <TouchableOpacity
+          testID="safety-crisis-hotline-button"
+          style={styles.hotlineButton}
+          onPress={handleCallHotline}
+          accessibilityRole="button"
+          accessibilityLabel={`${contacts.crisis.label}: ${contacts.crisis.displayNumber}`}
+        >
           <Text style={styles.hotlineText}>{`${contacts.crisis.label}\n${contacts.crisis.displayNumber}`}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.hotlineButton} onPress={handleCallViolenceHotline}>
+        <TouchableOpacity
+          testID="safety-violence-hotline-button"
+          style={styles.hotlineButton}
+          onPress={handleCallViolenceHotline}
+          accessibilityRole="button"
+          accessibilityLabel={`${contacts.violence.label}: ${contacts.violence.displayNumber}`}
+        >
           <Text style={styles.hotlineText}>{`${contacts.violence.label}\n${contacts.violence.displayNumber}`}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.dismissButton} onPress={onDismiss}>
+        <TouchableOpacity
+          testID="safety-dismiss-button"
+          style={styles.dismissButton}
+          onPress={onDismiss}
+          accessibilityRole="button"
+          accessibilityLabel={t('safety.understood')}
+        >
           <Text style={styles.dismissText}>{t('safety.understood')}</Text>
         </TouchableOpacity>
       </View>

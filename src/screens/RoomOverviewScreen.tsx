@@ -161,6 +161,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
           testID="roomoverview-back-home-button"
           style={[styles.actionButton, styles.primaryButton, styles.notFoundButton]}
           onPress={() => navigation.navigate('Home')}
+          accessibilityRole="button"
+          accessibilityLabel={t('roomOverview.backToHome')}
         >
           <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
         </TouchableOpacity>
@@ -183,6 +185,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
                 testID="roomoverview-copy-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleCopyInviteCode}
+                accessibilityRole="button"
+                accessibilityLabel={t('roomOverview.copyCode')}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomOverview.copyCode')}</Text>
               </TouchableOpacity>
@@ -190,6 +194,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
                 testID="roomoverview-share-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleShareInviteCode}
+                accessibilityRole="button"
+                accessibilityLabel={t('roomOverview.shareCode')}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomOverview.shareCode')}</Text>
               </TouchableOpacity>
@@ -210,6 +216,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               style={styles.card}
               onPress={handleNavigateToPrivateRoom}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={t('roomOverview.privateRoom')}
             >
               <View style={styles.cardContent}>
                 <Text style={styles.cardTitle}>{t('roomOverview.privateRoom')}</Text>
@@ -222,6 +230,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               style={styles.card}
               onPress={handleNavigateToSharedRoom}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={t('roomOverview.sharedRoom')}
             >
               <View style={styles.cardContent}>
                 <Text style={styles.cardTitle}>{t('roomOverview.sharedRoom')}</Text>
@@ -266,6 +276,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               testID="roomoverview-back-home-button"
               style={[styles.actionButton, styles.primaryButton]}
               onPress={() => navigation.navigate('Home')}
+              accessibilityRole="button"
+              accessibilityLabel={t('roomOverview.backToHome')}
             >
               <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
             </TouchableOpacity>
@@ -274,6 +286,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
                 testID="roomoverview-open-private-readonly-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleNavigateToPrivateRoom}
+                accessibilityRole="button"
+                accessibilityLabel={t('roomOverview.openPrivateReadOnly')}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomOverview.openPrivateReadOnly')}</Text>
               </TouchableOpacity>
@@ -283,6 +297,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
                 testID="roomoverview-open-shared-readonly-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleNavigateToSharedRoom}
+                accessibilityRole="button"
+                accessibilityLabel={t('roomOverview.openSharedReadOnly')}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomOverview.openSharedReadOnly')}</Text>
               </TouchableOpacity>
@@ -312,6 +328,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             testID="roomoverview-back-home-button"
             style={[styles.actionButton, styles.primaryButton, styles.notFoundButton]}
             onPress={() => navigation.navigate('Home')}
+            accessibilityRole="button"
+            accessibilityLabel={t('roomOverview.backToHome')}
           >
             <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
           </TouchableOpacity>

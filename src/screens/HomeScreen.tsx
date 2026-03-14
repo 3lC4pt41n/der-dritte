@@ -121,6 +121,8 @@ const HomeScreen = () => {
         style={styles.roomCard}
         onPress={() => handleRoomPress(item)}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.title || t('home.defaultRoomTitle')} - ${statusLabel}`}
       >
         <View style={styles.roomCardTop}>
           <View style={styles.roomCardInfo}>
@@ -149,7 +151,13 @@ const HomeScreen = () => {
         <Text testID="home-title" style={styles.headerTitle}>
           {t('home.title')}
         </Text>
-        <TouchableOpacity testID="home-settings-button" style={styles.headerActionButton} onPress={() => navigation.navigate('Settings')}>
+        <TouchableOpacity
+          testID="home-settings-button"
+          style={styles.headerActionButton}
+          onPress={() => navigation.navigate('Settings')}
+          accessibilityRole="button"
+          accessibilityLabel={t('nav.settings')}
+        >
           <Text style={styles.headerActionText}>{t('nav.settings')}</Text>
         </TouchableOpacity>
       </View>
@@ -161,6 +169,8 @@ const HomeScreen = () => {
         onPress={() => navigation.navigate('Paywall')}
         disabled={loadingTokens}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('nav.paywall')}
       >
         <Text style={styles.tokenBarText}>
           {loadingTokens
@@ -177,6 +187,8 @@ const HomeScreen = () => {
           testID="home-create-room-button"
           style={[styles.actionButton, styles.createButton]}
           onPress={() => navigation.navigate('RoomSetup')}
+          accessibilityRole="button"
+          accessibilityLabel={t('home.createRoom')}
         >
           <Text style={styles.actionButtonText}>{t('home.createRoom')}</Text>
         </TouchableOpacity>
@@ -184,6 +196,8 @@ const HomeScreen = () => {
           testID="home-join-room-button"
           style={[styles.actionButton, styles.joinButton]}
           onPress={() => navigation.navigate('JoinRoom')}
+          accessibilityRole="button"
+          accessibilityLabel={t('home.joinRoom')}
         >
           <Text style={styles.actionButtonText}>{t('home.joinRoom')}</Text>
         </TouchableOpacity>

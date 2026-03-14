@@ -82,12 +82,15 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
               value={roomTitle}
               onChangeText={setRoomTitle}
               editable={!loading}
+              accessibilityLabel={t('roomSetup.titlePlaceholder')}
             />
             <TouchableOpacity
               testID="roomsetup-create-button"
               style={[styles.button, loading && styles.buttonDisabled]}
               onPress={handleCreateRoom}
               disabled={loading}
+              accessibilityRole="button"
+              accessibilityLabel={t('roomSetup.createButton')}
             >
               <Text style={styles.buttonText}>{loading ? t('roomSetup.creating') : t('roomSetup.createButton')}</Text>
             </TouchableOpacity>
@@ -107,6 +110,8 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
                 testID="roomsetup-copy-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleCopyInviteCode}
+                accessibilityRole="button"
+                accessibilityLabel={t('roomSetup.copyCode')}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomSetup.copyCode')}</Text>
               </TouchableOpacity>
@@ -114,11 +119,19 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
                 testID="roomsetup-share-code-button"
                 style={[styles.actionButton, styles.secondaryButton]}
                 onPress={handleShareInviteCode}
+                accessibilityRole="button"
+                accessibilityLabel={t('roomSetup.shareCode')}
               >
                 <Text style={styles.secondaryButtonText}>{t('roomSetup.shareCode')}</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity testID="roomsetup-go-to-room-button" style={styles.button} onPress={handleNavigateToRoom}>
+            <TouchableOpacity
+              testID="roomsetup-go-to-room-button"
+              style={styles.button}
+              onPress={handleNavigateToRoom}
+              accessibilityRole="button"
+              accessibilityLabel={t('roomSetup.goToRoom')}
+            >
               <Text style={styles.buttonText}>{t('roomSetup.goToRoom')}</Text>
             </TouchableOpacity>
           </View>

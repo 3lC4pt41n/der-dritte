@@ -102,19 +102,35 @@ const SettingsScreen = () => {
         style={styles.card}
         onPress={() => navigation.navigate('LanguagePicker')}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('settings.language')}
       >
         <Text style={styles.cardTitle}>{t('settings.language')}</Text>
         <Text style={styles.cardDesc}>{t('settings.languageDesc')}</Text>
       </TouchableOpacity>
 
       {/* Legal */}
-      <TouchableOpacity testID="settings-legal-button" style={styles.card} onPress={() => navigation.navigate('Legal')} activeOpacity={0.7}>
+      <TouchableOpacity
+        testID="settings-legal-button"
+        style={styles.card}
+        onPress={() => navigation.navigate('Legal')}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('legal.title')}
+      >
         <Text style={styles.cardTitle}>{t('legal.title')}</Text>
         <Text style={styles.cardDesc}>{t('settings.legalDesc')}</Text>
       </TouchableOpacity>
 
       {/* Logout */}
-      <TouchableOpacity testID="settings-logout-button" style={styles.card} onPress={handleLogout} activeOpacity={0.7}>
+      <TouchableOpacity
+        testID="settings-logout-button"
+        style={styles.card}
+        onPress={handleLogout}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.logout')}
+      >
         <Text style={styles.cardTitle}>{t('common.logout')}</Text>
         <Text style={styles.cardDesc}>{t('settings.logoutDesc')}</Text>
       </TouchableOpacity>
@@ -128,6 +144,8 @@ const SettingsScreen = () => {
           onPress={handleDeleteAccount}
           disabled={deleting}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={t('settings.deleteAccount')}
         >
           {deleting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.deleteButtonText}>{t('settings.deleteAccount')}</Text>}
         </TouchableOpacity>

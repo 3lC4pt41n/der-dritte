@@ -188,6 +188,7 @@ npm run lint          # ESLint
 npm run lint:fix      # ESLint Auto-Fix
 npm run format        # Prettier (printWidth 140, singleQuote, semi)
 npm run format:check  # Prettier Check
+npm run test:db:security # Supabase RLS/Policy Preflight
 npm run typecheck     # TypeScript
 npm run test:unit     # Jest Unit Tests
 npm run build:check   # Expo Build Validation
@@ -203,7 +204,7 @@ Teststrategie und Maestro-Flows: `tests/README.md`.
 Trigger: Push auf `main`/`develop`, Pull Requests.
 
 - **Job 1:** Lint + Format Check
-- **Job 2:** Typecheck + Unit Tests + Build Validation
+- **Job 2:** DB-Security-Preflight + Typecheck + Edge-Typecheck + Unit Tests + Build Validation
 - **Job 3:** Maestro E2E (Android Emulator, Artifacts + JUnit Report)
 
 Concurrency aktiviert — alte Runs werden bei Folge-Pushes abgebrochen. E2E wird bei fehlenden Secrets (Dependabot) sauber geskippt.
@@ -226,6 +227,7 @@ EAS Build Trigger fuer iOS und Android.
 ## Sicherheit
 
 - RLS auf allen Kern-Tabellen in Supabase.
+- Automatisierter Migrations-Preflight fuer `ENABLE ROW LEVEL SECURITY` + `CREATE POLICY` in CI.
 - Output-Validation mit Retry bei Guardrail-Verletzungen.
 - Safety-Flagging im Chatverlauf mit Webhook-Eskalation.
 - Distributed Rate Limiting via PostgreSQL RPC (instanzuebergreifend, fail-open).

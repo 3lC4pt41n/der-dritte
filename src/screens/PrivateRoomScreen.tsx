@@ -159,12 +159,15 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
               onChangeText={setMessageText}
               multiline
               editable={!sending && !isReadOnly}
+              accessibilityLabel={t('chat.placeholder')}
             />
             <TouchableOpacity
               testID="privatechat-send-button"
               style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]}
               onPress={handleSendMessage}
               disabled={sending || !messageText.trim() || isReadOnly}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.send')}
             >
               <Text style={styles.sendButtonText}>{sending ? t('common.sending') : t('common.send')}</Text>
             </TouchableOpacity>
