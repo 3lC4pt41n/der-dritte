@@ -1,6 +1,6 @@
 # Handoff — Der Dritte
 
-> **Stand:** 14. März 2026 (nach Build-Fixes + iOS Credentials)
+> **Stand:** 14. März 2026 (nach Session 15 — Google Cloud + Play Console Berechtigungen)
 > **Letzter Bearbeiter:** Claude Opus 4.6 (Cowork)
 > **Zweck:** Dieses Dokument gibt den aktuellen Projektstand an die nächste Claude-Session weiter.
 
@@ -111,7 +111,10 @@ Details → `BETA-COMPLETION-PLAN.md`
 - **Projekt:** Der Dritte (ID: `82ee3b24`)
 - **iOS App:** Der Dritte (App Store) — API Key: `appl_EYryiNstrpAHJshqcoCMnbYJqxM`
 - **Android App:** Der Dritte (Play Store) — API Key: `goog_VCnmxQnCJBNzmzpBNHXtAcMQvWl`, Package: `com.derdritte.app`
-- **Google Service Account:** `derdritte-revenuecat@digitaler-gaertner-app.iam.gserviceaccount.com` (JSON-Key: `digitaler-gaertner-app-a381d333bd91.json` — noch in RevenueCat hochzuladen!)
+- **Google Service Account:** `derdritte-revenuecat@digitaler-gaertner-app.iam.gserviceaccount.com` (JSON-Key: `digitaler-gaertner-app-a381d333bd91.json`)
+- **Google Cloud Projekt:** `digitaler-gaertner-app` (shared mit Gärtner-App)
+- **Aktivierte APIs:** Google Play Android Developer API, Cloud Pub/Sub API
+- **Play Console Berechtigungen (Kontoberechtigungen):** App-Informationen ansehen, Informationen zur App-Qualität ansehen, Finanzdaten/Bestellungen/Kündigungsumfrage ansehen, Bestellungen und Abos verwalten
 - **Entitlement:** `mediation_access` mit 3 Subscription-Products
 - **Offering:** `default` — 6 Packages (tokens_starter, tokens_standard, tokens_pro, sub_basis, sub_plus, sub_premium)
 - **Code:** `purchases.ts` nutzt plattform-spezifische Keys via `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY` / `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY`
@@ -133,16 +136,24 @@ Details → `BETA-COMPLETION-PLAN.md`
 - Account-Deletion-Fehler → `Sentry.captureException`
 - Mediation-API-Fehler: jetzt mit HTTP-Status und Response-Body (bis 200 Zeichen)
 
+**EAS Submit — Android (konfiguriert in Session 15):**
+
+- `eas.json` → `serviceAccountKeyPath: ./google-service-account.json`
+- Datei `google-service-account.json` in `.gitignore` (wird nie committed)
+- JSON-Key lokal ins Projekt-Root kopieren: `cp ~/Downloads/digitaler-gaertner-app-a381d333bd91.json ./google-service-account.json`
+- Alternativ als EAS Secret: `eas secret:create --scope project --name GOOGLE_SERVICE_ACCOUNT_KEY --type file --value ~/Downloads/digitaler-gaertner-app-a381d333bd91.json`
+
 **Verbleibend für Tim:**
 
-- JSON-Key in RevenueCat hochladen (Play Store App → Service Account Credentials)
+- JSON-Key in RevenueCat hochladen (Play Store App → Service Account Credentials) — Berechtigungen jetzt korrekt gesetzt, ggf. 15–30 Min. Propagation abwarten
+- `google-service-account.json` ins Projekt-Root kopieren (für EAS Submit)
 - Zahlungsprofil (Händlerkonto) in Google Play Console einrichten — Voraussetzung für In-App Products
 - Store-Products in App Store Connect & Google Play Console erstellen (6 Products)
 - Products in RevenueCat importieren (Product catalog → Products → Import)
 - PostHog Key + Webhook URLs setzen
 - PostHog-Dashboard einrichten
 - EAS Preview Build verifizieren
-- Änderungen von Session 14 pushen (`git push` via GitHub Desktop)
+- Änderungen von Session 14+15 pushen (`git push` via GitHub Desktop)
 
 ---
 
@@ -194,7 +205,8 @@ Details → `BETA-COMPLETION-PLAN.md`
 1. ~~**Tim: Secrets + IDs setzen** — Apple Team ID, ASC App ID~~ ✅ erledigt
 1. ~~**Tim: iOS Credentials einrichten** — Ad Hoc Distribution~~ ✅ erledigt
 1. ~~**RevenueCat Setup** — iOS + Android Apps, Service Account, Entitlement, Offering~~ ✅ erledigt (Session 13)
-1. **Tim: JSON-Key hochladen** — RevenueCat → Apps & providers → Der Dritte (Play Store) → `digitaler-gaertner-app-a381d333bd91.json`
+1. **Tim: JSON-Key hochladen** — RevenueCat → Apps & providers → Der Dritte (Play Store) → `digitaler-gaertner-app-a381d333bd91.json` (Berechtigungen jetzt gesetzt, ggf. Propagation abwarten)
+1. **Tim: Service Account Key ins Projekt kopieren** — `cp ~/Downloads/digitaler-gaertner-app-a381d333bd91.json ./google-service-account.json`
 1. **Tim: Zahlungsprofil einrichten** — Google Play Console → Monetarisieren → Händlerkonto (Voraussetzung für Products)
 1. **Tim: Store-Products erstellen** — 6 Products in App Store Connect + Google Play Console
 1. **Tim: Products in RevenueCat importieren** — Product catalog → Products → Import
@@ -206,4 +218,4 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 ---
 
-_Zuletzt aktualisiert: 14. März 2026, Session 14 — Analytics-Events erweitert (login, signup, logout, account_deleted, room_joined), Sentry Error Reporting für RevenueCat + API-Fehler + Token-Consume-Warning, bessere API-Fehlermeldungen in useChatRoom_
+_Zuletzt aktualisiert: 14. März 2026, Session 15 — Google Cloud Service Account geprüft (derdritte-revenuecat, Key a381d333bd91), APIs verifiziert (Android Publisher + Pub/Sub), Play Console Kontoberechtigungen gesetzt (App-Info, App-Qualität, Finanzdaten, Bestellungen/Abos), EAS Submit Android-Config auf google-service-account.json umgestellt, .gitignore aktualisiert_

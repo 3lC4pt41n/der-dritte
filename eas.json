@@ -29,7 +29,7 @@
         "appleTeamId": "2B8N88X5M8"
       },
       "android": {
-        "serviceAccountKeyPath": "./google-services.json",
+        "serviceAccountKeyPath": "./google-service-account.json",
         "track": "internal"
       }
     }

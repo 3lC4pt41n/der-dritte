@@ -159,15 +159,16 @@ eas build --platform android --profile preview
 
 **Client (`.env`):**
 
-| Variable                         | Beschreibung                            |
-| -------------------------------- | --------------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`       | Supabase Projekt-URL                    |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY`  | Supabase Anon Key                       |
-| `EXPO_PUBLIC_API_URL`            | Edge Function Base URL                  |
-| `EXPO_PUBLIC_REVENUECAT_API_KEY` | RevenueCat Public API Key               |
-| `EXPO_PUBLIC_SENTRY_DSN`         | Sentry DSN (Fallback hardcoded)         |
-| `EXPO_PUBLIC_POSTHOG_API_KEY`    | PostHog API Key                         |
-| `EXPO_PUBLIC_LEGAL_BASE_URL`     | Legal Pages URL (Default: GitHub Pages) |
+| Variable                                | Beschreibung                            |
+| --------------------------------------- | --------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`              | Supabase Projekt-URL                    |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY`         | Supabase Anon Key                       |
+| `EXPO_PUBLIC_API_URL`                   | Edge Function Base URL                  |
+| `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY`  | RevenueCat iOS Public API Key           |
+| `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY` | RevenueCat Android Public API Key       |
+| `EXPO_PUBLIC_SENTRY_DSN`                | Sentry DSN (Fallback hardcoded)         |
+| `EXPO_PUBLIC_POSTHOG_API_KEY`           | PostHog API Key                         |
+| `EXPO_PUBLIC_LEGAL_BASE_URL`            | Legal Pages URL (Default: GitHub Pages) |
 
 **Edge Function Secrets (Supabase Dashboard):**
 
