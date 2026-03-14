@@ -65,6 +65,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run Supabase migration security preflight
+        run: npm run test:db:security
+
       - name: Run TypeScript check
         run: npm run typecheck
 

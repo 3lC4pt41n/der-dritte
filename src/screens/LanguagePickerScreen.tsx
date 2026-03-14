@@ -36,6 +36,8 @@ const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
                 style={styles.languageButton}
                 onPress={() => handleSelectLanguage(code)}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={label}
               >
                 <Text style={styles.flag}>{flag}</Text>
                 <Text style={styles.languageLabel}>{label}</Text>

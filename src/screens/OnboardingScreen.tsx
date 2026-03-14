@@ -74,10 +74,22 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
       {/* Buttons */}
       <View style={styles.buttons}>
-        <TouchableOpacity onPress={onComplete} style={styles.skipButton}>
+        <TouchableOpacity
+          testID="onboarding-skip-button"
+          onPress={onComplete}
+          style={styles.skipButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('onboarding.skip')}
+        >
           <Text style={styles.skipText}>{t('onboarding.skip')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleNext} style={styles.nextButton}>
+        <TouchableOpacity
+          testID="onboarding-next-button"
+          onPress={handleNext}
+          style={styles.nextButton}
+          accessibilityRole="button"
+          accessibilityLabel={isLast ? t('onboarding.start') : t('onboarding.next')}
+        >
           <Text style={styles.nextText}>{isLast ? t('onboarding.start') : t('onboarding.next')}</Text>
         </TouchableOpacity>
       </View>

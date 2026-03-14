@@ -29,6 +29,8 @@ const LegalScreen = () => {
         style={styles.linkCard}
         onPress={() => openLegalPage('privacy.html', t('legal.privacy'))}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('legal.privacy')}
       >
         <Text style={styles.linkTitle}>{t('legal.privacy')}</Text>
         <Text style={styles.linkDesc}>{t('legal.privacyDesc')}</Text>
@@ -39,6 +41,8 @@ const LegalScreen = () => {
         style={styles.linkCard}
         onPress={() => openLegalPage('terms.html', t('legal.terms'))}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('legal.terms')}
       >
         <Text style={styles.linkTitle}>{t('legal.terms')}</Text>
         <Text style={styles.linkDesc}>{t('legal.termsDesc')}</Text>
@@ -49,6 +53,8 @@ const LegalScreen = () => {
         style={styles.linkCard}
         onPress={() => openLegalPage('impressum.html', t('legal.impressum'))}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('legal.impressum')}
       >
         <Text style={styles.linkTitle}>{t('legal.impressum')}</Text>
         <Text style={styles.linkDesc}>{t('legal.impressumDesc')}</Text>

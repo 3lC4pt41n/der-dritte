@@ -6,9 +6,10 @@ Die Test-Infrastruktur ist in drei Ebenen aufgebaut:
 
 1. Static checks: ESLint + Prettier mit `--max-warnings=0` fuer saubere, konsistente Codequalitaet.
 2. Unit tests: gezielte Business-Logic-Tests fuer den zentralen Chat-Send-Flow (`useChatRoom`).
-3. Edge checks: Deno-Typecheck fuer alle Supabase Edge Functions (`supabase/functions/**/*.ts`).
-4. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
-5. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
+3. DB security checks: statischer RLS/Policy-Preflight ueber alle Supabase-Migrations (`supabase/migrations/*.sql`).
+4. Edge checks: Deno-Typecheck fuer alle Supabase Edge Functions (`supabase/functions/**/*.ts`).
+5. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
+6. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
 
 ## Lokale Ausfuehrung
 
@@ -27,6 +28,7 @@ npm run lint
 npm run lint:fix
 npm run format
 npm run format:check
+npm run test:db:security
 npm run typecheck
 npm run test:edge
 npm run test:unit
@@ -90,7 +92,7 @@ Gemeinsame Utilities:
 ### `.github/workflows/ci.yml`
 
 - Job 1: `Lint & Format Check` (15 Min)
-- Job 2: `Type Check, Edge Check, Unit Tests & Build` (30 Min, nur bei gruenem Job 1)
+- Job 2: `Type Check, DB-Security, Edge Check, Unit Tests & Build` (30 Min, nur bei gruenem Job 1)
 - Job 3: `E2E Tests (Maestro)` (45 Min, nur bei gruenem Job 1 + 2)
 
 Zusatz:

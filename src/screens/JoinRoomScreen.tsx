@@ -81,12 +81,15 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
             editable={!loading}
             autoCapitalize="characters"
             autoCorrect={false}
+            accessibilityLabel={t('joinRoom.codePlaceholder')}
           />
           <TouchableOpacity
             testID="joinroom-join-button"
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleJoinRoom}
             disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel={t('joinRoom.joinButton')}
           >
             <Text style={styles.buttonText}>{loading ? t('joinRoom.joining') : t('joinRoom.joinButton')}</Text>
           </TouchableOpacity>

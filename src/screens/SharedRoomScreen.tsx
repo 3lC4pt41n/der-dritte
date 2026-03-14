@@ -252,7 +252,13 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
           </View>
 
           {isForeignMessage && !translatedText && (
-            <TouchableOpacity style={styles.translateButton} onPress={() => requestTranslation(item.id)} disabled={isTranslationInFlight}>
+            <TouchableOpacity
+              style={styles.translateButton}
+              onPress={() => requestTranslation(item.id)}
+              disabled={isTranslationInFlight}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.whatDidTheySay')}
+            >
               <Text style={styles.translateButtonText}>{isTranslationInFlight ? t('chat.translating') : t('chat.whatDidTheySay')}</Text>
             </TouchableOpacity>
           )}
@@ -310,7 +316,13 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
               <Text style={styles.suggestionsLabel}>{t('chat.suggestions')}</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggestionsList}>
                 {suggestions.map((suggestion) => (
-                  <TouchableOpacity key={suggestion.id} style={styles.suggestionChip} onPress={() => handleUseSuggestion(suggestion.text)}>
+                  <TouchableOpacity
+                    key={suggestion.id}
+                    style={styles.suggestionChip}
+                    onPress={() => handleUseSuggestion(suggestion.text)}
+                    accessibilityRole="button"
+                    accessibilityLabel={suggestion.text}
+                  >
                     <Text style={styles.suggestionText}>{suggestion.text}</Text>
                   </TouchableOpacity>
                 ))}
@@ -327,12 +339,15 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
               onChangeText={setMessageText}
               multiline
               editable={!sending && !isReadOnly}
+              accessibilityLabel={t('chat.placeholder')}
             />
             <TouchableOpacity
               testID="sharedchat-send-button"
               style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]}
               onPress={handleSendMessage}
               disabled={sending || !messageText.trim() || isReadOnly}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.send')}
             >
               <Text style={styles.sendButtonText}>{sending ? t('common.sending') : t('common.send')}</Text>
             </TouchableOpacity>

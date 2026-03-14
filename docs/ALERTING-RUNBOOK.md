@@ -69,11 +69,17 @@ Slack Incoming Webhook → Dedizierter `#safety-alerts` Channel
 
 ```json
 {
-  "type": "safety_incident",
-  "room_id": "...",
-  "user_id": "...",
-  "concern": "self_harm | violence | ...",
-  "timestamp": "ISO 8601"
+  "event": "safety_incident.created",
+  "incident_id": "uuid",
+  "room_id": "uuid",
+  "thread_id": "uuid",
+  "user_id": "uuid",
+  "scope": "private | shared",
+  "language": "de | en | es | fr | it | ru",
+  "escalation": "hotline_referral",
+  "matched_pattern": "regex_source",
+  "message_excerpt": "trimmed text",
+  "reported_at": "ISO 8601"
 }
 ```
 

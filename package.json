@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test:db:security": "node ./scripts/check-supabase-security.cjs",
     "test:edge": "bash ./scripts/check-edge.sh",
     "build:check": "bash ./scripts/validate-build.sh",
     "test:unit": "tsc -p tsconfig.unit.json && node --test tests/unit/*.test.js",

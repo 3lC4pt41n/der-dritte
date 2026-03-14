@@ -137,6 +137,8 @@ const PaywallScreen = () => {
             onPress={handleRetryLoad}
             disabled={retrying}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={t('paywall.retryLoad')}
           >
             {retrying ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
@@ -155,6 +157,8 @@ const PaywallScreen = () => {
             onPress={handleRetryLoad}
             disabled={retrying}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={t('paywall.retryLoad')}
           >
             {retrying ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
@@ -182,6 +186,8 @@ const PaywallScreen = () => {
                   onPress={() => handlePurchase(pkg)}
                   disabled={purchasing || isActive}
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={pkg.product.title || productId}
                 >
                   {isPopular && (
                     <View style={styles.popularBadge}>
@@ -220,6 +226,8 @@ const PaywallScreen = () => {
                     onPress={() => handlePurchase(pkg)}
                     disabled={purchasing}
                     activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${tokenCount} ${t('paywall.messages')}`}
                   >
                     <Text style={styles.tokenEmoji}>{tokenCount <= 50 ? '💬' : tokenCount <= 150 ? '💬💬' : '💬💬💬'}</Text>
                     <Text style={styles.tokenAmount}>{tokenCount}</Text>
@@ -234,7 +242,14 @@ const PaywallScreen = () => {
       )}
 
       {/* Restore */}
-      <TouchableOpacity testID="paywall-restore-button" style={styles.restoreButton} onPress={handleRestore} disabled={restoring}>
+      <TouchableOpacity
+        testID="paywall-restore-button"
+        style={styles.restoreButton}
+        onPress={handleRestore}
+        disabled={restoring}
+        accessibilityRole="button"
+        accessibilityLabel={t('paywall.restorePurchases')}
+      >
         {restoring ? (
           <ActivityIndicator size="small" color="#8B8B8B" />
         ) : (
