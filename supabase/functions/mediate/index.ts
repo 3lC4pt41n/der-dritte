@@ -3,7 +3,7 @@
 // ============================================================
 
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 import { isThreadScopeCompatible, type RoomParticipantRole, type ThreadScopeRecord } from './threadAccess.ts';
 import { getSafetyContacts } from '../../../src/lib/safetyContacts.ts';
 import { corsPreflightResponse, isOriginAllowed, jsonResponse } from '../_shared/cors.ts';
@@ -101,6 +101,8 @@ interface SafetyAlertResult {
   error?: string;
 }
 
+type EdgeSupabaseClient = SupabaseClient;
+
 function normalizeLanguage(rawLanguage: string | null | undefined): SupportedLanguage {
   if (!rawLanguage) {
     return 'de';
@@ -131,8 +133,50 @@ function getProfileLanguage(profiles: RoomParticipantLanguageRow['profiles']): S
   return normalizeLanguage(profiles?.language);
 }
 
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isLanguageProfile(value: unknown): value is { language: string | null } {
+  if (!isObjectRecord(value) || !('language' in value)) {
+    return false;
+  }
+
+  const language = value.language;
+  return typeof language === 'string' || language === null;
+}
+
+function isRoomParticipantLanguageRow(value: unknown): value is RoomParticipantLanguageRow {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  const userId = value.user_id;
+  const role = value.role;
+  const profiles = value.profiles;
+
+  const hasValidProfiles =
+    profiles === null || isLanguageProfile(profiles) || (Array.isArray(profiles) && profiles.every((entry) => isLanguageProfile(entry)));
+
+  return typeof userId === 'string' && (role === 'participant_a' || role === 'participant_b') && hasValidProfiles;
+}
+
+function getLatestVersion(value: unknown): number {
+  if (!Array.isArray(value) || value.length === 0) {
+    return 0;
+  }
+
+  const firstRow = value[0];
+  if (!isObjectRecord(firstRow)) {
+    return 0;
+  }
+
+  const version = firstRow.version;
+  return typeof version === 'number' ? version : 0;
+}
+
 async function getParticipantLanguages(
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: EdgeSupabaseClient,
   roomId: string,
 ): Promise<{ userA: ParticipantWithLanguage | null; userB: ParticipantWithLanguage | null }> {
   const { data, error } = await adminClient
@@ -149,11 +193,17 @@ async function getParticipantLanguages(
     return { userA: null, userB: null };
   }
 
-  const rows = (data as RoomParticipantLanguageRow[]).map((row) => ({
-    user_id: row.user_id,
-    role: row.role,
-    language: getProfileLanguage(row.profiles),
-  }));
+  const rows = (data as unknown[])
+    .filter((row) => isRoomParticipantLanguageRow(row))
+    .map((row) => ({
+      user_id: row.user_id,
+      role: row.role,
+      language: getProfileLanguage(row.profiles),
+    }));
+
+  if (rows.length === 0) {
+    return { userA: null, userB: null };
+  }
 
   return {
     userA: rows.find((row) => row.role === 'participant_a') ?? null,
@@ -1262,7 +1312,7 @@ async function callLLM(system: string, messages: { role: string; content: string
       if (err instanceof DOMException && err.name === 'AbortError') {
         lastError = new Error(`LLM request timed out after ${LLM_TIMEOUT_MS}ms (attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1})`);
         console.warn(lastError.message);
-        captureException(lastError, { functionName: 'callLLM', attempt: attempt + 1 });
+        captureException(lastError, { functionName: 'callLLM', extra: { attempt: attempt + 1 } });
         continue;
       }
 
@@ -1273,7 +1323,7 @@ async function callLLM(system: string, messages: { role: string; content: string
 
   // All retries exhausted
   const finalError = lastError ?? new Error('LLM request failed after all retries');
-  captureException(finalError, { functionName: 'callLLM', retriesExhausted: true });
+  captureException(finalError, { functionName: 'callLLM', extra: { retriesExhausted: true } });
   throw finalError;
 }
 
@@ -1362,7 +1412,7 @@ function parsePostConflictSummaryPayload(raw: string): string | null {
 }
 
 async function insertEssenceVersioned(
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: EdgeSupabaseClient,
   roomId: string,
   kind: EssenceKind,
   content: string,
@@ -1379,7 +1429,7 @@ async function insertEssenceVersioned(
   latestQuery = userId ? latestQuery.eq('user_id', userId) : latestQuery.is('user_id', null);
 
   const { data: latest } = await latestQuery;
-  const newVersion = latest?.[0] ? latest[0].version + 1 : 1;
+  const newVersion = getLatestVersion(latest) + 1;
 
   await adminClient.from('essences').insert({
     room_id: roomId,
@@ -1392,7 +1442,7 @@ async function insertEssenceVersioned(
 
 const MAX_MEDIATIONS_PER_MINUTE = 20;
 
-async function checkRateLimit(adminClient: ReturnType<typeof createClient>, userId: string): Promise<boolean | null> {
+async function checkRateLimit(adminClient: EdgeSupabaseClient, userId: string): Promise<boolean | null> {
   try {
     const { data, error } = await adminClient.rpc('check_rate_limit', {
       p_user_id: userId,
