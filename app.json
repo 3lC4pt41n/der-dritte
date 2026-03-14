@@ -16,7 +16,9 @@
       "backgroundColor": "#FAFAF8",
       "resizeMode": "contain"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.derdritte.app",
@@ -31,7 +33,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
-      }
+      },
+      "versionCode": 4
     },
     "updates": {
       "url": "https://u.expo.dev/312fa8ba-abed-4a40-8783-1ab8bfcfaf55"
@@ -47,7 +50,8 @@
         "@sentry/react-native/expo",
         {
           "organization": "timergenthaler",
-          "project": "derdritte"
+          "project": "derdritte",
+          "uploadSourceMaps": false
         }
       ]
     ]
