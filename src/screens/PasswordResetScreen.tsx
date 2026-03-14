@@ -83,6 +83,7 @@ const PasswordResetScreen = () => {
             editable={!loading}
             secureTextEntry
             autoFocus
+            accessibilityLabel={t('passwordReset.newPassword')}
           />
 
           <TextInput
@@ -94,6 +95,7 @@ const PasswordResetScreen = () => {
             onChangeText={setConfirmPassword}
             editable={!loading}
             secureTextEntry
+            accessibilityLabel={t('passwordReset.confirmPassword')}
           />
 
           {error && (
@@ -107,6 +109,8 @@ const PasswordResetScreen = () => {
             style={[styles.button, !isValid && styles.buttonDisabled]}
             onPress={handleResetPassword}
             disabled={!isValid || loading}
+            accessibilityRole="button"
+            accessibilityLabel={t('passwordReset.save')}
           >
             {loading ? <ActivityIndicator color="#FAFAF8" /> : <Text style={styles.buttonText}>{t('passwordReset.save')}</Text>}
           </TouchableOpacity>

@@ -44,7 +44,13 @@ class ScreenErrorBoundary extends React.Component<ScreenErrorBoundaryProps, Scre
       <View style={styles.container}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.message}>{message}</Text>
-        <TouchableOpacity testID={`${testIDPrefix}-retry-button`} style={styles.retryButton} onPress={this.handleRetry}>
+        <TouchableOpacity
+          testID={`${testIDPrefix}-retry-button`}
+          style={styles.retryButton}
+          onPress={this.handleRetry}
+          accessibilityRole="button"
+          accessibilityLabel={retryLabel}
+        >
           <Text style={styles.retryButtonText}>{retryLabel}</Text>
         </TouchableOpacity>
       </View>
