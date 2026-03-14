@@ -3,12 +3,12 @@
 // Ein gemeinsamer digitaler Freund zur Verständigung
 // ============================================================
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import i18n, { getStoredLanguage } from './src/i18n';
-import { initPurchases } from './src/lib/purchases';
+import { initPurchases, resetPurchasesUser } from './src/lib/purchases';
 import { supabase, syncProfileLanguage } from './src/lib/supabase';
 import AppNavigator from './src/navigation/AppNavigator';
 import LanguagePickerScreen from './src/screens/LanguagePickerScreen';
@@ -25,7 +25,6 @@ initAnalytics();
 function App() {
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
-  const purchasesInitialized = useRef(false);
 
   useEffect(() => {
     checkLanguage();
@@ -42,7 +41,6 @@ function App() {
           identifyUser(session.user.id, { email: session.user.email ?? '' });
           await initPurchases(session.user.id);
           await syncProfileLanguage(i18n.language);
-          purchasesInitialized.current = true;
         }
       } catch (err) {
         console.error('RevenueCat init error:', err);
@@ -57,16 +55,14 @@ function App() {
       if (!session?.user) {
         clearSentryUser();
         resetAnalytics();
+        await resetPurchasesUser();
         return;
       }
       // Set Sentry + Analytics user context
       setSentryUser(session.user.id, session.user.email);
       identifyUser(session.user.id, { email: session.user.email ?? '' });
       try {
-        if (!purchasesInitialized.current) {
-          await initPurchases(session.user.id);
-          purchasesInitialized.current = true;
-        }
+        await initPurchases(session.user.id);
         await syncProfileLanguage(i18n.language);
       } catch (error) {
         console.error('Post-auth init error:', error);

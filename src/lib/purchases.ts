@@ -41,10 +41,9 @@ export const SUB_TOKEN_LIMITS: Record<string, number> = {
 // ---- Initialization ----
 
 let isInitialized = false;
+let currentPurchasesUserId: string | null = null;
 
 export async function initPurchases(userId: string): Promise<void> {
-  if (isInitialized) return;
-
   if (!REVENUECAT_API_KEY) {
     console.warn('RevenueCat API key not set');
     return;
@@ -52,14 +51,40 @@ export async function initPurchases(userId: string): Promise<void> {
 
   try {
     Purchases.setLogLevel(LOG_LEVEL.WARN);
-    await Purchases.configure({
-      apiKey: REVENUECAT_API_KEY,
-      appUserID: userId,
-    });
-    isInitialized = true;
+
+    if (!isInitialized) {
+      await Purchases.configure({
+        apiKey: REVENUECAT_API_KEY,
+        appUserID: userId,
+      });
+      isInitialized = true;
+      currentPurchasesUserId = userId;
+      return;
+    }
+
+    if (currentPurchasesUserId === userId) {
+      return;
+    }
+
+    await Purchases.logIn(userId);
+    currentPurchasesUserId = userId;
   } catch (error) {
     console.error('RevenueCat init failed:', error);
     Sentry.captureException(error, { tags: { module: 'purchases', operation: 'init' } });
+  }
+}
+
+export async function resetPurchasesUser(): Promise<void> {
+  if (!isInitialized) {
+    return;
+  }
+
+  try {
+    await Purchases.logOut();
+    currentPurchasesUserId = null;
+  } catch (error) {
+    console.error('RevenueCat logout failed:', error);
+    Sentry.captureException(error, { tags: { module: 'purchases', operation: 'logout' } });
   }
 }
 
