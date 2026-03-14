@@ -14,6 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { resolveSupportedLanguage, supabase } from '../lib/supabase';
+import { signInWithGoogle, signInWithApple, isAppleSignInAvailable } from '../lib/sso';
 import { getErrorMessage } from '../lib/errors';
 import { track } from '../lib/analytics';
 import type { RootStackParamList } from '../types';
@@ -31,6 +32,7 @@ const AuthScreen = () => {
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [ssoLoading, setSsoLoading] = useState<'google' | 'apple' | null>(null);
 
   const handleAuth = async () => {
     setError('');
@@ -65,6 +67,32 @@ const AuthScreen = () => {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setSsoLoading('google');
+    try {
+      await signInWithGoogle();
+      track('login_success', { provider: 'google' });
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('auth.error')));
+    } finally {
+      setSsoLoading(null);
+    }
+  };
+
+  const handleAppleSignIn = async () => {
+    setError('');
+    setSsoLoading('apple');
+    try {
+      await signInWithApple();
+      track('login_success', { provider: 'apple' });
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('auth.error')));
+    } finally {
+      setSsoLoading(null);
+    }
+  };
+
   const handlePasswordReset = async () => {
     if (!email.trim()) {
       setError(t('auth.resetEnterEmail'));
@@ -86,6 +114,7 @@ const AuthScreen = () => {
   };
 
   const isValid = email.length > 0 && password.length > 0 && (mode === 'login' || displayName.length > 0);
+  const isAnyLoading = loading || ssoLoading !== null;
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
@@ -95,6 +124,46 @@ const AuthScreen = () => {
           <Text style={styles.subtitle}>{t('auth.subtitle')}</Text>
         </View>
 
+        {/* ---- Social Sign-In Buttons ---- */}
+        <View style={styles.ssoSection}>
+          <TouchableOpacity testID="auth-google-button" style={styles.ssoButton} onPress={handleGoogleSignIn} disabled={isAnyLoading}>
+            {ssoLoading === 'google' ? (
+              <ActivityIndicator color="#2D2D2D" size="small" />
+            ) : (
+              <>
+                <Text style={styles.ssoIcon}>G</Text>
+                <Text style={styles.ssoButtonText}>{t('auth.continueWithGoogle')}</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          {isAppleSignInAvailable() && (
+            <TouchableOpacity
+              testID="auth-apple-button"
+              style={[styles.ssoButton, styles.ssoButtonApple]}
+              onPress={handleAppleSignIn}
+              disabled={isAnyLoading}
+            >
+              {ssoLoading === 'apple' ? (
+                <ActivityIndicator color="#FAFAF8" size="small" />
+              ) : (
+                <>
+                  <Text style={[styles.ssoIcon, styles.ssoIconApple]}>{'\uF8FF'}</Text>
+                  <Text style={[styles.ssoButtonText, styles.ssoButtonTextApple]}>{t('auth.continueWithApple')}</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* ---- Divider ---- */}
+        <View style={styles.divider}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>{t('auth.orWithEmail')}</Text>
+          <View style={styles.dividerLine} />
+        </View>
+
+        {/* ---- Email/Password Form ---- */}
         <View style={styles.form}>
           <TextInput
             testID="auth-email-input"
@@ -103,7 +172,7 @@ const AuthScreen = () => {
             placeholderTextColor="#B8B5B0"
             value={email}
             onChangeText={setEmail}
-            editable={!loading}
+            editable={!isAnyLoading}
             keyboardType="email-address"
             autoCapitalize="none"
           />
@@ -116,7 +185,7 @@ const AuthScreen = () => {
               placeholderTextColor="#B8B5B0"
               value={displayName}
               onChangeText={setDisplayName}
-              editable={!loading}
+              editable={!isAnyLoading}
             />
           )}
 
@@ -127,12 +196,17 @@ const AuthScreen = () => {
             placeholderTextColor="#B8B5B0"
             value={password}
             onChangeText={setPassword}
-            editable={!loading}
+            editable={!isAnyLoading}
             secureTextEntry
           />
 
           {mode === 'login' && (
-            <TouchableOpacity testID="auth-reset-password-button" onPress={handlePasswordReset} disabled={loading} style={styles.resetLink}>
+            <TouchableOpacity
+              testID="auth-reset-password-button"
+              onPress={handlePasswordReset}
+              disabled={isAnyLoading}
+              style={styles.resetLink}
+            >
               <Text style={styles.resetText}>{t('auth.forgotPassword')}</Text>
             </TouchableOpacity>
           )}
@@ -147,7 +221,7 @@ const AuthScreen = () => {
             testID="auth-submit-button"
             style={[styles.button, !isValid && styles.buttonDisabled]}
             onPress={handleAuth}
-            disabled={!isValid || loading}
+            disabled={!isValid || isAnyLoading}
           >
             {loading ? (
               <ActivityIndicator color="#FAFAF8" />
@@ -168,7 +242,7 @@ const AuthScreen = () => {
               setPassword('');
               setDisplayName('');
             }}
-            disabled={loading}
+            disabled={isAnyLoading}
           >
             <Text style={styles.toggleLink}>{mode === 'login' ? t('auth.signupLink') : t('auth.loginLink')}</Text>
           </TouchableOpacity>
@@ -187,9 +261,63 @@ const AuthScreen = () => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },
   content: { flex: 1, padding: 24, justifyContent: 'center' },
-  header: { marginBottom: 48, alignItems: 'center' },
+  header: { marginBottom: 32, alignItems: 'center' },
   title: { fontSize: 36, fontWeight: '600', color: '#2D2D2D', marginBottom: 8, letterSpacing: 0.5 },
   subtitle: { fontSize: 14, color: '#8B8B8B', textAlign: 'center', lineHeight: 20 },
+
+  // Social Sign-In
+  ssoSection: { marginBottom: 16, gap: 12 },
+  ssoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E8E5E0',
+    borderRadius: 8,
+    paddingVertical: 13,
+    backgroundColor: '#FFFFFF',
+    gap: 10,
+  },
+  ssoButtonApple: {
+    backgroundColor: '#2D2D2D',
+    borderColor: '#2D2D2D',
+  },
+  ssoIcon: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#4285F4',
+  },
+  ssoIconApple: {
+    color: '#FAFAF8',
+    fontSize: 20,
+  },
+  ssoButtonText: {
+    fontSize: 15,
+    fontWeight: '500',
+    color: '#2D2D2D',
+  },
+  ssoButtonTextApple: {
+    color: '#FAFAF8',
+  },
+
+  // Divider
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#E8E5E0',
+  },
+  dividerText: {
+    paddingHorizontal: 12,
+    fontSize: 13,
+    color: '#B8B5B0',
+  },
+
+  // Form
   form: { marginBottom: 32 },
   input: {
     borderWidth: 1,
