@@ -106,11 +106,25 @@ Details → `BETA-COMPLETION-PLAN.md`
 - Provisioning Profile: `TTCSL9B82C` (Ad Hoc, com.derdritte.app)
 - Registriertes Gerät: MacBook Pro (`00006040-001C01C634A3801C`)
 
+**RevenueCat (konfiguriert am 14. März 2026, Session 13):**
+
+- **Projekt:** Der Dritte (ID: `82ee3b24`)
+- **iOS App:** Der Dritte (App Store) — API Key: `appl_EYryiNstrpAHJshqcoCMnbYJqxM`
+- **Android App:** Der Dritte (Play Store) — API Key: `goog_VCnmxQnCJBNzmzpBNHXtAcMQvWl`, Package: `com.derdritte.app`
+- **Google Service Account:** `derdritte-revenuecat@digitaler-gaertner-app.iam.gserviceaccount.com` (JSON-Key: `digitaler-gaertner-app-a381d333bd91.json` — noch in RevenueCat hochzuladen!)
+- **Entitlement:** `mediation_access` mit 3 Subscription-Products
+- **Offering:** `default` — 6 Packages (tokens_starter, tokens_standard, tokens_pro, sub_basis, sub_plus, sub_premium)
+- **Code:** `purchases.ts` nutzt plattform-spezifische Keys via `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY` / `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY`
+- Apple In-App-Purchase Key: `TPHPXY3N5B`, ASC API Key: `VQF5PUJ7FN` (developer-scoped, geteilt mit Gaertner-App)
+
 **Verbleibend für Tim:**
 
-- Secrets setzen (PostHog Key, Webhook URL, CORS Origins, RevenueCat Keys)
+- JSON-Key in RevenueCat hochladen (Play Store App → Service Account Credentials)
+- Store-Products in App Store Connect & Google Play Console erstellen (6 Products)
+- Products in RevenueCat importieren (Product catalog → Products → Import)
+- PostHog Key + Webhook URLs setzen
 - PostHog-Dashboard einrichten
-- EAS Preview Build verifizieren (nach Credentials-Setup) (Funnel, DAU)
+- EAS Preview Build verifizieren
 
 ---
 
@@ -159,15 +173,18 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 ## Nächste Schritte (Priorität)
 
-1. ~~**Tim: Secrets + IDs setzen** — Apple Team ID, ASC App ID~~ ✅ erledigt via Browser (App Store Connect + Google Play Console)
-1. ~~**Tim: iOS Credentials einrichten** — Ad Hoc Distribution~~ ✅ erledigt via `eas credentials -p ios`
+1. ~~**Tim: Secrets + IDs setzen** — Apple Team ID, ASC App ID~~ ✅ erledigt
+1. ~~**Tim: iOS Credentials einrichten** — Ad Hoc Distribution~~ ✅ erledigt
+1. ~~**RevenueCat Setup** — iOS + Android Apps, Service Account, Entitlement, Offering~~ ✅ erledigt (Session 13)
+1. **Tim: JSON-Key hochladen** — RevenueCat → Apps & providers → Der Dritte (Play Store) → `digitaler-gaertner-app-a381d333bd91.json`
+1. **Tim: Store-Products erstellen** — 6 Products in App Store Connect + Google Play Console
+1. **Tim: Products in RevenueCat importieren** — Product catalog → Products → Import
 1. **Tim: EAS Preview Build triggern** — GitHub Actions → EAS Build → all / preview
-1. **Tim: Secrets setzen** — RevenueCat Keys, PostHog Key, Webhook URLs
-1. **Tim: PostHog-Dashboard einrichten** — DAU, Kern-Funnel, Paywall-Conversion (→ `docs/ALERTING-RUNBOOK.md`)
+1. **Tim: PostHog einrichten** — Key setzen, Dashboard (DAU, Funnel, Paywall-Conversion)
 1. **Tim: Maestro lokal testen** — E2E-Flows in `tests/e2e/flows/` auf Expo Dev Client verifizieren
 1. **Final-Audit** — Exit-Gate-Kriterien aus `BETA-COMPLETION-PLAN.md` durchgehen
 1. Am Ende jeder Session: **Dieses HANDOFF.md aktualisieren**
 
 ---
 
-_Zuletzt aktualisiert: 14. März 2026, Session 12 — Lint/Typecheck/EAS-Build-Fehler behoben (Metro, Sentry, expo-linking), iOS Ad-Hoc Credentials eingerichtet_
+_Zuletzt aktualisiert: 14. März 2026, Session 13 — RevenueCat komplett verdrahtet (iOS + Android Apps, Service Account, Entitlement, Offering, plattform-spezifische API Keys im Code)_
