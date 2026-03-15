@@ -31,5 +31,6 @@ supabase/.temp/
 google-services.json
 google-service-account.json
 GoogleService-Info.plist
+AuthKey_*.p8
 
 .env.local

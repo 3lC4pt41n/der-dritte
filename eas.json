@@ -29,11 +29,15 @@
       "ios": {
         "appleId": "<APPLE-ID-REDACTED>",
         "ascAppId": "<ASC-APP-ID-REDACTED>",
-        "appleTeamId": "<APPLE-TEAM-ID-REDACTED>"
+        "appleTeamId": "<APPLE-TEAM-ID-REDACTED>",
+        "ascApiKeyIssuerId": "<ASC-ISSUER-ID-REDACTED>",
+        "ascApiKeyId": "<ASC-KEY-ID-REDACTED>",
+        "ascApiKeyPath": "<ASC-KEY-PATH-REDACTED>"
       },
       "android": {
         "serviceAccountKeyPath": "<GOOGLE-SA-PATH-REDACTED>",
-        "track": "internal"
+        "track": "internal",
+        "releaseStatus": "draft"
       }
     }
   }
