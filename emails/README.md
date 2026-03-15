@@ -6,13 +6,13 @@
 
 ### Email Types
 
-| Type | Supabase Template | Description |
-|------|-------------------|-------------|
-| `confirm-signup` | Confirm signup | Welcome email with email verification link |
-| `reset-password` | Reset password | Password reset link |
-| `magic-link` | Magic link | Passwordless sign-in link |
-| `change-email` | Change email address | New email confirmation |
-| `invite` | Invite user | App invitation from another user |
+| Type             | Supabase Template    | Description                                |
+| ---------------- | -------------------- | ------------------------------------------ |
+| `confirm-signup` | Confirm signup       | Welcome email with email verification link |
+| `reset-password` | Reset password       | Password reset link                        |
+| `magic-link`     | Magic link           | Passwordless sign-in link                  |
+| `change-email`   | Change email address | New email confirmation                     |
+| `invite`         | Invite user          | App invitation from another user           |
 
 ### Languages
 
@@ -21,6 +21,7 @@
 ## Subjects per Language
 
 ### confirm-signup
+
 - 🇩🇪 `de` — Willkommen bei Der Dritte
 - 🇬🇧 `en` — Welcome to Der Dritte
 - 🇪🇸 `es` — Bienvenido a Der Dritte
@@ -29,6 +30,7 @@
 - 🇷🇺 `ru` — Добро пожаловать в Der Dritte
 
 ### reset-password
+
 - 🇩🇪 `de` — Passwort zurücksetzen
 - 🇬🇧 `en` — Reset your password
 - 🇪🇸 `es` — Restablecer contraseña
@@ -37,6 +39,7 @@
 - 🇷🇺 `ru` — Сброс пароля
 
 ### magic-link
+
 - 🇩🇪 `de` — Dein Anmelde-Link
 - 🇬🇧 `en` — Your sign-in link
 - 🇪🇸 `es` — Tu enlace de acceso
@@ -45,6 +48,7 @@
 - 🇷🇺 `ru` — Твоя ссылка для входа
 
 ### change-email
+
 - 🇩🇪 `de` — Neue E-Mail-Adresse bestätigen
 - 🇬🇧 `en` — Confirm your new email
 - 🇪🇸 `es` — Confirma tu nuevo correo
@@ -53,6 +57,7 @@
 - 🇷🇺 `ru` — Подтверди новую почту
 
 ### invite
+
 - 🇩🇪 `de` — Du wurdest zu Der Dritte eingeladen
 - 🇬🇧 `en` — You've been invited to Der Dritte
 - 🇪🇸 `es` — Te han invitado a Der Dritte
@@ -83,6 +88,7 @@ When ready to switch to Resend:
 ## Template Variables
 
 All templates use `{{ .ConfirmationURL }}` as the action link. This works with:
+
 - Supabase Auth (natively)
 - Resend (pass as template variable)
 
