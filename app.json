@@ -54,8 +54,7 @@
           "project": "der-dritte",
           "uploadSourceMaps": true
         }
-      ],
-      "@sentry/react-native"
+      ]
     ]
   }
 }
