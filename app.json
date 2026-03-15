@@ -3,7 +3,7 @@
     "name": "Der Dritte",
     "slug": "derdritte",
     "owner": "timergenthaler",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -33,7 +33,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
       },
-      "versionCode": 6
+      "versionCode": 7
     },
     "updates": {
       "url": "https://u.expo.dev/312fa8ba-abed-4a40-8783-1ab8bfcfaf55"
