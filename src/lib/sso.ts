@@ -12,12 +12,16 @@ import { supabase } from './supabase';
 // eslint-disable-next-line import/no-unresolved -- installed by user via npx expo install
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
-GoogleSignin.configure({
-  // Web client ID from Google Cloud Console (OAuth 2.0 → Web application)
-  // This is used by both Android and iOS for Supabase token exchange
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-});
+try {
+  GoogleSignin.configure({
+    // Web client ID from Google Cloud Console (OAuth 2.0 → Web application)
+    // This is used by both Android and iOS for Supabase token exchange
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+  });
+} catch (e) {
+  console.warn('[SSO] GoogleSignin.configure failed:', e);
+}
 
 export async function signInWithGoogle() {
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
