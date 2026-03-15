@@ -268,6 +268,8 @@ Details → `BETA-COMPLETION-PLAN.md`
 
 6. **Expo SDK / React Native Version Mismatch:** Expo SDK 55 erwartet React Native 0.83. Mit RN 0.79 gab es einen Kotlin-Compiler-Bug (`source must not be null` in `ReactSettingsExtension.kt`). Fix: `npx expo install --fix` richtet alle Versionen korrekt aus.
 
+7. **EAS Build Workflow nutzt `--wait`** — die Build-Jobs warten 30–90 Min. auf EAS Completion, damit die Submit-Jobs danach laufen können. Das verbraucht GitHub Actions Minutes. Falls das zum Problem wird, auf `--no-wait` umstellen und Submit manuell oder per separatem Workflow triggern.
+
 ---
 
 ## Nächste Schritte (Priorität)
