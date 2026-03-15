@@ -29,11 +29,15 @@
       "ios": {
         "appleId": "timergenthaler@gmail.com",
         "ascAppId": "6760568568",
-        "appleTeamId": "2B8N88X5M8"
+        "appleTeamId": "2B8N88X5M8",
+        "ascApiKeyIssuerId": "c1062983-69bb-4e51-a003-57a1b331a806",
+        "ascApiKeyId": "VQF5PUJ7FN",
+        "ascApiKeyPath": "./AuthKey_VQF5PUJ7FN.p8"
       },
       "android": {
         "serviceAccountKeyPath": "./google-service-account.json",
-        "track": "internal"
+        "track": "internal",
+        "releaseStatus": "draft"
       }
     }
   }
