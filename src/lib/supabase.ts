@@ -7,8 +7,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { getLocales } from 'expo-localization';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
+// Fallbacks keep production builds alive even when EAS env wiring is missing.
+// Supabase anon key is public client config by design.
+const FALLBACK_SUPABASE_URL = 'https://fznpfqxkxblozuqozkkm.supabase.co';
+const FALLBACK_SUPABASE_ANON_KEY =
+  '<SUPABASE-JWT-REDACTED>';
+
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || FALLBACK_SUPABASE_URL;
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || FALLBACK_SUPABASE_ANON_KEY;
+
+if (!process.env.EXPO_PUBLIC_SUPABASE_URL || !process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) {
+  console.warn('[Config] Missing EXPO_PUBLIC_SUPABASE_* env values; using fallback Supabase config');
+}
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
