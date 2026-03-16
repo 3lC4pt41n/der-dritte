@@ -19,6 +19,7 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": false,
+      "buildNumber": "2",
       "bundleIdentifier": "com.derdritte.app",
       "infoPlist": {
         "CFBundleDisplayName": "Der Dritte",
