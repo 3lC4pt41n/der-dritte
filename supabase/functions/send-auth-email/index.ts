@@ -99,8 +99,7 @@ async function sendViaResend(to: string, subject: string, html: string): Promise
     return { success: false, error: `Resend ${res.status}: ${body}` };
   }
 
-  const data = await res.json();
-  console.log('[send-auth-email] Sent via Resend:', data.id, 'to:', to);
+  await res.json();
   return { success: true };
 }
 
@@ -169,8 +168,6 @@ serve(async (req: Request): Promise<Response> => {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-
-    console.log('[send-auth-email] OK:', action, language, payload.user.email);
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
