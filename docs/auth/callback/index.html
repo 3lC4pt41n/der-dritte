@@ -12,11 +12,7 @@
         --muted: #8b8b8b;
         --border: #e8e5e0;
       }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         background: var(--bg);
@@ -60,12 +56,8 @@
         color: var(--muted);
         margin-bottom: 32px;
       }
-      .status.success {
-        color: var(--accent);
-      }
-      .status.error {
-        color: #c85a54;
-      }
+      .status.success { color: var(--accent); }
+      .status.error { color: #c85a54; }
       .store-links {
         display: flex;
         gap: 16px;
@@ -88,9 +80,7 @@
         background: var(--text);
         color: #fff;
       }
-      .store-link.ios:hover {
-        background: #444;
-      }
+      .store-link.ios:hover { background: #444; }
       .store-link.android {
         background: #fff;
         color: var(--text);
@@ -112,17 +102,13 @@
         margin-bottom: 16px;
         transition: background 0.2s;
       }
-      .open-app:hover {
-        background: #5a7d60;
-      }
+      .open-app:hover { background: #5a7d60; }
       .home-link {
         color: var(--muted);
         font-size: 14px;
         text-decoration: none;
       }
-      .home-link:hover {
-        color: var(--accent);
-      }
+      .home-link:hover { color: var(--accent); }
       .spinner {
         width: 32px;
         height: 32px;
@@ -132,21 +118,9 @@
         animation: spin 0.8s linear infinite;
         margin-bottom: 16px;
       }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      #loading,
-      #result {
-        display: none;
-      }
-      #loading.visible,
-      #result.visible {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      #loading, #result { display: none; }
+      #loading.visible, #result.visible { display: flex; flex-direction: column; align-items: center; }
     </style>
   </head>
   <body>
@@ -161,12 +135,14 @@
       <h1 id="result-title"></h1>
       <p id="result-message" class="subtitle"></p>
 
-      <div id="mobile-action" style="display: none">
+      <div id="mobile-action" style="display:none;">
         <a id="deep-link" class="open-app" href="#">App &ouml;ffnen</a>
       </div>
 
-      <div id="store-links" class="store-links" style="display: none">
-        <a class="store-link ios" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank"> &#xF8FF; App Store </a>
+      <div id="store-links" class="store-links" style="display:none;">
+        <a class="store-link ios" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank">
+          &#xF8FF; App Store
+        </a>
         <a class="store-link android" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank">
           &#x25B6; Google Play
         </a>
