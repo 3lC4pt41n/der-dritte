@@ -2,7 +2,7 @@
   "name": "der-dritte",
   "version": "0.2.0",
   "description": "Ein gemeinsamer digitaler Freund zur Verständigung zwischen Menschen",
-  "main": "expo/AppEntry.js",
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",

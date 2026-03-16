@@ -21,3 +21,6 @@ verify_jwt = true
 
 [functions.delete-account]
 verify_jwt = true
+
+[functions.send-auth-email]
+verify_jwt = false  # Called by Supabase Auth Hook (not user JWT)
