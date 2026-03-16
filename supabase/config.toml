@@ -9,7 +9,8 @@ major_version = 17
 
 [auth]
 enabled = true
-site_url = "http://localhost:3000"
+site_url = "https://derdritte.app"
+additional_redirect_urls = ["https://derdritte.app/auth/callback", "derdritte://auth-callback", "derdritte://reset-password"]
 
 [auth.email]
 enable_signup = true

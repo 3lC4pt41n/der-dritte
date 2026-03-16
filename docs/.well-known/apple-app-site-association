@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["<APPLE-TEAM-ID-REDACTED>.com.derdritte.app"],
+        "paths": ["/auth/callback*", "/reset-password*"]
+      }
+    ]
+  }
+}

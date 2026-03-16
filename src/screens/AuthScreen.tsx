@@ -93,6 +93,7 @@ const AuthScreen = () => {
               display_name: displayName,
               language: resolveSupportedLanguage(i18n.language),
             },
+            emailRedirectTo: 'https://derdritte.app/auth/callback',
           },
         });
         if (signUpError) throw signUpError;
@@ -158,7 +159,7 @@ const AuthScreen = () => {
     setError('');
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: 'derdritte://reset-password',
+        redirectTo: 'https://derdritte.app/auth/callback',
       });
       if (resetError) throw resetError;
       Alert.alert(t('auth.resetSentTitle'), t('auth.resetSentMessage'));

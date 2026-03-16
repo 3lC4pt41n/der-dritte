@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Der Dritte &ndash; Ein gemeinsamer digitaler Freund zur Verst&auml;ndigung</title>
+    <meta name="description" content="Der Dritte ist dein neutraler KI-Mediator, wenn Gespr&auml;che schwierig werden. Kein Richter, kein Therapeut &ndash; ein geduldiger Freund, der beiden Seiten zuh&ouml;rt." />
+    <meta property="og:title" content="Der Dritte &ndash; KI-Mediation f&uuml;r Paare &amp; Konflikte" />
+    <meta property="og:description" content="Ein gemeinsamer digitaler Freund zur Verst&auml;ndigung. Neutral, geduldig, jederzeit verf&uuml;gbar." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://derdritte.app" />
+    <link rel="canonical" href="https://derdritte.app" />
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --text: #2d2d2d;
+        --accent: #6b8f71;
+        --accent-light: #f0f7f1;
+        --muted: #8b8b8b;
+        --border: #e8e5e0;
+        --card-bg: #ffffff;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ---- Nav ---- */
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: rgba(250, 250, 248, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        z-index: 100;
+        padding: 0 24px;
+      }
+      .nav-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+      }
+      .nav-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .nav-logo-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 18px;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .nav-links { display: flex; gap: 24px; align-items: center; }
+      .nav-links a {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover { color: var(--text); }
+      .nav-cta {
+        padding: 8px 20px !important;
+        border-radius: 8px !important;
+        background: var(--accent) !important;
+        color: #fff !important;
+        font-weight: 600 !important;
+        transition: background 0.2s !important;
+      }
+      .nav-cta:hover { background: #5a7d60 !important; }
+
+      /* ---- Hero ---- */
+      .hero {
+        padding: 140px 24px 80px;
+        text-align: center;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .hero-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 20px;
+        background: var(--accent-light);
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 24px;
+        letter-spacing: 0.3px;
+      }
+      .hero h1 {
+        font-size: clamp(36px, 6vw, 56px);
+        font-weight: 700;
+        line-height: 1.15;
+        margin-bottom: 20px;
+        color: var(--text);
+        letter-spacing: -0.5px;
+      }
+      .hero h1 span { color: var(--accent); }
+      .hero p {
+        font-size: 18px;
+        color: var(--muted);
+        max-width: 520px;
+        margin: 0 auto 40px;
+        line-height: 1.6;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 32px;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 16px;
+        transition: background 0.2s, transform 0.15s;
+      }
+      .btn-primary:hover { background: #5a7d60; transform: translateY(-1px); }
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 32px;
+        border-radius: 12px;
+        background: var(--card-bg);
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 16px;
+        border: 1px solid var(--border);
+        transition: all 0.2s;
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        background: var(--accent-light);
+        transform: translateY(-1px);
+      }
+
+      /* ---- How it works ---- */
+      .section {
+        padding: 80px 24px;
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .section-header {
+        text-align: center;
+        margin-bottom: 56px;
+      }
+      .section-header h2 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .section-header p {
+        font-size: 16px;
+        color: var(--muted);
+        max-width: 500px;
+        margin: 0 auto;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+      }
+      .step {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px 24px;
+        text-align: center;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .step:hover {
+        border-color: var(--accent);
+        box-shadow: 0 4px 24px rgba(107, 143, 113, 0.08);
+      }
+      .step-number {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        background: var(--accent-light);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+      .step h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .step p {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      /* ---- Features ---- */
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+      }
+      .feature {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px 24px;
+        transition: border-color 0.2s;
+      }
+      .feature:hover { border-color: var(--accent); }
+      .feature-icon {
+        font-size: 28px;
+        margin-bottom: 12px;
+        display: block;
+      }
+      .feature h3 {
+        font-size: 17px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .feature p {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      /* ---- CTA ---- */
+      .cta-section {
+        padding: 80px 24px;
+        text-align: center;
+      }
+      .cta-card {
+        max-width: 600px;
+        margin: 0 auto;
+        background: var(--accent);
+        border-radius: 24px;
+        padding: 56px 40px;
+        color: #fff;
+      }
+      .cta-card h2 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .cta-card p {
+        font-size: 16px;
+        opacity: 0.85;
+        margin-bottom: 32px;
+      }
+      .cta-card .btn-primary {
+        background: #fff;
+        color: var(--accent);
+      }
+      .cta-card .btn-primary:hover {
+        background: #f0f0ee;
+      }
+
+      /* ---- Footer ---- */
+      footer {
+        padding: 40px 24px;
+        border-top: 1px solid var(--border);
+        text-align: center;
+      }
+      .footer-inner {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .footer-links {
+        display: flex;
+        gap: 24px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .footer-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.2s;
+      }
+      .footer-links a:hover { color: var(--accent); }
+      .footer-copy {
+        font-size: 13px;
+        color: var(--border);
+      }
+
+      /* ---- Mobile ---- */
+      @media (max-width: 640px) {
+        .nav-links a:not(.nav-cta) { display: none; }
+        .hero { padding: 120px 20px 60px; }
+        .section { padding: 60px 20px; }
+        .cta-card { padding: 40px 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Nav -->
+    <nav>
+      <div class="nav-inner">
+        <a href="/" class="nav-logo">
+          <div class="nav-logo-icon">3</div>
+          Der Dritte
+        </a>
+        <div class="nav-links">
+          <a href="#so-funktionierts">So funktioniert&rsquo;s</a>
+          <a href="#features">Features</a>
+          <a href="#download" class="nav-cta">App laden</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">KI-Mediation &ndash; jetzt in der Beta</div>
+      <h1>Wenn Reden schwer f&auml;llt, h&ouml;rt <span>Der Dritte</span> zu.</h1>
+      <p>Ein neutraler KI-Mediator, der beiden Seiten geduldig zuh&ouml;rt und euch hilft, wieder zueinander zu finden. Kein Richter, kein Therapeut &ndash; ein gemeinsamer Freund.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank">
+          &#xF8FF;&ensp;App Store
+        </a>
+        <a class="btn-secondary" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank">
+          &#x25B6;&ensp;Google Play
+        </a>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="so-funktionierts">
+      <div class="section-header">
+        <h2>So funktioniert&rsquo;s</h2>
+        <p>Drei einfache Schritte zur besseren Verst&auml;ndigung</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Raum erstellen</h3>
+          <p>Erstelle einen Mediationsraum und teile den Einladungscode mit deinem Gegen&uuml;ber.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Privat erz&auml;hlen</h3>
+          <p>Jeder erz&auml;hlt dem Dritten seine Sicht &ndash; privat, ohne Angst vor Bewertung.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Gemeinsam verstehen</h3>
+          <p>Der Dritte fasst zusammen, findet Gemeinsamkeiten und baut Br&uuml;cken zwischen euch.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="section-header">
+        <h2>Was Der Dritte kann</h2>
+        <p>Entwickelt f&uuml;r echte Konflikte &ndash; mit Empathie und Neutralit&auml;t</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">&#x1F6E1;</span>
+          <h3>Absolut neutral</h3>
+          <p>Der Dritte ergreift nie Partei. Er h&ouml;rt beiden Seiten gleich aufmerksam zu.</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">&#x1F512;</span>
+          <h3>Private R&auml;ume</h3>
+          <p>Dein privater Chat bleibt privat. Nur du und Der Dritte sehen, was du schreibst.</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">&#x1F30D;</span>
+          <h3>6 Sprachen</h3>
+          <p>Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch und Russisch.</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">&#x1F552;</span>
+          <h3>Immer verf&uuml;gbar</h3>
+          <p>Kein Termin n&ouml;tig, keine Wartezeit. Der Dritte ist da, wenn ihr ihn braucht.</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">&#x1F4A1;</span>
+          <h3>Erkennt Bed&uuml;rfnisse</h3>
+          <p>KI-gest&uuml;tzte Analyse erkennt die wahren Bed&uuml;rfnisse hinter den Worten.</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon" aria-hidden="true">&#x1F91D;</span>
+          <h3>Br&uuml;cken bauen</h3>
+          <p>Der gemeinsame Raum zeigt Gemeinsamkeiten und &ouml;ffnet den Weg zum Dialog.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="download">
+      <div class="cta-card">
+        <h2>Bereit f&uuml;r bessere Gespr&auml;che?</h2>
+        <p>Lade Der Dritte kostenlos herunter und starte deine erste Mediation.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank">
+            &#xF8FF;&ensp;App Store
+          </a>
+          <a class="btn-secondary" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank" style="border-color: rgba(255,255,255,0.3); color: #fff; background: transparent;">
+            &#x25B6;&ensp;Google Play
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-links">
+          <a href="/legal/privacy.html">Datenschutz</a>
+          <a href="/legal/terms.html">AGB</a>
+          <a href="/legal/impressum.html">Impressum</a>
+          <a href="mailto:<APPLE-ID-REDACTED>">Kontakt</a>
+        </div>
+        <p class="footer-copy">&copy; 2026 Der Dritte &middot; Tim Mergenthaler, Berlin</p>
+      </div>
+    </footer>
+
+    <script>
+      // Smooth language detection for future i18n
+      (function () {
+        var lang = (navigator.language || '').substring(0, 2);
+        // Currently single-language landing page; can expand later
+      })();
+    </script>
+  </body>
+</html>

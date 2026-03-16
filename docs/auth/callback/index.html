@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Der Dritte &ndash; Best&auml;tigung</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --text: #2d2d2d;
+        --accent: #6b8f71;
+        --muted: #8b8b8b;
+        --border: #e8e5e0;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 24px;
+        text-align: center;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 32px;
+        background: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 24px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--text);
+      }
+      .subtitle {
+        font-size: 16px;
+        color: var(--muted);
+        margin-bottom: 32px;
+        max-width: 400px;
+      }
+      .status {
+        font-size: 15px;
+        color: var(--muted);
+        margin-bottom: 32px;
+      }
+      .status.success { color: var(--accent); }
+      .status.error { color: #c85a54; }
+      .store-links {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 24px;
+      }
+      .store-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 28px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        transition: all 0.2s;
+      }
+      .store-link.ios {
+        background: var(--text);
+        color: #fff;
+      }
+      .store-link.ios:hover { background: #444; }
+      .store-link.android {
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .store-link.android:hover {
+        border-color: var(--accent);
+        background: #f0f7f1;
+      }
+      .open-app {
+        display: inline-block;
+        padding: 14px 40px;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 16px;
+        transition: background 0.2s;
+      }
+      .open-app:hover { background: #5a7d60; }
+      .home-link {
+        color: var(--muted);
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .home-link:hover { color: var(--accent); }
+      .spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 16px;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      #loading, #result { display: none; }
+      #loading.visible, #result.visible { display: flex; flex-direction: column; align-items: center; }
+    </style>
+  </head>
+  <body>
+    <div class="logo">3</div>
+
+    <div id="loading" class="visible">
+      <div class="spinner"></div>
+      <p class="status">Wird verarbeitet&hellip;</p>
+    </div>
+
+    <div id="result">
+      <h1 id="result-title"></h1>
+      <p id="result-message" class="subtitle"></p>
+
+      <div id="mobile-action" style="display:none;">
+        <a id="deep-link" class="open-app" href="#">App &ouml;ffnen</a>
+      </div>
+
+      <div id="store-links" class="store-links" style="display:none;">
+        <a class="store-link ios" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank">
+          &#xF8FF; App Store
+        </a>
+        <a class="store-link android" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank">
+          &#x25B6; Google Play
+        </a>
+      </div>
+
+      <a class="home-link" href="/">&larr; Zur Startseite</a>
+    </div>
+
+    <script>
+      (function () {
+        var hash = window.location.hash;
+        var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+        // If we have auth tokens in the hash, try to redirect to the app
+        if (hash && hash.length > 1) {
+          if (isMobile) {
+            // Attempt deep link with the full hash (contains access_token, refresh_token, etc.)
+            var deepLinkUrl = 'derdritte://auth-callback' + hash;
+            window.location.href = deepLinkUrl;
+
+            // If deep link doesn't work after 2s, show fallback
+            setTimeout(function () {
+              showResult(true);
+            }, 2000);
+            return;
+          }
+        }
+
+        // Desktop or no tokens: show result immediately
+        var hasTokens = hash && hash.includes('access_token');
+        showResult(hasTokens);
+
+        function showResult(success) {
+          document.getElementById('loading').classList.remove('visible');
+          var result = document.getElementById('result');
+          result.classList.add('visible');
+
+          var title = document.getElementById('result-title');
+          var message = document.getElementById('result-message');
+
+          if (success) {
+            title.textContent = 'Erfolgreich best\u00e4tigt!';
+            message.textContent = '\u00d6ffne die App auf deinem Ger\u00e4t, um fortzufahren.';
+
+            if (isMobile) {
+              var mobileAction = document.getElementById('mobile-action');
+              mobileAction.style.display = 'block';
+              var deepLink = document.getElementById('deep-link');
+              deepLink.href = 'derdritte://auth-callback' + hash;
+            }
+          } else {
+            title.textContent = 'Link verarbeitet';
+            message.textContent = 'Du kannst jetzt die App \u00f6ffnen und dich einloggen.';
+          }
+
+          document.getElementById('store-links').style.display = 'flex';
+        }
+      })();
+    </script>
+  </body>
+</html>
