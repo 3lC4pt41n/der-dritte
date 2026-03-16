@@ -36,6 +36,7 @@ env:
   DENO_VERSION: '2.7.5'
   SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
   EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
 concurrency:
   group: eas-build-${{ github.ref }}
@@ -119,11 +120,8 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Setup Expo & EAS CLI
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install Expo & EAS CLI
+        run: npm install --global expo@latest eas-cli@latest
 
       - name: Install dependencies
         run: npm ci
@@ -188,11 +186,8 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Setup Expo & EAS CLI
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install Expo & EAS CLI
+        run: npm install --global expo@latest eas-cli@latest
 
       - name: Install dependencies
         run: npm ci
@@ -263,11 +258,8 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Setup Expo & EAS CLI
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install Expo & EAS CLI
+        run: npm install --global expo@latest eas-cli@latest
 
       - name: Install dependencies
         run: npm ci
@@ -313,11 +305,8 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Setup Expo & EAS CLI
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install Expo & EAS CLI
+        run: npm install --global expo@latest eas-cli@latest
 
       - name: Install dependencies
         run: npm ci
