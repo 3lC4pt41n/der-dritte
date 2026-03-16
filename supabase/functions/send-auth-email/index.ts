@@ -74,11 +74,7 @@ function buildConfirmationUrl(payload: AuthHookPayload): string {
 }
 
 /** Send an email via Resend API. */
-async function sendViaResend(
-  to: string,
-  subject: string,
-  html: string,
-): Promise<{ success: boolean; error?: string }> {
+async function sendViaResend(to: string, subject: string, html: string): Promise<{ success: boolean; error?: string }> {
   if (!RESEND_API_KEY) {
     return { success: false, error: 'RESEND_API_KEY is not configured' };
   }
@@ -139,9 +135,7 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     // Resolve user language
-    const language: SupportedLanguage = resolveLanguage(
-      payload.user.user_metadata?.language,
-    );
+    const language: SupportedLanguage = resolveLanguage(payload.user.user_metadata?.language);
 
     // Get localized content
     const content = getEmailContent(language, action);
@@ -176,12 +170,7 @@ serve(async (req: Request): Promise<Response> => {
       });
     }
 
-    console.log(
-      '[send-auth-email] OK:',
-      action,
-      language,
-      payload.user.email,
-    );
+    console.log('[send-auth-email] OK:', action, language, payload.user.email);
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
@@ -189,12 +178,9 @@ serve(async (req: Request): Promise<Response> => {
     });
   } catch (err) {
     console.error('[send-auth-email] Unhandled error:', err);
-    return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      },
-    );
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 });
