@@ -76,14 +76,19 @@ In the Supabase Dashboard → Authentication → Email Templates:
 
 **Note:** Supabase only supports one language per template. For multilingual subjects, migrate to Resend + custom auth hooks.
 
-## Migration to Resend
+## Migration to Resend (DONE)
 
-When ready to switch to Resend:
+The `send-auth-email` Edge Function handles all auth emails via Resend:
 
-1. Use Supabase Auth Hooks to intercept auth emails
-2. Call Resend API with the user's `language` metadata (stored during signup)
-3. Select the correct template + subject based on language
-4. All templates and subjects are already prepared per language in this folder
+1. Supabase Auth Hook intercepts auth emails → calls `send-auth-email`
+2. Edge Function reads `user.user_metadata.language` to resolve locale
+3. Selects correct subject + template content from `emailContent.ts`
+4. Builds HTML from shared template (`emailTemplate.ts`)
+5. Sends via Resend API from `noreply@derdritte.app`
+
+### Setup steps (one-time)
+
+See `SETUP-EMAIL.md` in project root for the full Cloudflare + Resend + Supabase wiring guide.
 
 ## Template Variables
 

@@ -7,22 +7,56 @@
 // ============================================================
 
 import * as Sentry from '@sentry/react-native';
+import type { ErrorEvent, ReactNativeOptions } from '@sentry/react-native';
 
 const FALLBACK_DSN = '<SENTRY-DSN-REDACTED>';
 const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN || FALLBACK_DSN;
+const ENABLE_IN_DEV = process.env.EXPO_PUBLIC_SENTRY_ENABLE_IN_DEV === 'true';
+
+let isInitialized = false;
+
+function redactSensitiveBreadcrumbHeaders(event: ErrorEvent): ErrorEvent {
+  if (!event.breadcrumbs) {
+    return event;
+  }
+
+  event.breadcrumbs = event.breadcrumbs.map((breadcrumb) => {
+    if (!breadcrumb.data) {
+      return breadcrumb;
+    }
+
+    const data = { ...breadcrumb.data };
+
+    // Redact sensitive headers
+    if ('headers' in data && data.headers && typeof data.headers === 'object') {
+      const headers = { ...data.headers } as Record<string, unknown>;
+      if ('authorization' in headers) headers.authorization = '[REDACTED]';
+      if ('apikey' in headers) headers.apikey = '[REDACTED]';
+      data.headers = headers;
+    }
+
+    return { ...breadcrumb, data };
+  });
+
+  return event;
+}
 
 export function initSentry(): void {
-  if (!DSN) {
-    console.log('[Sentry] No DSN configured – error tracking disabled'); // eslint-disable-line no-console
+  if (isInitialized) {
     return;
   }
 
-  Sentry.init({
+  if (!DSN) {
+    console.warn('[Sentry] No DSN configured, error tracking disabled');
+    return;
+  }
+
+  const baseConfig: ReactNativeOptions = {
     dsn: DSN,
     // Set to 1.0 for beta to capture all errors; reduce in production
     tracesSampleRate: __DEV__ ? 0 : 1.0,
-    // Don't send events in development
-    enabled: !__DEV__,
+    // Disabled in development by default (opt-in with EXPO_PUBLIC_SENTRY_ENABLE_IN_DEV=true)
+    enabled: !__DEV__ || ENABLE_IN_DEV,
     // Send default PII (user email from Supabase auth)
     sendDefaultPii: true,
     // Environment tag
@@ -32,29 +66,28 @@ export function initSentry(): void {
     // Session Replay — capture 10% of sessions, 100% on error
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1,
-    // Integrations: Mobile Replay (feedback via Sentry.captureFeedback() API)
-    integrations: [Sentry.mobileReplayIntegration()],
     // Before sending, strip any LLM API keys that might leak into breadcrumbs
-    beforeSend(event) {
-      if (event.breadcrumbs) {
-        event.breadcrumbs = event.breadcrumbs.map((breadcrumb) => {
-          if (breadcrumb.data) {
-            const data = { ...breadcrumb.data };
-            // Redact sensitive headers
-            if (data.headers) {
-              const headers = { ...data.headers };
-              if (headers.authorization) headers.authorization = '[REDACTED]';
-              if (headers.apikey) headers.apikey = '[REDACTED]';
-              data.headers = headers;
-            }
-            return { ...breadcrumb, data };
-          }
-          return breadcrumb;
-        });
-      }
-      return event;
+    beforeSend(event: ErrorEvent): ErrorEvent {
+      return redactSensitiveBreadcrumbHeaders(event);
     },
-  });
+  };
+
+  try {
+    Sentry.init({
+      ...baseConfig,
+      // Integrations: Mobile Replay (feedback via Sentry.captureFeedback() API)
+      integrations: [Sentry.mobileReplayIntegration()],
+    });
+    isInitialized = true;
+  } catch (integrationError) {
+    console.warn('[Sentry] Init with replay integration failed, retrying without replay', integrationError);
+    try {
+      Sentry.init(baseConfig);
+      isInitialized = true;
+    } catch (fatalInitError) {
+      console.error('[Sentry] Initialization failed:', fatalInitError);
+    }
+  }
 }
 
 /**

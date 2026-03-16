@@ -13,13 +13,12 @@ import { supabase, syncProfileLanguage } from './src/lib/supabase';
 import AppNavigator from './src/navigation/AppNavigator';
 import LanguagePickerScreen from './src/screens/LanguagePickerScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
-import { initSentry, setSentryUser, clearSentryUser, Sentry } from './src/lib/sentry';
+import { setSentryUser, clearSentryUser, Sentry } from './src/lib/sentry';
 import { initAnalytics, identify as identifyUser, resetAnalytics, track } from './src/lib/analytics';
 
 const ONBOARDING_KEY = '@derdritte/onboarding_completed';
 
-// Initialize Sentry and Analytics as early as possible
-initSentry();
+// Initialize analytics as early as possible
 initAnalytics();
 
 function App() {
