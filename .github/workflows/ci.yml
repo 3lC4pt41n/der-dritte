@@ -9,6 +9,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  DENO_VERSION: '2.7.5'
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -58,9 +59,12 @@ jobs:
           cache: npm
 
       - name: Setup Deno
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: 2.x
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://deno.land/install.sh | sh -s -- "${DENO_VERSION}"
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          deno --version
 
       - name: Install dependencies
         run: npm ci
