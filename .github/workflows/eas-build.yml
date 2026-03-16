@@ -33,6 +33,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  DENO_VERSION: '2.7.5'
   SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
   EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
@@ -81,9 +82,12 @@ jobs:
           cache: npm
 
       - name: Setup Deno
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: 2.x
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://deno.land/install.sh | sh -s -- "${DENO_VERSION}"
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          deno --version
 
       - name: Install dependencies
         run: npm ci
