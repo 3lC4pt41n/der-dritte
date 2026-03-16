@@ -21,6 +21,7 @@
       "supportsTablet": false,
       "buildNumber": "3",
       "bundleIdentifier": "com.derdritte.app",
+      "associatedDomains": ["applinks:derdritte.app"],
       "infoPlist": {
         "CFBundleDisplayName": "Der Dritte",
         "NSCameraUsageDescription": "Der Dritte benötigt Zugriff auf die Kamera für dein Profilbild.",
@@ -34,7 +35,21 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
       },
-      "versionCode": 9
+      "versionCode": 9,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "derdritte.app",
+              "pathPrefix": "/auth/callback"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "updates": {
       "url": "https://u.expo.dev/312fa8ba-abed-4a40-8783-1ab8bfcfaf55"

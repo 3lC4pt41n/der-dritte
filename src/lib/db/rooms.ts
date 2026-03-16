@@ -37,11 +37,13 @@ export async function createRoom(title?: string): Promise<Room> {
   if (error) throw error;
 
   // Ersteller wird automatisch Participant A
-  await supabase.from('room_participants').insert({
+  const { error: participantError } = await supabase.from('room_participants').insert({
     room_id: room.id,
     user_id: user.id,
     role: 'participant_a' as ParticipantRole,
   });
+
+  if (participantError) throw participantError;
 
   return room;
 }

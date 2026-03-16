@@ -44,6 +44,7 @@ const linking = {
   prefixes: [Linking.createURL('/'), 'derdritte://'],
   config: {
     screens: {
+      Auth: 'auth-callback',
       PasswordReset: 'reset-password',
     },
   },

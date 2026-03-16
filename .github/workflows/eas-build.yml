@@ -37,6 +37,10 @@ env:
   SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
   EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
   EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+  EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
+  EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
 
 concurrency:
   group: eas-build-${{ github.ref }}
@@ -146,6 +150,7 @@ jobs:
           [[ -n "${EXPO_PUBLIC_SUPABASE_URL:-}" ]] || missing+=("EXPO_PUBLIC_SUPABASE_URL")
           [[ -n "${EXPO_PUBLIC_SUPABASE_ANON_KEY:-}" ]] || missing+=("EXPO_PUBLIC_SUPABASE_ANON_KEY")
           [[ -n "${EXPO_PUBLIC_API_URL:-}" ]] || missing+=("EXPO_PUBLIC_API_URL")
+          [[ -n "${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-}" ]] || missing+=("EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID")
           if (( ${#missing[@]} > 0 )); then
             echo "::error::Missing required GitHub secrets: ${missing[*]}"
             exit 1
@@ -212,6 +217,7 @@ jobs:
           [[ -n "${EXPO_PUBLIC_SUPABASE_URL:-}" ]] || missing+=("EXPO_PUBLIC_SUPABASE_URL")
           [[ -n "${EXPO_PUBLIC_SUPABASE_ANON_KEY:-}" ]] || missing+=("EXPO_PUBLIC_SUPABASE_ANON_KEY")
           [[ -n "${EXPO_PUBLIC_API_URL:-}" ]] || missing+=("EXPO_PUBLIC_API_URL")
+          [[ -n "${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID:-}" ]] || missing+=("EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID")
           if (( ${#missing[@]} > 0 )); then
             echo "::error::Missing required GitHub secrets: ${missing[*]}"
             exit 1

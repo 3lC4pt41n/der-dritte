@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["2B8N88X5M8.com.derdritte.app"],
+        "paths": ["/auth/callback*", "/reset-password*"]
+      }
+    ]
+  }
+}

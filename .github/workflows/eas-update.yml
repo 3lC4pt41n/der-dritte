@@ -29,6 +29,12 @@ on:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
   EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+  EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
+  EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
 
 concurrency:
   group: eas-update-${{ github.ref }}
@@ -65,6 +71,18 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Compose Expo public Supabase env
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_PROJECT_ID:-}" ]]; then
+            echo "::error::Missing required GitHub secret: SUPABASE_PROJECT_ID"
+            exit 1
+          fi
+          base_url="https://${SUPABASE_PROJECT_ID}.supabase.co"
+          echo "EXPO_PUBLIC_SUPABASE_URL=${base_url}" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_API_URL=${base_url}/functions/v1" >> "$GITHUB_ENV"
 
       - name: Publish OTA update (manual)
         if: github.event_name == 'workflow_dispatch'
