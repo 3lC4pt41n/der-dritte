@@ -12,17 +12,17 @@ Alle Auth-Mails (Signup-Bestätigung, Passwort-Reset, Magic Link, E-Mail-Änderu
 
 Nachdem du die Domain in Resend hinzugefügt hast (Schritt 2), gibt dir Resend DNS-Records zum Eintragen. Typisch:
 
-| Typ   | Name                           | Inhalt                              | TTL  |
-| ----- | ------------------------------ | ----------------------------------- | ---- |
-| TXT   | `@`                            | `v=spf1 include:_spf.resend.com ~all` | Auto |
-| CNAME | `resend._domainkey`            | *(Wert von Resend)*                 | Auto |
-| CNAME | `r2._domainkey` *(falls nötig)* | *(Wert von Resend)*                | Auto |
+| Typ   | Name                            | Inhalt                                | TTL  |
+| ----- | ------------------------------- | ------------------------------------- | ---- |
+| TXT   | `@`                             | `v=spf1 include:_spf.resend.com ~all` | Auto |
+| CNAME | `resend._domainkey`             | _(Wert von Resend)_                   | Auto |
+| CNAME | `r2._domainkey` _(falls nötig)_ | _(Wert von Resend)_                   | Auto |
 
 ### 1.2 DMARC (optional, empfohlen)
 
-| Typ | Name      | Inhalt                                         | TTL  |
-| --- | --------- | ---------------------------------------------- | ---- |
-| TXT | `_dmarc`  | `v=DMARC1; p=none; rua=mailto:dmarc@derdritte.app` | Auto |
+| Typ | Name     | Inhalt                                             | TTL  |
+| --- | -------- | -------------------------------------------------- | ---- |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@derdritte.app` | Auto |
 
 > Später auf `p=quarantine` oder `p=reject` hochstufen.
 
@@ -30,9 +30,9 @@ Nachdem du die Domain in Resend hinzugefügt hast (Schritt 2), gibt dir Resend D
 
 Für reines Senden nicht erforderlich. Falls doch:
 
-| Typ | Name | Inhalt               | Priorität | TTL  |
-| --- | ---- | -------------------- | --------- | ---- |
-| MX  | `@`  | `feedback-smtp.eu-west-1.amazonses.com` | 10 | Auto |
+| Typ | Name | Inhalt                                  | Priorität | TTL  |
+| --- | ---- | --------------------------------------- | --------- | ---- |
+| MX  | `@`  | `feedback-smtp.eu-west-1.amazonses.com` | 10        | Auto |
 
 ---
 
@@ -145,9 +145,9 @@ Resend → noreply@derdritte.app → User-Inbox
 
 ## Dateien
 
-| Datei | Beschreibung |
-| ----- | ------------ |
-| `supabase/functions/send-auth-email/index.ts` | Haupthandler |
-| `supabase/functions/send-auth-email/emailContent.ts` | Subjects + Texte pro Sprache |
-| `supabase/functions/send-auth-email/emailTemplate.ts` | HTML-Template-Builder |
-| `emails/` | Original-Templates (Referenz/Preview) |
+| Datei                                                 | Beschreibung                          |
+| ----------------------------------------------------- | ------------------------------------- |
+| `supabase/functions/send-auth-email/index.ts`         | Haupthandler                          |
+| `supabase/functions/send-auth-email/emailContent.ts`  | Subjects + Texte pro Sprache          |
+| `supabase/functions/send-auth-email/emailTemplate.ts` | HTML-Template-Builder                 |
+| `emails/`                                             | Original-Templates (Referenz/Preview) |

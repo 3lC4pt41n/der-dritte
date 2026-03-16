@@ -75,9 +75,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Dein Anmelde-Link',
       heading: 'Dein Anmelde-Link',
       preheader: 'Melde dich mit einem Klick bei Der Dritte an.',
-      bodyLines: [
-        'Klicke auf den Button, um dich bei Der Dritte anzumelden:',
-      ],
+      bodyLines: ['Klicke auf den Button, um dich bei Der Dritte anzumelden:'],
       ctaLabel: 'Anmelden',
       fallbackText: 'Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:',
       footerIgnore: 'Falls du diesen Link nicht angefordert hast, kannst du diese E-Mail ignorieren.',
@@ -141,10 +139,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Reset your password',
       heading: 'Reset your password',
       preheader: 'Reset your password for Der Dritte.',
-      bodyLines: [
-        'You requested a password reset.',
-        'Click the button below to choose a new password:',
-      ],
+      bodyLines: ['You requested a password reset.', 'Click the button below to choose a new password:'],
       ctaLabel: 'Reset password',
       fallbackText: 'If the button doesn\u2019t work, copy this link into your browser:',
       footerIgnore: 'If you didn\u2019t request a password reset, you can safely ignore this email.',
@@ -157,9 +152,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Your sign-in link',
       heading: 'Your sign-in link',
       preheader: 'Sign in to Der Dritte with one click.',
-      bodyLines: [
-        'Click the button to sign in to Der Dritte:',
-      ],
+      bodyLines: ['Click the button to sign in to Der Dritte:'],
       ctaLabel: 'Sign in',
       fallbackText: 'If the button doesn\u2019t work, copy this link into your browser:',
       footerIgnore: 'If you didn\u2019t request this link, you can safely ignore this email.',
@@ -172,10 +165,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Confirm your new email',
       heading: 'Confirm your new email',
       preheader: 'Confirm your new email address for Der Dritte.',
-      bodyLines: [
-        'You changed your email address.',
-        'Confirm your new email address by clicking the button:',
-      ],
+      bodyLines: ['You changed your email address.', 'Confirm your new email address by clicking the button:'],
       ctaLabel: 'Confirm email',
       fallbackText: 'If the button doesn\u2019t work, copy this link into your browser:',
       footerIgnore: 'If you didn\u2019t change your email, please contact us.',
@@ -223,10 +213,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Restablecer contrase\u00f1a',
       heading: 'Restablecer contrase\u00f1a',
       preheader: 'Restablece tu contrase\u00f1a de Der Dritte.',
-      bodyLines: [
-        'Has solicitado restablecer tu contrase\u00f1a.',
-        'Haz clic en el bot\u00f3n para elegir una nueva contrase\u00f1a:',
-      ],
+      bodyLines: ['Has solicitado restablecer tu contrase\u00f1a.', 'Haz clic en el bot\u00f3n para elegir una nueva contrase\u00f1a:'],
       ctaLabel: 'Restablecer contrase\u00f1a',
       fallbackText: 'Si el bot\u00f3n no funciona, copia este enlace en tu navegador:',
       footerIgnore: 'Si no solicitaste un restablecimiento, puedes ignorar este correo.',
@@ -239,9 +226,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Tu enlace de acceso',
       heading: 'Tu enlace de acceso',
       preheader: 'Inicia sesi\u00f3n en Der Dritte con un clic.',
-      bodyLines: [
-        'Haz clic en el bot\u00f3n para iniciar sesi\u00f3n en Der Dritte:',
-      ],
+      bodyLines: ['Haz clic en el bot\u00f3n para iniciar sesi\u00f3n en Der Dritte:'],
       ctaLabel: 'Iniciar sesi\u00f3n',
       fallbackText: 'Si el bot\u00f3n no funciona, copia este enlace en tu navegador:',
       footerIgnore: 'Si no solicitaste este enlace, puedes ignorar este correo.',
@@ -321,9 +306,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Ton lien de connexion',
       heading: 'Ton lien de connexion',
       preheader: 'Connecte-toi \u00e0 Der Dritte en un clic.',
-      bodyLines: [
-        'Clique sur le bouton pour te connecter \u00e0 Der Dritte\u00a0:',
-      ],
+      bodyLines: ['Clique sur le bouton pour te connecter \u00e0 Der Dritte\u00a0:'],
       ctaLabel: 'Se connecter',
       fallbackText: 'Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur\u00a0:',
       footerIgnore: 'Si tu n\u2019as pas demand\u00e9 ce lien, tu peux ignorer cet e-mail.',
@@ -336,10 +319,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Confirme ton nouvel e-mail',
       heading: 'Confirme ton nouvel e-mail',
       preheader: 'Confirme ta nouvelle adresse e-mail pour Der Dritte.',
-      bodyLines: [
-        'Tu as chang\u00e9 ton adresse e-mail.',
-        'Confirme ta nouvelle adresse en cliquant sur le bouton\u00a0:',
-      ],
+      bodyLines: ['Tu as chang\u00e9 ton adresse e-mail.', 'Confirme ta nouvelle adresse en cliquant sur le bouton\u00a0:'],
       ctaLabel: 'Confirmer l\u2019e-mail',
       fallbackText: 'Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur\u00a0:',
       footerIgnore: 'Si tu n\u2019as pas chang\u00e9 ton e-mail, contacte-nous.',
@@ -387,10 +367,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Reimposta la password',
       heading: 'Reimposta la password',
       preheader: 'Reimposta la tua password per Der Dritte.',
-      bodyLines: [
-        'Hai richiesto il reimpostamento della password.',
-        'Clicca il pulsante per scegliere una nuova password:',
-      ],
+      bodyLines: ['Hai richiesto il reimpostamento della password.', 'Clicca il pulsante per scegliere una nuova password:'],
       ctaLabel: 'Reimposta password',
       fallbackText: 'Se il pulsante non funziona, copia questo link nel tuo browser:',
       footerIgnore: 'Se non hai richiesto il reimpostamento, puoi ignorare questa email.',
@@ -403,9 +380,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Il tuo link di accesso',
       heading: 'Il tuo link di accesso',
       preheader: 'Accedi a Der Dritte con un clic.',
-      bodyLines: [
-        'Clicca il pulsante per accedere a Der Dritte:',
-      ],
+      bodyLines: ['Clicca il pulsante per accedere a Der Dritte:'],
       ctaLabel: 'Accedi',
       fallbackText: 'Se il pulsante non funziona, copia questo link nel tuo browser:',
       footerIgnore: 'Se non hai richiesto questo link, puoi ignorare questa email.',
@@ -418,10 +393,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       subject: 'Conferma la nuova email',
       heading: 'Conferma la nuova email',
       preheader: 'Conferma il tuo nuovo indirizzo email per Der Dritte.',
-      bodyLines: [
-        'Hai cambiato il tuo indirizzo email.',
-        'Conferma il nuovo indirizzo cliccando il pulsante:',
-      ],
+      bodyLines: ['Hai cambiato il tuo indirizzo email.', 'Conferma il nuovo indirizzo cliccando il pulsante:'],
       ctaLabel: 'Conferma email',
       fallbackText: 'Se il pulsante non funziona, copia questo link nel tuo browser:',
       footerIgnore: 'Se non hai cambiato la tua email, contattaci.',
@@ -451,16 +423,20 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
     signup: {
       subject: '\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Der Dritte',
       heading: '\u0420\u0430\u0434\u044b, \u0447\u0442\u043e \u0442\u044b \u0437\u0434\u0435\u0441\u044c.',
-      preheader: '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u0443\u044e \u043f\u043e\u0447\u0442\u0443 \u0438 \u043d\u0430\u0447\u043d\u0438 \u043f\u0435\u0440\u0432\u0443\u044e \u043c\u0435\u0434\u0438\u0430\u0446\u0438\u044e.',
+      preheader:
+        '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u0443\u044e \u043f\u043e\u0447\u0442\u0443 \u0438 \u043d\u0430\u0447\u043d\u0438 \u043f\u0435\u0440\u0432\u0443\u044e \u043c\u0435\u0434\u0438\u0430\u0446\u0438\u044e.',
       bodyLines: [
         '\u0422\u044b \u0441\u0434\u0435\u043b\u0430\u043b(\u0430) \u043f\u0435\u0440\u0432\u044b\u0439 \u0448\u0430\u0433 \u2013 \u0438 \u044d\u0442\u043e \u0447\u0430\u0441\u0442\u043e \u0441\u0430\u043c\u043e\u0435 \u0441\u043b\u043e\u0436\u043d\u043e\u0435.',
         'Der Dritte \u2013 \u0442\u0432\u043e\u0439 \u043d\u0435\u0439\u0442\u0440\u0430\u043b\u044c\u043d\u044b\u0439 \u0441\u043f\u0443\u0442\u043d\u0438\u043a, \u043a\u043e\u0433\u0434\u0430 \u0440\u0430\u0437\u0433\u043e\u0432\u043e\u0440\u044b \u0441\u0442\u0430\u043d\u043e\u0432\u044f\u0442\u0441\u044f \u0441\u043b\u043e\u0436\u043d\u044b\u043c\u0438. \u041d\u0435 \u0441\u0443\u0434\u044c\u044f, \u043d\u0435 \u0442\u0435\u0440\u0430\u043f\u0435\u0432\u0442 \u2013 \u0442\u0435\u0440\u043f\u0435\u043b\u0438\u0432\u044b\u0439 \u0434\u0440\u0443\u0433, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u0441\u043b\u0443\u0448\u0430\u0435\u0442 \u043e\u0431\u0435 \u0441\u0442\u043e\u0440\u043e\u043d\u044b.',
         '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u0441\u0432\u043e\u0439 \u0430\u0434\u0440\u0435\u0441 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0439 \u043f\u043e\u0447\u0442\u044b, \u0447\u0442\u043e\u0431\u044b \u043d\u0430\u0447\u0430\u0442\u044c:',
       ],
       ctaLabel: '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c',
-      fallbackText: '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
-      footerIgnore: '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043b\u0441\u044f(\u0430\u0441\u044c) \u0432 Der Dritte, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
-      footerTagline: 'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
+      fallbackText:
+        '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
+      footerIgnore:
+        '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u043e\u0432\u0430\u043b\u0441\u044f(\u0430\u0441\u044c) \u0432 Der Dritte, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
+      footerTagline:
+        'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
       footerLegal: '\u041f\u0440\u0430\u0432\u043e\u0432\u0430\u044f \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f',
       footerPrivacy: '\u041a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u044c',
       footerTerms: '\u0423\u0441\u043b\u043e\u0432\u0438\u044f',
@@ -474,9 +450,12 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
         '\u041d\u0430\u0436\u043c\u0438 \u043a\u043d\u043e\u043f\u043a\u0443, \u0447\u0442\u043e\u0431\u044b \u0432\u044b\u0431\u0440\u0430\u0442\u044c \u043d\u043e\u0432\u044b\u0439 \u043f\u0430\u0440\u043e\u043b\u044c:',
       ],
       ctaLabel: '\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c \u043f\u0430\u0440\u043e\u043b\u044c',
-      fallbackText: '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
-      footerIgnore: '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u043b(\u0430) \u0441\u0431\u0440\u043e\u0441, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
-      footerTagline: 'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
+      fallbackText:
+        '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
+      footerIgnore:
+        '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u043b(\u0430) \u0441\u0431\u0440\u043e\u0441, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
+      footerTagline:
+        'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
       footerLegal: '\u041f\u0440\u0430\u0432\u043e\u0432\u0430\u044f \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f',
       footerPrivacy: '\u041a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u044c',
       footerTerms: '\u0423\u0441\u043b\u043e\u0432\u0438\u044f',
@@ -489,9 +468,12 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
         '\u041d\u0430\u0436\u043c\u0438 \u043a\u043d\u043e\u043f\u043a\u0443, \u0447\u0442\u043e\u0431\u044b \u0432\u043e\u0439\u0442\u0438 \u0432 Der Dritte:',
       ],
       ctaLabel: '\u0412\u043e\u0439\u0442\u0438',
-      fallbackText: '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
-      footerIgnore: '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u043b(\u0430) \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
-      footerTagline: 'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
+      fallbackText:
+        '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
+      footerIgnore:
+        '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u0437\u0430\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u043b(\u0430) \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
+      footerTagline:
+        'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
       footerLegal: '\u041f\u0440\u0430\u0432\u043e\u0432\u0430\u044f \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f',
       footerPrivacy: '\u041a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u044c',
       footerTerms: '\u0423\u0441\u043b\u043e\u0432\u0438\u044f',
@@ -499,15 +481,19 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
     email_change: {
       subject: '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u043d\u043e\u0432\u0443\u044e \u043f\u043e\u0447\u0442\u0443',
       heading: '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u043d\u043e\u0432\u0443\u044e \u043f\u043e\u0447\u0442\u0443',
-      preheader: '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u043d\u043e\u0432\u044b\u0439 \u0430\u0434\u0440\u0435\u0441 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0439 \u043f\u043e\u0447\u0442\u044b \u0434\u043b\u044f Der Dritte.',
+      preheader:
+        '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u043d\u043e\u0432\u044b\u0439 \u0430\u0434\u0440\u0435\u0441 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0439 \u043f\u043e\u0447\u0442\u044b \u0434\u043b\u044f Der Dritte.',
       bodyLines: [
         '\u0422\u044b \u0438\u0437\u043c\u0435\u043d\u0438\u043b(\u0430) \u0441\u0432\u043e\u0439 \u0430\u0434\u0440\u0435\u0441 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u043d\u043d\u043e\u0439 \u043f\u043e\u0447\u0442\u044b.',
         '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438 \u043d\u043e\u0432\u044b\u0439 \u0430\u0434\u0440\u0435\u0441, \u043d\u0430\u0436\u0430\u0432 \u043a\u043d\u043e\u043f\u043a\u0443:',
       ],
       ctaLabel: '\u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044c',
-      fallbackText: '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
-      footerIgnore: '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u043c\u0435\u043d\u044f\u043b(\u0430) \u043f\u043e\u0447\u0442\u0443, \u0441\u0432\u044f\u0436\u0438\u0441\u044c \u0441 \u043d\u0430\u043c\u0438.',
-      footerTagline: 'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
+      fallbackText:
+        '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
+      footerIgnore:
+        '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u043c\u0435\u043d\u044f\u043b(\u0430) \u043f\u043e\u0447\u0442\u0443, \u0441\u0432\u044f\u0436\u0438\u0441\u044c \u0441 \u043d\u0430\u043c\u0438.',
+      footerTagline:
+        'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
       footerLegal: '\u041f\u0440\u0430\u0432\u043e\u0432\u0430\u044f \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f',
       footerPrivacy: '\u041a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u044c',
       footerTerms: '\u0423\u0441\u043b\u043e\u0432\u0438\u044f',
@@ -515,15 +501,19 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
     invite: {
       subject: '\u0422\u0435\u0431\u044f \u043f\u0440\u0438\u0433\u043b\u0430\u0441\u0438\u043b\u0438 \u0432 Der Dritte',
       heading: '\u0422\u0435\u0431\u044f \u043f\u0440\u0438\u0433\u043b\u0430\u0441\u0438\u043b\u0438.',
-      preheader: '\u041a\u0442\u043e-\u0442\u043e \u0445\u043e\u0447\u0435\u0442 \u043f\u043e\u0433\u043e\u0432\u043e\u0440\u0438\u0442\u044c \u0441 \u0442\u043e\u0431\u043e\u0439 \u0447\u0435\u0440\u0435\u0437 Der Dritte.',
+      preheader:
+        '\u041a\u0442\u043e-\u0442\u043e \u0445\u043e\u0447\u0435\u0442 \u043f\u043e\u0433\u043e\u0432\u043e\u0440\u0438\u0442\u044c \u0441 \u0442\u043e\u0431\u043e\u0439 \u0447\u0435\u0440\u0435\u0437 Der Dritte.',
       bodyLines: [
         '\u0422\u0435\u0431\u044f \u043f\u0440\u0438\u0433\u043b\u0430\u0441\u0438\u043b\u0438 \u0432 Der Dritte \u2013 \u043d\u0435\u0439\u0442\u0440\u0430\u043b\u044c\u043d\u044b\u0439 \u0441\u043f\u0443\u0442\u043d\u0438\u043a \u0434\u043b\u044f \u0441\u043b\u043e\u0436\u043d\u044b\u0445 \u0440\u0430\u0437\u0433\u043e\u0432\u043e\u0440\u043e\u0432.',
         '\u041d\u0430\u0436\u043c\u0438 \u043a\u043d\u043e\u043f\u043a\u0443, \u0447\u0442\u043e\u0431\u044b \u043f\u0440\u0438\u043d\u044f\u0442\u044c \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435:',
       ],
       ctaLabel: '\u041f\u0440\u0438\u043d\u044f\u0442\u044c \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435',
-      fallbackText: '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
-      footerIgnore: '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u043e\u0436\u0438\u0434\u0430\u043b(\u0430) \u044d\u0442\u043e \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
-      footerTagline: 'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
+      fallbackText:
+        '\u0415\u0441\u043b\u0438 \u043a\u043d\u043e\u043f\u043a\u0430 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442, \u0441\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u044d\u0442\u0443 \u0441\u0441\u044b\u043b\u043a\u0443 \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440:',
+      footerIgnore:
+        '\u0415\u0441\u043b\u0438 \u0442\u044b \u043d\u0435 \u043e\u0436\u0438\u0434\u0430\u043b(\u0430) \u044d\u0442\u043e \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435, \u043f\u0440\u043e\u0441\u0442\u043e \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u0439 \u044d\u0442\u043e \u043f\u0438\u0441\u044c\u043c\u043e.',
+      footerTagline:
+        'Der Dritte &middot; \u041e\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f.',
       footerLegal: '\u041f\u0440\u0430\u0432\u043e\u0432\u0430\u044f \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f',
       footerPrivacy: '\u041a\u043e\u043d\u0444\u0438\u0434\u0435\u043d\u0446\u0438\u0430\u043b\u044c\u043d\u043e\u0441\u0442\u044c',
       footerTerms: '\u0423\u0441\u043b\u043e\u0432\u0438\u044f',
@@ -545,9 +535,6 @@ export function resolveLanguage(lang: string | undefined | null): SupportedLangu
 }
 
 /** Get email content for the given language and action type. */
-export function getEmailContent(
-  lang: SupportedLanguage,
-  action: EmailActionType,
-): EmailContent {
+export function getEmailContent(lang: SupportedLanguage, action: EmailActionType): EmailContent {
   return CONTENT[lang][action];
 }
