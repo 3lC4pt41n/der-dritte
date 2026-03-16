@@ -19,7 +19,7 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": false,
-      "buildNumber": "2",
+      "buildNumber": "3",
       "bundleIdentifier": "com.derdritte.app",
       "infoPlist": {
         "CFBundleDisplayName": "Der Dritte",
@@ -34,7 +34,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
       },
-      "versionCode": 8
+      "versionCode": 9
     },
     "updates": {
       "url": "https://u.expo.dev/312fa8ba-abed-4a40-8783-1ab8bfcfaf55"
