@@ -17,16 +17,54 @@ import { resolveSupportedLanguage, supabase } from '../lib/supabase';
 import { signInWithGoogle, signInWithApple, isAppleSignInAvailable } from '../lib/sso';
 import { getErrorMessage } from '../lib/errors';
 import { track } from '../lib/analytics';
+import { Sentry } from '../lib/sentry';
 import type { RootStackParamList } from '../types';
 
 type AuthMode = 'login' | 'signup';
+type AuthFlow = 'email_login' | 'email_signup' | 'google' | 'apple' | 'password_reset';
 
 type AuthScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Auth'>;
+
+function getEmailDomain(email: string): string | undefined {
+  const normalizedEmail = email.trim().toLowerCase();
+  const atIndex = normalizedEmail.lastIndexOf('@');
+
+  if (atIndex <= 0 || atIndex === normalizedEmail.length - 1) {
+    return undefined;
+  }
+
+  return normalizedEmail.slice(atIndex + 1);
+}
+
+function captureAuthError(
+  error: unknown,
+  context: {
+    flow: AuthFlow;
+    mode: AuthMode;
+    email: string;
+    hasDisplayName?: boolean;
+  },
+): void {
+  Sentry.captureException(error, {
+    tags: {
+      module: 'auth',
+      flow: context.flow,
+      screen: 'AuthScreen',
+      mode: context.mode,
+    },
+    extra: {
+      platform: Platform.OS,
+      hasEmail: context.email.trim().length > 0,
+      emailDomain: getEmailDomain(context.email),
+      hasDisplayName: Boolean(context.hasDisplayName),
+    },
+  });
+}
 
 const AuthScreen = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<AuthScreenNavigationProp>();
-  const [mode, setMode] = useState<AuthMode>('login');
+  const [mode, setMode] = useState<AuthMode>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -61,6 +99,12 @@ const AuthScreen = () => {
         track('signup_success');
       }
     } catch (err: unknown) {
+      captureAuthError(err, {
+        flow: mode === 'login' ? 'email_login' : 'email_signup',
+        mode,
+        email,
+        hasDisplayName: displayName.trim().length > 0,
+      });
       setError(getErrorMessage(err, t('auth.error')));
     } finally {
       setLoading(false);
@@ -74,6 +118,12 @@ const AuthScreen = () => {
       await signInWithGoogle();
       track('login_success', { provider: 'google' });
     } catch (err: unknown) {
+      captureAuthError(err, {
+        flow: 'google',
+        mode,
+        email,
+        hasDisplayName: displayName.trim().length > 0,
+      });
       setError(getErrorMessage(err, t('auth.error')));
     } finally {
       setSsoLoading(null);
@@ -87,6 +137,12 @@ const AuthScreen = () => {
       await signInWithApple();
       track('login_success', { provider: 'apple' });
     } catch (err: unknown) {
+      captureAuthError(err, {
+        flow: 'apple',
+        mode,
+        email,
+        hasDisplayName: displayName.trim().length > 0,
+      });
       setError(getErrorMessage(err, t('auth.error')));
     } finally {
       setSsoLoading(null);
@@ -107,6 +163,11 @@ const AuthScreen = () => {
       if (resetError) throw resetError;
       Alert.alert(t('auth.resetSentTitle'), t('auth.resetSentMessage'));
     } catch (err: unknown) {
+      captureAuthError(err, {
+        flow: 'password_reset',
+        mode,
+        email,
+      });
       setError(getErrorMessage(err, t('auth.error')));
     } finally {
       setLoading(false);

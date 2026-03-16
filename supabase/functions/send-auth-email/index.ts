@@ -15,6 +15,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { getEmailContent, resolveLanguage, type EmailActionType, type SupportedLanguage } from './emailContent.ts';
 import { buildEmailHtml } from './emailTemplate.ts';
+import { captureException } from '../_shared/sentry.ts';
 
 // ---- Environment ----
 
@@ -47,6 +48,45 @@ interface AuthHookPayload {
 
 // ---- Helpers ----
 
+function getEmailDomain(email: string): string | undefined {
+  const normalizedEmail = email.trim().toLowerCase();
+  const atIndex = normalizedEmail.lastIndexOf('@');
+
+  if (atIndex <= 0 || atIndex === normalizedEmail.length - 1) {
+    return undefined;
+  }
+
+  return normalizedEmail.slice(atIndex + 1);
+}
+
+function getOrigin(rawUrl: string | undefined): string | undefined {
+  if (!rawUrl) {
+    return undefined;
+  }
+
+  try {
+    return new URL(rawUrl).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+function buildErrorContext(payload: AuthHookPayload, extra?: Record<string, unknown>) {
+  return {
+    functionName: 'send-auth-email',
+    userId: payload.user.id,
+    extra: {
+      action: payload.email_data.email_action_type,
+      emailDomain: getEmailDomain(payload.user.email),
+      siteUrlOrigin: getOrigin(payload.email_data.site_url),
+      redirectToOrigin: getOrigin(payload.email_data.redirect_to),
+      supabaseUrlConfigured: Boolean(SUPABASE_URL),
+      resendFromEmail: RESEND_FROM_EMAIL,
+      ...extra,
+    },
+  };
+}
+
 /** Map Supabase's email_action_type string to our typed action. */
 function parseActionType(raw: string): EmailActionType | null {
   const map: Record<string, EmailActionType> = {
@@ -74,7 +114,11 @@ function buildConfirmationUrl(payload: AuthHookPayload): string {
 }
 
 /** Send an email via Resend API. */
-async function sendViaResend(to: string, subject: string, html: string): Promise<{ success: boolean; error?: string }> {
+async function sendViaResend(
+  to: string,
+  subject: string,
+  html: string,
+): Promise<{ success: boolean; error?: string; status?: number }> {
   if (!RESEND_API_KEY) {
     return { success: false, error: 'RESEND_API_KEY is not configured' };
   }
@@ -96,7 +140,7 @@ async function sendViaResend(to: string, subject: string, html: string): Promise
   if (!res.ok) {
     const body = await res.text();
     console.error('[send-auth-email] Resend API error:', res.status, body);
-    return { success: false, error: `Resend ${res.status}: ${body}` };
+    return { success: false, error: `Resend ${res.status}`, status: res.status };
   }
 
   await res.json();
@@ -119,13 +163,16 @@ serve(async (req: Request): Promise<Response> => {
   // The function is deployed with verify_jwt=false since it's called by
   // Supabase Auth internally, not by end users.
 
+  let payload: AuthHookPayload | null = null;
+
   try {
-    const payload: AuthHookPayload = await req.json();
+    payload = await req.json();
 
     // Parse action type
     const action = parseActionType(payload.email_data.email_action_type);
     if (!action) {
       console.error('[send-auth-email] Unknown email_action_type:', payload.email_data.email_action_type);
+      captureException(new Error(`Unknown email_action_type: ${payload.email_data.email_action_type}`), buildErrorContext(payload));
       // Return success so Supabase doesn't retry – but log for debugging
       return new Response(JSON.stringify({ success: false, error: 'Unknown action type' }), {
         status: 200,
@@ -163,6 +210,15 @@ serve(async (req: Request): Promise<Response> => {
 
     if (!result.success) {
       console.error('[send-auth-email] Failed to send:', result.error);
+      captureException(
+        new Error(result.error ?? 'send-auth-email failed without an explicit error message'),
+        buildErrorContext(payload, {
+          action,
+          language,
+          resendError: result.error,
+          resendStatus: result.status,
+        }),
+      );
       return new Response(JSON.stringify({ error: result.error }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' },
@@ -175,6 +231,18 @@ serve(async (req: Request): Promise<Response> => {
     });
   } catch (err) {
     console.error('[send-auth-email] Unhandled error:', err);
+    captureException(
+      err,
+      payload
+        ? buildErrorContext(payload)
+        : {
+            functionName: 'send-auth-email',
+            extra: {
+              supabaseUrlConfigured: Boolean(SUPABASE_URL),
+              resendFromEmail: RESEND_FROM_EMAIL,
+            },
+          },
+    );
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },

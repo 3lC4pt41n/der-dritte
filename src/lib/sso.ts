@@ -4,6 +4,7 @@
 
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
+import { Sentry } from './sentry';
 
 // ---------------------------------------------------------------------------
 // Google Sign-In
@@ -12,18 +13,45 @@ import { supabase } from './supabase';
 // eslint-disable-next-line import/no-unresolved -- installed by user via npx expo install
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
+const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+
 try {
   GoogleSignin.configure({
     // Web client ID from Google Cloud Console (OAuth 2.0 → Web application)
     // This is used by both Android and iOS for Supabase token exchange
-    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+    webClientId: GOOGLE_WEB_CLIENT_ID,
+    iosClientId: GOOGLE_IOS_CLIENT_ID,
   });
 } catch (e) {
   console.warn('[SSO] GoogleSignin.configure failed:', e);
+  Sentry.captureException(e, {
+    tags: { module: 'auth', provider: 'google', operation: 'configure' },
+    extra: {
+      platform: Platform.OS,
+      hasWebClientId: Boolean(GOOGLE_WEB_CLIENT_ID),
+      hasIosClientId: Boolean(GOOGLE_IOS_CLIENT_ID),
+    },
+  });
 }
 
 export async function signInWithGoogle() {
+  if (!GOOGLE_WEB_CLIENT_ID) {
+    throw new Error('Google Sign-In is not configured: missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
+  }
+
+  Sentry.addBreadcrumb({
+    category: 'auth',
+    message: 'Google sign-in started',
+    level: 'info',
+    data: {
+      provider: 'google',
+      platform: Platform.OS,
+      hasWebClientId: Boolean(GOOGLE_WEB_CLIENT_ID),
+      hasIosClientId: Boolean(GOOGLE_IOS_CLIENT_ID),
+    },
+  });
+
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
   const response = await GoogleSignin.signIn();
 
@@ -53,6 +81,16 @@ export async function signInWithApple() {
   const AppleAuthentication = await import('expo-apple-authentication');
   // eslint-disable-next-line import/no-unresolved -- installed by user via npx expo install
   const Crypto = await import('expo-crypto');
+
+  Sentry.addBreadcrumb({
+    category: 'auth',
+    message: 'Apple sign-in started',
+    level: 'info',
+    data: {
+      provider: 'apple',
+      platform: Platform.OS,
+    },
+  });
 
   // Generate a secure random nonce for Supabase to verify
   const rawNonce = Crypto.randomUUID();
