@@ -114,7 +114,11 @@ function buildConfirmationUrl(payload: AuthHookPayload): string {
 }
 
 /** Send an email via Resend API. */
-async function sendViaResend(to: string, subject: string, html: string): Promise<{ success: boolean; error?: string; status?: number }> {
+async function sendViaResend(
+  to: string,
+  subject: string,
+  html: string,
+): Promise<{ success: boolean; error?: string; status?: number }> {
   if (!RESEND_API_KEY) {
     return { success: false, error: 'RESEND_API_KEY is not configured' };
   }
