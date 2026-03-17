@@ -3,8 +3,16 @@
 // ============================================================
 
 import { jsonResponse } from '../_shared/cors.ts';
-import type { EdgeSupabaseClient, SafetyAlertDelivery, SupportedLanguage } from './types.ts';
-import { checkSafetyPatterns, getSafetyResponse, buildSafetyAlertPayload, deliverSafetyAlert, clipSafetyExcerpt } from './safety.ts';
+import type { EdgeSupabaseClient, SafetyAlertDelivery, SafetyEscalation, SupportedLanguage } from './types.ts';
+import {
+  checkSafetyPatterns,
+  checkHighRiskPatterns,
+  getSafetyResponse,
+  getHighRiskReferralResponse,
+  buildSafetyAlertPayload,
+  deliverSafetyAlert,
+  clipSafetyExcerpt,
+} from './safety.ts';
 
 interface HandleSafetyIfNeededParams {
   req: Request;
@@ -20,18 +28,24 @@ interface HandleSafetyIfNeededParams {
 export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): Promise<Response | null> {
   const { req, adminClient, roomId, threadId, userId, scope, language, messageText } = params;
   const matchedSafetyPattern = checkSafetyPatterns(messageText);
-  if (!matchedSafetyPattern) {
+  const matchedHighRiskPattern = matchedSafetyPattern ? null : checkHighRiskPatterns(messageText);
+
+  if (!matchedSafetyPattern && !matchedHighRiskPattern) {
     return null;
   }
 
-  const safetyResponse = getSafetyResponse(language);
+  const escalation: SafetyEscalation = matchedSafetyPattern ? 'hotline_referral' : 'human_referral';
+  const matchedPattern = matchedSafetyPattern ?? matchedHighRiskPattern ?? 'unknown_pattern';
+  const safetyResponse = matchedSafetyPattern ? getSafetyResponse(language) : getHighRiskReferralResponse(language);
+  const shouldRaiseHotlineAlert = escalation === 'hotline_referral';
   const messageExcerpt = clipSafetyExcerpt(messageText);
   let alertDelivery: SafetyAlertDelivery = 'skipped';
   let safetyIncidentId: string | null = null;
   const baseSafetyMetadata = {
     source: 'regex',
-    escalation: 'hotline_referral',
+    escalation,
   };
+  const alertAttemptedAt = shouldRaiseHotlineAlert ? null : new Date().toISOString();
 
   const { data: safetyIncident, error: safetyIncidentError } = await adminClient
     .from('safety_incidents')
@@ -41,9 +55,11 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
       user_id: userId,
       scope,
       language,
-      matched_pattern: matchedSafetyPattern,
+      matched_pattern: matchedPattern,
       message_excerpt: messageExcerpt,
       metadata: baseSafetyMetadata,
+      alert_status: shouldRaiseHotlineAlert ? 'pending' : 'skipped',
+      alert_attempted_at: alertAttemptedAt,
     })
     .select('id')
     .maybeSingle();
@@ -53,7 +69,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   } else {
     safetyIncidentId = (safetyIncident as { id: string } | null)?.id ?? null;
 
-    if (safetyIncidentId) {
+    if (safetyIncidentId && shouldRaiseHotlineAlert) {
       const alertResult = await deliverSafetyAlert(
         buildSafetyAlertPayload({
           incidentId: safetyIncidentId,
@@ -62,7 +78,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
           userId,
           scope,
           language,
-          matchedPattern: matchedSafetyPattern,
+          matchedPattern,
           messageExcerpt,
         }),
       );
@@ -104,9 +120,9 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
     sender_type: 'mediator',
     content: safetyResponse,
     metadata: {
-      safety_flag: true,
-      escalation: 'hotline_referral',
-      matched_pattern: matchedSafetyPattern,
+      ...(shouldRaiseHotlineAlert ? { safety_flag: true } : {}),
+      escalation,
+      matched_pattern: matchedPattern,
       alert_delivery: alertDelivery,
       ...(safetyIncidentId ? { safety_incident_id: safetyIncidentId } : {}),
     },
@@ -114,8 +130,8 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
 
   return jsonResponse(req, {
     mediator_message: safetyResponse,
-    safety_flag: true,
-    escalation: 'hotline_referral',
+    ...(shouldRaiseHotlineAlert ? { safety_flag: true } : {}),
+    escalation,
     alert_delivery: alertDelivery,
     ...(safetyIncidentId ? { safety_incident_id: safetyIncidentId } : {}),
   });

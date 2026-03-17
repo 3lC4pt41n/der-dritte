@@ -56,10 +56,31 @@ function shouldNudgeReadiness({ privateUserMessageCount, recentMessages, latestU
     /\bненавижу\b/,
   ];
 
+  // Hesitation signals where a readiness nudge would skip over shame, fear, or ambivalence.
+  const hesitationPatterns = [
+    /\bich weiss nicht\b/,
+    /\bich kann gerade nicht\b/,
+    /\bich schaeme mich\b/,
+    /\bich hab angst\b/,
+    /\bi don't know\b/,
+    /\bi can'?t right now\b/,
+    /\bi'm scared\b/,
+    /\bi feel ashamed\b/,
+    /\bno se\b/,
+    /\btengo miedo\b/,
+    /\bje ne sais pas\b/,
+    /\bj'ai peur\b/,
+    /\bnon lo so\b/,
+    /\bho paura\b/,
+    /\bя не знаю\b/,
+    /\bмне страшно\b/,
+  ];
+
   const clarityHits = clarityPatterns.reduce((acc, pattern) => acc + (pattern.test(userCorpus) ? 1 : 0), 0);
   const escalationHits = escalationPatterns.reduce((acc, pattern) => acc + (pattern.test(userCorpus) ? 1 : 0), 0);
+  const hesitationHits = hesitationPatterns.reduce((acc, pattern) => acc + (pattern.test(userCorpus) ? 1 : 0), 0);
 
-  return clarityHits >= 1 && escalationHits === 0;
+  return clarityHits >= 1 && escalationHits === 0 && hesitationHits === 0;
 }
 
 interface SingleLanguagePromptInput {
@@ -80,6 +101,10 @@ export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): str
   }
 
   if (mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY') {
+    if (privateUserMessageCount <= 2) {
+      return buildPrivateIntakePrompt(language);
+    }
+
     const readinessNudge = shouldNudgeReadiness({
       privateUserMessageCount,
       recentMessages,

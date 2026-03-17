@@ -85,12 +85,28 @@ serve(async (req: Request) => {
     });
     if (safetyResponse) return safetyResponse;
 
+    let privateUserMessageCount = 0;
+    if (scope === 'private') {
+      const { count, error: privateMessageCountError } = await adminClient
+        .from('messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('thread_id', thread_id)
+        .eq('sender_type', 'user');
+
+      if (privateMessageCountError) {
+        console.error('Private message count could not be loaded:', privateMessageCountError);
+      } else {
+        privateUserMessageCount = count ?? 0;
+      }
+    }
+
     const isEscalating = checkEscalation(messageText);
     const routing = selectMediationMode({
       roomStatus: validated.roomStatus,
       scope,
       isEscalating,
       language,
+      privateUserMessageCount,
     });
 
     if (!routing.ok) {

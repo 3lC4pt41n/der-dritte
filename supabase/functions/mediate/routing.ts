@@ -13,6 +13,7 @@ interface RouteSelectionInput {
   scope: 'private' | 'shared';
   isEscalating: boolean;
   language: SupportedLanguage;
+  privateUserMessageCount?: number;
 }
 
 export interface RouteSelectionSuccess {
@@ -34,7 +35,7 @@ export function isPrivateMode(mode: MediationMode): boolean {
 }
 
 export function selectMediationMode(input: RouteSelectionInput): RouteSelectionResult {
-  const { roomStatus, scope, isEscalating, language } = input;
+  const { roomStatus, scope, isEscalating, language, privateUserMessageCount = 0 } = input;
 
   if (roomStatus === 'closed' || roomStatus === 'paused') {
     return {
@@ -65,6 +66,13 @@ export function selectMediationMode(input: RouteSelectionInput): RouteSelectionR
 
   // Private scope routing by room stage
   if (roomStatus === 'waiting') {
+    return {
+      ok: true,
+      mode: 'PRIVATE_INTAKE',
+    };
+  }
+
+  if (privateUserMessageCount <= 2) {
     return {
       ok: true,
       mode: 'PRIVATE_INTAKE',
