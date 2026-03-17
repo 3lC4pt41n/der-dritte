@@ -123,22 +123,23 @@ export async function getMyRooms(): Promise<RoomWithParticipants[]> {
 
   if (roomError) throw roomError;
 
-  // Teilnehmer und Threads fuer jeden Raum laden
-  const result: RoomWithParticipants[] = [];
+  const roomsList = rooms || [];
+  const roomsWithDetails = await Promise.all(
+    roomsList.map(async (room) => {
+      const [{ data: participants }, { data: threads }] = await Promise.all([
+        supabase.from('room_participants').select('*, profile:profiles(*)').eq('room_id', room.id),
+        supabase.from('threads').select('*').eq('room_id', room.id),
+      ]);
 
-  for (const room of rooms || []) {
-    const { data: participants } = await supabase.from('room_participants').select('*, profile:profiles(*)').eq('room_id', room.id);
+      return {
+        ...room,
+        participants: participants || [],
+        threads: threads || [],
+      };
+    }),
+  );
 
-    const { data: threads } = await supabase.from('threads').select('*').eq('room_id', room.id);
-
-    result.push({
-      ...room,
-      participants: participants || [],
-      threads: threads || [],
-    });
-  }
-
-  return result;
+  return roomsWithDetails;
 }
 
 // ---- Einzelnen Raum laden ----
@@ -148,9 +149,10 @@ export async function getRoom(roomId: string): Promise<RoomWithParticipants> {
 
   if (error) throw error;
 
-  const { data: participants } = await supabase.from('room_participants').select('*, profile:profiles(*)').eq('room_id', roomId);
-
-  const { data: threads } = await supabase.from('threads').select('*').eq('room_id', roomId);
+  const [{ data: participants }, { data: threads }] = await Promise.all([
+    supabase.from('room_participants').select('*, profile:profiles(*)').eq('room_id', roomId),
+    supabase.from('threads').select('*').eq('room_id', roomId),
+  ]);
 
   return {
     ...room,

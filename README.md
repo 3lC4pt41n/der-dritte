@@ -87,8 +87,8 @@ der-dritte/
 │   │   ├── supabase.ts
 │   │   ├── errors.ts
 │   │   ├── safetyContacts.ts
-│   │   ├── db/                            # DB-Queries
-│   │   └── mediation/                     # Mediations-Logik
+│   │   └── db/                            # DB-Queries
+│   ├── services/                          # Service-Layer (UI-zu-API)
 │   ├── navigation/AppNavigator.tsx        # Stack Nav + Deep Linking
 │   ├── screens/
 │   │   ├── AuthScreen.tsx                 # Login/Signup + Passwort-Reset
@@ -178,7 +178,7 @@ eas build --platform android --profile preview
 | `LLM_API_URL`          | LLM Endpoint URL               |
 | `LLM_MODEL`            | Modell-Name                    |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated Allowlist      |
-| `SAFETY_WEBHOOK_URL`   | Webhook fuer Safety-Alerts     |
+| `SAFETY_ALERT_WEBHOOK_URL`   | Webhook fuer Safety-Alerts     |
 | `SENTRY_DSN`           | Sentry DSN fuer Edge Functions |
 
 ## Qualitaet, Build und Tests
@@ -190,7 +190,7 @@ npm run format        # Prettier (printWidth 140, singleQuote, semi)
 npm run format:check  # Prettier Check
 npm run test:db:security # Supabase RLS/Policy Preflight
 npm run typecheck     # TypeScript
-npm run test:unit     # Jest Unit Tests
+npm run test:unit     # Node Unit Tests
 npm run build:check   # Expo Build Validation
 npm run test:e2e      # Maestro E2E (Emulator)
 ```
