@@ -1,5 +1,5 @@
 -- ============================================================
--- Migration 20260317120003: Room State Snapshots
+-- Migration 20260317120005: Room State Snapshots
 -- ============================================================
 -- Captures room state at key transitions for async return.
 -- Triggered automatically on status changes.
