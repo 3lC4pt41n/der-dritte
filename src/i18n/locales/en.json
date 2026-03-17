@@ -130,6 +130,7 @@
     "whatDidTheySay": "What did they say?",
     "translating": "Translating...",
     "translation": "Translation",
+    "paraphraseHint": "The other person means:",
     "deescalatedHint": "Note: This message was de-escalated.",
     "readOnlyPaused": "This room is paused. Sending is currently disabled.",
     "readOnlyClosed": "This room is closed. Sending is no longer possible.",

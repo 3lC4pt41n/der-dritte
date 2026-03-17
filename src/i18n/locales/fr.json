@@ -133,7 +133,8 @@
     "whatDidTheySay": "Qu'a dit l'autre personne ?",
     "translating": "Traduction en cours...",
     "translation": "Traduction",
-    "deescalatedHint": "Note : ce message a ete desamorce.",
+    "paraphraseHint": "L\u2019autre personne veut dire\u00a0:",
+    "deescalatedHint": "Note\u00a0: ce message a \u00e9t\u00e9 d\u00e9samorc\u00e9.",
     "readOnlyPaused": "Ce salon est en pause. L'envoi est actuellement d\u00e9sactiv\u00e9.",
     "readOnlyClosed": "Ce salon est ferm\u00e9. L'envoi n'est plus possible.",
     "readOnlyWaiting": "Ce salon attend les deux participants. L'envoi n'est pas encore disponible.",
@@ -143,9 +144,9 @@
     "showOriginal": "Afficher l'original",
     "otherParticipantMessage": "Message de l'autre participant",
     "manualEssenceCta": "Proposer une essence",
-    "manualEssenceLoading": "Generation de l'essence...",
-    "manualEssenceTitle": "Essence demandee",
-    "manualEssenceQueued": "Der Dritte prepare un resume structure."
+    "manualEssenceLoading": "G\u00e9n\u00e9ration de l\u2019essence\u2026",
+    "manualEssenceTitle": "Essence demand\u00e9e",
+    "manualEssenceQueued": "Der Dritte pr\u00e9pare un r\u00e9sum\u00e9 structur\u00e9."
   },
   "essence": {
     "needs": "Besoins",
@@ -154,8 +155,8 @@
     "agreements": "Points communs",
     "bridge": "Pont",
     "postConflictSummary": "R\u00e9sum\u00e9 du conflit",
-    "phasePrivate": "Prive",
-    "phaseShared": "Partage",
+    "phasePrivate": "Priv\u00e9",
+    "phaseShared": "Partag\u00e9",
     "phaseManual": "Manuel"
   },
   "safety": {
@@ -217,7 +218,7 @@
     "language": "Langue",
     "paywall": "Forfaits messages",
     "legal": "L\u00e9gal",
-    "settings": "Param\u00e9trezz",
+    "settings": "Param\u00e8tres",
     "passwordReset": "Nouveau mot de passe",
     "essenceTimeline": "Essences"
   },
@@ -271,20 +272,20 @@
     "safetyResponse": "J'entends que tu es dans une situation tr\u00e8s difficile en ce moment. Ta s\u00e9curit\u00e9 est la chose la plus importante.\n\nS'il te pla\u00eet, contacte une aide professionnelle :\n- SOS Amiti\u00e9 : 09 72 39 40 50 (gratuit, 24/7)\n- Violences Femmes Info : 3919\n\nTu n'es pas seul(e). Il y a des personnes qui peuvent t'aider maintenant."
   },
   "readiness": {
-    "waitingForPartner": "En attente de ton partenaire...",
-    "privatePhaseActive": "Phase privee active",
-    "waitingForPartnerReady": "Tu es pret. En attente de ton partenaire...",
-    "partnerIsReady": "Ton partenaire est pret. Es-tu pret aussi?",
-    "bothReady": "Vous etes tous les deux prets!",
-    "readyForShared": "Pret pour la conversation commune",
-    "retractReady": "Pas encore pret",
-    "openSharedRoom": "Ouvrir la salle commune"
+    "waitingForPartner": "En attente de ton partenaire\u2026",
+    "privatePhaseActive": "Phase priv\u00e9e active",
+    "waitingForPartnerReady": "Tu es pr\u00eat. En attente de ton partenaire\u2026",
+    "partnerIsReady": "Ton partenaire est pr\u00eat. Es-tu pr\u00eat aussi\u00a0?",
+    "bothReady": "Vous \u00eates tous les deux pr\u00eats\u00a0!",
+    "readyForShared": "Pr\u00eat pour la conversation commune",
+    "retractReady": "Pas encore pr\u00eat",
+    "openSharedRoom": "Ouvrir le salon commun"
   },
   "gfkEssence": {
     "observation": "OBSERVATION",
     "myFeeling": "MON SENTIMENT",
     "myNeed": "MON BESOIN",
     "commonGround": "POINTS COMMUNS",
-    "nextStep": "PROCHAINE ETAPE"
+    "nextStep": "PROCHAINE \u00c9TAPE"
   }
 }

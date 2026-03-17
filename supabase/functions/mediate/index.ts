@@ -380,6 +380,7 @@ serve(async (req: Request) => {
     const otherParticipant = currentParticipant === participantLangs.userA ? participantLangs.userB : participantLangs.userA;
 
     // ---- Essence Context for Shared Bridge ----
+    let hasEssenceContext = false;
     if (mode === 'SHARED_BRIDGE') {
       const essenceLanguage: SupportedLanguage = bilingual ? 'en' : language;
       const essenceContextParts: string[] = [];
@@ -459,6 +460,7 @@ serve(async (req: Request) => {
           role: 'assistant',
           content: LANGUAGE_LABELS[essenceLanguage].acknowledge,
         });
+        hasEssenceContext = true;
       }
     }
 
@@ -466,12 +468,14 @@ serve(async (req: Request) => {
     conversationMessages.push({ role: 'user', content: messageText });
 
     // ---- Single-Language Path ----
+    const privateUserMessageCount = recentMessageRows.filter((row) => row.sender_type === 'user').length;
+
     if (!bilingual || !currentParticipant || !otherParticipant) {
       const systemPrompt =
         mode === 'PRIVATE_INTAKE'
           ? buildPrivateIntakePrompt(language)
           : mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY'
-            ? buildPrivatePrepareSharedPrompt(language)
+            ? buildPrivatePrepareSharedPrompt(language, privateUserMessageCount)
           : mode === 'SHARED_BRIDGE'
             ? buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate)
             : buildDeescalateRewritePrompt(language);
@@ -491,11 +495,16 @@ serve(async (req: Request) => {
         }
       }
 
+      const messageMetadata: Record<string, unknown> = { mode };
+      if (mode === 'SHARED_BRIDGE' && hasEssenceContext) {
+        messageMetadata.is_paraphrase = true;
+      }
+
       await adminClient.from('messages').insert({
         thread_id,
         sender_type: 'mediator',
         content: mediatorMessage,
-        metadata: { mode },
+        metadata: messageMetadata,
       });
 
       // Essence extraction (non-blocking)
@@ -588,7 +597,7 @@ serve(async (req: Request) => {
         sender_type: 'mediator',
         content: validatedOther,
         target_user_id: otherParticipant.user_id,
-        metadata: { mode, language: langOther, bilingual: true },
+        metadata: { mode, language: langOther, bilingual: true, is_paraphrase: true },
       },
     ]);
 
