@@ -20,7 +20,7 @@ import { type RootStackParamList, type Message } from '../types';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
-import { supabase } from '../lib/supabase';
+import { requestManualEssence } from '../services/mediation';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
@@ -171,29 +171,12 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   const handleRequestManualEssence = async () => {
     try {
       setManualEssenceLoading(true);
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-        },
-        body: JSON.stringify({
-          room_id,
-          thread_id,
-          message: '',
-          scope: 'shared',
-          action: 'generate_essence',
-          language: i18n.language,
-        }),
+      await requestManualEssence({
+        roomId: room_id,
+        threadId: thread_id,
+        scope: 'shared',
+        language: i18n.language,
       });
-
-      if (!response.ok) {
-        throw new Error(`Manual essence request failed (HTTP ${response.status})`);
-      }
 
       Alert.alert(t('chat.manualEssenceTitle'), t('chat.manualEssenceQueued'));
     } catch (error) {
