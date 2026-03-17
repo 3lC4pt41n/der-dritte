@@ -66,6 +66,28 @@ export const SAFETY_PATTERNS = [
   /(он|она) меня бь[её]т/i,
 ];
 
+// ---- High-Risk Patterns ----
+
+export const HIGH_RISK_PATTERNS = [
+  // DE
+  /handgelenk festgehalten/i,
+  /gegen die (wand|tuer) gedrueckt/i,
+  /ich habe angst nach hause zu gehen/i,
+  /seit wochen werde ich vor anderen blo[sz]gestellt/i,
+  /er kontrolliert mein geld/i,
+  /sie kontrolliert mein geld/i,
+  /ich fuehle mich bei ihm nicht sicher/i,
+  /ich fuehle mich bei ihr nicht sicher/i,
+
+  // EN
+  /grabbed my wrist/i,
+  /pushed me against the (wall|door)/i,
+  /i'?m afraid to go home/i,
+  /keeps humiliating me in front of others/i,
+  /(he|she) controls my money/i,
+  /i don'?t feel safe around (him|her)/i,
+];
+
 // ---- Escalation Patterns ----
 
 export const ESCALATION_PATTERNS = [
@@ -236,6 +258,54 @@ Du bist nicht allein.`;
   }
 }
 
+export function getHighRiskReferralResponse(language: SupportedLanguage): string {
+  switch (language) {
+    case 'en':
+      return `I can help sort thoughts and slow things down.
+
+What you describe sounds like a conflict that likely needs a safe human frame.
+Before continuing here, it would be better to involve direct support - depending on the context, that could be HR, a works council, a couples therapist, a separation counselor, legal advice, or a human mediator.
+
+If you want, start with just one thing: what would need to be safe first?`;
+    case 'es':
+      return `Puedo ayudarte a ordenar ideas y bajar un poco la intensidad.
+
+Lo que describes suena a un conflicto que probablemente necesita un marco humano y seguro.
+Antes de seguir aqui, seria mejor involucrar apoyo directo - segun el contexto, por ejemplo RR. HH., una persona mediadora, terapia de pareja, apoyo para separacion o asesoria legal.
+
+Si quieres, empieza solo por una cosa: que tendria que estar seguro primero?`;
+    case 'fr':
+      return `Je peux t'aider a trier les idees et a ralentir un peu.
+
+Ce que tu decris ressemble a un conflit qui a probablement besoin d'un cadre humain et securisant.
+Avant de continuer ici, il vaudrait mieux faire intervenir un soutien direct - selon le contexte, par exemple RH, mediation humaine, therapie de couple, accompagnement a la separation ou conseil juridique.
+
+Si tu veux, commence par une seule chose : qu'est-ce qui devrait etre securise en premier ?`;
+    case 'it':
+      return `Posso aiutarti a mettere ordine nei pensieri e a rallentare un momento.
+
+Quello che descrivi sembra un conflitto che probabilmente richiede un contesto umano e sicuro.
+Prima di continuare qui, sarebbe meglio coinvolgere un supporto diretto - a seconda del contesto, per esempio HR, una mediazione umana, terapia di coppia, supporto alla separazione o consulenza legale.
+
+Se vuoi, parti da una sola cosa: che cosa deve essere al sicuro per prima?`;
+    case 'ru':
+      return `Ya mogu pomoch uporyadochit mysli i nemnogo snizit napryazhenie.
+
+To, chto ty opisyvaesh, pohozhe na konflikt, kotoromu, veroyatno, nuzhen bezopasnyy chelovecheskiy format.
+Prezhde chem prodolzhat zdes, luchshe podklyuchit pryamuyu podderzhku - v zavisimosti ot situatsii eto mogut byt HR, zhivoy mediator, semeynaya terapiya, soprovozhdenie pri rasstavanii ili yuridicheskaya konsultatsiya.
+
+Esli hochesh, nachni s odnogo: chto dolzhno byt v bezopasnosti v pervuyu ochered?`;
+    case 'de':
+    default:
+      return `Ich kann helfen, Gedanken zu sortieren und das Tempo zu senken.
+
+Was du beschreibst, wirkt aber so, als ob dieser Konflikt wahrscheinlich einen sicheren menschlichen Rahmen braucht.
+Bevor ihr hier weiterredet, waere direkte Unterstuetzung sinnvoll - je nach Kontext zum Beispiel HR, Betriebsrat, Paarberatung, Trennungsbegleitung, Rechtsberatung oder eine menschliche Mediation.
+
+Wenn du magst, fang nur mit einem Punkt an: Was muesste zuerst sicher sein?`;
+  }
+}
+
 // ---- Alert Delivery ----
 
 export function buildSafetyAlertPayload(input: {
@@ -323,6 +393,15 @@ export async function deliverSafetyAlert(payload: SafetyAlertPayload): Promise<S
 
 export function checkSafetyPatterns(message: string): string | null {
   for (const pattern of SAFETY_PATTERNS) {
+    if (pattern.test(message)) {
+      return pattern.source;
+    }
+  }
+  return null;
+}
+
+export function checkHighRiskPatterns(message: string): string | null {
+  for (const pattern of HIGH_RISK_PATTERNS) {
     if (pattern.test(message)) {
       return pattern.source;
     }

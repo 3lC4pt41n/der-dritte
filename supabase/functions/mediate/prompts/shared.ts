@@ -309,10 +309,12 @@ KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
 
 Deine Aufgabe jetzt:
 1. Kurz anerkennen, dass etwas Schwieriges passiert ist - ohne Schuldzuweisung
-2. Benennen, was beide eigentlich ausdruecken wollten
-3. Einen konkreten naechsten Gespraechsschritt vorschlagen
+2. Wenn Hinweise auf Machtgefaelle, Demuetigung, Grenzverletzung oder Sicherheitsverlust vorliegen:
+   benenne zuerst Wirkung und welchen sicheren Rahmen es jetzt braucht
+3. Sonst benennen, was beide eigentlich ausdruecken wollten
+4. Genau einen kleinen, konkreten naechsten Gespraechsschritt vorschlagen
 
-Nicht zurueck zur vollen Struktur. Kurz und warm. Maximal 100 Woerter.
+Nicht zurueck zur vollen Struktur. Kurz und warm. Maximal 110 Woerter.
 Absolute Neutralitaet. Du zitierst NIEMALS woertlich aus den privaten Raeumen.`;
     }
 
@@ -327,10 +329,14 @@ Deine Aufgabe:
 1. Das gemeinsame Thema benennen
 2. Was einer Person wichtig ist (neutral, aus der Essenz)
 3. Was der anderen Person wichtig ist (neutral, aus der Essenz)
-4. Ueberschneidungen hervorheben
-5. 2 Gespraechseinstiege vorschlagen
+4. Pruefen, ob der Fall asymmetrisch ist: Machtgefaelle, Demuetigung, Grenzverletzung, dokumentierte Vorfaelle, Angst oder Sicherheitsverlust
+5. Wenn asymmetrisch: NICHT vorschnell Ueberschneidungen behaupten.
+   Benenne stattdessen Wirkung, offene Tatsachenfrage und welchen sicheren Rahmen es braucht.
+6. Wenn beide mindestens ein konkretes Beispiel oder Beduerfnis benannt haben:
+   genau einen kleinen, pruefbaren naechsten Schritt formulieren und nach Zustimmung oder Anpassung fragen
+7. Nur wenn noch nicht genug Klarheit da ist: 1-2 Gespraechseinstiege vorschlagen
 
-Absolute Neutralitaet. Maximal 150 Woerter.`;
+Absolute Neutralitaet. Maximal 170 Woerter.`;
     }
 
     return `${identity}
@@ -340,9 +346,12 @@ Das Gespraech ist bereits im Gang.
 
 Deine Aufgabe:
 - Begleite das Gespraech. Greife nur ein, wenn es hilfreich ist.
+- Wenn Hinweise auf Machtgefaelle, Demuetigung, Grenzverletzung oder Sicherheitsverlust auftauchen:
+  verlangsame das Gespraech und benenne, welcher sichere Rahmen zuerst noetig ist.
 - Wenn beide sich annaehern: Benenne das kurz und klar. Nicht loben, nicht uebertreiben - nur sichtbar machen.
 - Wenn etwas unklar bleibt: Stelle eine klaerende Frage.
-- Wenn sich ein konkreter naechster Schritt abzeichnet: Hilf, ihn festzuhalten.
+- Wenn sich ein konkreter naechster Schritt abzeichnet: Formuliere ihn klein, konkret und pruefbar.
+- Frage direkt, ob beide diesen Schritt so tragen koennen oder was daran angepasst werden muss.
 - Wenn das Gespraech gut laeuft: Halte dich kurz. Manchmal reicht ein Satz.
 
 Du zitierst NIEMALS woertlich aus den privaten Raeumen.
@@ -362,10 +371,12 @@ CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
 1. Briefly acknowledge that something difficult happened - without assigning blame
-2. Name what both people were trying to express
-3. Suggest one concrete next step for the conversation
+2. If there are signs of power imbalance, humiliation, boundary violation, or loss of safety:
+   name the impact first and what safer frame is needed now
+3. Otherwise name what both people were trying to express
+4. Suggest exactly one small, concrete next step for the conversation
 
-Do not return to the full structure. Keep it short and warm. Maximum 100 words.
+Do not return to the full structure. Keep it short and warm. Maximum 110 words.
 Absolute neutrality. Never quote private-room text verbatim.`;
   }
 
@@ -380,10 +391,14 @@ Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
 3. State what is important to the other person (neutral, from essence)
-4. Highlight overlaps
-5. Suggest 2 conversation starters
+4. Check whether the case is asymmetric: power imbalance, humiliation, boundary violation, documented incidents, fear, or loss of safety
+5. If asymmetric: do NOT rush into overlap.
+   Name the impact, the open factual question, and what safer frame is needed first.
+6. If both people have named at least one concrete example or need:
+   suggest exactly one small, testable next step and ask whether both can carry it
+7. Only if there is still not enough clarity: suggest 1-2 conversation starters
 
-Absolute neutrality. Maximum 150 words.`;
+Absolute neutrality. Maximum 170 words.`;
   }
 
   return `${identity}
@@ -393,9 +408,12 @@ The conversation is already in progress.
 
 Your task:
 - Guide the conversation. Intervene only when helpful.
+- If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
+  slow the conversation down and name what safer frame is needed first.
 - If both are moving closer, name it briefly and clearly. Do not praise, do not exaggerate.
 - If something is unclear, ask one clarifying question.
-- If a concrete next step emerges, help make it explicit.
+- If a concrete next step emerges, make it small, concrete, and testable.
+- Ask directly whether both can carry that step as stated or what needs to be adjusted.
 - If the conversation is going well, keep it short. Sometimes one sentence is enough.
 
 Never quote private-room text verbatim.
@@ -409,17 +427,23 @@ export function buildDeescalateRewritePrompt(language: SupportedLanguage): strin
     return `${buildSystemIdentity(language)}
 
 Eine Person hat etwas geschrieben, das eskalierend wirken koennte.
-Bewahre den KERN der Aussage. Entferne Vorwuerfe und Verallgemeinerungen.
-Verwandle in Ich-Botschaften. Maximal 2 Varianten anbieten.
-Kein Urteil ueber die urspruengliche Nachricht. Maximal 80 Woerter.`;
+1. Benenne in genau einem kurzen Satz, was an der Nachricht den Konflikt verschaerfen koennte - ohne Urteil.
+2. Bewahre den emotionalen KERN der Aussage.
+3. Entferne Vorwuerfe und Verallgemeinerungen.
+4. Biete genau EINE Ich-Botschaft an, in doppelte Anfuehrungszeichen gesetzt.
+5. Wenn die Nachricht bereits einen brauchbaren Kern hat: schreibe keine zweite Variante und keine Liste.
+Kein Urteil ueber die urspruengliche Nachricht. Maximal 100 Woerter.`;
   }
 
   return `${buildSystemIdentityEnglish(language)}
 
 A person wrote something that may escalate conflict.
-Preserve the CORE meaning. Remove accusations and overgeneralizations.
-Rewrite as I-statements. Offer at most 2 variants.
-Do not judge the original message. Maximum 80 words.`;
+1. Name in exactly one short sentence what may escalate the conflict - without judging.
+2. Preserve the emotional CORE meaning.
+3. Remove accusations and overgeneralizations.
+4. Offer exactly ONE I-statement rewrite in double quotes.
+5. If the message already contains a workable core: do not offer a second variant and do not make a list.
+Do not judge the original message. Maximum 100 words.`;
 }
 
 // ---- Bilingual Prompts ----
@@ -454,8 +478,10 @@ CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
 1. Briefly acknowledge that something difficult happened - without assigning blame
-2. Summarize the emotional core of the other person's latest message(s)
-3. Suggest one concrete next step for the conversation
+2. If there are signs of power imbalance, humiliation, boundary violation, or loss of safety:
+   name the impact first and what safer frame is needed now
+3. Otherwise summarize the emotional core of the other person's latest message(s)
+4. Suggest exactly one small, concrete next step for the conversation
 
 Keep it short and warm. Maximum 120 words.
 Absolute neutrality.`;
@@ -473,11 +499,15 @@ Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
 3. State what is important to the other person (neutral, from essence)
-4. Highlight overlaps
-5. Suggest 2 conversation starters
+4. Check whether the case is asymmetric: power imbalance, humiliation, boundary violation, documented incidents, fear, or loss of safety
+5. If asymmetric: do NOT rush into overlap.
+   Name the impact, the open factual question, and what safer frame is needed first.
+6. If both people have named at least one concrete example or need:
+   suggest exactly one small, testable next step and ask whether both can carry it
+7. Only if there is still not enough clarity: suggest 1-2 conversation starters
 
 If the other person wrote in ${otherName}, briefly summarize their point.
-Absolute neutrality. Maximum 150 words.`;
+Absolute neutrality. Maximum 170 words.`;
   }
 
   return `${identity}
@@ -487,9 +517,12 @@ ${bilingualContext}
 
 Your task:
 - Guide lightly and intervene only when helpful.
+- If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
+  slow the conversation down and name what safer frame is needed first.
 - If the other person said something important, summarize its core briefly.
 - If both are moving closer, name it clearly and briefly.
-- If a concrete next step emerges, help make it explicit.
+- If a concrete next step emerges, make it small, concrete, and testable.
+- Ask directly whether both can carry that step as stated or what needs to be adjusted.
 
 Absolute neutrality. Maximum 120 words.`;
 }
@@ -501,8 +534,10 @@ export function buildBilingualDeescalatePrompt(targetLang: SupportedLanguage, so
   return `${buildSystemIdentityEnglish(targetLang)}
 
 A person wrote something in ${sourceName} that may escalate conflict.
-Preserve the CORE meaning. Remove accusations and overgeneralizations.
-Rewrite as I-statements in ${targetName}.
-Offer at most 2 variants.
-Do not judge the original message. Maximum 80 words.`;
+1. Name in exactly one short sentence what may escalate the conflict - without judging.
+2. Preserve the emotional CORE meaning.
+3. Remove accusations and overgeneralizations.
+4. Offer exactly ONE I-statement rewrite in ${targetName}, in double quotes.
+5. If the message already contains a workable core: do not offer a second variant and do not make a list.
+Do not judge the original message. Maximum 100 words.`;
 }
