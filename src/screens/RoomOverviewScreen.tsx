@@ -10,7 +10,6 @@ import {
   type ParticipantRole,
   type Essence,
   type EssenceCard,
-  type RoomStatus,
 } from '../types';
 import { getRoom, getMyRole, getRoomState, setReadyForSharedRoom, activateSharedRoom, pauseRoom, resumeRoom } from '../lib/db/rooms';
 import { getEssences, subscribeToEssences, getEssenceCards, subscribeToEssenceCards } from '../lib/db/essences';
@@ -333,7 +332,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             <Text style={styles.cardTitle}>{t('roomOverview.privateRoom')}</Text>
             <Text style={styles.cardDescription}>{t('roomOverview.privateRoomDesc')}</Text>
           </View>
-          <Text style={styles.cardArrow}>{'→'}</Text>
+          <Text style={styles.cardArrow}>{'\u2192'}</Text>
         </TouchableOpacity>
       )}
       {isSharedActive && sharedThreadId && (
@@ -349,7 +348,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             <Text style={styles.cardTitle}>{t('roomOverview.sharedRoom')}</Text>
             <Text style={styles.cardDescription}>{t('roomOverview.sharedRoomDesc')}</Text>
           </View>
-          <Text style={styles.cardArrow}>{'→'}</Text>
+          <Text style={styles.cardArrow}>{'\u2192'}</Text>
         </TouchableOpacity>
       )}
     </View>
