@@ -5,7 +5,15 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 import type { RoomParticipantRole, ThreadScopeRecord } from './threadAccess.ts';
 
-export type MediationMode = 'PRIVATE_CLARIFY' | 'SHARED_BRIDGE' | 'DEESCALATE_REWRITE';
+export type MediationMode =
+  | 'PRIVATE_INTAKE'
+  | 'PRIVATE_PREPARE_SHARED'
+  | 'SHARED_BRIDGE'
+  | 'DEESCALATE_REWRITE'
+  // Legacy mode value persisted in older rows.
+  | 'PRIVATE_CLARIFY';
+
+export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed';
 
 export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
 
@@ -21,7 +29,7 @@ export interface MediationRequestBody {
   message: string;
   scope: 'private' | 'shared';
   language?: string;
-  action?: 'mediate' | 'translate';
+  action?: 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence';
   message_id?: string;
 }
 
