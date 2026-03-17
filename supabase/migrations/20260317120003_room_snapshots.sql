@@ -21,6 +21,7 @@ CREATE INDEX IF NOT EXISTS idx_room_snapshots_room_id ON room_snapshots(room_id,
 -- RLS: participants can read their room's snapshots
 ALTER TABLE room_snapshots ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Participants can view room snapshots" ON room_snapshots;
 CREATE POLICY "Participants can view room snapshots"
   ON room_snapshots FOR SELECT
   USING (

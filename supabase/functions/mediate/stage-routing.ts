@@ -3,10 +3,7 @@
 // ============================================================
 
 import type { MediationMode, SupportedLanguage, ThreadMessageRow } from './types.ts';
-import {
-  buildPrivateIntakePrompt,
-  buildPrivatePrepareSharedPrompt,
-} from './prompts/private.ts';
+import { buildPrivateIntakePrompt, buildPrivatePrepareSharedPrompt } from './prompts/private.ts';
 import {
   buildSharedBridgePrompt,
   buildDeescalateRewritePrompt,
@@ -25,10 +22,7 @@ function shouldNudgeReadiness({ privateUserMessageCount, recentMessages, latestU
     return false;
   }
 
-  const userCorpus = [
-    ...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content),
-    latestUserMessage,
-  ]
+  const userCorpus = [...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content), latestUserMessage]
     .join(' ')
     .toLowerCase();
 
@@ -79,15 +73,7 @@ interface SingleLanguagePromptInput {
 }
 
 export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): string {
-  const {
-    mode,
-    language,
-    sharedMessageCount,
-    lastModeWasDeescalate,
-    privateUserMessageCount,
-    recentMessages,
-    latestUserMessage,
-  } = input;
+  const { mode, language, sharedMessageCount, lastModeWasDeescalate, privateUserMessageCount, recentMessages, latestUserMessage } = input;
 
   if (mode === 'PRIVATE_INTAKE') {
     return buildPrivateIntakePrompt(language);

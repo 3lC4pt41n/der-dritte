@@ -11,11 +11,7 @@ import type {
   EssenceRow,
   RoomParticipantRow,
 } from './types.ts';
-import {
-  getParticipantLanguages,
-  isBilingual,
-  formatEssenceContext,
-} from './essence-generator.ts';
+import { getParticipantLanguages, isBilingual, formatEssenceContext } from './essence-generator.ts';
 import { LANGUAGE_LABELS, ESSENCE_LABELS } from './prompts/shared.ts';
 
 export interface ConversationMessage {
@@ -124,11 +120,7 @@ export async function buildConversationContext(params: BuildConversationContextP
       }
     }
 
-    const { data: essences } = await adminClient
-      .from('essences')
-      .select('*')
-      .eq('room_id', roomId)
-      .order('version', { ascending: false });
+    const { data: essences } = await adminClient.from('essences').select('*').eq('room_id', roomId).order('version', { ascending: false });
 
     if (essences?.length) {
       let userAId = participantLangs.userA?.user_id ?? null;
