@@ -116,7 +116,8 @@
     "pauseRoom": "Pausar sala",
     "resumeRoom": "Reanudar sala",
     "pausing": "Pausando...",
-    "resuming": "Reanudando..."
+    "resuming": "Reanudando...",
+    "viewAllEssences": "Ver todas las esencias"
   },
   "chat": {
     "placeholder": "Tu mensaje...",
@@ -132,7 +133,12 @@
     "deescalatedHint": "Nota: Este mensaje fue suavizado.",
     "readOnlyPaused": "Esta sala est\u00e1 en pausa. El env\u00edo est\u00e1 desactivado por ahora.",
     "readOnlyClosed": "Esta sala est\u00e1 cerrada. Ya no se pueden enviar mensajes.",
-    "readOnlyWaiting": "Esta sala est\u00e1 esperando a ambas personas. El env\u00edo a\u00fan no est\u00e1 disponible."
+    "readOnlyWaiting": "Esta sala est\u00e1 esperando a ambas personas. El env\u00edo a\u00fan no est\u00e1 disponible.",
+    "privateGreetingA": "Hola, soy Der Dritte. Estoy aqu\u00ed como un compa\u00f1ero neutral para escucharte y ayudarte a explorar lo que te ocupa la mente. No hay prisa – comparte lo que desees a tu propio ritmo.",
+    "privateGreetingB": "Hola, soy Der Dritte. La otra persona ya ha comenzado a compartir sus pensamientos. Ahora me gustar\u00eda escuchar tambi\u00e9n tu perspectiva.",
+    "translatedMessage": "Traducido",
+    "showOriginal": "Mostrar original",
+    "otherParticipantMessage": "Mensaje de la otra persona"
   },
   "essence": {
     "needs": "Necesidades",

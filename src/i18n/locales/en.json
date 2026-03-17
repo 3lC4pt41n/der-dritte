@@ -136,7 +136,12 @@
     "deescalatedHint": "Note: This message was de-escalated.",
     "readOnlyPaused": "This room is paused. Sending is currently disabled.",
     "readOnlyClosed": "This room is closed. Sending is no longer possible.",
-    "readOnlyWaiting": "This room is waiting for both participants. Sending is not available yet."
+    "readOnlyWaiting": "This room is waiting for both participants. Sending is not available yet.",
+    "privateGreetingA": "Hello, I'm Der Dritte. I'm here as a neutral companion to listen and help you explore what's on your mind. There's no rush – share whatever you'd like at your own pace.",
+    "privateGreetingB": "Hello, I'm Der Dritte. The other person has already started sharing their thoughts. Now I'd like to hear your perspective too.",
+    "translatedMessage": "Translated",
+    "showOriginal": "Show original",
+    "otherParticipantMessage": "Message from the other participant"
   },
   "essence": {
     "needs": "Needs",
