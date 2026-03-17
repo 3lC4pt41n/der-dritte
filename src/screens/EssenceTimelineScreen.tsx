@@ -1,0 +1,149 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, type ListRenderItem } from 'react-native';
+import { type RouteProp, useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+import { type RootStackParamList, type Essence, type EssenceCard } from '../types';
+import { getEssences, getEssenceCards, subscribeToEssences, subscribeToEssenceCards } from '../lib/db/essences';
+import EssenceCardComponent from '../components/EssenceCard';
+import GfkEssenceCard from '../components/GfkEssenceCard';
+
+type EssenceTimelineScreenRouteProp = RouteProp<RootStackParamList, 'EssenceTimeline'>;
+
+interface Props {
+  route: EssenceTimelineScreenRouteProp;
+}
+
+// Unified timeline item: either a legacy essence or a GFK card
+type TimelineItem = { type: 'legacy'; data: Essence; timestamp: number } | { type: 'gfk'; data: EssenceCard; timestamp: number };
+
+export default function EssenceTimelineScreen({ route }: Props) {
+  const { t } = useTranslation();
+  const { room_id } = route.params;
+  const [essences, setEssences] = useState<Essence[]>([]);
+  const [essenceCards, setEssenceCards] = useState<EssenceCard[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [legacyData, gfkData] = await Promise.all([getEssences(room_id), getEssenceCards(room_id)]);
+      setEssences(legacyData);
+      setEssenceCards(gfkData);
+    } catch (error) {
+      console.error('Essence timeline load failed:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [room_id]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData]),
+  );
+
+  // Realtime subscriptions
+  useEffect(() => {
+    const unsubLegacy = subscribeToEssences(room_id, (next) => {
+      setEssences((prev) => {
+        if (prev.some((item) => item.id === next.id)) return prev;
+        return [next, ...prev];
+      });
+    });
+    const unsubGfk = subscribeToEssenceCards(room_id, (next) => {
+      setEssenceCards((prev) => {
+        if (prev.some((item) => item.id === next.id)) return prev;
+        return [next, ...prev];
+      });
+    });
+    return () => {
+      unsubLegacy();
+      unsubGfk();
+    };
+  }, [room_id]);
+
+  // Merge and sort by timestamp descending
+  const timelineItems = useMemo<TimelineItem[]>(() => {
+    const items: TimelineItem[] = [];
+
+    for (const essence of essences) {
+      items.push({ type: 'legacy', data: essence, timestamp: new Date(essence.created_at).getTime() });
+    }
+    for (const card of essenceCards) {
+      items.push({ type: 'gfk', data: card, timestamp: new Date(card.created_at).getTime() });
+    }
+
+    return items.sort((a, b) => b.timestamp - a.timestamp);
+  }, [essences, essenceCards]);
+
+  const renderItem: ListRenderItem<TimelineItem> = ({ item }) => {
+    const dateStr = new Date(item.timestamp).toLocaleString();
+
+    if (item.type === 'gfk') {
+      return (
+        <View style={styles.timelineEntry}>
+          <Text style={styles.timestamp}>{dateStr}</Text>
+          <View style={styles.phaseTag}>
+            <Text style={styles.phaseTagText}>{item.data.trigger_phase === 'after_shared' ? 'Shared' : 'Private'}</Text>
+          </View>
+          <GfkEssenceCard card={item.data} />
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.timelineEntry}>
+        <Text style={styles.timestamp}>{dateStr}</Text>
+        <View style={styles.legacyTag}>
+          <Text style={styles.legacyTagText}>
+            {item.data.user_id ? t('roomOverview.essencePersonal') : t('roomOverview.essenceShared')}
+          </Text>
+        </View>
+        <EssenceCardComponent kind={item.data.kind} content={item.data.content} version={item.data.version} />
+      </View>
+    );
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#6B8F71" />
+      </View>
+    );
+  }
+
+  if (timelineItems.length === 0) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.emptyText}>{t('roomOverview.noEssences')}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <FlatList
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      data={timelineItems}
+      renderItem={renderItem}
+      keyExtractor={(item) => `${item.type}-${item.type === 'gfk' ? item.data.id : item.data.id}`}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  content: { padding: 16, gap: 16 },
+  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FAFAF8' },
+  emptyText: { fontSize: 16, color: '#999' },
+  timelineEntry: { gap: 6 },
+  timestamp: { fontSize: 11, color: '#999', fontWeight: '500' },
+  phaseTag: { backgroundColor: '#E8F0E8', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
+  phaseTagText: { fontSize: 10, color: '#4A7A4A', fontWeight: '600', textTransform: 'uppercase' },
+  legacyTag: { backgroundColor: '#F0EDE8', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
+  legacyTagText: { fontSize: 10, color: '#8A7A6A', fontWeight: '600', textTransform: 'uppercase' },
+});

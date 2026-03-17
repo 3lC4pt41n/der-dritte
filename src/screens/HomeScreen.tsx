@@ -68,6 +68,11 @@ const HomeScreen = () => {
     switch (status) {
       case 'waiting':
         return '#D4A574';
+      case 'private_phase':
+        return '#7BA0C4';
+      case 'ready_phase':
+        return '#A3C47B';
+      case 'shared_active':
       case 'active':
         return '#6B8F71';
       case 'paused':
@@ -83,6 +88,12 @@ const HomeScreen = () => {
     switch (status) {
       case 'waiting':
         return t('home.statusWaiting');
+      case 'private_phase':
+        return t('home.statusPrivatePhase');
+      case 'ready_phase':
+        return t('home.statusReadyPhase');
+      case 'shared_active':
+        return t('home.statusSharedActive');
       case 'active':
         return t('home.statusActive');
       case 'paused':

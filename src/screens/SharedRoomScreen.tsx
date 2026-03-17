@@ -133,6 +133,20 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     });
   }, [messages]);
 
+  // Auto-translate: when new foreign messages arrive, trigger translation automatically.
+  // This avoids requiring the user to manually tap "What did they say?" for each message.
+  const autoTranslatedRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    for (const messageItem of visibleMessages) {
+      const isForeign = Boolean(currentUserId) && messageItem.sender_type === 'user' && messageItem.sender_user_id !== currentUserId;
+      if (isForeign && !translations[messageItem.id] && !autoTranslatedRef.current.has(messageItem.id)) {
+        autoTranslatedRef.current.add(messageItem.id);
+        requestTranslation(messageItem.id);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleMessages, currentUserId]);
+
   const getReadOnlyMessage = (): string => {
     switch (readOnlyReason) {
       case 'paused':
@@ -251,15 +265,20 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
             <Text style={[styles.messageText, isUserOwn && styles.userMessageText]}>{item.content}</Text>
           </View>
 
-          {isForeignMessage && !translatedText && (
+          {isForeignMessage && !translatedText && isTranslationInFlight && (
+            <View style={styles.translateButton}>
+              <Text style={styles.translateButtonText}>{t('chat.translating')}</Text>
+            </View>
+          )}
+
+          {isForeignMessage && !translatedText && !isTranslationInFlight && (
             <TouchableOpacity
               style={styles.translateButton}
               onPress={() => requestTranslation(item.id)}
-              disabled={isTranslationInFlight}
               accessibilityRole="button"
               accessibilityLabel={t('chat.whatDidTheySay')}
             >
-              <Text style={styles.translateButtonText}>{isTranslationInFlight ? t('chat.translating') : t('chat.whatDidTheySay')}</Text>
+              <Text style={styles.translateButtonText}>{t('chat.whatDidTheySay')}</Text>
             </TouchableOpacity>
           )}
 
