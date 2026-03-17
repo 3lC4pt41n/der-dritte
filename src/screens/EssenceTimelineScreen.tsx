@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, type ListRenderItem } from 'react-native';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, type ListRenderItem } from 'react-native';
 import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Essence, type EssenceCard } from '../types';
@@ -22,15 +22,18 @@ export default function EssenceTimelineScreen({ route }: Props) {
   const [essences, setEssences] = useState<Essence[]>([]);
   const [essenceCards, setEssenceCards] = useState<EssenceCard[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
+      setError(false);
       const [legacyData, gfkData] = await Promise.all([getEssences(room_id), getEssenceCards(room_id)]);
       setEssences(legacyData);
       setEssenceCards(gfkData);
     } catch (error) {
       console.error('Essence timeline load failed:', error);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -116,6 +119,17 @@ export default function EssenceTimelineScreen({ route }: Props) {
     );
   }
 
+  if (error) {
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={styles.errorText}>{t('common.error')}</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={loadData}>
+          <Text style={styles.retryButtonText}>{t('errorBoundary.retry')}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   if (timelineItems.length === 0) {
     return (
       <View style={styles.centerContainer}>
@@ -138,8 +152,11 @@ export default function EssenceTimelineScreen({ route }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAFAF8' },
   content: { padding: 16, gap: 16 },
-  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FAFAF8' },
+  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FAFAF8', gap: 16 },
   emptyText: { fontSize: 16, color: '#999' },
+  errorText: { fontSize: 16, color: '#C74444', marginBottom: 12 },
+  retryButton: { backgroundColor: '#6B8F71', borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
+  retryButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   timelineEntry: { gap: 6 },
   timestamp: { fontSize: 11, color: '#999', fontWeight: '500' },
   phaseTag: { backgroundColor: '#E8F0E8', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },

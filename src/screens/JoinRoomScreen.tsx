@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { type RootStackParamList } from '../types';
 import { joinRoom, JoinRoomError, normalizeInviteCode, getThread } from '../lib/db/rooms';
 import { track } from '../lib/analytics';
+import { supabase } from '../lib/supabase';
 
 type JoinRoomScreenRouteProp = RouteProp<RootStackParamList, 'JoinRoom'>;
 type JoinRoomScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'JoinRoom'>;
@@ -60,6 +61,13 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
       // Navigate directly to Person B's private room if thread is available
       const privateBThread = await getThread(result.id, 'private_b');
       if (privateBThread) {
+        // Seed private greeting for Person B (fire-and-forget)
+        supabase.rpc('seed_private_greeting', {
+          p_thread_id: privateBThread.id,
+          p_greeting_text: t('chat.privateGreetingB'),
+        }).then(({ error }) => {
+          if (error) console.error('Greeting seed (B) failed:', error);
+        });
         navigation.navigate('PrivateRoom', { room_id: result.id, thread_id: privateBThread.id });
       } else {
         // Fallback: thread not yet created (shouldn't happen, but be safe)

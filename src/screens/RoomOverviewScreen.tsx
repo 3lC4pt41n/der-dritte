@@ -105,6 +105,23 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     };
   }, [room_id, refreshRoomState]);
 
+  // Realtime: room_participants readiness changes (A6/E7)
+  useEffect(() => {
+    const channel = supabase
+      .channel(`room-participants:${room_id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room_id}` },
+        () => {
+          refreshRoomState();
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [room_id, refreshRoomState]);
+
   // Realtime: legacy essences
   useEffect(() => {
     const unsubscribe = subscribeToEssences(room_id, (nextEssence) => {

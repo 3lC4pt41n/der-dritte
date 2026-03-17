@@ -101,7 +101,17 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   const [translations, setTranslations] = useState<Record<string, string>>({});
   const flatListRef = useRef<FlatList<Message>>(null);
 
-  const visibleMessages = useMemo(() => messages.filter((messageItem) => !getTranslationSourceMessageId(messageItem)), [messages]);
+  const visibleMessages = useMemo(() => {
+    return messages.filter((messageItem) => {
+      // Hide translation source messages
+      if (getTranslationSourceMessageId(messageItem)) return false;
+      // Always show own messages and untargeted mediator messages
+      if (messageItem.sender_type === 'user') return true;
+      if (!messageItem.target_user_id) return true;
+      // Only show targeted mediator messages to the target user
+      return messageItem.target_user_id === currentUserId;
+    });
+  }, [messages, currentUserId]);
 
   const scrollToBottom = () => {
     requestAnimationFrame(() => {

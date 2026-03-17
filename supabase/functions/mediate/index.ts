@@ -257,8 +257,22 @@ serve(async (req: Request) => {
       });
     }
 
-    // Room status is already validated in middleware; use it for mode selection below.
-    const _roomStatus = validated.roomStatus;
+    // ---- Room Status Defense-in-Depth ----
+    const roomStatus = validated.roomStatus;
+
+    // Closed/paused rooms should never reach here (middleware blocks them),
+    // but defense-in-depth ensures no mediation on inactive rooms.
+    if (roomStatus === 'closed') {
+      return jsonResponse(req, { error: 'Room is closed' }, 403);
+    }
+    if (roomStatus === 'paused') {
+      return jsonResponse(req, { error: 'Room is paused' }, 403);
+    }
+
+    // Shared scope requires shared_active (or legacy active) room status
+    if (scope === 'shared' && roomStatus !== 'shared_active' && roomStatus !== 'active') {
+      return jsonResponse(req, { error: 'Shared room is not yet active' }, 409);
+    }
 
     // ---- Escalation Detection ----
     const isEscalating = checkEscalation(messageText);

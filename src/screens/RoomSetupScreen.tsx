@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { type RootStackParamList } from '../types';
 import { createRoom, getThread } from '../lib/db/rooms';
 import { track } from '../lib/analytics';
+import { supabase } from '../lib/supabase';
 
 type RoomSetupScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'RoomSetup'>;
 
@@ -49,6 +50,13 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
     // Navigate directly to Person A's private room if thread is available
     const privateAThread = await getThread(createdRoom.id, 'private_a');
     if (privateAThread) {
+      // Seed private greeting for Person A (fire-and-forget)
+      supabase.rpc('seed_private_greeting', {
+        p_thread_id: privateAThread.id,
+        p_greeting_text: t('chat.privateGreetingA'),
+      }).then(({ error }) => {
+        if (error) console.error('Greeting seed (A) failed:', error);
+      });
       navigation.navigate('PrivateRoom', { room_id: createdRoom.id, thread_id: privateAThread.id });
     } else {
       navigation.navigate('RoomOverview', { room_id: createdRoom.id });
