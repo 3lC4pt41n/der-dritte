@@ -84,7 +84,13 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
   }
 
-  if (rawAction && rawAction !== 'mediate' && rawAction !== 'translate' && rawAction !== 'bootstrap_private' && rawAction !== 'generate_essence') {
+  if (
+    rawAction &&
+    rawAction !== 'mediate' &&
+    rawAction !== 'translate' &&
+    rawAction !== 'bootstrap_private' &&
+    rawAction !== 'generate_essence'
+  ) {
     return jsonResponse(req, { error: ERROR_MESSAGES[language].invalidAction }, 400);
   }
 
