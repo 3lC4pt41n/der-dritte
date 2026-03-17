@@ -6,7 +6,7 @@ const path = require('node:path');
 const rootDir = path.resolve(__dirname, '..');
 const migrationsDir = path.join(rootDir, 'supabase', 'migrations');
 
-const noPolicyTables = new Set(['rate_limits', 'safety_incidents']);
+const noPolicyTables = new Set(['rate_limits', 'safety_incidents', 'essence_cards']);
 
 function writeOut(line = '') {
   process.stdout.write(`${line}\n`);
