@@ -87,11 +87,18 @@ export default function EssenceTimelineScreen({ route }: Props) {
     const dateStr = new Date(item.timestamp).toLocaleString();
 
     if (item.type === 'gfk') {
+      const phaseLabel =
+        item.data.trigger_phase === 'after_shared'
+          ? t('essence.phaseShared')
+          : item.data.trigger_phase === 'manual'
+            ? t('essence.phaseManual')
+            : t('essence.phasePrivate');
+
       return (
         <View style={styles.timelineEntry}>
           <Text style={styles.timestamp}>{dateStr}</Text>
           <View style={styles.phaseTag}>
-            <Text style={styles.phaseTagText}>{item.data.trigger_phase === 'after_shared' ? 'Shared' : 'Private'}</Text>
+            <Text style={styles.phaseTagText}>{phaseLabel}</Text>
           </View>
           <GfkEssenceCard card={item.data} />
         </View>
