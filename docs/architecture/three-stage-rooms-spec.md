@@ -13,36 +13,43 @@ Die App ist mehrsprachig (DE, EN, ES, FR, IT, RU). Ein zentrales Feature: Biling
 ### Aktueller Zustand (Stand: März 2026, Beta 0.2.0)
 
 **Architektur:**
+
 - Supabase mit 18 Migrationen (001–012 + Timestamp-Varianten)
 - Edge Function `mediate/index.ts` (2.108 Zeilen, Monolith) mit drei Modi: PRIVATE_CLARIFY, SHARED_BRIDGE, DEESCALATE_REWRITE
 - Token-System (RevenueCat), Safety-Detection, Rate-Limiting, Sentry-Monitoring
 - Realtime-Subscriptions für Messages, Essenzen und Room-Status
 
 **Room-Flow aktuell:**
+
 - Person A erstellt Raum → Status `waiting` → Einladungscode → **leere Warteschleife**
 - Person B tritt bei via RPC `join_room_by_code()` → Status wird `active`
 - DB-Trigger `on_room_activated` erstellt **alle drei Threads** gleichzeitig (private_a, private_b, shared)
 - Erst danach kann jemand chatten. Das ist ein UX-Problem: Die produktivste Phase geht verloren.
 
 **Bestehender Room-Status Enum:**
+
 ```sql
 room_status ENUM: 'waiting' | 'active' | 'paused' | 'closed'
 ```
+
 - `paused`: Room manuell pausiert, Frontend zeigt ReadOnly
 - `closed`: Mediation beendet, triggert Post-Conflict-Summary
 - ⚠️ Beide Status sind produktionskritisch und dürfen NICHT entfallen.
 
 **Bestehende Essenz-Tabelle:**
+
 ```sql
 essences (id, room_id, user_id, kind, content TEXT, version INT, created_at)
 -- kind ENUM: 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary'
 ```
+
 - `user_id IS NULL` → Raum-Essenz (bridge, agreements, post_conflict_summary)
 - `user_id = participant_id` → Individuelle Essenz (needs, summary, hot_topics)
 - Versionierung via Auto-Increment
 - ⚠️ Dieses System wird durch das neue GFK-Schema ersetzt. Migrationspfad beachten (siehe Phase 2.4).
 
 **Bestehende bilinguale Architektur:**
+
 - `messages.target_user_id` (Migration 006) ermöglicht gezielte Mediator-Nachrichten pro Person
 - `metadata.is_translation` / `metadata.bilingual` Flags existieren
 - `buildBilingualSharedBridgePrompt()` ist implementiert
@@ -50,6 +57,7 @@ essences (id, room_id, user_id, kind, content TEXT, version INT, created_at)
 - ⚠️ Dieses System funktioniert und wird beibehalten. Nicht neu erfinden.
 
 **Bestehende Chat-ReadOnly-Logik:**
+
 - `useChatRoom.ts` sperrt Input bei `status === 'waiting'`
 - ⚠️ Diese Sperre muss für Stufe 1 aufgehoben werden (Person A soll chatten können).
 
@@ -59,11 +67,11 @@ Zwei zusammenhängende Änderungen:
 
 **1. Drei Stufen statt Warteschleife:**
 
-| Stufe | Name | Auslöser | Was passiert |
-|-------|------|----------|--------------|
-| 1 | **Raum eröffnet** | Person A erstellt Raum | Person A bekommt sofort ihren privaten Chat mit Der Dritte. Einladungscode wird angezeigt. Person A kann bereits Spannung bearbeiten. |
-| 2 | **Einladung akzeptiert** | Person B tritt bei (Code eingeben) | Person B landet in ihrem eigenen privaten Chat mit Der Dritte. Beide arbeiten jetzt parallel und unabhängig. Person A wird benachrichtigt, dass B beigetreten ist. |
-| 3 | **Gemeinsamer Raum** | Beide signalisieren Bereitschaft | Der moderierte Raum öffnet sich. Der Dritte kennt die Essenz beider Seiten, zitiert aber nichts wörtlich. |
+| Stufe | Name                     | Auslöser                           | Was passiert                                                                                                                                                       |
+| ----- | ------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | **Raum eröffnet**        | Person A erstellt Raum             | Person A bekommt sofort ihren privaten Chat mit Der Dritte. Einladungscode wird angezeigt. Person A kann bereits Spannung bearbeiten.                              |
+| 2     | **Einladung akzeptiert** | Person B tritt bei (Code eingeben) | Person B landet in ihrem eigenen privaten Chat mit Der Dritte. Beide arbeiten jetzt parallel und unabhängig. Person A wird benachrichtigt, dass B beigetreten ist. |
+| 3     | **Gemeinsamer Raum**     | Beide signalisieren Bereitschaft   | Der moderierte Raum öffnet sich. Der Dritte kennt die Essenz beider Seiten, zitiert aber nichts wörtlich.                                                          |
 
 **2. Strukturierte Essenzen nach GFK-Prinzip (Gewaltfreie Kommunikation):**
 
@@ -114,6 +122,7 @@ supabase/functions/mediate/
 ```
 
 **Regeln:**
+
 - Keine Verhaltensänderung in diesem Schritt — nur Strukturänderung
 - Alle bestehenden Tests müssen weiterhin grün sein
 - Jedes Modul exportiert typisierte Funktionen
@@ -137,6 +146,7 @@ ALTER TYPE room_status ADD VALUE 'shared_active' BEFORE 'paused';
 ```
 
 Vollständiger Enum nach Migration:
+
 ```
 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' (legacy) | 'paused' | 'closed'
 ```
@@ -163,6 +173,7 @@ ALTER TABLE room_participants ADD COLUMN ready_for_shared_room BOOLEAN DEFAULT f
 - Bleibt stehen als Audit-Trail nach Übergang zu `shared_active`
 
 **Automatischer Übergang:** DB-Trigger ODER Edge Function:
+
 ```sql
 -- Trigger: Wenn beide ready → Status wird 'ready_phase'
 CREATE OR REPLACE FUNCTION check_shared_room_readiness()
@@ -187,13 +198,14 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 **Neue Thread-Erstellungszeitpunkte:**
 
-| Thread | Wann | Wie |
-|--------|------|-----|
+| Thread      | Wann                               | Wie                                           |
+| ----------- | ---------------------------------- | --------------------------------------------- |
 | `private_a` | Bei Room-Erstellung (INSERT rooms) | Neuer Trigger oder Teil der Room-Creation-RPC |
-| `private_b` | Beim Join von Person B | Teil der `join_room_by_code()` RPC |
-| `shared` | Wenn Status → `shared_active` | Neuer Trigger auf rooms.status |
+| `private_b` | Beim Join von Person B             | Teil der `join_room_by_code()` RPC            |
+| `shared`    | Wenn Status → `shared_active`      | Neuer Trigger auf rooms.status                |
 
 **Migration:**
+
 1. Bestehenden Trigger `on_room_activated` entfernen
 2. Drei neue Trigger erstellen (oder in RPCs integrieren)
 3. Die `join_room_by_code()` RPC anpassen:
@@ -215,6 +227,7 @@ Prüfe ob die aktuelle RLS-Struktur das schon gewährleistet (Threads haben Scop
 ### 2.4 Bereitschafts-Signalisierung
 
 Implementiere eine Kombination aus Button und KI-Vorschlag:
+
 - Ein dauerhaft sichtbarer Button "Bereit für gemeinsames Gespräch" im privaten Chat
 - Der Dritte schlägt den Übergang auch proaktiv vor, wenn er Klarheit erkennt
 - Die Person bestätigt per Tap
@@ -226,6 +239,7 @@ Sofern die bestehende Architektur das erlaubt. Dokumentiere Abweichungen.
 **WICHTIG:** Es gibt bereits ein funktionierendes Essenz-System. Kein Clean-Slate-Ansatz.
 
 **Migrationsstrategie:**
+
 1. Bestehende `essences`-Tabelle bleibt erhalten (kein Rename, kein Drop)
 2. Neue Tabelle `essence_cards` wird erstellt (GFK-Schema)
 3. Frontend zeigt beide Typen: Legacy-Essenzen als einfache Karten, neue als GFK-Karten
@@ -359,6 +373,7 @@ WHERE ec.room_id IN (
 **Das Frontend liest AUSSCHLIESSLICH aus `essence_cards_view`.** Die Basistabelle `essence_cards` ist für `anon`/`authenticated` Rollen nicht direkt zugreifbar (kein SELECT GRANT). Nur `service_role` (Edge Functions) schreibt in die Basistabelle.
 
 **RLS auf der Basistabelle:**
+
 ```sql
 -- Kein SELECT für authenticated (nur via View)
 -- INSERT/UPDATE nur für service_role (Edge Functions)
@@ -367,6 +382,7 @@ ALTER TABLE essence_cards ENABLE ROW LEVEL SECURITY;
 ```
 
 **Testqueries (PFLICHT — in die Migration als Kommentar):**
+
 ```sql
 -- Als Person A: Darf NUR eigene Gefühle/Bedürfnisse sehen
 -- SET LOCAL role = 'authenticated'; SET LOCAL request.jwt.claims = '{"sub":"<user_a_id>"}';
@@ -410,6 +426,7 @@ Der LLM nutzt diese Sprache für alle Interaktionen in privaten und gemeinsamen 
 Aktueller Zustand: Raum erstellt → Einladungscode → Warten (ReadOnly).
 
 Neuer Zustand:
+
 1. Raum erstellt → Status `waiting` → **`private_a` Thread wird sofort erstellt**
 2. Einladungscode angezeigt (Code kopieren / teilen)
 3. **Darunter oder als nächster Screen:** Sofortiger Zugang zum privaten Chat mit Der Dritte
@@ -417,10 +434,12 @@ Neuer Zustand:
 5. Einladungscode bleibt jederzeit abrufbar (z.B. über Header-Icon oder Settings im Raum)
 
 **Betroffene ReadOnly-Logik:**
+
 - `useChatRoom.ts` sperrt aktuell bei `status === 'waiting'` → Diese Sperre muss für den eigenen Private Room aufgehoben werden
 - Neue Logik: ReadOnly gilt nur für den Shared Room bei `waiting`/`private_phase`, nicht für den eigenen Private Room
 
 **Betroffenes Token-System:**
+
 - Person A verbraucht Tokens im Private Room bevor B beitritt — das ist gewollt und korrekt
 - `canSendMessage()` muss weiterhin Token-Balance prüfen, unabhängig vom Room-Status
 
@@ -429,6 +448,7 @@ Neuer Zustand:
 Aktueller Zustand: Code eingeben → `join_room_by_code()` → Status `active` → alle Threads erstellt.
 
 Neuer Zustand:
+
 1. Code eingeben → `join_room_by_code()` → Status `private_phase` (statt `active`)
 2. RPC erstellt nur `private_b` Thread (nicht alle drei)
 3. Person B landet direkt in ihrem eigenen privaten Chat mit Der Dritte
@@ -442,6 +462,7 @@ Neuer Zustand:
 - Wenn beide bereit sind: Sanfter Übergang (kein harter Screen-Switch). Eher eine Einladung: "Ihr seid beide bereit. Möchtest du den gemeinsamen Raum öffnen?"
 
 **Realtime:**
+
 - `subscribeToRoomStatus()` existiert bereits — muss die neuen Status-Werte (`private_phase`, `ready_phase`, `shared_active`) kennen
 - Ergänze Subscription auf `room_participants.ready_for_shared_room` Änderungen
 
@@ -487,6 +508,7 @@ Essenzen werden als Karten dargestellt, nicht als Fließtext. Jede Karte hat bis
 - Wenn Gemeinsamkeiten oder Nächster Schritt noch nicht ableitbar sind (z.B. nur eine Person hat den privaten Raum genutzt), werden diese Felder NICHT leer angezeigt sondern die Sektion wird ausgeblendet. Kein "noch keine Daten"-Platzhalter. (Im JSON: `null` → Frontend blendet aus.)
 
 **Legacy-Essenzen:**
+
 - Bestehende Essenzen aus der `essences`-Tabelle werden weiterhin als einfache Karten angezeigt (bestehende `EssenceCard.tsx` Komponente)
 - Neue GFK-Karten bekommen eine eigene Komponente `GfkEssenceCard.tsx`
 - `RoomOverviewScreen.tsx` zeigt beide Typen, sortiert nach `created_at`
@@ -502,6 +524,7 @@ Essenzen werden an drei möglichen Punkten generiert:
 3. **Manuell durch Der Dritte:** Der Dritte kann im Shared Room eine Essenz-Zwischenbilanz vorschlagen: "Soll ich zusammenfassen, wo wir gerade stehen?" Wenn beide zustimmen, wird eine neue Karte generiert.
 
 Die Generierung passiert via LLM-Call (Edge Function, neues Modul `essence-generator.ts`). Der LLM bekommt:
+
 - Den privaten Chatverlauf der jeweiligen Person (für individuelle Felder)
 - Den Shared Room Chatverlauf (für gemeinsame Felder)
 - Die Sprachpräferenzen beider Personen (aus `profiles.language`)
@@ -536,6 +559,7 @@ In der gesamten App gilt: Jede Person interagiert ausschließlich in ihrer eigen
 **Bestehende Architektur beibehalten:** Das `target_user_id` + `is_translation` System in `messages` funktioniert bereits für bilinguales Rendering. Jede Mediator-Nachricht kann gezielt an eine Person adressiert werden.
 
 **Ergänzung für den Drei-Stufen-Flow:**
+
 - Im Shared Room filtert Der Dritte jetzt aktiver: Er reformuliert, entschärft und übersetzt gleichzeitig
 - Person A sieht Mediator-Nachrichten in ihrer Sprache (via `target_user_id`)
 - Person B sieht Mediator-Nachrichten in ihrer Sprache (via `target_user_id`)
@@ -558,6 +582,7 @@ Der Dritte muss in jeder Stufe anders agieren. Die Prompts sind das Rückgrat de
 **WICHTIG:** Die Prompts werden jetzt in den modularen Dateien unter `mediate/prompts/` gepflegt (siehe Phase 1.5).
 
 ### Stufe 1 (Privater Raum, nur Person A beigetreten — Status `waiting`)
+
 - **Rolle:** Zuhörer, Klärer, Gedankensortierer
 - **Tonalität:** Warm, einladend, nicht drängend. In der Sprache von Person A.
 - **Ziel:** Person A hilft, die eigene Position zu verstehen
@@ -571,6 +596,7 @@ Der Dritte muss in jeder Stufe anders agieren. Die Prompts sind das Rückgrat de
 - Wenn ausreichend Klarheit erreicht ist, generiert er eine erste Essenz (nur individuelle Felder)
 
 ### Stufe 2 (Beide in privaten Räumen — Status `private_phase`)
+
 - Gleich wie Stufe 1, aber Der Dritte weiß jetzt, dass beide Seiten aktiv sind
 - Er kann irgendwann (nach ausreichend Klarheit) sanft vorschlagen: "Wenn du dich bereit fühlst, können wir den gemeinsamen Raum öffnen."
 - Er entscheidet NICHT für die Person — er lädt ein
@@ -578,6 +604,7 @@ Der Dritte muss in jeder Stufe anders agieren. Die Prompts sind das Rückgrat de
 - Dieses Validieren der Essenz ist wichtig — die Person muss sich korrekt verstanden fühlen, bevor ihre Essenz (abstrahiert) in den Shared Room einfließt
 
 ### Stufe 3 (Gemeinsamer Raum — Status `shared_active`)
+
 - **Rolle:** Moderator, Brückenbauer, Übersetzer
 - **Tonalität:** Strukturierter als im privaten Raum. Klar, fair, beide Seiten gleich behandelnd.
 - **Methode:**
@@ -633,6 +660,7 @@ Regeln:
 ```
 
 **Prompt-Routing-Logik:**
+
 - Basierend auf `room.status` und dem Thread-Scope wird der richtige Prompt gewählt
 - `waiting` + `private_a` → Stufe 1 Prompt
 - `private_phase` + `private_a`/`private_b` → Stufe 2 Prompt
@@ -644,25 +672,30 @@ Regeln:
 ## Phase 6: Betroffene bestehende Systeme
 
 ### 6.1 Token-System
+
 - Person A verbraucht Tokens im Private Room bei Status `waiting` — das ist gewollt
 - `canSendMessage()` prüft Token-Balance, nicht Room-Status → Keine Änderung nötig
 - **Aber:** Die ReadOnly-Logik in `useChatRoom.ts` blockiert aktuell bei `waiting`. Diese muss angepasst werden (ReadOnly nur für Shared Room, nicht für eigenen Private Room)
 
 ### 6.2 Safety-Detection
+
 - Muss auch in Stufe 1 (nur A, Status `waiting`) funktionieren
 - Safety-Patterns sind thread-basiert, nicht status-basiert → Sollte automatisch funktionieren
 - **Prüfen und bestätigen**
 
 ### 6.3 Realtime-Subscriptions
+
 - `subscribeToRoomStatus()` muss neue Status-Werte kennen: `private_phase`, `ready_phase`, `shared_active`
 - Ergänze Subscription auf `room_participants` für `ready_for_shared_room` Änderungen
 - Ergänze Subscription auf `essence_cards` (analog zu bestehender `subscribeToEssences()`)
 
 ### 6.4 Post-Conflict-Summary
+
 - Wird bei Status `closed` getriggert → Bleibt kompatibel
 - Prüfe ob der Post-Conflict-Summary zusätzlich eine finale GFK-Essenz-Karte generieren soll
 
 ### 6.5 RoomOverviewScreen
+
 - Muss komplett umgebaut werden:
   - Bereitschafts-Status anzeigen
   - Neue GFK-Karten + Legacy-Essenzen darstellen
@@ -670,6 +703,7 @@ Regeln:
   - Navigation zu den drei Räumen (privat A, privat B, shared) je nach Status
 
 ### 6.6 TypeScript Types
+
 - `RoomStatus` Type in `src/types/index.ts` muss die neuen Werte enthalten
 - `RoomParticipant` Interface braucht `ready_for_shared_room: boolean`
 - Neues Interface `EssenceCard` für die GFK-Karten
