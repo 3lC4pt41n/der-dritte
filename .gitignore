@@ -34,3 +34,6 @@ GoogleService-Info.plist
 AuthKey_*.p8
 
 .env.local
+
+# Working docs / prompts
+PROMPT-*.md
