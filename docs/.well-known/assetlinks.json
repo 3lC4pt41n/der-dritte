@@ -4,9 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.derdritte.app",
-      "sha256_cert_fingerprints": [
-        "3C:92:E3:DE:5B:B0:A8:33:00:50:8B:8B:B5:3F:DC:3B:B6:B2:50:C5:B4:77:C4:01:9C:00:9F:61:34:7C:3C:C3"
-      ]
+      "sha256_cert_fingerprints": ["3C:92:E3:DE:5B:B0:A8:33:00:50:8B:8B:B5:3F:DC:3B:B6:B2:50:C5:B4:77:C4:01:9C:00:9F:61:34:7C:3C:C3"]
     }
   }
 ]
