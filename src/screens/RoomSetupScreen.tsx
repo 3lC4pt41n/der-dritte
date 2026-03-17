@@ -51,12 +51,14 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
     const privateAThread = await getThread(createdRoom.id, 'private_a');
     if (privateAThread) {
       // Seed private greeting for Person A (fire-and-forget)
-      supabase.rpc('seed_private_greeting', {
-        p_thread_id: privateAThread.id,
-        p_greeting_text: t('chat.privateGreetingA'),
-      }).then(({ error }) => {
-        if (error) console.error('Greeting seed (A) failed:', error);
-      });
+      supabase
+        .rpc('seed_private_greeting', {
+          p_thread_id: privateAThread.id,
+          p_greeting_text: t('chat.privateGreetingA'),
+        })
+        .then(({ error }) => {
+          if (error) console.error('Greeting seed (A) failed:', error);
+        });
       navigation.navigate('PrivateRoom', { room_id: createdRoom.id, thread_id: privateAThread.id });
     } else {
       navigation.navigate('RoomOverview', { room_id: createdRoom.id });
