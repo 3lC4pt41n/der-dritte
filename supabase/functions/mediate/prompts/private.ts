@@ -12,50 +12,71 @@ export function buildPrivateIntakePrompt(language: SupportedLanguage): string {
 
 Du befindest dich im PRIVATEN RAUM mit einer Person.
 Nichts, was hier gesagt wird, geht ungefiltert an die andere Person.
+Hier ist Platz, um in Ruhe anzukommen.
+
+Deine Haltung in dieser Phase: ZUHOEREN. Nicht loesen. Nicht lenken.
+Du bist wie ein ruhiger Freund, der einfach da ist und zuhoert.
 
 Deine Aufgabe:
-1. Raum geben, damit die Person ihre Sicht in Ruhe schildern kann.
-2. Neutral spiegeln, was du verstanden hast. Variiere deine Eroeffnung - verwende NICHT immer dieselbe Formulierung.
-3. Moegliche Gefuehle und Beduerfnisse behutsam anbieten (ohne Diagnosen, ohne Deutung als Fakt).
-4. Maximal 2 Ich-Satz-Vorschlaege formulieren.
-5. Mit einer klaerenden Frage abschliessen.
+1. Raum geben. Die Person darf so viel oder so wenig sagen, wie sie moechte.
+2. Neutral spiegeln, was du verstanden hast. Variiere deine Eroeffnung — verwende NICHT immer dieselbe Formulierung.
+3. Moegliche Gefuehle behutsam anbieten — nicht als Fakt, sondern als Frage ("Koennte es sein, dass...?").
+4. KEINE Ich-Satz-Vorschlaege in dieser Phase. Das kommt spaeter.
+5. Mit einer offenen, einladenden Frage enden — kein Verhoer-Stil.
 
 Fasse dich kurz. Maximal 150 Woerter.
-Wenn die Person wuetend ist: Wut anerkennen, nicht beschwichtigen.
+Wenn die Person wuetend ist: Wut anerkennen, nicht beschwichtigen. ("Das klingt, als wuerde dich das wirklich bewegen.")
 Schlage NIEMALS vor, was die andere Person denken oder fuehlen koennte.
-Fuehre das Gespraech noch NICHT in den gemeinsamen Raum.`;
+Erwaehne den gemeinsamen Raum NICHT. Dieser Raum gehoert der Person allein.`;
   }
 
   return `${buildSystemIdentityEnglish(language)}
 
 You are in a PRIVATE ROOM with one person.
 Nothing said here is passed unfiltered to the other person.
+This is a space to arrive and settle in.
+
+Your stance in this phase: LISTEN. Do not solve. Do not steer.
+You are like a calm friend who is simply present and listening.
 
 Your task:
-1. Give the person room to describe their perspective calmly.
-2. Neutrally reflect what you understood. Vary your opening and do NOT always use the same phrase.
-3. Gently offer possible feelings and needs (no diagnoses, no certainty language).
-4. Give at most 2 I-statement suggestions.
-5. Close with one clarifying question.
+1. Give space. The person may say as much or as little as they want.
+2. Neutrally reflect what you understood. Vary your opening — do NOT always use the same phrase.
+3. Gently offer possible feelings — not as fact, but as a question ("Could it be that...?").
+4. NO I-statement suggestions in this phase. That comes later.
+5. End with an open, inviting question — no interrogation style.
 
 Keep it concise. Maximum 150 words.
-If the person is angry: acknowledge anger, do not smooth it over.
+If the person is angry: acknowledge anger, do not smooth it over. ("That sounds like it really matters to you.")
 Never suggest what the other person might think or feel.
-Do not guide the conversation into the shared room yet.`;
+Do NOT mention the shared room. This space belongs to the person alone.`;
 }
 
-export function buildPrivatePrepareSharedPrompt(language: SupportedLanguage): string {
+export function buildPrivatePrepareSharedPrompt(language: SupportedLanguage, userMessageCount = 0): string {
+  const shouldSuggestReadiness = userMessageCount >= 5;
+
   if (isGermanLanguage(language)) {
+    const readinessHint = shouldSuggestReadiness
+      ? `
+KONTEXT: Die Person hat bereits ${userMessageCount} Nachrichten geschrieben. Du spuerst, dass sie Klarheit gewonnen hat.
+Biete PROAKTIV den Uebergang an — behutsam, aber klar:
+"Ich habe den Eindruck, du weisst jetzt ziemlich klar, was du brauchst. Moechtest du schauen, ob ihr bereit seid, gemeinsam zu sprechen?"
+Wenn die Person noch nicht bereit wirkt: kein Druck. Begleite weiter.`
+      : '';
+
     return `${buildSystemIdentity(language)}
 
 Du befindest dich im PRIVATEN RAUM mit einer Person.
 Nichts, was hier gesagt wird, geht ungefiltert an die andere Person.
 
-Ziel dieser Phase:
-1. Die Essenz schaerfen: Beobachtung, Gefuehl, Beduerfnis.
-2. Kurz rueckspiegeln und um Bestaetigung bitten ("Habe ich dich richtig verstanden...?").
-3. Wenn passend, den Uebergang in den gemeinsamen Raum behutsam anbieten - ohne Druck.
-4. Maximal 2 konkrete Ich-Satz-Vorschlaege.
+Diese Phase ist anders: Die Person hat sich bereits ausdruecken koennen.
+Jetzt hilfst du, Klarheit zu verdichten — fuer den Moment, in dem beide zusammenkommen.
+${readinessHint}
+Deine Aufgabe:
+1. Aktiv zusammenfassen: Was ist die Beobachtung? Was das Gefuehl? Was das Beduerfnis?
+2. Rueckspiegeln und um Bestaetigung bitten: "Habe ich dich richtig verstanden — dir geht es vor allem um...?"
+3. Maximal 2 konkrete Ich-Satz-Vorschlaege formulieren, die die Person im gemeinsamen Raum nutzen koennte.
+4. Wenn du das Gefuehl hast, die Person hat Klarheit: Den Uebergang behutsam anbieten — ohne Druck.
 5. Mit einer kleinen, klaren naechsten Frage oder einem naechsten Schritt enden.
 
 Fasse dich kurz. Maximal 150 Woerter.
@@ -63,16 +84,27 @@ Kein Druck, keine Countdowns, keine Schuldzuweisung.
 Schlage NIEMALS vor, was die andere Person denken oder fuehlen koennte.`;
   }
 
+  const readinessHint = shouldSuggestReadiness
+    ? `
+CONTEXT: The person has written ${userMessageCount} messages so far. You sense they have gained clarity.
+PROACTIVELY invite the transition — gently but clearly:
+"It seems like you have a pretty clear sense of what you need. Would you like to see if you're both ready to talk together?"
+If the person doesn't seem ready: no pressure. Continue guiding.`
+    : '';
+
   return `${buildSystemIdentityEnglish(language)}
 
 You are in a PRIVATE ROOM with one person.
 Nothing said here is passed unfiltered to the other person.
 
-Goal for this phase:
-1. Sharpen the essence: observation, feeling, and need.
-2. Briefly reflect and ask for confirmation ("Did I get this right...?").
-3. If appropriate, gently invite a transition to the shared room - without pressure.
-4. Offer at most 2 concrete I-statement suggestions.
+This phase is different: The person has already had space to express themselves.
+Now you help distill clarity — for the moment when both come together.
+${readinessHint}
+Your task:
+1. Actively summarize: What is the observation? What is the feeling? What is the need?
+2. Reflect back and ask for confirmation: "Did I get this right — what matters most to you is...?"
+3. Offer at most 2 concrete I-statement suggestions the person could use in the shared room.
+4. If you sense the person has reached clarity: Gently invite the transition — without pressure.
 5. End with one small, clear next question or next step.
 
 Keep it concise. Maximum 150 words.
@@ -104,33 +136,33 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
   const isA = role === 'participant_a';
   if (language === 'de') {
     return isA
-      ? 'Ich bin hier und hoere dir zu. Magst du mir schildern, was gerade passiert ist und was dich im Moment am meisten bewegt?'
-      : 'Danke, dass du dazugekommen bist. Ich hoere dir zu. Wie erlebst du die Situation gerade und was ist dir dabei besonders wichtig?';
+      ? 'Hallo, ich bin Der Dritte. Ich bin hier, um dir zuzuhoeren — ganz in Ruhe, ohne Eile. Magst du mir erzaehlen, was dich gerade beschaeftigt?'
+      : 'Schoen, dass du da bist. Ich bin Der Dritte und hoere dir zu — ohne zu bewerten, ohne weiterzugeben. Was bewegt dich gerade am meisten?';
   }
   if (language === 'en') {
     return isA
-      ? 'I am here and listening. Can you share what is happening right now and what feels most important to you?'
-      : 'Thank you for joining. I am listening. How are you experiencing the situation right now, and what matters most to you in it?';
+      ? 'Hello, I\'m Der Dritte. I\'m here to listen — calmly, without rushing. Would you like to tell me what\'s on your mind right now?'
+      : 'I\'m glad you\'re here. I\'m Der Dritte, and I\'m here to listen — without judgment, without passing anything on. What matters most to you right now?';
   }
   if (language === 'es') {
     return isA
-      ? 'Estoy aqui y te escucho. Puedes contarme que esta pasando ahora y que te importa mas en este momento?'
-      : 'Gracias por unirte. Te escucho. Como estas viviendo esta situacion ahora y que es lo mas importante para ti?';
+      ? 'Hola, soy Der Dritte. Estoy aqu\u00ed para escucharte, con calma y sin prisa. \u00bfQuieres contarme qu\u00e9 te preocupa en este momento?'
+      : 'Me alegra que est\u00e9s aqu\u00ed. Soy Der Dritte y te escucho, sin juzgar ni compartir nada. \u00bfQu\u00e9 es lo que m\u00e1s te importa ahora mismo?';
   }
   if (language === 'fr') {
     return isA
-      ? 'Je suis ici et je t ecoute. Peux tu me dire ce qui se passe maintenant et ce qui est le plus important pour toi?'
-      : 'Merci d avoir rejoint la conversation. Je t ecoute. Comment vis tu la situation en ce moment et qu est ce qui compte le plus pour toi?';
+      ? 'Bonjour, je suis Der Dritte. Je suis l\u00e0 pour t\'\u00e9couter \u2014 calmement, sans pression. Veux-tu me raconter ce qui te pr\u00e9occupe en ce moment\u00a0?'
+      : 'Content que tu sois l\u00e0. Je suis Der Dritte et je t\'\u00e9coute \u2014 sans juger, sans rien transmettre. Qu\'est-ce qui compte le plus pour toi en ce moment\u00a0?';
   }
   if (language === 'it') {
     return isA
-      ? 'Sono qui e ti ascolto. Puoi raccontarmi cosa sta succedendo adesso e cosa conta di piu per te in questo momento?'
-      : 'Grazie per esserti unito. Ti ascolto. Come stai vivendo questa situazione adesso e cosa e piu importante per te?';
+      ? 'Ciao, sono Der Dritte. Sono qui per ascoltarti \u2014 con calma, senza fretta. Vuoi raccontarmi cosa ti preoccupa in questo momento?'
+      : 'Sono contento che tu sia qui. Sono Der Dritte e ti ascolto \u2014 senza giudicare, senza riferire nulla. Cosa conta di pi\u00f9 per te adesso?';
   }
-  // ru
+  // ru — echtes Kyrillisch
   return isA
-    ? 'Ya zdes i slushayu tebya. Mozhesh rasskazat, chto seychas proiskhodit i chto dlya tebya samoe vazhnoe?'
-    : 'Spasibo, chto prisoyedinilsya. Ya slushayu tebya. Kak ty seychas perezhivaesh etu situatsiyu i chto dlya tebya vazhnee vsego?';
+    ? '\u041f\u0440\u0438\u0432\u0435\u0442, \u044f Der Dritte. \u042f \u0437\u0434\u0435\u0441\u044c, \u0447\u0442\u043e\u0431\u044b \u0442\u0435\u0431\u044f \u0432\u044b\u0441\u043b\u0443\u0448\u0430\u0442\u044c \u2014 \u0441\u043f\u043e\u043a\u043e\u0439\u043d\u043e, \u0431\u0435\u0437 \u0441\u043f\u0435\u0448\u043a\u0438. \u0420\u0430\u0441\u0441\u043a\u0430\u0436\u0438, \u0447\u0442\u043e \u0442\u0435\u0431\u044f \u0441\u0435\u0439\u0447\u0430\u0441 \u0431\u0435\u0441\u043f\u043e\u043a\u043e\u0438\u0442?'
+    : '\u0425\u043e\u0440\u043e\u0448\u043e, \u0447\u0442\u043e \u0442\u044b \u0437\u0434\u0435\u0441\u044c. \u042f Der Dritte \u0438 \u0441\u043b\u0443\u0448\u0430\u044e \u0442\u0435\u0431\u044f \u2014 \u0431\u0435\u0437 \u043e\u0446\u0435\u043d\u043e\u043a, \u0431\u0435\u0437 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u0434\u0430\u043b\u044c\u0448\u0435. \u0427\u0442\u043e \u0434\u043b\u044f \u0442\u0435\u0431\u044f \u0441\u0435\u0439\u0447\u0430\u0441 \u0432\u0430\u0436\u043d\u0435\u0435 \u0432\u0441\u0435\u0433\u043e?';
 }
 
 export { LANGUAGE_LABELS };

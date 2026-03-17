@@ -141,15 +141,24 @@ Context:
 
 Create EXACTLY these fields:
 
-1. OBSERVATION: What objectively happened or was discussed? Purely factual, no judgment. Formulate in both languages.
+1. OBSERVATION: What CONCRETELY and OBSERVABLY happened? Name a specific behavior or event, not an interpretation.
+   GOOD: "Person A said they feel unheard when decisions are made without asking them."
+   BAD: "There is a communication problem." (too abstract)
+   BAD: "Person A is controlling." (interpretation, not observation)
+   Formulate in both languages.
 
-2. FEELINGS (visible only to the respective person): What emotions did the person express or can be inferred from the conversation? Formulate in FIRST PERSON — as if the person is saying it about themselves (e.g. "Ich fühle mich..." / "I feel..."). Each person's feelings in their own language.
+2. FEELINGS (visible only to the respective person): What emotions did the person express or can be inferred? Formulate in FIRST PERSON — as if the person is saying it about themselves (e.g. "Ich fuehle mich..." / "I feel..."). Each person's feelings in their own language.
 
-3. NEEDS (visible only to the respective person): What does the person need? What is important to them? Behind every accusation lies a need — find it. Formulate in FIRST PERSON (e.g. "Mir ist wichtig, dass..." / "What matters to me is..."). Each person's needs in their own language.
+3. NEEDS (visible only to the respective person): What does the person need? Behind every accusation lies a need — find it. Formulate in FIRST PERSON (e.g. "Mir ist wichtig, dass..." / "What matters to me is..."). Each person's needs in their own language.
 
 4. COMMON GROUND (visible to both): Where do needs overlap? What do both actually want? Formulate in both languages. If no common ground is recognizable: return null.
 
-5. NEXT STEP (visible to both): The smallest possible concrete step that both can support. No big solution. Formulate in both languages. If not yet derivable: return null.
+5. NEXT STEP (visible to both): ONE small, immediately actionable step that both can take NOW. Not a vision — a concrete action.
+   GOOD: "Beim naechsten Streitpunkt erst 10 Sekunden schweigen, dann mit 'Ich' beginnen." / "Next time there's a disagreement, pause for 10 seconds, then start with 'I'."
+   GOOD: "Heute Abend 5 Minuten ohne Unterbrechung zuhoeren, was der andere sagt." / "Tonight, listen for 5 minutes without interrupting."
+   BAD: "Ihr solltet mehr miteinander reden." / "You should talk more." (too vague)
+   BAD: "Bessere Kommunikation aufbauen." / "Build better communication." (not actionable)
+   Formulate in both languages. If not yet derivable: return null.
 
 Reply EXCLUSIVELY in the following JSON format:
 {
@@ -166,8 +175,9 @@ Rules:
 - NEVER quote verbatim from private conversations
 - Feelings and needs MUST be in first person ("I feel...", "I need..."), NEVER second person ("You feel...")
 - The UI shows these as "My feeling" / "My need" — the person reads it as their own inner statement
+- Observation MUST name a concrete, observable behavior — no abstract labels or interpretations
 - Common ground must be real substantive overlaps, not platitudes
-- The next step must be SMALL and CONCRETE — "Talk more with each other" is too vague
+- The next step must be SMALL, CONCRETE, and IMMEDIATELY ACTIONABLE — something both can do today or this week
 - If a field cannot be meaningfully filled, return null
 - Consider previous essences (observations, feelings, needs, common ground) and do not repeat them
 - Balance both perspectives fairly regardless of conversation depth differences`;

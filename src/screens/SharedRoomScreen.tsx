@@ -35,6 +35,7 @@ interface MediatorSuggestion {
 
 interface MediatorMessageMetadata {
   is_translation?: unknown;
+  is_paraphrase?: unknown;
   mode?: unknown;
   bilingual?: unknown;
 }
@@ -55,6 +56,15 @@ function isBilingualDeescalationMessage(message: Message): boolean {
 
   const metadata = message.metadata as MediatorMessageMetadata | null | undefined;
   return metadata?.bilingual === true && metadata?.mode === 'DEESCALATE_REWRITE';
+}
+
+function isParaphraseMessage(message: Message): boolean {
+  if (message.sender_type !== 'mediator') {
+    return false;
+  }
+
+  const metadata = message.metadata as MediatorMessageMetadata | null | undefined;
+  return metadata?.is_paraphrase === true;
 }
 
 const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
@@ -198,12 +208,14 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     const isMediator = item.sender_type === 'mediator';
     const isUserOwn = item.sender_user_id === currentUserId;
     const showDeescalationHint = isBilingualDeescalationMessage(item);
+    const showParaphraseHint = isParaphraseMessage(item);
 
     if (isMediator) {
       return (
         <View style={styles.mediatorMessageRow}>
-          <View style={styles.mediatorBubble}>
+          <View style={[styles.mediatorBubble, showParaphraseHint && styles.paraphraseBubble]}>
             <Text style={styles.mediatorSenderName}>Der Dritte</Text>
+            {showParaphraseHint && <Text style={styles.paraphraseHint}>{t('chat.paraphraseHint')}</Text>}
             {showDeescalationHint && <Text style={styles.deescalationHint}>{t('chat.deescalatedHint')}</Text>}
             <Text style={styles.mediatorMessageText}>{item.content}</Text>
           </View>
@@ -366,6 +378,16 @@ const styles = StyleSheet.create({
   messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
   userMessageText: { color: '#fff' },
   mediatorMessageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20, fontStyle: 'italic' },
+  paraphraseBubble: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#A8C5AE',
+  },
+  paraphraseHint: {
+    fontSize: 11,
+    color: '#5A7D60',
+    marginBottom: 6,
+    fontWeight: '600',
+  },
   deescalationHint: {
     fontSize: 11,
     color: '#7A6A4E',

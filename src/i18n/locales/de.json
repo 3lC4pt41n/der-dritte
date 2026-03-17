@@ -130,6 +130,7 @@
     "whatDidTheySay": "Was hat er/sie gesagt?",
     "translating": "Wird uebersetzt...",
     "translation": "Uebersetzung",
+    "paraphraseHint": "Die andere Seite meint sinngemäß:",
     "deescalatedHint": "Hinweis: Diese Nachricht wurde entschaerft formuliert.",
     "readOnlyPaused": "Dieser Raum ist pausiert. Senden ist aktuell deaktiviert.",
     "readOnlyClosed": "Dieser Raum ist geschlossen. Senden ist nicht mehr möglich.",
@@ -273,15 +274,15 @@
     "waitingForPartnerReady": "Du bist bereit. Warte auf deinen Partner...",
     "partnerIsReady": "Dein Partner ist bereit. Bist du auch bereit?",
     "bothReady": "Ihr seid beide bereit!",
-    "readyForShared": "Bereit fuer gemeinsames Gespraech",
+    "readyForShared": "Bereit f\u00fcr gemeinsames Gespr\u00e4ch",
     "retractReady": "Noch nicht bereit",
-    "openSharedRoom": "Gemeinsamen Raum oeffnen"
+    "openSharedRoom": "Gemeinsamen Raum \u00f6ffnen"
   },
   "gfkEssence": {
     "observation": "BEOBACHTUNG",
-    "myFeeling": "MEIN GEFUEHL",
-    "myNeed": "MEIN BEDUERFNIS",
+    "myFeeling": "MEIN GEF\u00dcHL",
+    "myNeed": "MEIN BED\u00dcRFNIS",
     "commonGround": "GEMEINSAMKEITEN",
-    "nextStep": "NAECHSTER SCHRITT"
+    "nextStep": "N\u00c4CHSTER SCHRITT"
   }
 }

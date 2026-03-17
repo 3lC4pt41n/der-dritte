@@ -130,6 +130,7 @@
     "whatDidTheySay": "\u00bfQu\u00e9 dijo?",
     "translating": "Traduciendo...",
     "translation": "Traducci\u00f3n",
+    "paraphraseHint": "La otra persona quiere decir:",
     "deescalatedHint": "Nota: Este mensaje fue suavizado.",
     "readOnlyPaused": "Esta sala est\u00e1 en pausa. El env\u00edo est\u00e1 desactivado por ahora.",
     "readOnlyClosed": "Esta sala est\u00e1 cerrada. Ya no se pueden enviar mensajes.",
@@ -268,20 +269,20 @@
     "safetyResponse": "Escucho que est\u00e1s en una situaci\u00f3n muy dif\u00edcil ahora mismo. Tu seguridad es lo m\u00e1s importante.\n\nPor favor, contacta con ayuda profesional:\n- Tel\u00e9fono de la Esperanza: 717 003 717 (gratuito, 24/7)\n- Tel\u00e9fono contra la Violencia: 016\n\nNo est\u00e1s solo/a. Hay personas que pueden ayudarte ahora mismo."
   },
   "readiness": {
-    "waitingForPartner": "Esperando a tu pareja...",
+    "waitingForPartner": "Esperando a tu pareja\u2026",
     "privatePhaseActive": "Fase privada activa",
-    "waitingForPartnerReady": "Estas listo. Esperando a tu pareja...",
-    "partnerIsReady": "Tu pareja esta lista. Estas listo tambien?",
-    "bothReady": "Ambos estan listos!",
-    "readyForShared": "Listo para conversacion compartida",
-    "retractReady": "Aun no estoy listo",
+    "waitingForPartnerReady": "Est\u00e1s listo. Esperando a tu pareja\u2026",
+    "partnerIsReady": "Tu pareja est\u00e1 lista. \u00bfEst\u00e1s listo tambi\u00e9n?",
+    "bothReady": "\u00a1Ambos est\u00e1n listos!",
+    "readyForShared": "Listo para la conversaci\u00f3n compartida",
+    "retractReady": "A\u00fan no estoy listo",
     "openSharedRoom": "Abrir sala compartida"
   },
   "gfkEssence": {
-    "observation": "OBSERVACION",
+    "observation": "OBSERVACI\u00d3N",
     "myFeeling": "MI SENTIMIENTO",
     "myNeed": "MI NECESIDAD",
-    "commonGround": "PUNTOS EN COMUN",
-    "nextStep": "PROXIMO PASO"
+    "commonGround": "PUNTOS EN COM\u00daN",
+    "nextStep": "PR\u00d3XIMO PASO"
   }
 }
