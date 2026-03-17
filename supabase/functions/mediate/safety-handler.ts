@@ -4,13 +4,7 @@
 
 import { jsonResponse } from '../_shared/cors.ts';
 import type { EdgeSupabaseClient, SafetyAlertDelivery, SupportedLanguage } from './types.ts';
-import {
-  checkSafetyPatterns,
-  getSafetyResponse,
-  buildSafetyAlertPayload,
-  deliverSafetyAlert,
-  clipSafetyExcerpt,
-} from './safety.ts';
+import { checkSafetyPatterns, getSafetyResponse, buildSafetyAlertPayload, deliverSafetyAlert, clipSafetyExcerpt } from './safety.ts';
 
 interface HandleSafetyIfNeededParams {
   req: Request;
