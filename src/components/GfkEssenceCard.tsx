@@ -36,8 +36,6 @@ function Section({ icon, titleKey, content }: SectionProps) {
 }
 
 export default function GfkEssenceCard({ card }: GfkEssenceCardProps) {
-  const { t } = useTranslation();
-
   const dateLabel = new Date(card.created_at).toLocaleDateString(undefined, {
     day: 'numeric',
     month: 'short',

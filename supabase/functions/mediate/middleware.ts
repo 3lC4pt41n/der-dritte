@@ -11,7 +11,7 @@
 // ============================================================
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
-import { isOriginAllowed, jsonResponse } from '../_shared/cors.ts';
+import { jsonResponse } from '../_shared/cors.ts';
 import { isThreadScopeCompatible, type RoomParticipantRole } from './threadAccess.ts';
 import type { MediationRequestBody, SupportedLanguage, ThreadAccessRow, EdgeSupabaseClient } from './types.ts';
 import { resolveLanguage, checkRateLimit } from './essence-generator.ts';
