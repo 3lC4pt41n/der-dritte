@@ -46,7 +46,12 @@ import {
   deliverSafetyAlert,
   clipSafetyExcerpt,
 } from './safety.ts';
-import { buildPrivateBootstrapGreeting, buildPrivateIntakePrompt, buildPrivatePrepareSharedPrompt, buildTranslationPrompt } from './prompts/private.ts';
+import {
+  buildPrivateBootstrapGreeting,
+  buildPrivateIntakePrompt,
+  buildPrivatePrepareSharedPrompt,
+  buildTranslationPrompt,
+} from './prompts/private.ts';
 import {
   buildSharedBridgePrompt,
   buildDeescalateRewritePrompt,
@@ -476,9 +481,9 @@ serve(async (req: Request) => {
           ? buildPrivateIntakePrompt(language)
           : mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY'
             ? buildPrivatePrepareSharedPrompt(language, privateUserMessageCount)
-          : mode === 'SHARED_BRIDGE'
-            ? buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate)
-            : buildDeescalateRewritePrompt(language);
+            : mode === 'SHARED_BRIDGE'
+              ? buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate)
+              : buildDeescalateRewritePrompt(language);
 
       let mediatorMessage = await callLLM(
         systemPrompt,
@@ -521,8 +526,11 @@ serve(async (req: Request) => {
       }
 
       // GFK essence card generation (fire-and-forget, non-blocking for response)
-      const gfkTriggerPhase: 'after_private' | 'after_shared' | null =
-        isPrivateMode(mode) ? 'after_private' : scope === 'shared' ? 'after_shared' : null;
+      const gfkTriggerPhase: 'after_private' | 'after_shared' | null = isPrivateMode(mode)
+        ? 'after_private'
+        : scope === 'shared'
+          ? 'after_shared'
+          : null;
 
       if (gfkTriggerPhase) {
         // Resolve participant languages (may already be loaded for shared scope)
