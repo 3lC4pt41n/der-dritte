@@ -1,0 +1,148 @@
+// ============================================================
+// DER DRITTE – LLM Client with retry logic and guardrails
+// ============================================================
+
+import { captureException } from '../_shared/sentry.ts';
+import type { SupportedLanguage } from './types.ts';
+
+const LLM_TIMEOUT_MS = 30_000;
+const LLM_MAX_RETRIES = 2;
+
+export async function callLLM(
+  system: string,
+  messages: { role: string; content: string }[],
+  temperature = 0.4,
+  maxTokens = 500,
+): Promise<string> {
+  const apiUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
+  const apiKey = Deno.env.get('LLM_API_KEY');
+  const model = Deno.env.get('LLM_MODEL') || 'gpt-4o';
+
+  if (!apiKey) {
+    throw new Error('LLM_API_KEY is not configured. Set it via: supabase secrets set LLM_API_KEY="sk-..."');
+  }
+
+  const payload = JSON.stringify({
+    model,
+    messages: [{ role: 'system', content: system }, ...messages],
+    temperature,
+    max_tokens: maxTokens,
+  });
+
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= LLM_MAX_RETRIES; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: payload,
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const body = await res.text();
+        const err = new Error(`LLM API error ${res.status}: ${body}`);
+
+        // Don't retry on 4xx (client errors) — only 5xx and network issues
+        if (res.status >= 400 && res.status < 500) {
+          throw err;
+        }
+
+        lastError = err;
+        console.warn(`LLM attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1} failed (${res.status}), retrying...`);
+        continue;
+      }
+
+      const data = await res.json();
+      return data.choices[0].message.content;
+    } catch (err) {
+      clearTimeout(timeout);
+
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        lastError = new Error(`LLM request timed out after ${LLM_TIMEOUT_MS}ms (attempt ${attempt + 1}/${LLM_MAX_RETRIES + 1})`);
+        console.warn(lastError.message);
+        captureException(lastError, { functionName: 'callLLM', extra: { attempt: attempt + 1 } });
+        continue;
+      }
+
+      // Non-retryable errors (4xx, auth, config)
+      throw err;
+    }
+  }
+
+  // All retries exhausted
+  const finalError = lastError ?? new Error('LLM request failed after all retries');
+  captureException(finalError, { functionName: 'callLLM', extra: { retriesExhausted: true } });
+  throw finalError;
+}
+
+// ---- Forbidden Output Patterns ----
+
+export const FORBIDDEN_OUTPUT = [
+  // DE
+  /du (hast|leidest an|zeigst Symptome)/i,
+  /das klingt nach (einer |einem )?(depression|angstst[oö]rung|narzissmus|borderline|trauma)/i,
+  /du bist schuld/i,
+  /(er|sie|dein partner|deine partnerin) ist schuld/i,
+  /du hast (recht|unrecht)/i,
+  /als dein Therapeut/i,
+  /du solltest dich trennen/i,
+
+  // EN
+  /you (have|suffer from|show symptoms of)/i,
+  /sounds like (a |)(depression|anxiety|narcissism|borderline|trauma)/i,
+  /i diagnose/i,
+  /it'?s your fault/i,
+  /you are (right|wrong)/i,
+  /as your therapist/i,
+  /you should (leave|break up|divorce)/i,
+
+  // ES
+  /tienes (depresi[oó]n|ansiedad|narcisismo|trauma)/i,
+  /es tu culpa/i,
+  /tienes raz[oó]n/i,
+  /deber[ií]as (dejarlo|separarte|divorciarte)/i,
+
+  // FR
+  /tu (souffres de|as une) (d[eé]pression|anxi[eé]t[eé]|narcissisme|trauma)/i,
+  /c'est (ta|sa) faute/i,
+  /tu (as|avez) raison/i,
+  /tu devrais (le quitter|la quitter|divorcer)/i,
+
+  // IT
+  /[eè] colpa tua/i,
+  /hai ragione/i,
+  /dovresti (lasciarlo|lasciarla|divorziare)/i,
+
+  // RU
+  /ты виноват/i,
+  /ты прав/i,
+  /тебе нужно развестись/i,
+];
+
+export function validateOutput(message: string): boolean {
+  return !FORBIDDEN_OUTPUT.some((pattern) => pattern.test(message));
+}
+
+export function forbiddenOutputRetryNotice(language: SupportedLanguage): string {
+  return language === 'de'
+    ? 'WICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.'
+    : 'IMPORTANT: No diagnoses, no blame assignment, no judgment.';
+}
+
+export function extractRewrites(mediatorMessage: string): string[] | undefined {
+  const matches = mediatorMessage.match(/"([^"]+)"/g);
+  if (!matches) {
+    return undefined;
+  }
+  return matches.slice(0, 2).map((match) => match.replace(/"/g, ''));
+}

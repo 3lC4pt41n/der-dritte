@@ -1,0 +1,200 @@
+// ============================================================
+// DER DRITTE – Auth, Validation & Access-Check Middleware
+// ============================================================
+// Extracts the cross-cutting concerns from the main handler:
+// 1. CORS checks
+// 2. Auth token → user resolution
+// 3. Request body parsing & validation
+// 4. Rate limiting
+// 5. Participant & thread access verification
+// 6. Room status validation
+// ============================================================
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
+import { isOriginAllowed, jsonResponse } from '../_shared/cors.ts';
+import { isThreadScopeCompatible, type RoomParticipantRole } from './threadAccess.ts';
+import type { MediationRequestBody, SupportedLanguage, ThreadAccessRow, EdgeSupabaseClient } from './types.ts';
+import { resolveLanguage, checkRateLimit } from './essence-generator.ts';
+import { ERROR_MESSAGES } from './prompts/shared.ts';
+
+// ---- Types ----
+
+export interface AuthenticatedContext {
+  user: { id: string; email?: string };
+  userClient: EdgeSupabaseClient;
+  adminClient: EdgeSupabaseClient;
+}
+
+export interface ValidatedRequest {
+  room_id: string;
+  thread_id: string;
+  scope: 'private' | 'shared';
+  action: 'mediate' | 'translate';
+  messageText: string;
+  messageIdToTranslate?: string;
+  language: SupportedLanguage;
+  participantRole: RoomParticipantRole;
+  roomStatus: string;
+}
+
+// ---- Auth ----
+
+export function authenticateRequest(req: Request): AuthenticatedContext | Response {
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) {
+    return jsonResponse(req, { error: ERROR_MESSAGES.de.notAuthenticated }, 401);
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+
+  const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+    global: { headers: { Authorization: authHeader } },
+  }) as EdgeSupabaseClient;
+
+  const adminClient: EdgeSupabaseClient = createClient(supabaseUrl, supabaseServiceKey);
+
+  // user is resolved asynchronously in validateRequest — we return the clients here
+  return { user: { id: '' }, userClient, adminClient };
+}
+
+// ---- Full Validation Pipeline ----
+// Combines auth, body parsing, rate limiting, and access checks in a single function.
+// Returns either a ValidatedRequest or an error Response.
+
+export async function validateRequest(req: Request, ctx: AuthenticatedContext): Promise<ValidatedRequest | Response> {
+  // Verify user
+  const {
+    data: { user },
+    error: userError,
+  } = await ctx.userClient.auth.getUser();
+  if (userError || !user) {
+    return jsonResponse(req, { error: ERROR_MESSAGES.de.invalidSession }, 401);
+  }
+
+  ctx.user = user;
+
+  // Parse body
+  const body = (await req.json()) as Partial<MediationRequestBody>;
+  const { room_id, thread_id, scope, language: preferredLanguage, action: rawAction, message_id: messageIdToTranslate } = body;
+  const language = resolveLanguage(preferredLanguage, req);
+
+  if (!room_id || !thread_id || !scope) {
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
+  }
+
+  if (rawAction && rawAction !== 'mediate' && rawAction !== 'translate') {
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].invalidAction }, 400);
+  }
+
+  const action = (rawAction ?? 'mediate') as 'mediate' | 'translate';
+  const message = body.message;
+  const messageText = typeof message === 'string' ? message.trim() : '';
+
+  if (action === 'mediate' && !messageText) {
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
+  }
+
+  // Rate limit
+  const rateLimitResult = await checkRateLimit(ctx.adminClient, user.id);
+  if (rateLimitResult === null) {
+    return jsonResponse(
+      req,
+      { error: ERROR_MESSAGES[language].internalError, mediator_message: ERROR_MESSAGES[language].internalErrorMessage },
+      503,
+    );
+  }
+  if (!rateLimitResult) {
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].tooManyRequests, mediator_message: getRateLimitMessage(language) }, 429);
+  }
+
+  // Participant check
+  const { data: participant } = await ctx.adminClient
+    .from('room_participants')
+    .select('role')
+    .eq('room_id', room_id)
+    .eq('user_id', user.id)
+    .single();
+
+  const participantAccess = participant as { role: RoomParticipantRole } | null;
+  if (!participantAccess) {
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
+  }
+
+  // Thread access
+  const { data: threadRecord, error: threadLookupError } = await ctx.adminClient
+    .from('threads')
+    .select('id, room_id, scope')
+    .eq('id', thread_id)
+    .maybeSingle();
+
+  if (threadLookupError) {
+    console.error('Thread lookup failed:', threadLookupError);
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
+  }
+
+  const threadAccess = threadRecord as ThreadAccessRow | null;
+  if (!threadAccess || threadAccess.room_id !== room_id || !isThreadScopeCompatible(scope, threadAccess.scope, participantAccess.role)) {
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
+  }
+
+  // Room status
+  const { data: roomRecord, error: roomLookupError } = await ctx.adminClient.from('rooms').select('status').eq('id', room_id).single();
+
+  if (roomLookupError || !roomRecord) {
+    console.error('Room status lookup failed:', roomLookupError);
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
+  }
+
+  const roomStatus = (roomRecord as { status: string }).status;
+
+  // Scope vs status validation
+  if (scope === 'shared' && roomStatus !== 'shared_active' && roomStatus !== 'active') {
+    return jsonResponse(
+      req,
+      {
+        error: ERROR_MESSAGES[language].invalidAction,
+        mediator_message:
+          language === 'de'
+            ? 'Der gemeinsame Raum ist noch nicht aktiv. Bitte warte, bis beide Teilnehmer bereit sind.'
+            : 'The shared room is not yet active. Please wait until both participants are ready.',
+      },
+      409,
+    );
+  }
+
+  if (scope === 'private' && roomStatus === 'closed') {
+    return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
+  }
+
+  return {
+    room_id,
+    thread_id,
+    scope: scope as 'private' | 'shared',
+    action,
+    messageText,
+    messageIdToTranslate: messageIdToTranslate ?? undefined,
+    language,
+    participantRole: participantAccess.role,
+    roomStatus,
+  };
+}
+
+// ---- Helpers ----
+
+function getRateLimitMessage(language: SupportedLanguage): string {
+  const messages: Record<SupportedLanguage, string> = {
+    de: 'Du schreibst gerade sehr schnell. Mach bitte eine kurze Pause und versuche es gleich noch einmal.',
+    en: 'You are sending very quickly right now. Please take a short pause and try again in a moment.',
+    es: 'Estás enviando mensajes muy rápido. Haz una pausa breve e inténtalo de nuevo en un momento.',
+    fr: 'Tu envoies des messages très vite en ce moment. Fais une courte pause puis réessaie dans un instant.',
+    it: 'Stai inviando messaggi molto velocemente. Fai una breve pausa e riprova tra poco.',
+    ru: 'Сейчас ты отправляешь сообщения очень быстро. Сделай короткую паузу и попробуй снова чуть позже.',
+  };
+  return messages[language];
+}
+
+export function isErrorResponse(value: ValidatedRequest | Response): value is Response {
+  return value instanceof Response;
+}
