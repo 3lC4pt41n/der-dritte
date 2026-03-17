@@ -4,7 +4,7 @@
 
 // ---- Database Enums ----
 
-export type RoomStatus = 'waiting' | 'active' | 'paused' | 'closed';
+export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed';
 export type ParticipantRole = 'participant_a' | 'participant_b';
 export type ThreadScope = 'private_a' | 'private_b' | 'shared';
 export type SenderType = 'user' | 'mediator';
@@ -36,6 +36,7 @@ export interface RoomParticipant {
   room_id: string;
   user_id: string;
   role: ParticipantRole;
+  ready_for_shared_room: boolean;
   joined_at: string;
 }
 
@@ -106,6 +107,36 @@ export interface MediationContext {
   };
 }
 
+// ---- GFK Essence Card Types ----
+
+export type EssenceTriggerPhase = 'after_private' | 'after_shared' | 'manual';
+
+export interface EssenceCard {
+  id: string;
+  room_id: string;
+  created_at: string;
+  trigger_phase: EssenceTriggerPhase;
+  observation: string;
+  my_feelings: string | null;
+  my_needs: string | null;
+  common_ground: string | null;
+  next_step: string | null;
+}
+
+// ---- Room State View (readable partner state) ----
+
+export interface RoomState {
+  room_id: string;
+  status: RoomStatus;
+  invite_code: string;
+  my_ready: boolean;
+  my_role: ParticipantRole;
+  partner_joined: boolean;
+  partner_ready: boolean;
+  partner_role: ParticipantRole | null;
+  partner_display_name: string | null;
+}
+
 // ---- Navigation Types ----
 
 export type RootStackParamList = {
@@ -122,4 +153,5 @@ export type RootStackParamList = {
   PrivateRoom: { room_id: string; thread_id: string };
   SharedRoom: { room_id: string; thread_id: string };
   RoomOverview: { room_id: string };
+  EssenceTimeline: { room_id: string };
 };

@@ -3,7 +3,7 @@
 // ============================================================
 
 import { supabase } from '../supabase';
-import type { Essence, EssenceKind } from '../../types';
+import type { Essence, EssenceCard, EssenceKind } from '../../types';
 
 // ---- Essenzen eines Raums laden ----
 
@@ -72,6 +72,47 @@ export function subscribeToEssences(roomId: string, onEssence: (essence: Essence
       },
       (payload) => {
         onEssence(payload.new as Essence);
+      },
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+// ---- GFK Essence Cards (via security-definer view) ----
+
+export async function getEssenceCards(roomId: string): Promise<EssenceCard[]> {
+  const { data, error } = await supabase
+    .from('essence_cards_view')
+    .select('*')
+    .eq('room_id', roomId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+export function subscribeToEssenceCards(roomId: string, onCard: (card: EssenceCard) => void) {
+  // Subscribe to base table insertions — the view handles column filtering on read
+  const channel = supabase
+    .channel(`essence_cards:${roomId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'essence_cards',
+        filter: `room_id=eq.${roomId}`,
+      },
+      () => {
+        // On new card, refetch via the view to get properly filtered columns
+        void getEssenceCards(roomId).then((cards) => {
+          if (cards.length > 0) {
+            onCard(cards[0]);
+          }
+        });
       },
     )
     .subscribe();

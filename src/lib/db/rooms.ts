@@ -3,7 +3,7 @@
 // ============================================================
 
 import { supabase } from '../supabase';
-import type { Room, RoomWithParticipants, Thread, ParticipantRole } from '../../types';
+import type { Room, RoomWithParticipants, RoomState, Thread, ParticipantRole } from '../../types';
 
 export type JoinRoomErrorCode = 'not_found' | 'already_active' | 'already_joined' | 'own_room' | 'unknown';
 
@@ -178,4 +178,54 @@ export async function getThread(roomId: string, scope: string): Promise<Thread |
   const { data } = await supabase.from('threads').select('*').eq('room_id', roomId).eq('scope', scope).single();
 
   return data;
+}
+
+// ---- Room State (readable partner/readiness via security-definer view) ----
+
+export async function getRoomState(roomId: string): Promise<RoomState | null> {
+  const { data, error } = await supabase.from('room_state_view').select('*').eq('room_id', roomId).maybeSingle();
+
+  if (error) {
+    console.error('getRoomState failed:', error);
+    return null;
+  }
+
+  return data as RoomState | null;
+}
+
+// ---- Three-Stage Room RPCs ----
+
+export async function setReadyForSharedRoom(roomId: string, ready: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_ready_for_shared_room', {
+    p_room_id: roomId,
+    p_ready: ready,
+  });
+
+  if (error) throw error;
+}
+
+export async function activateSharedRoom(roomId: string): Promise<void> {
+  const { error } = await supabase.rpc('activate_shared_room', {
+    p_room_id: roomId,
+  });
+
+  if (error) throw error;
+}
+
+export async function pauseRoom(roomId: string): Promise<{ status: string; previous_status: string }> {
+  const { data, error } = await supabase.rpc('pause_room', {
+    p_room_id: roomId,
+  });
+
+  if (error) throw error;
+  return data as { status: string; previous_status: string };
+}
+
+export async function resumeRoom(roomId: string): Promise<{ status: string }> {
+  const { data, error } = await supabase.rpc('resume_room', {
+    p_room_id: roomId,
+  });
+
+  if (error) throw error;
+  return data as { status: string };
 }

@@ -216,9 +216,16 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   const readOnlyReason: ReadOnlyReason | null = useMemo(() => {
     if (roomStatus === 'paused') return 'paused';
     if (roomStatus === 'closed') return 'closed';
-    if (roomStatus === 'waiting') return 'waiting';
+    // Private rooms: allow chat during waiting, private_phase, and ready_phase
+    // Shared room: only allow during shared_active (or legacy 'active')
+    if (scope === 'shared') {
+      if (roomStatus === 'waiting' || roomStatus === 'private_phase' || roomStatus === 'ready_phase') {
+        return 'waiting';
+      }
+    }
+    // For private scope: waiting is allowed (Person A can chat immediately)
     return null;
-  }, [roomStatus]);
+  }, [roomStatus, scope]);
 
   const latestSafetyMessageId = useMemo(() => getLatestSafetyMessageId(messages), [messages]);
   const showSafetyBanner = Boolean(latestSafetyMessageId) && latestSafetyMessageId !== dismissedSafetyMessageId;
