@@ -164,6 +164,14 @@ serve(async (req: Request): Promise<Response> => {
   try {
     payload = await req.json();
 
+    if (!payload) {
+      console.error('[send-auth-email] Empty payload received');
+      return new Response(JSON.stringify({ error: 'Empty payload' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     // Parse action type
     const action = parseActionType(payload.email_data.email_action_type);
     if (!action) {
