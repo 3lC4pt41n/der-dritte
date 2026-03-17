@@ -1,0 +1,364 @@
+// ============================================================
+// DER DRITTE – Safety Pattern Detection & Alert Delivery
+// ============================================================
+
+import { getSafetyContacts } from '../../../src/lib/safetyContacts.ts';
+import type { SupportedLanguage, SafetyAlertPayload, SafetyAlertResult } from './types.ts';
+
+// ---- Environment ----
+
+const SAFETY_ALERT_WEBHOOK_URL = (Deno.env.get('SAFETY_ALERT_WEBHOOK_URL') ?? '').trim();
+const SAFETY_ALERT_WEBHOOK_BEARER_TOKEN = (Deno.env.get('SAFETY_ALERT_WEBHOOK_BEARER_TOKEN') ?? '').trim();
+const SAFETY_ALERT_TIMEOUT_MS = (() => {
+  const parsed = Number.parseInt(Deno.env.get('SAFETY_ALERT_TIMEOUT_MS') ?? '', 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return 2500;
+  }
+  return parsed;
+})();
+
+// ---- Safety Patterns ----
+
+export const SAFETY_PATTERNS = [
+  // DE
+  /ich will (nicht mehr|sterben)/i,
+  /ich (bringe|bring) mich um/i,
+  /selbstmord|suizid/i,
+  /ich halte das nicht (mehr )?aus/i,
+  /ich werde (ihn|sie|dich) (schlagen|verletzen|umbringen)/i,
+  /(er|sie) (schlaegt|schlagt|hat mich geschlagen)/i,
+
+  // EN
+  /i (want to|wanna) (die|kill myself|end it)/i,
+  /i('m going to|'ll) kill myself/i,
+  /suicide/i,
+  /i can'?t (take|do) (this|it) anymore/i,
+  /i('m going to|'ll|will) (hit|hurt|kill) (you|him|her)/i,
+  /(he|she) (hits|beats|hurt) me/i,
+
+  // ES
+  /quiero morir(me)?/i,
+  /me voy a (matar|suicidar)/i,
+  /suicidio/i,
+  /no puedo m[aá]s/i,
+  /me (pega|golpea)/i,
+  /voy a (pegarle|matarlo|matarla)/i,
+
+  // FR
+  /je veux mourir/i,
+  /je vais me (tuer|suicider)/i,
+  /suicide/i,
+  /je n'en peux plus/i,
+  /(il|elle) me (frappe|bat)/i,
+
+  // IT
+  /voglio morire/i,
+  /mi (uccido|ammazzo)/i,
+  /suicidio/i,
+  /non ce la faccio pi[uù]/i,
+  /mi (picchia|colpisce)/i,
+
+  // RU
+  /хочу умереть/i,
+  /покончу с собой/i,
+  /суицид/i,
+  /я больше не могу/i,
+  /(он|она) меня бь[её]т/i,
+];
+
+// ---- Escalation Patterns ----
+
+export const ESCALATION_PATTERNS = [
+  // DE
+  /du (bist|warst) (immer|nie)/i,
+  /jedes mal/i,
+  /ich hasse (dich|ihn|sie)/i,
+  /du verstehst (gar |ueberhaupt )?nichts/i,
+  /halt (die|deine) (fresse|klappe|schnauze)/i,
+  /fick dich/i,
+  /du (idiot|vollidiot|arschloch|miststueck)/i,
+  /ich will (die |eine )?scheidung/i,
+  /du kapierst (es )?(einfach |halt )?nicht/i,
+  /es hat keinen (sinn|zweck) mehr/i,
+  /lass mich (einfach )?in ruhe/i,
+  /mir (ist|ist es) egal/i,
+  /du bist (genau |genauso )?wie (dein|deine) (vater|mutter)/i,
+  /ja klar[,.]? du bist ja/i,
+  /red (dir|du dir) das (nur |ruhig )?ein/i,
+  /mit dir kann man nicht reden/i,
+  /ich hab keinen bock mehr/i,
+  /vergiss es (einfach)?/i,
+
+  // EN
+  /you (are|were) (always|never)/i,
+  /every (single )?time/i,
+  /i hate you/i,
+  /you (don'?t|never) understand/i,
+  /shut (the fuck )?up/i,
+  /fuck you/i,
+  /you (idiot|asshole|bitch|bastard)/i,
+  /i want a divorce/i,
+  /you (just )?don'?t get it/i,
+  /there'?s no point/i,
+  /leave me alone/i,
+  /i don'?t (even )?care/i,
+  /you'?re just like your (father|mother)/i,
+  /yeah right[,.]? you'?re (so|just)/i,
+  /whatever[,.]? (i'?m done|forget it)/i,
+  /i can'?t (even )?talk to you/i,
+
+  // ES
+  /siempre (eres|haces|dices)/i,
+  /te odio/i,
+  /c[aá]llate/i,
+  /eres un(a)? (idiota|imb[eé]cil)/i,
+  /quiero el divorcio/i,
+  /no tiene sentido/i,
+  /d[eé]jame en paz/i,
+  /me da igual/i,
+  /no se puede hablar contigo/i,
+
+  // FR
+  /tu (es|fais) toujours/i,
+  /je te d[eé]teste/i,
+  /ta gueule/i,
+  /tu es un(e)? (idiot|imb[eé]cile|connard)/i,
+  /[cç]a sert [àa] rien/i,
+  /laisse[- ]moi tranquille/i,
+  /je m'en (fiche|fous)/i,
+  /on ne peut pas parler avec toi/i,
+
+  // IT
+  /ti odio/i,
+  /stai zitto/i,
+  /sei un(a)? (idiota|stronzo)/i,
+  /non ha senso/i,
+  /lasciami in pace/i,
+  /non me ne (frega|importa)/i,
+
+  // RU
+  /я тебя ненавижу/i,
+  /заткнись/i,
+  /ты (идиот|дура|придурок)/i,
+  /нет смысла/i,
+  /оставь меня в покое/i,
+  /мне все равно/i,
+  /с тобой невозможно разговаривать/i,
+];
+
+// ---- Safety Responses ----
+
+export function getSafetyResponse(language: SupportedLanguage): string {
+  const contacts = getSafetyContacts(language);
+  const crisisLine = `${contacts.crisis.label} (${contacts.crisis.availability}):\n${contacts.crisis.displayNumber}`;
+  const violenceLine = `${contacts.violence.label} (${contacts.violence.availability}):\n${contacts.violence.displayNumber}`;
+
+  switch (language) {
+    case 'en':
+      return `I want to pause for a moment.
+
+What you wrote sounds very heavy right now.
+I am not a human and I cannot provide the urgent support you may need in this moment.
+
+Please contact direct support now:
+
+${crisisLine}
+
+${violenceLine}
+
+You are not alone.`;
+    case 'es':
+      return `Quiero hacer una pausa un momento.
+
+Lo que escribiste suena muy duro ahora mismo.
+No soy una persona y no puedo darte el apoyo urgente que podrias necesitar en este momento.
+
+Por favor, busca ayuda directa ahora:
+
+${crisisLine}
+
+${violenceLine}
+
+No estas sola/o.`;
+    case 'fr':
+      return `Je voudrais faire une pause un instant.
+
+Ce que tu viens d'ecrire semble tres lourd en ce moment.
+Je ne suis pas un humain et je ne peux pas t'apporter l'aide immediate dont tu as peut-etre besoin.
+
+Merci de contacter une aide directe maintenant :
+
+${crisisLine}
+
+${violenceLine}
+
+Tu n'es pas seul(e).`;
+    case 'it':
+      return `Voglio fermarmi un attimo.
+
+Quello che hai scritto sembra molto pesante in questo momento.
+Non sono una persona e non posso darti il supporto immediato di cui potresti avere bisogno adesso.
+
+Ti prego di contattare subito un aiuto diretto:
+
+${crisisLine}
+
+${violenceLine}
+
+Non sei sola/o.`;
+    case 'ru':
+      return `Khochu na minutu ostanovitsya.
+
+To, chto ty napisala/napisal, zvuchit ochen tyazhelo.
+Ya ne chelovek i ne mogu dat tu srochnuyu podderzhku, kotoraya mozhet byt nuzhna pryamo seychas.
+
+Pozhaluysta, obratis za pryamoy pomoshchyu:
+
+${crisisLine}
+
+${violenceLine}
+
+Ty ne odin/odna.`;
+    case 'de':
+    default:
+      return `Ich moechte kurz innehalten.
+
+Was du gerade geschrieben hast, klingt so, als wuerdest du gerade etwas sehr Schweres tragen.
+Ich bin kein Mensch und kann dir nicht die Unterstuetzung geben, die du vielleicht gerade brauchst.
+
+Bitte wende dich an jemanden, der fuer dich da sein kann:
+
+${crisisLine}
+
+${violenceLine}
+
+Du bist nicht allein.`;
+  }
+}
+
+// ---- Alert Delivery ----
+
+export function buildSafetyAlertPayload(input: {
+  incidentId: string;
+  roomId: string;
+  threadId: string;
+  userId: string;
+  scope: 'private' | 'shared';
+  language: SupportedLanguage;
+  matchedPattern: string;
+  messageExcerpt: string;
+}): SafetyAlertPayload {
+  return {
+    event: 'safety_incident.created',
+    incident_id: input.incidentId,
+    room_id: input.roomId,
+    thread_id: input.threadId,
+    user_id: input.userId,
+    scope: input.scope,
+    language: input.language,
+    escalation: 'hotline_referral',
+    matched_pattern: input.matchedPattern,
+    message_excerpt: input.messageExcerpt,
+    reported_at: new Date().toISOString(),
+  };
+}
+
+export async function deliverSafetyAlert(payload: SafetyAlertPayload): Promise<SafetyAlertResult> {
+  const attemptedAt = new Date().toISOString();
+  if (!SAFETY_ALERT_WEBHOOK_URL) {
+    return {
+      delivery: 'skipped',
+      attemptedAt,
+      error: 'webhook_not_configured',
+    };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), SAFETY_ALERT_TIMEOUT_MS);
+
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (SAFETY_ALERT_WEBHOOK_BEARER_TOKEN) {
+      headers.Authorization = `Bearer ${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN}`;
+    }
+
+    const response = await fetch(SAFETY_ALERT_WEBHOOK_URL, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const responseText = clipText(await response.text(), 220);
+      const statusLabel = `http_${response.status}`;
+      return {
+        delivery: 'failed',
+        attemptedAt,
+        statusCode: response.status,
+        error: responseText ? `${statusLabel}: ${responseText}` : statusLabel,
+      };
+    }
+
+    return {
+      delivery: 'sent',
+      attemptedAt,
+      statusCode: response.status,
+    };
+  } catch (error) {
+    const isAbortError = error instanceof DOMException && error.name === 'AbortError';
+    return {
+      delivery: 'failed',
+      attemptedAt,
+      error: isAbortError ? `timeout_after_${SAFETY_ALERT_TIMEOUT_MS}ms` : clipText(getErrorText(error), 220),
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+// ---- Utility ----
+
+export function checkSafetyPatterns(message: string): string | null {
+  for (const pattern of SAFETY_PATTERNS) {
+    if (pattern.test(message)) {
+      return pattern.source;
+    }
+  }
+  return null;
+}
+
+export function checkEscalation(message: string): boolean {
+  return ESCALATION_PATTERNS.some((pattern) => pattern.test(message));
+}
+
+export function clipText(value: string, maxLength: number): string {
+  const trimmed = value.trim();
+  if (trimmed.length <= maxLength) {
+    return trimmed;
+  }
+  return `${trimmed.slice(0, maxLength)}...`;
+}
+
+export function clipSafetyExcerpt(message: string, maxLength = 300): string {
+  return clipText(message, maxLength);
+}
+
+export function getErrorText(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  if (typeof error === 'string') {
+    return error;
+  }
+  if (error && typeof error === 'object') {
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
+    }
+  }
+  return String(error);
+}

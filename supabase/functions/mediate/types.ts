@@ -1,0 +1,101 @@
+// ============================================================
+// DER DRITTE – Shared Types for /mediate Edge Function
+// ============================================================
+
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
+import type { RoomParticipantRole, ThreadScopeRecord } from './threadAccess.ts';
+
+export type MediationMode = 'PRIVATE_CLARIFY' | 'SHARED_BRIDGE' | 'DEESCALATE_REWRITE';
+
+export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
+
+export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
+
+export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary';
+
+export type EdgeSupabaseClient = SupabaseClient;
+
+export interface MediationRequestBody {
+  room_id: string;
+  thread_id: string;
+  message: string;
+  scope: 'private' | 'shared';
+  language?: string;
+  action?: 'mediate' | 'translate';
+  message_id?: string;
+}
+
+export interface ThreadMessageRow {
+  sender_type: 'user' | 'mediator';
+  sender_user_id?: string | null;
+  target_user_id?: string | null;
+  content: string;
+  metadata?: { mode?: MediationMode; is_translation?: boolean } | null;
+}
+
+export interface RoomParticipantRow {
+  user_id: string;
+  role: RoomParticipantRole;
+}
+
+export interface EssenceRow {
+  user_id: string | null;
+  content: string;
+  version: number;
+}
+
+export interface ParticipantWithLanguage {
+  user_id: string;
+  role: RoomParticipantRole;
+  language: SupportedLanguage;
+}
+
+export interface RoomParticipantLanguageRow {
+  user_id: string;
+  role: RoomParticipantRole;
+  profiles: { language: string | null } | Array<{ language: string | null }> | null;
+}
+
+export interface ThreadAccessRow {
+  id: string;
+  room_id: string;
+  scope: ThreadScopeRecord;
+}
+
+export interface MessageForTranslationRow {
+  id: string;
+  thread_id: string;
+  sender_type: 'user' | 'mediator';
+  sender_user_id: string | null;
+  content: string;
+}
+
+export interface SafetyAlertPayload {
+  event: 'safety_incident.created';
+  incident_id: string;
+  room_id: string;
+  thread_id: string;
+  user_id: string;
+  scope: 'private' | 'shared';
+  language: SupportedLanguage;
+  escalation: 'hotline_referral';
+  matched_pattern: string;
+  message_excerpt: string;
+  reported_at: string;
+}
+
+export interface SafetyAlertResult {
+  delivery: SafetyAlertDelivery;
+  attemptedAt: string;
+  statusCode?: number;
+  error?: string;
+}
+
+export interface SharedEssencePayload {
+  agreements?: string;
+  bridge?: string;
+}
+
+export interface PostConflictSummaryPayload {
+  post_conflict_summary?: string;
+}
