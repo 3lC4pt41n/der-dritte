@@ -13,7 +13,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 import { jsonResponse } from '../_shared/cors.ts';
 import { isThreadScopeCompatible, type RoomParticipantRole } from './threadAccess.ts';
-import type { MediationRequestBody, SupportedLanguage, ThreadAccessRow, EdgeSupabaseClient } from './types.ts';
+import type { MediationRequestBody, SupportedLanguage, ThreadAccessRow, EdgeSupabaseClient, RoomStatus } from './types.ts';
 import { resolveLanguage, checkRateLimit } from './essence-generator.ts';
 import { ERROR_MESSAGES } from './prompts/shared.ts';
 
@@ -29,12 +29,12 @@ export interface ValidatedRequest {
   room_id: string;
   thread_id: string;
   scope: 'private' | 'shared';
-  action: 'mediate' | 'translate';
+  action: 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence';
   messageText: string;
   messageIdToTranslate?: string;
   language: SupportedLanguage;
   participantRole: RoomParticipantRole;
-  roomStatus: string;
+  roomStatus: RoomStatus;
 }
 
 // ---- Auth ----
@@ -84,11 +84,11 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
   }
 
-  if (rawAction && rawAction !== 'mediate' && rawAction !== 'translate') {
+  if (rawAction && rawAction !== 'mediate' && rawAction !== 'translate' && rawAction !== 'bootstrap_private' && rawAction !== 'generate_essence') {
     return jsonResponse(req, { error: ERROR_MESSAGES[language].invalidAction }, 400);
   }
 
-  const action = (rawAction ?? 'mediate') as 'mediate' | 'translate';
+  const action = (rawAction ?? 'mediate') as 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence';
   const message = body.message;
   const messageText = typeof message === 'string' ? message.trim() : '';
 
@@ -147,7 +147,7 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
   }
 
-  const roomStatus = (roomRecord as { status: string }).status;
+  const roomStatus = (roomRecord as { status: RoomStatus }).status;
 
   // Scope vs status validation
   if (scope === 'shared' && roomStatus !== 'shared_active' && roomStatus !== 'active') {
