@@ -4,7 +4,7 @@ import { type RouteProp } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList } from '../types';
-import { joinRoom, JoinRoomError, normalizeInviteCode } from '../lib/db/rooms';
+import { joinRoom, JoinRoomError, normalizeInviteCode, getThread } from '../lib/db/rooms';
 import { track } from '../lib/analytics';
 
 type JoinRoomScreenRouteProp = RouteProp<RootStackParamList, 'JoinRoom'>;
@@ -56,7 +56,15 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
     try {
       const result = await joinRoom(normalizedCode);
       track('room_joined', { room_id: result.id });
-      navigation.navigate('RoomOverview', { room_id: result.id });
+
+      // Navigate directly to Person B's private room if thread is available
+      const privateBThread = await getThread(result.id, 'private_b');
+      if (privateBThread) {
+        navigation.navigate('PrivateRoom', { room_id: result.id, thread_id: privateBThread.id });
+      } else {
+        // Fallback: thread not yet created (shouldn't happen, but be safe)
+        navigation.navigate('RoomOverview', { room_id: result.id });
+      }
     } catch (error) {
       Alert.alert(t('common.error'), getJoinErrorMessage(error));
       console.error(error);

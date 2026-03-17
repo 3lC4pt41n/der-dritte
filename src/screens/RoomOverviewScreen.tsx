@@ -1,13 +1,23 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, ScrollView, Clipboard, Share } from 'react-native';
-import { type RouteProp } from '@react-navigation/native';
+import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { type RootStackParamList, type RoomWithParticipants, type ParticipantRole, type Essence } from '../types';
-import { getRoom, getMyRole } from '../lib/db/rooms';
-import { getEssences, subscribeToEssences } from '../lib/db/essences';
+import {
+  type RootStackParamList,
+  type RoomWithParticipants,
+  type RoomState,
+  type ParticipantRole,
+  type Essence,
+  type EssenceCard,
+  type RoomStatus,
+} from '../types';
+import { getRoom, getMyRole, getRoomState, setReadyForSharedRoom, activateSharedRoom, pauseRoom, resumeRoom } from '../lib/db/rooms';
+import { getEssences, subscribeToEssences, getEssenceCards, subscribeToEssenceCards } from '../lib/db/essences';
 import { supabase } from '../lib/supabase';
-import EssenceCard from '../components/EssenceCard';
+import EssenceCardComponent from '../components/EssenceCard';
+import GfkEssenceCard from '../components/GfkEssenceCard';
+import ReadinessCard from '../components/ReadinessCard';
 
 type RoomOverviewScreenRouteProp = RouteProp<RootStackParamList, 'RoomOverview'>;
 type RoomOverviewScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'RoomOverview'>;
@@ -21,26 +31,82 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   const { t } = useTranslation();
   const { room_id } = route.params;
   const [room, setRoom] = useState<RoomWithParticipants | null>(null);
+  const [roomState, setRoomState] = useState<RoomState | null>(null);
   const [myRole, setMyRole] = useState<ParticipantRole | null>(null);
   const [essences, setEssences] = useState<Essence[]>([]);
+  const [essenceCards, setEssenceCards] = useState<EssenceCard[]>([]);
+  const [essenceError, setEssenceError] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
+  const [readinessLoading, setReadinessLoading] = useState(false);
+  const [pauseLoading, setPauseLoading] = useState(false);
+
+  const loadRoomData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [roomData, role, state, essenceData] = await Promise.all([
+        getRoom(room_id),
+        getMyRole(room_id),
+        getRoomState(room_id),
+        getEssences(room_id),
+      ]);
+      setRoom(roomData);
+      setMyRole(role);
+      setRoomState(state);
+      setEssences(essenceData);
+
+      // GFK cards: separate try to surface errors
+      try {
+        const gfkCards = await getEssenceCards(room_id);
+        setEssenceCards(gfkCards);
+        setEssenceError(false);
+      } catch (gfkErr) {
+        console.error('GFK essence cards load failed:', gfkErr);
+        setEssenceError(true);
+      }
+    } catch (error) {
+      Alert.alert(t('common.error'), t('roomOverview.loadError'));
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  }, [room_id, t]);
 
   useEffect(() => {
     loadRoomData();
+  }, [loadRoomData]);
+
+  // Re-fetch on screen focus (covers: returning from PrivateRoom, app foreground, partner readiness)
+  useFocusEffect(
+    useCallback(() => {
+      loadRoomData();
+    }, [loadRoomData]),
+  );
+
+  // Lightweight refetch: only room + state view (not essences) on status changes.
+  // Full reload happens on screen focus (useFocusEffect above).
+  const refreshRoomState = useCallback(async () => {
+    try {
+      const [roomData, state] = await Promise.all([getRoom(room_id), getRoomState(room_id)]);
+      setRoom(roomData);
+      setRoomState(state);
+    } catch (error) {
+      console.error('Room state refresh failed:', error);
+    }
   }, [room_id]);
 
   useEffect(() => {
     const channel = supabase
       .channel(`room-overview:${room_id}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${room_id}` }, () => {
-        loadRoomData();
+        refreshRoomState();
       })
       .subscribe();
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [room_id]);
+  }, [room_id, refreshRoomState]);
 
+  // Realtime: legacy essences
   useEffect(() => {
     const unsubscribe = subscribeToEssences(room_id, (nextEssence) => {
       setEssences((prev) => {
@@ -49,45 +115,43 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
       });
     });
 
-    return () => {
-      unsubscribe();
-    };
+    return () => unsubscribe();
   }, [room_id]);
 
-  const loadRoomData = async () => {
-    try {
-      setLoading(true);
-      const [roomData, role, essenceData] = await Promise.all([getRoom(room_id), getMyRole(room_id), getEssences(room_id)]);
-      setRoom(roomData);
-      setMyRole(role);
-      setEssences(essenceData);
-    } catch (error) {
-      Alert.alert(t('common.error'), t('roomOverview.loadError'));
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Realtime: GFK essence cards
+  useEffect(() => {
+    const unsubscribe = subscribeToEssenceCards(room_id, (nextCard) => {
+      setEssenceCards((prev) => {
+        if (prev.some((item) => item.id === nextCard.id)) return prev;
+        return [nextCard, ...prev];
+      });
+    });
+
+    return () => unsubscribe();
+  }, [room_id]);
+
+  // ---- Navigation Helpers ----
 
   const getPrivateThreadId = (): string | null => {
     if (!room || !myRole) return null;
     const scope = myRole === 'participant_a' ? 'private_a' : 'private_b';
-    const thread = room.threads.find((t) => t.scope === scope);
+    const thread = room.threads.find((th) => th.scope === scope);
     return thread?.id || null;
   };
 
   const getSharedThreadId = (): string | null => {
     if (!room) return null;
-    const thread = room.threads.find((t) => t.scope === 'shared');
+    const thread = room.threads.find((th) => th.scope === 'shared');
     return thread?.id || null;
   };
 
   const getOtherParticipantName = (): string | null => {
-    if (!room || !myRole) return null;
-    const otherRole = myRole === 'participant_a' ? 'participant_b' : 'participant_a';
-    const other = room.participants.find((p) => p.role === otherRole);
-    return other?.profile?.display_name || null;
+    return roomState?.partner_display_name || null;
   };
+
+  const partnerJoined = roomState?.partner_joined ?? false;
+  const myReady = roomState?.my_ready ?? false;
+  const partnerReady = roomState?.partner_ready ?? false;
 
   const handleNavigateToPrivateRoom = () => {
     const threadId = getPrivateThreadId();
@@ -124,10 +188,61 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     }
   };
 
+  const handleToggleReady = async () => {
+    try {
+      setReadinessLoading(true);
+      await setReadyForSharedRoom(room_id, !myReady);
+      await loadRoomData();
+    } catch (error) {
+      Alert.alert(t('common.error'), String(error));
+    } finally {
+      setReadinessLoading(false);
+    }
+  };
+
+  const handleActivateShared = async () => {
+    try {
+      setReadinessLoading(true);
+      await activateSharedRoom(room_id);
+      await loadRoomData();
+    } catch (error) {
+      Alert.alert(t('common.error'), String(error));
+    } finally {
+      setReadinessLoading(false);
+    }
+  };
+
+  const handlePauseRoom = async () => {
+    try {
+      setPauseLoading(true);
+      await pauseRoom(room_id);
+      await loadRoomData();
+    } catch (error) {
+      Alert.alert(t('common.error'), String(error));
+    } finally {
+      setPauseLoading(false);
+    }
+  };
+
+  const handleResumeRoom = async () => {
+    try {
+      setPauseLoading(true);
+      await resumeRoom(room_id);
+      await loadRoomData();
+    } catch (error) {
+      Alert.alert(t('common.error'), String(error));
+    } finally {
+      setPauseLoading(false);
+    }
+  };
+
+  // ---- Derived State ----
+
   const privateThreadId = getPrivateThreadId();
   const sharedThreadId = getSharedThreadId();
   const isPaused = room?.status === 'paused';
   const isClosed = room?.status === 'closed';
+  const isSharedActive = room?.status === 'shared_active' || room?.status === 'active';
 
   const latestEssences = useMemo(() => {
     const latestByKindAndScope = new Map<string, Essence>();
@@ -144,6 +259,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
   }, [essences]);
+
+  // ---- Render ----
 
   if (loading) {
     return (
@@ -170,94 +287,127 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     );
   }
 
-  return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {room.status === 'waiting' ? (
-        <View testID="roomoverview-state-waiting" style={styles.waitingContainer}>
-          <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
-          <View style={styles.waitingBox}>
-            <Text style={styles.waitingText}>{t('roomOverview.waiting')}</Text>
-            <Text style={styles.inviteCodeLabel}>{t('roomOverview.inviteCode')}</Text>
-            <Text style={styles.inviteCode}>{room.invite_code}</Text>
-            <Text style={styles.inviteHint}>{t('roomOverview.shareHint')}</Text>
-            <View style={styles.waitingActions}>
-              <TouchableOpacity
-                testID="roomoverview-copy-code-button"
-                style={[styles.actionButton, styles.secondaryButton]}
-                onPress={handleCopyInviteCode}
-                accessibilityRole="button"
-                accessibilityLabel={t('roomOverview.copyCode')}
-              >
-                <Text style={styles.secondaryButtonText}>{t('roomOverview.copyCode')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                testID="roomoverview-share-code-button"
-                style={[styles.actionButton, styles.secondaryButton]}
-                onPress={handleShareInviteCode}
-                accessibilityRole="button"
-                accessibilityLabel={t('roomOverview.shareCode')}
-              >
-                <Text style={styles.secondaryButtonText}>{t('roomOverview.shareCode')}</Text>
-              </TouchableOpacity>
-            </View>
+  // ---- Invite Code Section (shared between waiting + private_phase) ----
+  const renderInviteCode = () => (
+    <View style={styles.waitingBox}>
+      {!partnerJoined && <Text style={styles.waitingText}>{t('roomOverview.waiting')}</Text>}
+      <Text style={styles.inviteCodeLabel}>{t('roomOverview.inviteCode')}</Text>
+      <Text style={styles.inviteCode}>{room.invite_code}</Text>
+      <Text style={styles.inviteHint}>{t('roomOverview.shareHint')}</Text>
+      <View style={styles.waitingActions}>
+        <TouchableOpacity
+          testID="roomoverview-copy-code-button"
+          style={[styles.actionButton, styles.secondaryButton]}
+          onPress={handleCopyInviteCode}
+          accessibilityRole="button"
+          accessibilityLabel={t('roomOverview.copyCode')}
+        >
+          <Text style={styles.secondaryButtonText}>{t('roomOverview.copyCode')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          testID="roomoverview-share-code-button"
+          style={[styles.actionButton, styles.secondaryButton]}
+          onPress={handleShareInviteCode}
+          accessibilityRole="button"
+          accessibilityLabel={t('roomOverview.shareCode')}
+        >
+          <Text style={styles.secondaryButtonText}>{t('roomOverview.shareCode')}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  // ---- Room Navigation Cards ----
+  const renderRoomCards = () => (
+    <View style={styles.cardsContainer}>
+      {privateThreadId && (
+        <TouchableOpacity
+          testID="roomoverview-open-private-button"
+          style={styles.card}
+          onPress={handleNavigateToPrivateRoom}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t('roomOverview.privateRoom')}
+        >
+          <View style={styles.cardContent}>
+            <Text style={styles.cardTitle}>{t('roomOverview.privateRoom')}</Text>
+            <Text style={styles.cardDescription}>{t('roomOverview.privateRoomDesc')}</Text>
           </View>
-        </View>
-      ) : room.status === 'active' ? (
-        <View testID="roomoverview-state-active" style={styles.activeContainer}>
-          <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
-          {getOtherParticipantName() && (
-            <View style={styles.participantInfo}>
-              <Text style={styles.participantLabel}>{t('roomOverview.withParticipant', { name: getOtherParticipantName() })}</Text>
-            </View>
-          )}
-          <View style={styles.cardsContainer}>
-            <TouchableOpacity
-              testID="roomoverview-open-private-button"
-              style={styles.card}
-              onPress={handleNavigateToPrivateRoom}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel={t('roomOverview.privateRoom')}
-            >
-              <View style={styles.cardContent}>
-                <Text style={styles.cardTitle}>{t('roomOverview.privateRoom')}</Text>
-                <Text style={styles.cardDescription}>{t('roomOverview.privateRoomDesc')}</Text>
-              </View>
-              <Text style={styles.cardArrow}>→</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              testID="roomoverview-open-shared-button"
-              style={styles.card}
-              onPress={handleNavigateToSharedRoom}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel={t('roomOverview.sharedRoom')}
-            >
-              <View style={styles.cardContent}>
-                <Text style={styles.cardTitle}>{t('roomOverview.sharedRoom')}</Text>
-                <Text style={styles.cardDescription}>{t('roomOverview.sharedRoomDesc')}</Text>
-              </View>
-              <Text style={styles.cardArrow}>→</Text>
-            </TouchableOpacity>
+          <Text style={styles.cardArrow}>{'→'}</Text>
+        </TouchableOpacity>
+      )}
+      {isSharedActive && sharedThreadId && (
+        <TouchableOpacity
+          testID="roomoverview-open-shared-button"
+          style={styles.card}
+          onPress={handleNavigateToSharedRoom}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={t('roomOverview.sharedRoom')}
+        >
+          <View style={styles.cardContent}>
+            <Text style={styles.cardTitle}>{t('roomOverview.sharedRoom')}</Text>
+            <Text style={styles.cardDescription}>{t('roomOverview.sharedRoomDesc')}</Text>
           </View>
-          <View testID="roomoverview-essences-section" style={styles.essenceSection}>
+          <Text style={styles.cardArrow}>{'→'}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+
+  // ---- Essences Section ----
+  const renderEssences = () => {
+    const hasLegacyEssences = latestEssences.length > 0;
+    const hasGfkCards = essenceCards.length > 0;
+
+    if (!hasLegacyEssences && !hasGfkCards && !essenceError) return null;
+
+    return (
+      <View testID="roomoverview-essences-section" style={styles.essenceSection}>
+        <View style={styles.essenceHeader}>
+          <View>
             <Text style={styles.essenceTitle}>{t('roomOverview.essenceTitle')}</Text>
             <Text style={styles.essenceHint}>{t('roomOverview.essenceHint')}</Text>
-            {latestEssences.length === 0 ? (
-              <Text style={styles.essenceEmptyText}>{t('roomOverview.noEssences')}</Text>
-            ) : (
-              latestEssences.map((essence) => (
-                <View key={`${essence.id}`} style={styles.essenceCardWrap}>
-                  <Text style={styles.essenceScopeLabel}>
-                    {essence.user_id ? t('roomOverview.essencePersonal') : t('roomOverview.essenceShared')}
-                  </Text>
-                  <EssenceCard kind={essence.kind} content={essence.content} version={essence.version} />
-                </View>
-              ))
-            )}
           </View>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('EssenceTimeline', { room_id })}
+            accessibilityRole="button"
+            accessibilityLabel={t('roomOverview.viewAllEssences')}
+          >
+            <Text style={styles.viewAllLink}>{t('roomOverview.viewAllEssences')}</Text>
+          </TouchableOpacity>
         </View>
-      ) : isPaused || isClosed ? (
+
+        {/* GFK load error indicator */}
+        {essenceError && (
+          <TouchableOpacity onPress={loadRoomData} style={styles.essenceErrorBox}>
+            <Text style={styles.essenceErrorText}>{t('roomOverview.essenceLoadError')}</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* GFK Essence Cards (new, shown first) */}
+        {essenceCards.map((card) => (
+          <GfkEssenceCard key={card.id} card={card} />
+        ))}
+
+        {/* Legacy Essences (always shown alongside GFK cards) */}
+        {latestEssences.map((essence) => (
+          <View key={essence.id} style={styles.essenceCardWrap}>
+            <Text style={styles.essenceScopeLabel}>
+              {essence.user_id ? t('roomOverview.essencePersonal') : t('roomOverview.essenceShared')}
+            </Text>
+            <EssenceCardComponent kind={essence.kind} content={essence.content} version={essence.version} />
+          </View>
+        ))}
+      </View>
+    );
+  };
+
+  // ---- Main Layout by Status ----
+
+  if (isPaused || isClosed) {
+    return (
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <View testID="roomoverview-state-lifecycle" style={styles.lifecycleContainer}>
           <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
           {getOtherParticipantName() && (
@@ -272,14 +422,26 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
             </Text>
           </View>
           <View style={styles.lifecycleActions}>
+            {isPaused && (
+              <TouchableOpacity
+                testID="roomoverview-resume-button"
+                style={[styles.actionButton, styles.primaryButton, pauseLoading && styles.buttonDisabled]}
+                onPress={handleResumeRoom}
+                disabled={pauseLoading}
+                accessibilityRole="button"
+                accessibilityLabel={t('roomOverview.resumeRoom')}
+              >
+                <Text style={styles.primaryButtonText}>{pauseLoading ? t('roomOverview.resuming') : t('roomOverview.resumeRoom')}</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               testID="roomoverview-back-home-button"
-              style={[styles.actionButton, styles.primaryButton]}
+              style={[styles.actionButton, isPaused ? styles.secondaryButton : styles.primaryButton]}
               onPress={() => navigation.navigate('Home')}
               accessibilityRole="button"
               accessibilityLabel={t('roomOverview.backToHome')}
             >
-              <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
+              <Text style={isPaused ? styles.secondaryButtonText : styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
             </TouchableOpacity>
             {privateThreadId && (
               <TouchableOpacity
@@ -304,37 +466,60 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               </TouchableOpacity>
             )}
           </View>
-          <View testID="roomoverview-essences-section" style={styles.essenceSection}>
-            <Text style={styles.essenceTitle}>{t('roomOverview.essenceTitle')}</Text>
-            <Text style={styles.essenceHint}>{t('roomOverview.essenceHint')}</Text>
-            {latestEssences.length === 0 ? (
-              <Text style={styles.essenceEmptyText}>{t('roomOverview.noEssences')}</Text>
-            ) : (
-              latestEssences.map((essence) => (
-                <View key={`${essence.id}`} style={styles.essenceCardWrap}>
-                  <Text style={styles.essenceScopeLabel}>
-                    {essence.user_id ? t('roomOverview.essencePersonal') : t('roomOverview.essenceShared')}
-                  </Text>
-                  <EssenceCard kind={essence.kind} content={essence.content} version={essence.version} />
-                </View>
-              ))
-            )}
+          {renderEssences()}
+        </View>
+      </ScrollView>
+    );
+  }
+
+  // Waiting, private_phase, ready_phase, shared_active, or legacy active
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View testID={`roomoverview-state-${room.status}`} style={styles.activeContainer}>
+        <Text style={styles.title}>{room.title || t('roomOverview.yourRoom')}</Text>
+
+        {getOtherParticipantName() && (
+          <View style={styles.participantInfo}>
+            <Text style={styles.participantLabel}>{t('roomOverview.withParticipant', { name: getOtherParticipantName() })}</Text>
           </View>
-        </View>
-      ) : (
-        <View style={styles.centerContainer}>
-          <Text style={styles.errorText}>{t('roomOverview.loadError')}</Text>
+        )}
+
+        {/* Invite code: show when partner hasn't joined yet */}
+        {!partnerJoined && renderInviteCode()}
+
+        {/* Readiness card: show during private_phase / ready_phase */}
+        {(room.status === 'waiting' || room.status === 'private_phase' || room.status === 'ready_phase') && (
+          <ReadinessCard
+            roomStatus={room.status}
+            myReady={myReady}
+            partnerReady={partnerReady}
+            partnerJoined={partnerJoined}
+            loading={readinessLoading}
+            onToggleReady={handleToggleReady}
+            onActivateShared={handleActivateShared}
+          />
+        )}
+
+        {/* Room navigation cards */}
+        {renderRoomCards()}
+
+        {/* Pause button: available during active phases */}
+        {partnerJoined && !isPaused && !isClosed && room.status !== 'waiting' && (
           <TouchableOpacity
-            testID="roomoverview-back-home-button"
-            style={[styles.actionButton, styles.primaryButton, styles.notFoundButton]}
-            onPress={() => navigation.navigate('Home')}
+            testID="roomoverview-pause-button"
+            style={[styles.actionButton, styles.pauseButton, pauseLoading && styles.buttonDisabled]}
+            onPress={handlePauseRoom}
+            disabled={pauseLoading}
             accessibilityRole="button"
-            accessibilityLabel={t('roomOverview.backToHome')}
+            accessibilityLabel={t('roomOverview.pauseRoom')}
           >
-            <Text style={styles.primaryButtonText}>{t('roomOverview.backToHome')}</Text>
+            <Text style={styles.pauseButtonText}>{pauseLoading ? t('roomOverview.pausing') : t('roomOverview.pauseRoom')}</Text>
           </TouchableOpacity>
-        </View>
-      )}
+        )}
+
+        {/* Essences */}
+        {renderEssences()}
+      </View>
     </ScrollView>
   );
 }
@@ -346,7 +531,6 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 16, color: '#2D2D2D' },
   notFoundButton: { marginTop: 20, minWidth: 180 },
   title: { fontSize: 28, fontWeight: '600', color: '#2D2D2D', marginBottom: 24 },
-  waitingContainer: { gap: 32 },
   waitingBox: { backgroundColor: '#F0EDE8', borderRadius: 12, padding: 24, alignItems: 'center', gap: 16 },
   waitingText: { fontSize: 16, color: '#2D2D2D', fontWeight: '500' },
   inviteCodeLabel: { fontSize: 13, color: '#999', fontWeight: '500' },
@@ -376,11 +560,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     gap: 10,
   },
+  essenceHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   essenceTitle: { fontSize: 17, fontWeight: '600', color: '#2D2D2D' },
+  viewAllLink: { fontSize: 13, color: '#6B8F71', fontWeight: '600' },
   essenceHint: { fontSize: 13, lineHeight: 18, color: '#666' },
-  essenceEmptyText: { fontSize: 13, color: '#999' },
   essenceCardWrap: { gap: 6 },
   essenceScopeLabel: { fontSize: 11, color: '#888', textTransform: 'uppercase', letterSpacing: 0.5 },
+  essenceErrorBox: { backgroundColor: '#FFF3CD', borderRadius: 8, padding: 12, borderWidth: 1, borderColor: '#F0D678' },
+  essenceErrorText: { fontSize: 13, color: '#856404', textAlign: 'center' },
+  buttonDisabled: { opacity: 0.6 },
+  pauseButton: { borderWidth: 1, borderColor: '#C9A96E', backgroundColor: '#FFF8EC', marginTop: 8 },
+  pauseButtonText: { fontSize: 14, color: '#8A6D3B', fontWeight: '600' },
   card: {
     backgroundColor: '#fff',
     borderWidth: 1,

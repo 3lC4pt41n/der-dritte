@@ -15,7 +15,7 @@ import {
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList } from '../types';
-import { createRoom } from '../lib/db/rooms';
+import { createRoom, getThread } from '../lib/db/rooms';
 import { track } from '../lib/analytics';
 
 type RoomSetupScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'RoomSetup'>;
@@ -44,8 +44,13 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  const handleNavigateToRoom = () => {
-    if (createdRoom) {
+  const handleNavigateToRoom = async () => {
+    if (!createdRoom) return;
+    // Navigate directly to Person A's private room if thread is available
+    const privateAThread = await getThread(createdRoom.id, 'private_a');
+    if (privateAThread) {
+      navigation.navigate('PrivateRoom', { room_id: createdRoom.id, thread_id: privateAThread.id });
+    } else {
       navigation.navigate('RoomOverview', { room_id: createdRoom.id });
     }
   };
