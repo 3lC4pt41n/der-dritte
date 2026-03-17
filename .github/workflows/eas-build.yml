@@ -92,6 +92,7 @@ jobs:
           set -euo pipefail
           curl -fsSL https://deno.land/install.sh | sh -s -- "${DENO_VERSION}"
           echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.deno/bin:$PATH"
           deno --version
 
       - name: Install dependencies
