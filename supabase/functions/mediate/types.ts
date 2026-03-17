@@ -38,7 +38,13 @@ export interface ThreadMessageRow {
   sender_user_id?: string | null;
   target_user_id?: string | null;
   content: string;
-  metadata?: { mode?: MediationMode; is_translation?: boolean } | null;
+  metadata?: {
+    mode?: MediationMode;
+    is_translation?: boolean;
+    is_paraphrase?: boolean;
+    bilingual?: boolean;
+    language?: SupportedLanguage;
+  } | null;
 }
 
 export interface RoomParticipantRow {
