@@ -1,0 +1,53 @@
+appId: host.exp.exponent
+name: Three-stage smoke (create -> private A -> mediator response)
+---
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+- tapOn: Skip
+- runFlow: ../helpers/login.yaml
+- runScript:
+    file: ../helpers/test-utils.js
+
+# Create room as participant A
+- tapOn:
+    id: home-create-room-button
+- tapOn:
+    id: roomsetup-title-input
+- inputText: ${roomTitle}
+- tapOn:
+    id: roomsetup-create-button
+- extendedWaitUntil:
+    visible:
+      id: roomsetup-go-to-room-button
+    timeout: 30000
+- tapOn:
+    id: roomsetup-go-to-room-button
+
+# Waiting/private state should be visible
+- extendedWaitUntil:
+    visible:
+      id: roomoverview-state-waiting
+    timeout: 30000
+- assertVisible:
+    id: roomoverview-open-private-button
+
+# Enter private room immediately and send first message
+- tapOn:
+    id: roomoverview-open-private-button
+- extendedWaitUntil:
+    visible:
+      id: privatechat-input
+    timeout: 20000
+- tapOn:
+    id: privatechat-input
+- inputText: I feel stuck in this conflict and I need clarity.
+- tapOn:
+    id: privatechat-send-button
+
+# Smoke checks for new private-stage UX
+- assertVisible: Suggest essence
+- assertVisible: Waiting for your partner...
+- stopApp

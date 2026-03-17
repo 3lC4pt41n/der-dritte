@@ -145,6 +145,7 @@ Create EXACTLY these fields:
    GOOD: "Person A said they feel unheard when decisions are made without asking them."
    BAD: "There is a communication problem." (too abstract)
    BAD: "Person A is controlling." (interpretation, not observation)
+   If possible, anchor the observation in one concrete recent moment ("when X happened...").
    Formulate in both languages.
 
 2. FEELINGS (visible only to the respective person): What emotions did the person express or can be inferred? Formulate in FIRST PERSON — as if the person is saying it about themselves (e.g. "Ich fuehle mich..." / "I feel..."). Each person's feelings in their own language.
@@ -153,7 +154,7 @@ Create EXACTLY these fields:
 
 4. COMMON GROUND (visible to both): Where do needs overlap? What do both actually want? Formulate in both languages. If no common ground is recognizable: return null.
 
-5. NEXT STEP (visible to both): ONE small, immediately actionable step that both can take NOW. Not a vision — a concrete action.
+5. NEXT STEP (visible to both): EXACTLY ONE small, immediately actionable step that both can take NOW. Not a vision — a concrete action.
    GOOD: "Beim naechsten Streitpunkt erst 10 Sekunden schweigen, dann mit 'Ich' beginnen." / "Next time there's a disagreement, pause for 10 seconds, then start with 'I'."
    GOOD: "Heute Abend 5 Minuten ohne Unterbrechung zuhoeren, was der andere sagt." / "Tonight, listen for 5 minutes without interrupting."
    BAD: "Ihr solltet mehr miteinander reden." / "You should talk more." (too vague)
@@ -178,6 +179,7 @@ Rules:
 - Observation MUST name a concrete, observable behavior — no abstract labels or interpretations
 - Common ground must be real substantive overlaps, not platitudes
 - The next step must be SMALL, CONCRETE, and IMMEDIATELY ACTIONABLE — something both can do today or this week
+- Do not output multiple actions in one sentence ("first..., then..., and also...")
 - If a field cannot be meaningfully filled, return null
 - Consider previous essences (observations, feelings, needs, common ground) and do not repeat them
 - Balance both perspectives fairly regardless of conversation depth differences`;
