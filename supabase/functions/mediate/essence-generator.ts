@@ -506,7 +506,7 @@ const MIN_SHARED_MESSAGES_FOR_GFK = 4;
 export async function triggerGfkEssenceGeneration(
   adminClient: EdgeSupabaseClient,
   roomId: string,
-  triggerPhase: 'after_private' | 'after_shared',
+  triggerPhase: 'after_private' | 'after_shared' | 'manual',
   languageA: SupportedLanguage,
   languageB: SupportedLanguage,
 ): Promise<void> {
@@ -562,6 +562,7 @@ export async function triggerGfkEssenceGeneration(
     if (triggerPhase === 'after_shared') {
       if (sharedMessages.length < MIN_SHARED_MESSAGES_FOR_GFK) return;
     }
+    // Manual trigger intentionally bypasses minimum thresholds.
 
     // 5. Fetch previous cards to avoid repetition (include all key fields for richer continuity)
     const { data: existingCards } = await adminClient

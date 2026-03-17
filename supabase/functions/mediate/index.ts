@@ -2,18 +2,18 @@
 // DER DRITTE – Supabase Edge Function: /mediate (Router)
 // ============================================================
 // PROMPT ROUTING MATRIX:
-// ┌──────────────────┬─────────────┬──────────────────────────┐
-// │ room.status      │ thread.scope│ → Mode                   │
-// ├──────────────────┼─────────────┼──────────────────────────┤
-// │ private_phase    │ private_*   │ PRIVATE_CLARIFY           │
-// │ ready_phase      │ private_*   │ PRIVATE_CLARIFY           │
-// │ shared_active    │ private_*   │ PRIVATE_CLARIFY           │
-// │ shared_active    │ shared      │ SHARED_BRIDGE / DEESCALATE│
-// │ active (legacy)  │ shared      │ SHARED_BRIDGE / DEESCALATE│
-// │ *                │ shared      │ 409 (not yet active)      │
-// │ closed           │ *           │ 403 (no access)           │
-// │ paused           │ *           │ read-only (no mediate)    │
-// └──────────────────┴─────────────┴──────────────────────────┘
+// ┌──────────────────┬─────────────┬────────────────────────────┐
+// │ room.status      │ thread.scope│ → Mode                     │
+// ├──────────────────┼─────────────┼────────────────────────────┤
+// │ waiting          │ private_*   │ PRIVATE_INTAKE             │
+// │ private_phase    │ private_*   │ PRIVATE_PREPARE_SHARED     │
+// │ ready_phase      │ private_*   │ PRIVATE_PREPARE_SHARED     │
+// │ shared_active    │ private_*   │ PRIVATE_PREPARE_SHARED     │
+// │ shared_active    │ shared      │ SHARED_BRIDGE / DEESCALATE │
+// │ active (legacy)  │ shared      │ SHARED_BRIDGE / DEESCALATE │
+// │ *                │ shared      │ 409 (not yet active)       │
+// │ closed/paused    │ *           │ 403 (no access)            │
+// └──────────────────┴─────────────┴────────────────────────────┘
 //
 // AUTH/VALIDATION: Extracted to middleware.ts
 // SAFETY: Patterns + escalation in safety.ts
@@ -46,7 +46,7 @@ import {
   deliverSafetyAlert,
   clipSafetyExcerpt,
 } from './safety.ts';
-import { buildPrivateClarifyPrompt, buildTranslationPrompt } from './prompts/private.ts';
+import { buildPrivateBootstrapGreeting, buildPrivateIntakePrompt, buildPrivatePrepareSharedPrompt, buildTranslationPrompt } from './prompts/private.ts';
 import {
   buildSharedBridgePrompt,
   buildDeescalateRewritePrompt,
@@ -66,6 +66,7 @@ import {
   triggerGfkEssenceGeneration,
 } from './essence-generator.ts';
 import { authenticateRequest, validateRequest, isErrorResponse } from './middleware.ts';
+import { isPrivateMode, selectMediationMode } from './routing.ts';
 
 // ---- Main Handler ----
 
@@ -94,7 +95,7 @@ serve(async (req: Request) => {
 
     const { adminClient } = authCtx;
     const user = authCtx.user;
-    const { room_id, thread_id, scope, action, messageText, messageIdToTranslate } = validated;
+    const { room_id, thread_id, scope, action, messageText, messageIdToTranslate, participantRole } = validated;
     language = validated.language;
 
     // ---- Translation Action ----
@@ -153,6 +154,61 @@ serve(async (req: Request) => {
       return jsonResponse(req, {
         translation: translatedMessage,
         source_message_id: messageIdToTranslate,
+      });
+    }
+
+    // ---- Private Bootstrap Action ----
+    if (action === 'bootstrap_private') {
+      if (scope !== 'private') {
+        return jsonResponse(req, { error: ERROR_MESSAGES[language].invalidAction }, 400);
+      }
+
+      const { data: existingMediatorMessage } = await adminClient
+        .from('messages')
+        .select('id, content')
+        .eq('thread_id', thread_id)
+        .eq('sender_type', 'mediator')
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      if (existingMediatorMessage) {
+        return jsonResponse(req, {
+          bootstrapped: false,
+          mediator_message: (existingMediatorMessage as { content: string }).content,
+        });
+      }
+
+      const bootstrapMessage = buildPrivateBootstrapGreeting(language, participantRole);
+
+      await adminClient.from('messages').insert({
+        thread_id,
+        sender_type: 'mediator',
+        content: bootstrapMessage,
+        metadata: {
+          mode: 'PRIVATE_INTAKE',
+          bootstrap: true,
+          bootstrap_for_role: participantRole,
+        },
+      });
+
+      return jsonResponse(req, {
+        bootstrapped: true,
+        mediator_message: bootstrapMessage,
+      });
+    }
+
+    // ---- Manual Essence Generation Action ----
+    if (action === 'generate_essence') {
+      const participantLangs = await getParticipantLanguages(adminClient, room_id);
+      const langA = participantLangs.userA?.language ?? language;
+      const langB = participantLangs.userB?.language ?? language;
+
+      await triggerGfkEssenceGeneration(adminClient, room_id, 'manual', langA, langB);
+
+      return jsonResponse(req, {
+        requested: true,
+        trigger_phase: 'manual',
       });
     }
 
@@ -257,25 +313,27 @@ serve(async (req: Request) => {
       });
     }
 
-    // ---- Room Status Defense-in-Depth ----
-    const roomStatus = validated.roomStatus;
-
-    // Closed/paused rooms should never reach here (middleware blocks them),
-    // but defense-in-depth ensures no mediation on inactive rooms.
-    if (roomStatus === 'closed') {
-      return jsonResponse(req, { error: 'Room is closed' }, 403);
-    }
-    if (roomStatus === 'paused') {
-      return jsonResponse(req, { error: 'Room is paused' }, 403);
-    }
-
-    // Shared scope requires shared_active (or legacy active) room status
-    if (scope === 'shared' && roomStatus !== 'shared_active' && roomStatus !== 'active') {
-      return jsonResponse(req, { error: 'Shared room is not yet active' }, 409);
-    }
-
     // ---- Escalation Detection ----
     const isEscalating = checkEscalation(messageText);
+
+    // ---- Prompt Routing ----
+    const routing = selectMediationMode({
+      roomStatus: validated.roomStatus,
+      scope,
+      isEscalating,
+      language,
+    });
+    if (!routing.ok) {
+      return jsonResponse(
+        req,
+        {
+          error: routing.error,
+          ...(routing.mediatorMessage ? { mediator_message: routing.mediatorMessage } : {}),
+        },
+        routing.status,
+      );
+    }
+    const mode: MediationMode = routing.mode;
 
     // ---- Load Recent Messages ----
     const { data: recentMessages } = await adminClient
@@ -289,14 +347,6 @@ serve(async (req: Request) => {
 
     const lastMediatorMessage = recentMessageRows.find((row) => row.sender_type === 'mediator');
     const lastModeWasDeescalate = lastMediatorMessage?.metadata?.mode === 'DEESCALATE_REWRITE';
-
-    // ---- Mode Selection ----
-    let mode: MediationMode = 'PRIVATE_CLARIFY';
-    if (scope === 'shared' && isEscalating) {
-      mode = 'DEESCALATE_REWRITE';
-    } else if (scope === 'shared') {
-      mode = 'SHARED_BRIDGE';
-    }
 
     const sharedMessageCount = recentMessageRows.length;
 
@@ -418,8 +468,10 @@ serve(async (req: Request) => {
     // ---- Single-Language Path ----
     if (!bilingual || !currentParticipant || !otherParticipant) {
       const systemPrompt =
-        mode === 'PRIVATE_CLARIFY'
-          ? buildPrivateClarifyPrompt(language)
+        mode === 'PRIVATE_INTAKE'
+          ? buildPrivateIntakePrompt(language)
+          : mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY'
+            ? buildPrivatePrepareSharedPrompt(language)
           : mode === 'SHARED_BRIDGE'
             ? buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate)
             : buildDeescalateRewritePrompt(language);
@@ -447,7 +499,7 @@ serve(async (req: Request) => {
       });
 
       // Essence extraction (non-blocking)
-      if (mode === 'PRIVATE_CLARIFY') {
+      if (isPrivateMode(mode)) {
         await extractPrivateEssence(adminClient, room_id, user.id, recentMessageRows, language);
       }
 
@@ -461,7 +513,7 @@ serve(async (req: Request) => {
 
       // GFK essence card generation (fire-and-forget, non-blocking for response)
       const gfkTriggerPhase: 'after_private' | 'after_shared' | null =
-        mode === 'PRIVATE_CLARIFY' ? 'after_private' : scope === 'shared' ? 'after_shared' : null;
+        isPrivateMode(mode) ? 'after_private' : scope === 'shared' ? 'after_shared' : null;
 
       if (gfkTriggerPhase) {
         // Resolve participant languages (may already be loaded for shared scope)
