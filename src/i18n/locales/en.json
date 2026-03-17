@@ -143,7 +143,9 @@
     "manualEssenceCta": "Suggest essence",
     "manualEssenceLoading": "Generating essence...",
     "manualEssenceTitle": "Essence requested",
-    "manualEssenceQueued": "Der Dritte is preparing a structured summary."
+    "manualEssenceQueued": "Der Dritte is preparing a structured summary.",
+    "partnerJoinedTitle": "The other person just joined",
+    "partnerJoinedMessage": "You can now both use your private rooms and prepare for the shared room."
   },
   "essence": {
     "needs": "Needs",

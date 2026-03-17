@@ -2,14 +2,15 @@
 
 ## Test Strategy
 
-Die Test-Infrastruktur ist in drei Ebenen aufgebaut:
+Die Test-Infrastruktur ist in mehreren Ebenen aufgebaut:
 
 1. Static checks: ESLint + Prettier mit `--max-warnings=0` fuer saubere, konsistente Codequalitaet.
 2. Unit tests: gezielte Business-Logic-Tests fuer den zentralen Chat-Send-Flow (`useChatRoom`).
 3. DB security checks: statischer RLS/Policy-Preflight ueber alle Supabase-Migrations (`supabase/migrations/*.sql`).
-4. Edge checks: Deno-Typecheck fuer alle Supabase Edge Functions (`supabase/functions/**/*.ts`).
-5. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
-6. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
+4. DB state machine tests: pgTAP-Validierung der Room-Statuspfade (`supabase/tests/*.sql`).
+5. Edge checks: Deno-Typecheck fuer alle Supabase Edge Functions (`supabase/functions/**/*.ts`).
+6. Build validation: TypeScript Strict-Check plus Expo Build-Validierung (`expo config` + `expo export` Dry-Run).
+7. E2E flows: Maestro-Tests fuer die wichtigsten User-Journeys auf React Native / Expo.
 
 ## Lokale Ausfuehrung
 
@@ -18,6 +19,7 @@ Voraussetzungen:
 - Node.js 20+
 - `npm install`
 - Deno 2.x (fuer Edge-Function-Typecheck)
+- Supabase CLI + laufende lokale Supabase-DB (Docker Desktop)
 - Maestro CLI installiert ([Install Guide](https://maestro.mobile.dev/getting-started/installing-maestro))
 - E2E-User vorhanden (in Supabase Auth) mit gueltigen Credentials
 
@@ -34,6 +36,13 @@ npm run test:edge
 npm run hooks:install
 npm run test:unit
 npm run build:check
+```
+
+DB-Statuspfad-Tests (pgTAP):
+
+```bash
+supabase db start
+supabase test db --linked=false
 ```
 
 E2E lokal:
@@ -73,6 +82,23 @@ Die Unit-Tests liegen unter `tests/unit/` und fokussieren aktuell den Send-Flow 
 - `sendMessageFlow.test.js`: alle `SendChatMessageResult`-Pfade (`read_only`, `empty`, `no_tokens`, `sent`, `error`) inkl. Optimistic-Update- und Token-Consumption-Verhalten
 
 Die zugrunde liegende TS-Logik wird vor dem Lauf in `node_modules/.cache/unit-tests/` transpiliert (`tsconfig.unit.json`).
+
+## DB Tests (pgTAP)
+
+Die DB-Tests liegen unter `supabase/tests/`:
+
+- `rooms_status_test.sql`: Struktur-/Vertragschecks (Enums, Trigger, Funktionen, Views)
+- `rooms_state_machine_paths_test.sql`: Verhaltenstests fuer Statuspfade:
+  - A ready -> B ready -> `ready_phase`
+  - Readiness-Ruecknahme -> `private_phase`
+  - erneutes Ready -> `ready_phase`
+  - `activate_shared_room` -> `shared_active`
+  - `pause_room` / `resume_room` inkl. `status_before_pause`
+  - Guard-Rails fuer unzulaessige Transitions
+- `essence_cards_visibility_test.sql`: Sichtbarkeitsmatrix fuer `essence_cards_view`:
+  - Person A sieht A-Observation/Needs/Feelings
+  - Person B sieht B-Observation/Needs/Feelings
+  - Nicht-Teilnehmende sehen 0 Zeilen
 
 Gemeinsame Utilities:
 

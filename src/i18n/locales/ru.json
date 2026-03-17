@@ -143,7 +143,9 @@
     "manualEssenceCta": "Предложить эссенцию",
     "manualEssenceLoading": "Создание эссенции...",
     "manualEssenceTitle": "Эссенция запрошена",
-    "manualEssenceQueued": "Der Dritte готовит структурированное резюме."
+    "manualEssenceQueued": "Der Dritte готовит структурированное резюме.",
+    "partnerJoinedTitle": "Второй участник только что присоединился",
+    "partnerJoinedMessage": "Теперь вы оба можете использовать личные комнаты и подготовиться к общей комнате."
   },
   "essence": {
     "needs": "Потребности",

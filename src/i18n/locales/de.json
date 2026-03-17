@@ -143,7 +143,9 @@
     "manualEssenceCta": "Essenz vorschlagen",
     "manualEssenceLoading": "Essenz wird erstellt...",
     "manualEssenceTitle": "Essenz angefragt",
-    "manualEssenceQueued": "Der Dritte erstellt eine strukturierte Zusammenfassung."
+    "manualEssenceQueued": "Der Dritte erstellt eine strukturierte Zusammenfassung.",
+    "partnerJoinedTitle": "Die andere Person ist jetzt da",
+    "partnerJoinedMessage": "Ihr koennt jetzt beide im privaten Raum starten und euch auf den gemeinsamen Raum vorbereiten."
   },
   "essence": {
     "needs": "Bedürfnisse",

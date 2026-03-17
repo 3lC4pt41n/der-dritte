@@ -6,6 +6,7 @@ const test = require('node:test');
 const repoRoot = path.resolve(__dirname, '..', '..');
 const privatePromptPath = path.join(repoRoot, 'supabase/functions/mediate/prompts/private.ts');
 const essencePromptPath = path.join(repoRoot, 'supabase/functions/mediate/prompts/essence.ts');
+const routingPath = path.join(repoRoot, 'supabase/functions/mediate/routing.ts');
 
 function read(filePath) {
   return fs.readFileSync(filePath, 'utf8');
@@ -35,4 +36,16 @@ test('gfk essence prompt enforces concrete observation and one actionable next s
   assert.match(content, /Do not output multiple actions/i);
   assert.match(content, /BAD: "There is a communication problem\."/i);
   assert.match(content, /You should talk more\./i);
+});
+
+test('routing keeps shared gating and private stage mapping', () => {
+  const content = read(routingPath);
+
+  assert.match(content, /scope === 'shared'/);
+  assert.match(content, /roomStatus !== 'shared_active' && roomStatus !== 'active'/);
+  assert.match(content, /status:\s*409/);
+  assert.match(content, /if \(roomStatus === 'waiting'\)/);
+  assert.match(content, /mode:\s*'PRIVATE_INTAKE'/);
+  assert.match(content, /roomStatus === 'private_phase' \|\| roomStatus === 'ready_phase'/);
+  assert.match(content, /mode:\s*'PRIVATE_PREPARE_SHARED'/);
 });

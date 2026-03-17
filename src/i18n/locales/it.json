@@ -143,7 +143,9 @@
     "manualEssenceCta": "Proponi essenza",
     "manualEssenceLoading": "Generazione essenza...",
     "manualEssenceTitle": "Essenza richiesta",
-    "manualEssenceQueued": "Der Dritte sta preparando un riepilogo strutturato."
+    "manualEssenceQueued": "Der Dritte sta preparando un riepilogo strutturato.",
+    "partnerJoinedTitle": "L'altra persona si e appena unita",
+    "partnerJoinedMessage": "Ora potete usare entrambe le stanze private e prepararvi alla stanza condivisa."
   },
   "essence": {
     "needs": "Bisogni",

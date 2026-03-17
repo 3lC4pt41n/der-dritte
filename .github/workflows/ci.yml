@@ -44,7 +44,7 @@ jobs:
         run: npm run format:check
 
   typecheck_build:
-    name: Type Check, Edge, Unit & Build
+    name: Type Check, DB, Edge, Unit & Build
     needs: lint_format
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -70,8 +70,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
       - name: Run Supabase migration security preflight
         run: npm run test:db:security
+
+      - name: Run Supabase pgTAP tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase db start
+          supabase test db
 
       - name: Run TypeScript check
         run: npm run typecheck
