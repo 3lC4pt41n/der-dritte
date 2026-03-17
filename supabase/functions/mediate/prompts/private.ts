@@ -141,8 +141,8 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
   }
   if (language === 'en') {
     return isA
-      ? 'Hello, I\'m Der Dritte. I\'m here to listen — calmly, without rushing. Would you like to tell me what\'s on your mind right now?'
-      : 'I\'m glad you\'re here. I\'m Der Dritte, and I\'m here to listen — without judgment, without passing anything on. What matters most to you right now?';
+      ? "Hello, I'm Der Dritte. I'm here to listen — calmly, without rushing. Would you like to tell me what's on your mind right now?"
+      : "I'm glad you're here. I'm Der Dritte, and I'm here to listen — without judgment, without passing anything on. What matters most to you right now?";
   }
   if (language === 'es') {
     return isA
@@ -151,8 +151,8 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
   }
   if (language === 'fr') {
     return isA
-      ? 'Bonjour, je suis Der Dritte. Je suis l\u00e0 pour t\'\u00e9couter \u2014 calmement, sans pression. Veux-tu me raconter ce qui te pr\u00e9occupe en ce moment\u00a0?'
-      : 'Content que tu sois l\u00e0. Je suis Der Dritte et je t\'\u00e9coute \u2014 sans juger, sans rien transmettre. Qu\'est-ce qui compte le plus pour toi en ce moment\u00a0?';
+      ? "Bonjour, je suis Der Dritte. Je suis l\u00e0 pour t'\u00e9couter \u2014 calmement, sans pression. Veux-tu me raconter ce qui te pr\u00e9occupe en ce moment\u00a0?"
+      : "Content que tu sois l\u00e0. Je suis Der Dritte et je t'\u00e9coute \u2014 sans juger, sans rien transmettre. Qu'est-ce qui compte le plus pour toi en ce moment\u00a0?";
   }
   if (language === 'it') {
     return isA
