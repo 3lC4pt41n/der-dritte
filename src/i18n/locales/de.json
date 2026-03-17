@@ -119,7 +119,8 @@
     "pauseRoom": "Raum pausieren",
     "resumeRoom": "Raum fortsetzen",
     "pausing": "Wird pausiert...",
-    "resuming": "Wird fortgesetzt..."
+    "resuming": "Wird fortgesetzt...",
+    "viewAllEssences": "Alle Essenzen"
   },
   "chat": {
     "placeholder": "Deine Nachricht...",
@@ -135,7 +136,12 @@
     "deescalatedHint": "Hinweis: Diese Nachricht wurde entschaerft formuliert.",
     "readOnlyPaused": "Dieser Raum ist pausiert. Senden ist aktuell deaktiviert.",
     "readOnlyClosed": "Dieser Raum ist geschlossen. Senden ist nicht mehr möglich.",
-    "readOnlyWaiting": "Dieser Raum wartet auf beide Teilnehmenden. Senden ist noch nicht verfügbar."
+    "readOnlyWaiting": "Dieser Raum wartet auf beide Teilnehmenden. Senden ist noch nicht verfügbar.",
+    "privateGreetingA": "Hallo, ich bin Der Dritte. Ich bin hier als neutraler Begleiter, um dir zuzuhören und dir zu helfen zu erkunden, was dir auf der Seele liegt. Es gibt keine Eile – teile mit mir, was du magst, in deinem eigenen Tempo.",
+    "privateGreetingB": "Hallo, ich bin Der Dritte. Die andere Person hat bereits angefangen, ihre Gedanken zu teilen. Jetzt möchte ich gerne auch deine Perspektive hören.",
+    "translatedMessage": "Übersetzt",
+    "showOriginal": "Original anzeigen",
+    "otherParticipantMessage": "Nachricht der anderen Person"
   },
   "essence": {
     "needs": "Bedürfnisse",

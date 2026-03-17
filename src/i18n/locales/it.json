@@ -136,7 +136,12 @@
     "deescalatedHint": "Nota: questo messaggio e stato attenuato.",
     "readOnlyPaused": "Questa stanza è in pausa. L'invio è attualmente disattivato.",
     "readOnlyClosed": "Questa stanza è chiusa. Non è più possibile inviare messaggi.",
-    "readOnlyWaiting": "Questa stanza è in attesa di entrambi i partecipanti. L'invio non è ancora disponibile."
+    "readOnlyWaiting": "Questa stanza è in attesa di entrambi i partecipanti. L'invio non è ancora disponibile.",
+    "privateGreetingA": "Ciao, sono Der Dritte. Sono qui come compagno neutrale per ascoltarti e aiutarti a esplorare ciò che ti preoccupa. Non c'è fretta – condividi quello che desideri al tuo ritmo.",
+    "privateGreetingB": "Ciao, sono Der Dritte. L'altra persona ha già iniziato a condividere i suoi pensieri. Ora vorrei sentire anche la tua prospettiva.",
+    "translatedMessage": "Tradotto",
+    "showOriginal": "Mostra originale",
+    "otherParticipantMessage": "Messaggio dall'altro partecipante"
   },
   "essence": {
     "needs": "Bisogni",
