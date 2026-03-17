@@ -15,10 +15,13 @@ import {
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { type RootStackParamList, type Message } from '../types';
+import { type RootStackParamList, type Message, type RoomState, type RoomStatus } from '../types';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
+import { supabase } from '../lib/supabase';
+import ReadinessCard from '../components/ReadinessCard';
+import { activateSharedRoom, getRoom, getRoomState, getThread, setReadyForSharedRoom } from '../lib/db/rooms';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
@@ -26,8 +29,13 @@ interface Props {
   route: PrivateRoomScreenRouteProp;
 }
 
+interface BootstrapResponsePayload {
+  bootstrapped?: boolean;
+  mediator_message?: string;
+}
+
 const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { room_id, thread_id } = route.params;
 
@@ -52,6 +60,11 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   });
 
   const flatListRef = useRef<FlatList<Message>>(null);
+  const bootstrapRequestedRef = useRef(false);
+  const [roomStatus, setRoomStatus] = useState<RoomStatus | null>(null);
+  const [roomState, setRoomState] = useState<RoomState | null>(null);
+  const [readinessLoading, setReadinessLoading] = useState(false);
+  const [manualEssenceLoading, setManualEssenceLoading] = useState(false);
 
   const scrollToBottom = () => {
     requestAnimationFrame(() => {
@@ -64,6 +77,159 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       Alert.alert(t('common.error'), t('chat.loadError'));
     }
   }, [loadError, t]);
+
+  const refreshReadinessState = async () => {
+    try {
+      const [roomData, state] = await Promise.all([getRoom(room_id), getRoomState(room_id)]);
+      setRoomStatus(roomData.status);
+      setRoomState(state);
+    } catch (error) {
+      console.error('Private room readiness refresh failed:', error);
+    }
+  };
+
+  useEffect(() => {
+    void refreshReadinessState();
+  }, [room_id]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`private-room-status:${room_id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${room_id}` }, () => {
+        void refreshReadinessState();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [room_id]);
+
+  useEffect(() => {
+    bootstrapRequestedRef.current = false;
+  }, [thread_id]);
+
+  useEffect(() => {
+    if (loading || isReadOnly || messages.length > 0 || bootstrapRequestedRef.current) {
+      return;
+    }
+
+    bootstrapRequestedRef.current = true;
+    let cancelled = false;
+
+    const bootstrapPrivateGreeting = async () => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          },
+          body: JSON.stringify({
+            room_id,
+            thread_id,
+            message: '',
+            scope: 'private',
+            action: 'bootstrap_private',
+            language: i18n.language,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Private bootstrap failed (HTTP ${response.status})`);
+        }
+
+        await response.json().catch(() => ({} as BootstrapResponsePayload));
+      } catch (error) {
+        console.error('Private bootstrap failed:', error);
+        if (!cancelled) {
+          // Allow retry on next render if the initial bootstrap call failed.
+          bootstrapRequestedRef.current = false;
+        }
+      }
+    };
+
+    void bootstrapPrivateGreeting();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, isReadOnly, messages.length, room_id, thread_id, i18n.language]);
+
+  const partnerJoined = roomState?.partner_joined ?? false;
+  const myReady = roomState?.my_ready ?? false;
+  const partnerReady = roomState?.partner_ready ?? false;
+
+  const handleToggleReady = async () => {
+    try {
+      setReadinessLoading(true);
+      await setReadyForSharedRoom(room_id, !myReady);
+      await refreshReadinessState();
+    } catch (error) {
+      Alert.alert(t('common.error'), String(error));
+    } finally {
+      setReadinessLoading(false);
+    }
+  };
+
+  const handleActivateShared = async () => {
+    try {
+      setReadinessLoading(true);
+      await activateSharedRoom(room_id);
+      await refreshReadinessState();
+
+      const sharedThread = await getThread(room_id, 'shared');
+      if (sharedThread) {
+        navigation.navigate('SharedRoom', { room_id, thread_id: sharedThread.id });
+      } else {
+        navigation.navigate('RoomOverview', { room_id });
+      }
+    } catch (error) {
+      Alert.alert(t('common.error'), String(error));
+    } finally {
+      setReadinessLoading(false);
+    }
+  };
+
+  const handleRequestManualEssence = async () => {
+    try {
+      setManualEssenceLoading(true);
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          room_id,
+          thread_id,
+          message: '',
+          scope: 'private',
+          action: 'generate_essence',
+          language: i18n.language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Manual essence request failed (HTTP ${response.status})`);
+      }
+
+      Alert.alert(t('chat.manualEssenceTitle'), t('chat.manualEssenceQueued'));
+    } catch (error) {
+      Alert.alert(t('common.error'), t('chat.sendError'));
+      console.error('Manual essence request failed:', error);
+    } finally {
+      setManualEssenceLoading(false);
+    }
+  };
 
   const getReadOnlyMessage = (): string => {
     switch (readOnlyReason) {
@@ -116,6 +282,17 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.privateBanner')}</Text>
       </View>
+      {(roomStatus === 'waiting' || roomStatus === 'private_phase' || roomStatus === 'ready_phase') && (
+        <ReadinessCard
+          roomStatus={roomStatus}
+          myReady={myReady}
+          partnerReady={partnerReady}
+          partnerJoined={partnerJoined}
+          loading={readinessLoading}
+          onToggleReady={handleToggleReady}
+          onActivateShared={handleActivateShared}
+        />
+      )}
       {isReadOnly && (
         <View style={styles.readOnlyBanner}>
           <Text style={styles.readOnlyText}>{getReadOnlyMessage()}</Text>
@@ -149,6 +326,19 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
               ) : null
             }
           />
+          <View style={styles.manualEssenceContainer}>
+            <TouchableOpacity
+              style={[styles.manualEssenceButton, (manualEssenceLoading || isReadOnly) && styles.sendButtonDisabled]}
+              onPress={handleRequestManualEssence}
+              disabled={manualEssenceLoading || isReadOnly}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.manualEssenceCta')}
+            >
+              <Text style={styles.manualEssenceButtonText}>
+                {manualEssenceLoading ? t('chat.manualEssenceLoading') : t('chat.manualEssenceCta')}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.inputContainer}>
             <TextInput
               testID="privatechat-input"
@@ -223,6 +413,24 @@ const styles = StyleSheet.create({
   messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
   userMessageText: { color: '#fff' },
   typingText: { fontSize: 14, color: '#666', fontStyle: 'italic' },
+  manualEssenceContainer: {
+    paddingHorizontal: 12,
+    paddingTop: 8,
+  },
+  manualEssenceButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#EAF4EC',
+    borderWidth: 1,
+    borderColor: '#BFD9C3',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  manualEssenceButtonText: {
+    color: '#2D2D2D',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   inputContainer: {
     flexDirection: 'row',
     paddingHorizontal: 12,

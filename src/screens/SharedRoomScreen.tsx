@@ -33,32 +33,19 @@ interface MediatorSuggestion {
   text: string;
 }
 
-interface TranslationMetadata {
+interface MediatorMessageMetadata {
   is_translation?: unknown;
-  source_message_id?: unknown;
-}
-
-interface MediatorMessageMetadata extends TranslationMetadata {
   mode?: unknown;
   bilingual?: unknown;
 }
 
-interface TranslationResponsePayload {
-  translation?: unknown;
-}
-
-function getTranslationSourceMessageId(message: Message): string | null {
+function isTranslationMediatorMessage(message: Message): boolean {
   if (message.sender_type !== 'mediator') {
-    return null;
+    return false;
   }
 
-  const metadata = message.metadata as TranslationMetadata | null | undefined;
-  if (metadata?.is_translation !== true) {
-    return null;
-  }
-
-  const sourceMessageId = metadata.source_message_id;
-  return typeof sourceMessageId === 'string' && sourceMessageId.length > 0 ? sourceMessageId : null;
+  const metadata = message.metadata as MediatorMessageMetadata | null | undefined;
+  return metadata?.is_translation === true;
 }
 
 function isBilingualDeescalationMessage(message: Message): boolean {
@@ -97,18 +84,21 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   });
 
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
-  const [translationLoading, setTranslationLoading] = useState<Record<string, boolean>>({});
-  const [translations, setTranslations] = useState<Record<string, string>>({});
+  const [manualEssenceLoading, setManualEssenceLoading] = useState(false);
   const flatListRef = useRef<FlatList<Message>>(null);
 
   const visibleMessages = useMemo(() => {
     return messages.filter((messageItem) => {
-      // Hide translation source messages
-      if (getTranslationSourceMessageId(messageItem)) return false;
-      // Always show own messages and untargeted mediator messages
-      if (messageItem.sender_type === 'user') return true;
+      // Hide machine translation helper messages; shared room should stay mediator-led.
+      if (isTranslationMediatorMessage(messageItem)) return false;
+
+      // Show only own user messages. Foreign user messages are intentionally hidden.
+      if (messageItem.sender_type === 'user') {
+        return messageItem.sender_user_id === currentUserId;
+      }
+
+      // Show untargeted mediator messages and mediator messages targeted to me.
       if (!messageItem.target_user_id) return true;
-      // Only show targeted mediator messages to the target user
       return messageItem.target_user_id === currentUserId;
     });
   }, [messages, currentUserId]);
@@ -124,38 +114,6 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       Alert.alert(t('common.error'), t('chat.loadError'));
     }
   }, [loadError, t]);
-
-  useEffect(() => {
-    setTranslations((previousTranslations) => {
-      const nextTranslations = { ...previousTranslations };
-      let hasChanges = false;
-
-      for (const messageItem of messages) {
-        const sourceMessageId = getTranslationSourceMessageId(messageItem);
-        if (!sourceMessageId || nextTranslations[sourceMessageId]) {
-          continue;
-        }
-        nextTranslations[sourceMessageId] = messageItem.content;
-        hasChanges = true;
-      }
-
-      return hasChanges ? nextTranslations : previousTranslations;
-    });
-  }, [messages]);
-
-  // Auto-translate: when new foreign messages arrive, trigger translation automatically.
-  // This avoids requiring the user to manually tap "What did they say?" for each message.
-  const autoTranslatedRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    for (const messageItem of visibleMessages) {
-      const isForeign = Boolean(currentUserId) && messageItem.sender_type === 'user' && messageItem.sender_user_id !== currentUserId;
-      if (isForeign && !translations[messageItem.id] && !autoTranslatedRef.current.has(messageItem.id)) {
-        autoTranslatedRef.current.add(messageItem.id);
-        requestTranslation(messageItem.id);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibleMessages, currentUserId]);
 
   const getReadOnlyMessage = (): string => {
     switch (readOnlyReason) {
@@ -200,14 +158,9 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     setSuggestions([]);
   };
 
-  const requestTranslation = async (messageId: string) => {
-    if (translationLoading[messageId] || translations[messageId]) {
-      return;
-    }
-
-    setTranslationLoading((previous) => ({ ...previous, [messageId]: true }));
-
+  const handleRequestManualEssence = async () => {
     try {
+      setManualEssenceLoading(true);
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -223,38 +176,27 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
           thread_id,
           message: '',
           scope: 'shared',
-          action: 'translate',
-          message_id: messageId,
+          action: 'generate_essence',
           language: i18n.language,
         }),
       });
 
       if (!response.ok) {
-        throw new Error('Translation request failed');
+        throw new Error(`Manual essence request failed (HTTP ${response.status})`);
       }
 
-      const data = (await response.json()) as TranslationResponsePayload;
-      const translation = data.translation;
-      if (typeof translation === 'string' && translation.trim().length > 0) {
-        setTranslations((previous) => ({
-          ...previous,
-          [messageId]: translation,
-        }));
-      }
+      Alert.alert(t('chat.manualEssenceTitle'), t('chat.manualEssenceQueued'));
     } catch (error) {
       Alert.alert(t('common.error'), t('chat.sendError'));
-      console.error('Translation request failed:', error);
+      console.error('Manual essence request failed:', error);
     } finally {
-      setTranslationLoading((previous) => ({ ...previous, [messageId]: false }));
+      setManualEssenceLoading(false);
     }
   };
 
   const renderMessage: ListRenderItem<Message> = ({ item }) => {
     const isMediator = item.sender_type === 'mediator';
     const isUserOwn = item.sender_user_id === currentUserId;
-    const isForeignMessage = Boolean(currentUserId) && item.sender_type === 'user' && item.sender_user_id !== currentUserId;
-    const translatedText = translations[item.id];
-    const isTranslationInFlight = Boolean(translationLoading[item.id]);
     const showDeescalationHint = isBilingualDeescalationMessage(item);
 
     if (isMediator) {
@@ -274,30 +216,6 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
           <View style={[styles.messageBubble, isUserOwn ? styles.userBubble : styles.otherBubble]}>
             <Text style={[styles.messageText, isUserOwn && styles.userMessageText]}>{item.content}</Text>
           </View>
-
-          {isForeignMessage && !translatedText && isTranslationInFlight && (
-            <View style={styles.translateButton}>
-              <Text style={styles.translateButtonText}>{t('chat.translating')}</Text>
-            </View>
-          )}
-
-          {isForeignMessage && !translatedText && !isTranslationInFlight && (
-            <TouchableOpacity
-              style={styles.translateButton}
-              onPress={() => requestTranslation(item.id)}
-              accessibilityRole="button"
-              accessibilityLabel={t('chat.whatDidTheySay')}
-            >
-              <Text style={styles.translateButtonText}>{t('chat.whatDidTheySay')}</Text>
-            </TouchableOpacity>
-          )}
-
-          {translatedText && (
-            <View style={styles.translationBubble}>
-              <Text style={styles.translationLabel}>{t('chat.translation')}</Text>
-              <Text style={styles.translationText}>{translatedText}</Text>
-            </View>
-          )}
         </View>
       </View>
     );
@@ -358,6 +276,19 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
               </ScrollView>
             </View>
           )}
+          <View style={styles.manualEssenceContainer}>
+            <TouchableOpacity
+              style={[styles.manualEssenceButton, (manualEssenceLoading || isReadOnly) && styles.sendButtonDisabled]}
+              onPress={handleRequestManualEssence}
+              disabled={manualEssenceLoading || isReadOnly}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.manualEssenceCta')}
+            >
+              <Text style={styles.manualEssenceButtonText}>
+                {manualEssenceLoading ? t('chat.manualEssenceLoading') : t('chat.manualEssenceCta')}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.inputContainer}>
             <TextInput
               testID="sharedchat-input"
@@ -429,29 +360,8 @@ const styles = StyleSheet.create({
   messageBubble: { maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   userBubble: { backgroundColor: '#6B8F71' },
   otherBubble: { backgroundColor: '#E8E5E0' },
-  translateButton: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#EFF3FF',
-    borderWidth: 1,
-    borderColor: '#D6E2FF',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  translateButtonText: { fontSize: 12, fontWeight: '600', color: '#3659A8' },
-  translationBubble: {
-    backgroundColor: '#F5F8FF',
-    borderWidth: 1,
-    borderColor: '#DDE7FF',
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  translationLabel: { fontSize: 11, color: '#5C6B8A', fontWeight: '600', marginBottom: 4 },
-  translationText: { fontSize: 14, color: '#2D2D2D', lineHeight: 19 },
   mediatorBubble: { backgroundColor: '#F0EDE8', maxWidth: '85%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   typingBubble: { opacity: 0.9 },
-  senderName: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 4 },
   mediatorSenderName: { fontSize: 12, fontWeight: '600', color: '#999', marginBottom: 4, fontStyle: 'italic' },
   messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
   userMessageText: { color: '#fff' },
@@ -481,6 +391,24 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   suggestionText: { fontSize: 13, color: '#2D2D2D' },
+  manualEssenceContainer: {
+    paddingHorizontal: 12,
+    paddingTop: 8,
+  },
+  manualEssenceButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#EAF4EC',
+    borderWidth: 1,
+    borderColor: '#BFD9C3',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  manualEssenceButtonText: {
+    color: '#2D2D2D',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   inputContainer: {
     flexDirection: 'row',
     paddingHorizontal: 12,
