@@ -143,7 +143,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
           throw new Error(`Private bootstrap failed (HTTP ${response.status})`);
         }
 
-        await response.json().catch(() => ({} as BootstrapResponsePayload));
+        await response.json().catch(() => ({}) as BootstrapResponsePayload);
       } catch (error) {
         console.error('Private bootstrap failed:', error);
         if (!cancelled) {
