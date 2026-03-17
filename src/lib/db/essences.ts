@@ -95,29 +95,48 @@ export async function getEssenceCards(roomId: string): Promise<EssenceCard[]> {
 }
 
 export function subscribeToEssenceCards(roomId: string, onCard: (card: EssenceCard) => void) {
-  // Subscribe to base table insertions — the view handles column filtering on read
+  // Subscribe to room-scoped events instead of the base table.
+  // This keeps the client on one consistent realtime surface.
+  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+  interface RoomEventPayload {
+    event_type?: string;
+    payload?: {
+      essence_card_id?: string;
+      trigger_phase?: string;
+    } | null;
+  }
+
   const channel = supabase
-    .channel(`essence_cards:${roomId}`)
+    .channel(`room_events:essence_cards:${roomId}`)
     .on(
       'postgres_changes',
       {
         event: 'INSERT',
         schema: 'public',
-        table: 'essence_cards',
+        table: 'room_events',
         filter: `room_id=eq.${roomId}`,
       },
-      () => {
-        // On new card, refetch via the view to get properly filtered columns
-        void getEssenceCards(roomId).then((cards) => {
-          if (cards.length > 0) {
-            onCard(cards[0]);
-          }
-        });
+      (payload) => {
+        const eventRow = payload.new as RoomEventPayload;
+        if (eventRow.event_type !== 'essence_card_created') {
+          return;
+        }
+
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          void getEssenceCards(roomId).then((cards) => {
+            if (cards.length > 0) {
+              onCard(cards[0]);
+            }
+          });
+        }, 500);
       },
     )
     .subscribe();
 
   return () => {
+    if (debounceTimer) clearTimeout(debounceTimer);
     supabase.removeChannel(channel);
   };
 }

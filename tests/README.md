@@ -31,6 +31,7 @@ npm run format:check
 npm run test:db:security
 npm run typecheck
 npm run test:edge
+npm run hooks:install
 npm run test:unit
 npm run build:check
 ```

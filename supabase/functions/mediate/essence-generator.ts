@@ -477,20 +477,44 @@ export async function generateGfkEssenceCard(
 
     if (!payload) return;
 
-    await adminClient.from('essence_cards').insert({
-      room_id: roomId,
-      trigger_phase: triggerPhase,
-      observation_person_a_lang: payload.observation!.lang_a,
-      observation_person_b_lang: payload.observation!.lang_b,
-      feelings_person_a: asNonEmptyString(payload.feelings_a),
-      feelings_person_b: asNonEmptyString(payload.feelings_b),
-      needs_person_a: asNonEmptyString(payload.needs_a),
-      needs_person_b: asNonEmptyString(payload.needs_b),
-      common_ground_person_a_lang: payload.common_ground?.lang_a ?? null,
-      common_ground_person_b_lang: payload.common_ground?.lang_b ?? null,
-      next_step_person_a_lang: payload.next_step?.lang_a ?? null,
-      next_step_person_b_lang: payload.next_step?.lang_b ?? null,
-    });
+    const { data: insertedCard, error: insertCardError } = await adminClient
+      .from('essence_cards')
+      .insert({
+        room_id: roomId,
+        trigger_phase: triggerPhase,
+        observation_person_a_lang: payload.observation!.lang_a,
+        observation_person_b_lang: payload.observation!.lang_b,
+        feelings_person_a: asNonEmptyString(payload.feelings_a),
+        feelings_person_b: asNonEmptyString(payload.feelings_b),
+        needs_person_a: asNonEmptyString(payload.needs_a),
+        needs_person_b: asNonEmptyString(payload.needs_b),
+        common_ground_person_a_lang: payload.common_ground?.lang_a ?? null,
+        common_ground_person_b_lang: payload.common_ground?.lang_b ?? null,
+        next_step_person_a_lang: payload.next_step?.lang_a ?? null,
+        next_step_person_b_lang: payload.next_step?.lang_b ?? null,
+      })
+      .select('id')
+      .maybeSingle();
+
+    if (insertCardError) {
+      throw insertCardError;
+    }
+
+    const insertedCardId = (insertedCard as { id?: string } | null)?.id;
+    if (insertedCardId) {
+      const { error: roomEventError } = await adminClient.from('room_events').insert({
+        room_id: roomId,
+        event_type: 'essence_card_created',
+        payload: {
+          essence_card_id: insertedCardId,
+          trigger_phase: triggerPhase,
+        },
+      });
+
+      if (roomEventError) {
+        console.error('Room event insert failed:', roomEventError);
+      }
+    }
   } catch (error) {
     console.error('GFK essence card generation failed:', error);
     captureException(error, { functionName: 'generateGfkEssenceCard', extra: { roomId, triggerPhase } });
