@@ -93,12 +93,7 @@ export interface MediationResponse {
 
 // ---- Mediation Engine Types ----
 
-export type MediationMode =
-  | 'PRIVATE_INTAKE'
-  | 'PRIVATE_PREPARE_SHARED'
-  | 'SHARED_BRIDGE'
-  | 'DEESCALATE_REWRITE'
-  | 'PRIVATE_CLARIFY';
+export type MediationMode = 'PRIVATE_INTAKE' | 'PRIVATE_PREPARE_SHARED' | 'SHARED_BRIDGE' | 'DEESCALATE_REWRITE' | 'PRIVATE_CLARIFY';
 
 export interface MediationContext {
   mode: MediationMode;
