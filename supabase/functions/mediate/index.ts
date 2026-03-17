@@ -47,7 +47,7 @@ serve(async (req: Request) => {
         adminClient,
         scope,
         threadId: thread_id,
-        messageIdToTranslate,
+        messageIdToTranslate: messageIdToTranslate ?? null,
         userId: user.id,
         language,
       });
