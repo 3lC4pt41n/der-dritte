@@ -7,6 +7,7 @@
 ### Core Metaphor
 
 Instead of two people facing off alone, they bring in a neutral third party—the AI—who:
+
 - Helps each person clarify their own thoughts & feelings (private phase)
 - Guides them to express needs rather than blame (GFK principles)
 - Moderates safe dialogue between them (shared phase)
@@ -21,10 +22,11 @@ The app is **not therapy**, but a structured communication tool for couples, cow
 ### Step 1: Create a Room (Person A)
 
 Person A opens the app and creates a room. They receive:
+
 - A unique **invite code** (e.g., `AXBQ-2K9F`)
 - A **private conversation thread** with Der Dritte
 
-*Example:* Sarah wants to talk with her partner Mark about household chores. She creates a room and shares the code.
+_Example:_ Sarah wants to talk with her partner Mark about household chores. She creates a room and shares the code.
 
 ### Step 2: Person A's Private Phase
 
@@ -63,6 +65,7 @@ When both Sarah and Mark feel ready to talk together (the app guides them), they
 ### Step 5: Shared Room Opens (Ready Phase → Shared Active)
 
 Either person activates the shared room. Now:
+
 - A **shared thread** opens
 - Der Dritte is present as a neutral moderator
 - **Messages are translated automatically** (if needed)
@@ -72,7 +75,7 @@ Either person activates the shared room. Now:
 
 **Sarah:** "Mark, I've been frustrated because the dishes feel like a symbol that we're not on the same team."
 
-**Der Dritte:** *[To Mark, if needed, in his language]* Sarah says the dishes are about teamwork, not just chores. Mark, what do you hear her saying is important?
+**Der Dritte:** _[To Mark, if needed, in his language]_ Sarah says the dishes are about teamwork, not just chores. Mark, what do you hear her saying is important?
 
 **Mark:** "I think I've been defensive because I feel judged. But I do care about the kitchen."
 
@@ -109,6 +112,7 @@ Each person's private conversation is **never shown unfiltered** to the other. D
 ### 2. Neutrality
 
 Der Dritte **never takes sides**. It:
+
 - Validates both people's feelings equally
 - Asks clarifying questions rather than judging
 - Reframes blame as unmet needs
@@ -117,11 +121,13 @@ Der Dritte **never takes sides**. It:
 ### 3. Safety First
 
 If Der Dritte detects:
+
 - Suicidal ideation
 - Abuse escalation
 - Crisis language
 
 It:
+
 - Pauses the mediation
 - Provides mental health hotline numbers
 - Alerts the user to seek immediate help
@@ -148,14 +154,14 @@ Every mediation follows the **5-layer GFK model**:
 
 ## Supported Languages
 
-| Language | Code | Status |
-|----------|------|--------|
-| German | `de` | Fully supported |
-| English | `en` | Fully supported |
-| Spanish | `es` | Fully supported |
-| French | `fr` | Fully supported |
-| Italian | `it` | Fully supported |
-| Russian | `ru` | Fully supported |
+| Language | Code | Status          |
+| -------- | ---- | --------------- |
+| German   | `de` | Fully supported |
+| English  | `en` | Fully supported |
+| Spanish  | `es` | Fully supported |
+| French   | `fr` | Fully supported |
+| Italian  | `it` | Fully supported |
+| Russian  | `ru` | Fully supported |
 
 **Mediation languages:** Der Dritte responds in the user's preferred language. In shared rooms, messages are auto-translated so both parties understand.
 
@@ -255,6 +261,7 @@ At any state → PAUSED (pause request) → Previous state (resume)
 **Common Ground:** Both love their home and each other. Both want a pleasant kitchen. Both want to feel valued.
 
 **Next Step:**
+
 1. Create a shared chore chart: Sarah leads Saturdays, Mark leads Tuesdays, midweek cleanup is shared
 2. Weekly 10-minute check-in on how it's working (every Sunday evening)
 3. Celebrate wins: "You did the dishes without being asked—thank you"
@@ -266,6 +273,7 @@ At any state → PAUSED (pause request) → Previous state (resume)
 **Without Der Dritte:** Two people argue, neither feels heard, resentment builds.
 
 **With Der Dritte:**
+
 - Both feel their perspective is validated
 - Blame shifts to shared problem-solving
 - Underlying needs are acknowledged
