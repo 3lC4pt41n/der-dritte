@@ -62,6 +62,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
 
   const flatListRef = useRef<FlatList<Message>>(null);
   const bootstrapRequestedRef = useRef(false);
+  const previousPartnerJoinedRef = useRef<boolean | null>(null);
   const [roomStatus, setRoomStatus] = useState<RoomStatus | null>(null);
   const [roomState, setRoomState] = useState<RoomState | null>(null);
   const [readinessLoading, setReadinessLoading] = useState(false);
@@ -97,6 +98,19 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     const channel = supabase
       .channel(`private-room-status:${room_id}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${room_id}` }, () => {
+        void refreshReadinessState();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [room_id]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`private-room-participants:${room_id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room_id}` }, () => {
         void refreshReadinessState();
       })
       .subscribe();
@@ -164,6 +178,14 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   const partnerJoined = roomState?.partner_joined ?? false;
   const myReady = roomState?.my_ready ?? false;
   const partnerReady = roomState?.partner_ready ?? false;
+
+  useEffect(() => {
+    const previous = previousPartnerJoinedRef.current;
+    if (previous === false && partnerJoined) {
+      Alert.alert(t('chat.partnerJoinedTitle'), t('chat.partnerJoinedMessage'));
+    }
+    previousPartnerJoinedRef.current = partnerJoined;
+  }, [partnerJoined, t]);
 
   const handleToggleReady = async () => {
     try {
