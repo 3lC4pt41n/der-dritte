@@ -26,7 +26,16 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { corsPreflightResponse, isOriginAllowed, jsonResponse } from '../_shared/cors.ts';
 import { captureException } from '../_shared/sentry.ts';
 
-import type { MediationMode, ThreadMessageRow, SupportedLanguage, SafetyAlertDelivery, MessageForTranslationRow } from './types.ts';
+import type {
+  MediationMode,
+  ThreadMessageRow,
+  SupportedLanguage,
+  SafetyAlertDelivery,
+  MessageForTranslationRow,
+  ParticipantWithLanguage,
+  EssenceRow,
+  RoomParticipantRow,
+} from './types.ts';
 
 import { callLLM, FORBIDDEN_OUTPUT, forbiddenOutputRetryNotice, extractRewrites } from './llm.ts';
 import {
@@ -249,7 +258,7 @@ serve(async (req: Request) => {
     }
 
     // Room status is already validated in middleware; use it for mode selection below.
-    const roomStatus = validated.roomStatus;
+    const _roomStatus = validated.roomStatus;
 
     // ---- Escalation Detection ----
     const isEscalating = checkEscalation(messageText);
@@ -284,8 +293,8 @@ serve(async (req: Request) => {
 
     // ---- Participant Languages ----
     let participantLangs: {
-      userA: import('./types.ts').ParticipantWithLanguage | null;
-      userB: import('./types.ts').ParticipantWithLanguage | null;
+      userA: ParticipantWithLanguage | null;
+      userB: ParticipantWithLanguage | null;
     } = {
       userA: null,
       userB: null,

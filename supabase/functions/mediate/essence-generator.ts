@@ -5,7 +5,6 @@
 import type {
   EdgeSupabaseClient,
   EssenceKind,
-  EssenceRow,
   MediationMode,
   ParticipantWithLanguage,
   SharedEssencePayload,
@@ -19,6 +18,7 @@ import {
   buildEssenceExtractionPrompt,
   buildSharedEssenceExtractionPrompt,
   buildPostConflictSummaryPrompt,
+  buildGfkEssencePrompt,
   essenceInputLabel,
   essenceHint,
 } from './prompts/essence.ts';
@@ -398,8 +398,6 @@ export function isBilingual(userA: ParticipantWithLanguage | null, userB: Partic
 
 // ---- GFK Essence Card Generation ----
 
-import { buildGfkEssencePrompt } from './prompts/essence.ts';
-
 interface GfkEssencePayload {
   observation: { lang_a: string; lang_b: string } | null;
   feelings_a: string | null;
@@ -493,8 +491,6 @@ export async function generateGfkEssenceCard(
       next_step_person_a_lang: payload.next_step?.lang_a ?? null,
       next_step_person_b_lang: payload.next_step?.lang_b ?? null,
     });
-
-    console.log(`GFK essence card generated for room ${roomId} (phase: ${triggerPhase})`);
   } catch (error) {
     console.error('GFK essence card generation failed:', error);
     captureException(error, { functionName: 'generateGfkEssenceCard', extra: { roomId, triggerPhase } });
