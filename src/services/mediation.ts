@@ -9,12 +9,7 @@ interface RequestManualEssenceParams {
   language: string;
 }
 
-export async function requestManualEssence({
-  roomId,
-  threadId,
-  scope,
-  language,
-}: RequestManualEssenceParams): Promise<void> {
+export async function requestManualEssence({ roomId, threadId, scope, language }: RequestManualEssenceParams): Promise<void> {
   const {
     data: { session },
   } = await supabase.auth.getSession();

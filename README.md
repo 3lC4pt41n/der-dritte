@@ -172,14 +172,14 @@ eas build --platform android --profile preview
 
 **Edge Function Secrets (Supabase Dashboard):**
 
-| Secret                 | Beschreibung                   |
-| ---------------------- | ------------------------------ |
-| `LLM_API_KEY`          | OpenAI-kompatibler API Key     |
-| `LLM_API_URL`          | LLM Endpoint URL               |
-| `LLM_MODEL`            | Modell-Name                    |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated Allowlist      |
-| `SAFETY_ALERT_WEBHOOK_URL`   | Webhook fuer Safety-Alerts     |
-| `SENTRY_DSN`           | Sentry DSN fuer Edge Functions |
+| Secret                     | Beschreibung                   |
+| -------------------------- | ------------------------------ |
+| `LLM_API_KEY`              | OpenAI-kompatibler API Key     |
+| `LLM_API_URL`              | LLM Endpoint URL               |
+| `LLM_MODEL`                | Modell-Name                    |
+| `CORS_ALLOWED_ORIGINS`     | Comma-separated Allowlist      |
+| `SAFETY_ALERT_WEBHOOK_URL` | Webhook fuer Safety-Alerts     |
+| `SENTRY_DSN`               | Sentry DSN fuer Edge Functions |
 
 ## Qualitaet, Build und Tests
 
