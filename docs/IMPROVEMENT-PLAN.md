@@ -20,6 +20,7 @@ Problem: Beide Phasen klingen im Mediator-Output zu aehnlich. Der Pitch verspric
 "Klarheit vor Kommunikation" (privat) und "Verstehen vor Reaktion" (shared).
 
 Massnahmen:
+
 - `buildPrivateIntakePrompt`: Ton bewusst langsamer, mehr Raum-gebend. Keine
   Ich-Satz-Vorschlaege in den ersten 3 Nachrichten. Erst zuhoren, dann spiegeln.
 - `buildPrivatePrepareSharedPrompt`: Aktiv zusammenfassen, GFK-Essenz verdichten.
@@ -35,6 +36,7 @@ Problem: Beobachtungen sind manchmal zu abstrakt, naechste Schritte zu generisch
 ("mehr miteinander reden").
 
 Massnahmen:
+
 - Observation MUSS ein konkretes, beobachtbares Verhalten benennen (kein Interpretieren).
 - Next Step MUSS genau eine kleine, sofort umsetzbare Handlung sein.
 - Negative Examples im Prompt ergaenzen: "NICHT: 'Ihr solltet mehr reden.' SONDERN:
@@ -48,6 +50,7 @@ Problem: Die Begruessungen sind funktional, aber nicht warm genug fuer den Pitch
 ("neutral, wohlwollend, nicht wertend").
 
 Massnahmen:
+
 - Deutsche Texte von Hand ueberarbeiten (kein Codex/LLM).
 - Russische Texte sind aktuell Transliteration — echtes Kyrillisch verwenden.
 - Franzoesische Texte: Apostrophe ergaenzen (je t'ecoute statt je t ecoute).
@@ -65,6 +68,7 @@ unterscheiden ob der Mediator direkt zu ihm spricht oder die Essenz der Gegensei
 wiedergibt. Das Pitch Deck sagt: "Er bringt die Essenz ein — ohne woertlich zu zitieren."
 
 Massnahmen:
+
 - Mediator-Nachrichten mit `target_user_id` + Metadata-Flag `is_paraphrase: true`
   erhalten ein kleines Label: "Die andere Seite meint..." / "The other person means..."
 - Styling: leicht anderer Hintergrund oder ein subtiler Indikator-Strich links.
@@ -77,6 +81,7 @@ Problem: Der Readiness-Button existiert, aber der Mediator leitet den Uebergang 
 aktiv ein. Der Pitch sagt: "Der Dritte spiegelt, klaert und hilft formulieren."
 
 Massnahmen:
+
 - Nach ~5 sinnvollen Nachrichten im Private Room: Mediator fragt proaktiv ob die
   Person bereit ist ("Ich habe das Gefuehl, du hast jetzt eine klare Vorstellung.
   Soll ich schauen ob die andere Person auch bereit ist?").
@@ -91,6 +96,7 @@ Problem: Alle 248 Keys sind vorhanden (Key-Paritaet 6/6), aber manche Texte wirk
 maschinell uebersetzt. Bei einer App deren Kernwert "Sprache" ist, faellt das auf.
 
 Massnahmen:
+
 - Readiness-Texte, Banner-Texte und Mediator-Greetings in allen 6 Sprachen von
   Muttersprachlern reviewen lassen (oder zumindest manuell polieren).
 - Russisch: Transliteration durch echtes Kyrillisch ersetzen (Bootstrap-Greetings).
@@ -108,6 +114,7 @@ Problem: `index.ts` ist ~620 Zeilen. Der Audit fordert explizit das Splitting in
 existiert bereits, wird aber noch nicht voll genutzt.
 
 Massnahmen:
+
 - `context-builder.ts`: Essenz-Kontext-Zusammenbau (aktuell Zeilen ~300–380 in index.ts)
 - `message-persistence.ts`: Message Insert/Update Logik (aktuell Zeilen ~400–450)
 - `stage-routing.ts` -> bestehende `routing.ts` erweitern um Prompt-Selektion
@@ -125,6 +132,7 @@ Problem: Null automatisierte DB-Tests. Die SQL-Validierungsqueries sind ein gute
 manueller Ausgangspunkt, aber nicht CI-faehig.
 
 Massnahmen:
+
 - `supabase/tests/rooms_status_test.sql` als pgTAP-Testsuite
 - Tests fuer: A ready -> B ready -> activate, readiness retraction, pause/resume
 - In CI einbinden (braucht lokale Supabase-Instanz oder Test-DB)
@@ -135,6 +143,7 @@ Problem: Kein E2E-Test deckt den vollen Flow ab: Create -> Private A -> Join B -
 Private B -> Ready A -> Ready B -> Shared -> Essence.
 
 Massnahmen:
+
 - Detox oder Maestro E2E-Test fuer den Kern-Happy-Path
 - Mindestens ein Smoke-Test der den gesamten Lifecycle durchlaeuft
 
@@ -143,6 +152,7 @@ Massnahmen:
 Problem: Prompt-Aenderungen koennen unbemerkt die Mediator-Qualitaet verschlechtern.
 
 Massnahmen:
+
 - 10 "Golden Conversations" als Testfixtures
 - Bewertung nach: Ton (neutral/wohlwollend), Laenge (<150 Woerter), keine Diagnosen,
   keine Schuldzuweisungen
@@ -158,6 +168,7 @@ Problem: GFK-Realtime subscribed auf die Base-Table und refetched dann via View.
 Funktioniert, ist aber nicht elegant.
 
 Massnahmen:
+
 - `rooms.updated_at` als einziger Event-Trigger (bereits teilweise umgesetzt)
 - Optional: `room_events`-Tabelle fuer granulare Events
 
@@ -167,6 +178,7 @@ Problem: Pre-existierende TS-Fehler in send-auth-email blockierten CI. Jetzt gef
 aber fragil.
 
 Massnahmen:
+
 - Alle Edge Functions muessen `deno check` bestehen
 - Pre-commit Hook der `npm run test:edge` ausfuehrt
 
@@ -174,14 +186,14 @@ Massnahmen:
 
 ## Empfohlene Reihenfolge
 
-| Prio | Phase | Geschaetzter Aufwand | Hebt Score um |
-|------|-------|---------------------|---------------|
-| 1    | 1.1 + 1.3: Prompt-Ton schaerfen | 2-3h | +0.5 |
-| 2    | 2.1 + 2.2: Shared Room UX | 3-4h | +0.5 |
-| 3    | 2.3 + 1.2: i18n + Essenz-Qualitaet | 2-3h | +0.3 |
-| 4    | 3.1: index.ts splitten | 2-3h | +0.2 |
-| 5    | 4.1: pgTAP-Tests | 3-4h | +0.3 |
-| 6    | 4.2 + 4.3: E2E + Prompt-Tests | 4-6h | +0.2 |
+| Prio | Phase                              | Geschaetzter Aufwand | Hebt Score um |
+| ---- | ---------------------------------- | -------------------- | ------------- |
+| 1    | 1.1 + 1.3: Prompt-Ton schaerfen    | 2-3h                 | +0.5          |
+| 2    | 2.1 + 2.2: Shared Room UX          | 3-4h                 | +0.5          |
+| 3    | 2.3 + 1.2: i18n + Essenz-Qualitaet | 2-3h                 | +0.3          |
+| 4    | 3.1: index.ts splitten             | 2-3h                 | +0.2          |
+| 5    | 4.1: pgTAP-Tests                   | 3-4h                 | +0.3          |
+| 6    | 4.2 + 4.3: E2E + Prompt-Tests      | 4-6h                 | +0.2          |
 
 Gesamt: ~16-23h fuer das volle Delta von 7.5 auf 10/10.
 
