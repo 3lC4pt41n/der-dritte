@@ -109,13 +109,9 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   useEffect(() => {
     const channel = supabase
       .channel(`room-participants:${room_id}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room_id}` },
-        () => {
-          refreshRoomState();
-        },
-      )
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'room_participants', filter: `room_id=eq.${room_id}` }, () => {
+        refreshRoomState();
+      })
       .subscribe();
     return () => {
       supabase.removeChannel(channel);

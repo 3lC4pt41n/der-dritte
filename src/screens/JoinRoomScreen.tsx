@@ -62,12 +62,14 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
       const privateBThread = await getThread(result.id, 'private_b');
       if (privateBThread) {
         // Seed private greeting for Person B (fire-and-forget)
-        supabase.rpc('seed_private_greeting', {
-          p_thread_id: privateBThread.id,
-          p_greeting_text: t('chat.privateGreetingB'),
-        }).then(({ error }) => {
-          if (error) console.error('Greeting seed (B) failed:', error);
-        });
+        supabase
+          .rpc('seed_private_greeting', {
+            p_thread_id: privateBThread.id,
+            p_greeting_text: t('chat.privateGreetingB'),
+          })
+          .then(({ error }) => {
+            if (error) console.error('Greeting seed (B) failed:', error);
+          });
         navigation.navigate('PrivateRoom', { room_id: result.id, thread_id: privateBThread.id });
       } else {
         // Fallback: thread not yet created (shouldn't happen, but be safe)
