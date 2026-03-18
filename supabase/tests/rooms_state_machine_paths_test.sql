@@ -9,8 +9,9 @@ select has_function('public', 'activate_shared_room', array['uuid'], 'activate_s
 select has_function('public', 'pause_room', array['uuid'], 'pause_room(uuid) exists');
 select has_function('public', 'resume_room', array['uuid'], 'resume_room(uuid) exists');
 
--- Use pg_temp search_path so temp tables shadow the real ones for RPC testing.
-set local search_path = pg_temp, public;
+-- Use pg_temp search_path so temp tables shadow the real ones for RPC testing,
+-- while keeping the extensions schema available for pgTAP helpers.
+set local search_path = pg_temp, public, extensions;
 
 create temporary table rooms (
   id uuid primary key,
