@@ -5,6 +5,7 @@ import { canSendMessage, consumeToken } from '../lib/purchases';
 import { getRequiredAccessToken, supabase } from '../lib/supabase';
 import i18n from '../i18n';
 import { track } from '../lib/analytics';
+import { getErrorMessage } from '../lib/errors';
 import { Sentry } from '../lib/sentry';
 import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
 import { invokeMediationRequest } from '../services/mediation';
@@ -300,6 +301,18 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
     if (result.status === 'sent') {
       track('message_sent', { scope, room_id: roomId });
       track('mediation_received', { scope, room_id: roomId });
+    }
+
+    if (result.status === 'error') {
+      Sentry.captureException(result.error, {
+        tags: { module: 'chat', operation: 'mediate', scope },
+        extra: {
+          room_id: roomId,
+          thread_id: threadId,
+          message_preview: messageText.trim().slice(0, 120),
+          error_message: getErrorMessage(result.error),
+        },
+      });
     }
 
     return result;
