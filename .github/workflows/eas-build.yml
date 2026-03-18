@@ -143,7 +143,7 @@ jobs:
           echo "EXPO_PUBLIC_SUPABASE_URL=${base_url}" >> "$GITHUB_ENV"
           echo "EXPO_PUBLIC_API_URL=${base_url}/functions/v1" >> "$GITHUB_ENV"
 
-      - name: Validate Expo public runtime env
+      - name: Validate and write .env for EAS Build
         shell: bash
         run: |
           set -euo pipefail
@@ -156,6 +156,17 @@ jobs:
             echo "::error::Missing required GitHub secrets: ${missing[*]}"
             exit 1
           fi
+          # Write .env so EAS Build picks up the variables on their servers
+          cat > .env <<ENVEOF
+          EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
+          EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL}
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID}
+          EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=${EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID:-}
+          EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY=${EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY:-}
+          EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY=${EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY:-}
+          ENVEOF
+          echo "Wrote .env with $(wc -l < .env) variables"
 
       - name: Build Android
         shell: bash
@@ -210,7 +221,7 @@ jobs:
           echo "EXPO_PUBLIC_SUPABASE_URL=${base_url}" >> "$GITHUB_ENV"
           echo "EXPO_PUBLIC_API_URL=${base_url}/functions/v1" >> "$GITHUB_ENV"
 
-      - name: Validate Expo public runtime env
+      - name: Validate and write .env for EAS Build
         shell: bash
         run: |
           set -euo pipefail
@@ -223,6 +234,17 @@ jobs:
             echo "::error::Missing required GitHub secrets: ${missing[*]}"
             exit 1
           fi
+          # Write .env so EAS Build picks up the variables on their servers
+          cat > .env <<ENVEOF
+          EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY}
+          EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL}
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=${EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID}
+          EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=${EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID:-}
+          EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY=${EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY:-}
+          EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY=${EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY:-}
+          ENVEOF
+          echo "Wrote .env with $(wc -l < .env) variables"
 
       - name: Build iOS
         shell: bash
