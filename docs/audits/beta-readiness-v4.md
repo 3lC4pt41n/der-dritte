@@ -241,7 +241,6 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 **GitHub Actions Workflows:**
 
 1. **`ci.yml`** — Vollständiger CI-Pipeline:
-
    - Lint (`npm run lint`)
    - TypeCheck (`npm run typecheck`)
    - Unit Tests (`npm run test:unit`)
@@ -252,13 +251,11 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 2. **`lint-pr.yml`** — PR-Title-Linting (Conventional Commits Format)
 
 3. **`supabase-deploy.yml`** — Production-Deploy:
-
    - Migrations (`supabase db push`)
    - Edge Functions Deploy (`supabase functions deploy mediate`)
    - Trigger: Push auf `main` mit Änderungen in `supabase/`
 
 4. **`supabase-deploy-staging.yml`** — Staging-Deploy:
-
    - Preflight-Checks und Fallback-Secrets
    - Deploy auf Staging-Projekt
    - Trigger: PRs mit Änderungen in `supabase/`
@@ -379,43 +376,36 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 ### 1. Sofort (vor Beta-Start)
 
 - [ ] **Privacy Policy erstellen und in App verlinken**
-
   - Wer: Claude/Codex (Entwurf) + Anwalt (Review)
   - Aufwand: 4-8h
   - Dateien: Neuer Screen `PrivacyPolicyScreen.tsx`, Verlinkung in Auth + Settings
 
 - [ ] **AGB / Terms of Service erstellen und in App verlinken**
-
   - Wer: Claude/Codex (Entwurf) + Anwalt (Review)
   - Aufwand: 4-8h
   - Dateien: Neuer Screen `TermsScreen.tsx`, Verlinkung in Auth + Settings
 
 - [ ] **Account-Lösch-Funktion implementieren**
-
   - Wer: Codex / Claude
   - Aufwand: 4-6h
   - Dateien: Neue Edge Function oder RPC, UI in Settings/Profil, Supabase-Migration
 
 - [ ] **Passwort-Reset implementieren**
-
   - Wer: Codex / Claude
   - Aufwand: 2-4h
   - Dateien: `AuthScreen.tsx` (Link hinzufügen), neuer Screen oder Modal, `supabase.auth.resetPasswordForEmail()`
 
 - [ ] **EAS Project ID in `app.json` setzen**
-
   - Wer: Mensch (Tim)
   - Aufwand: 15 min
   - Dateien: `app.json` Z.17
 
 - [ ] **RevenueCat API Key konfigurieren**
-
   - Wer: Mensch (Tim)
   - Aufwand: 15 min
   - Dateien: `.env` (RevenueCat Key)
 
 - [ ] **CORS_ALLOWED_ORIGINS in Supabase Secrets setzen**
-
   - Wer: Mensch (Supabase Dashboard)
   - Aufwand: 30 min
   - Dateien: Keine Code-Änderung, nur Secret setzen
@@ -428,43 +418,36 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 ### 2. Erste Beta-Woche
 
 - [ ] **Sentry/Error-Tracking integrieren**
-
   - Wer: Codex / Claude
   - Aufwand: 2-3h
   - Dateien: `package.json`, `App.tsx`, `ScreenErrorBoundary.tsx`
 
 - [ ] **LLM_API_KEY Validierung in Edge Function**
-
   - Wer: Codex
   - Aufwand: 15 min
   - Dateien: `supabase/functions/mediate/index.ts` Z. 1256-1258
 
 - [ ] **Onboarding-Screen(s) für neue User**
-
   - Wer: Claude / Codex
   - Aufwand: 4-8h
   - Dateien: Neue Screens, `AppNavigator.tsx`
 
 - [ ] **Empty State auf HomeScreen verbessern**
-
   - Wer: Codex
   - Aufwand: 1h
   - Dateien: `src/screens/HomeScreen.tsx`
 
 - [ ] **Safety Alert Webhook konfigurieren**
-
   - Wer: Mensch (Tim)
   - Aufwand: 2-4h
   - Dateien: Supabase Secrets + Webhook-Empfänger einrichten
 
 - [ ] **Analytics-Integration (PostHog, Mixpanel o.ä.)**
-
   - Wer: Codex / Claude
   - Aufwand: 2-4h
   - Dateien: `package.json`, `App.tsx`, Key Events instrumentieren
 
 - [ ] **Leeres `server/` Verzeichnis entfernen**
-
   - Wer: Codex
   - Aufwand: 1 min
   - Dateien: `server/`
@@ -477,49 +460,41 @@ Abgedeckte Journeys: Auth, Room-Erstellung, Navigation-Basics
 ### 3. Vor Public Launch (GA)
 
 - [ ] **Edge Function in Module aufteilen (Refactoring)**
-
   - Wer: Codex / Claude
   - Aufwand: 8-16h
   - Dateien: `supabase/functions/mediate/index.ts` → mehrere Module
 
 - [ ] **Persistentes Rate Limiting (Redis/DB-basiert)**
-
   - Wer: Codex
   - Aufwand: 2-4h
   - Dateien: `supabase/functions/mediate/index.ts`
 
 - [ ] **Accessibility Labels für Screenreader**
-
   - Wer: Codex / Claude
   - Aufwand: 4-6h
   - Dateien: Alle Screen-Dateien
 
 - [ ] **Fehlende Unit Tests ergänzen**
-
   - Wer: Codex
   - Aufwand: 8-12h
   - Dateien: `tests/unit/` (neue Test-Dateien)
 
 - [ ] **Edge Function Tests erweitern (Safety, Translation, Bilingual)**
-
   - Wer: Codex
   - Aufwand: 4-6h
   - Dateien: `supabase/functions/mediate/` (neue Test-Dateien)
 
 - [ ] **E2E-Tests für Private Chat, Shared Bridge, Token-Kauf erweitern**
-
   - Wer: Codex
   - Aufwand: 6-8h
   - Dateien: `tests/e2e/flows/`
 
 - [ ] **DSGVO-Dokumentation (Datenverarbeitung, Auftragsverarbeitung OpenAI)**
-
   - Wer: Mensch + Anwalt
   - Aufwand: Variable
   - Dateien: Externe Dokumente
 
 - [ ] **Performance Monitoring (LLM-Latenz, API-Latenz)**
-
   - Wer: Codex
   - Aufwand: 2-4h
   - Dateien: Edge Function + Client
