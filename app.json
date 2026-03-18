@@ -3,7 +3,7 @@
     "name": "Der Dritte",
     "slug": "derdritte",
     "owner": "timergenthaler",
-    "version": "0.1.1",
+    "version": "0.3.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -19,7 +19,7 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": false,
-      "buildNumber": "3",
+      "buildNumber": "4",
       "bundleIdentifier": "com.derdritte.app",
       "associatedDomains": ["applinks:derdritte.app"],
       "infoPlist": {
@@ -35,7 +35,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
       },
-      "versionCode": 9,
+      "versionCode": 10,
       "intentFilters": [
         {
           "action": "VIEW",
