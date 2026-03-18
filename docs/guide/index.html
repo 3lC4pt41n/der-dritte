@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="pageTitle">Der Dritte — Benutzerhandbuch</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --text: #2d2d2d;
+        --accent: #6b8f71;
+        --accent-light: #e8f0e6;
+        --border: #e0e0dc;
+        --text-light: #666;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
+          'Helvetica Neue', sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      /* Navigation */
+      nav {
+        position: sticky;
+        top: 0;
+        background-color: var(--bg);
+        border-bottom: 1px solid var(--border);
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 1000;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+      }
+
+      .nav-logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 1.5rem;
+        list-style: none;
+      }
+
+      .nav-links a {
+        color: var(--text-light);
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover {
+        color: var(--accent);
+      }
+
+      .nav-right {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .language-selector {
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background-color: white;
+        color: var(--text);
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+
+      /* Main content */
+      main {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: var(--accent);
+      }
+
+      h2 {
+        font-size: 2rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        color: var(--accent);
+        border-bottom: 2px solid var(--accent-light);
+        padding-bottom: 0.5rem;
+      }
+
+      h3 {
+        font-size: 1.3rem;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        color: var(--text);
+      }
+
+      p {
+        margin-bottom: 1rem;
+        color: var(--text-light);
+        line-height: 1.8;
+      }
+
+      ul,
+      ol {
+        margin-left: 2rem;
+        margin-bottom: 1rem;
+      }
+
+      li {
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+        transition: opacity 0.2s;
+      }
+
+      a:hover {
+        opacity: 0.8;
+        text-decoration: underline;
+      }
+
+      .toc {
+        background-color: var(--accent-light);
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+      }
+
+      .toc h3 {
+        margin-top: 0;
+        color: var(--accent);
+      }
+
+      .toc-list {
+        list-style-position: inside;
+      }
+
+      .toc-list li {
+        margin-bottom: 0.5rem;
+      }
+
+      .toc-list a {
+        color: var(--accent);
+      }
+
+      .note {
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        margin: 1.5rem 0;
+        border-radius: 4px;
+      }
+
+      .note strong {
+        color: #856404;
+      }
+
+      .steps {
+        counter-reset: step-counter;
+        list-style: none;
+        padding-left: 0;
+      }
+
+      .steps li {
+        counter-increment: step-counter;
+        margin-bottom: 1.5rem;
+        padding-left: 3rem;
+        position: relative;
+      }
+
+      .steps li::before {
+        content: counter(step-counter);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2rem;
+        height: 2rem;
+        background-color: var(--accent);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin: 2rem 0;
+      }
+
+      .feature-card {
+        background-color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: var(--shadow-sm);
+        border-top: 3px solid var(--accent);
+        transition: box-shadow 0.2s;
+      }
+
+      .feature-card:hover {
+        box-shadow: var(--shadow);
+      }
+
+      .feature-card h4 {
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+      }
+
+      .feature-card p {
+        margin-bottom: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.5rem 0;
+      }
+
+      th {
+        background-color: var(--accent-light);
+        color: var(--text);
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 2px solid var(--accent);
+      }
+
+      td {
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      tr:hover {
+        background-color: var(--accent-light);
+      }
+
+      code {
+        background-color: #f5f5f5;
+        padding: 0.2rem 0.4rem;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        color: #d63384;
+      }
+
+      pre {
+        background-color: #f5f5f5;
+        padding: 1rem;
+        border-radius: 4px;
+        overflow-x: auto;
+        margin: 1rem 0;
+      }
+
+      pre code {
+        color: inherit;
+        background-color: transparent;
+        padding: 0;
+      }
+
+      footer {
+        background-color: #f9f9f9;
+        border-top: 1px solid var(--border);
+        padding: 2rem;
+        text-align: center;
+        color: var(--text-light);
+        margin-top: 3rem;
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .nav-left,
+        .nav-right {
+          flex-direction: column;
+          width: 100%;
+        }
+
+        .nav-links {
+          flex-direction: column;
+          gap: 0.5rem;
+          width: 100%;
+        }
+
+        h1 {
+          font-size: 1.75rem;
+        }
+
+        h2 {
+          font-size: 1.5rem;
+        }
+
+        main {
+          padding: 1rem;
+        }
+
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+
+        table {
+          font-size: 0.9rem;
+        }
+
+        th,
+        td {
+          padding: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="nav-left">
+        <a href="/" class="nav-logo">Der Dritte</a>
+        <ul class="nav-links">
+          <li><a href="#getting-started" data-i18n="tocGettingStarted">Getting Started</a></li>
+          <li><a href="#features" data-i18n="tocFeatures">Features</a></li>
+          <li><a href="#navigation" data-i18n="tocNavigation">Navigation</a></li>
+          <li><a href="#settings" data-i18n="tocSettings">Settings</a></li>
+          <li><a href="#keyboard" data-i18n="tocKeyboard">Shortcuts</a></li>
+          <li><a href="#faq" data-i18n="tocFAQ">FAQ</a></li>
+          <li><a href="#support" data-i18n="tocSupport">Support & Feedback</a></li>
+        </ul>
+      </div>
+      <div class="nav-right">
+        <select class="language-selector" id="languageSelect" onchange="switchLanguage(this.value)">
+          <option value="de">Deutsch</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="it">Italiano</option>
+          <option value="pt">Português</option>
+        </select>
+      </div>
+    </nav>
+
+    <main>
+      <h1 data-i18n="mainTitle">Der Dritte — User Guide</h1>
+      <p data-i18n="mainIntro">
+        Welcome to Der Dritte! This comprehensive guide will help you get started and make the most of all features.
+      </p>
+
+      <div class="toc">
+        <h3 data-i18n="tableOfContents">Table of Contents</h3>
+        <ul class="toc-list">
+          <li><a href="#getting-started" data-i18n="tocGettingStarted">Getting Started</a></li>
+          <li><a href="#features" data-i18n="tocFeatures">Features</a></li>
+          <li><a href="#navigation" data-i18n="tocNavigation">Navigation</a></li>
+          <li><a href="#settings" data-i18n="tocSettings">Settings & Configuration</a></li>
+          <li><a href="#keyboard" data-i18n="tocKeyboard">Keyboard Shortcuts</a></li>
+          <li><a href="#faq" data-i18n="tocFAQ">FAQ</a></li>
+          <li><a href="#support" data-i18n="tocSupport">Support & Feedback</a></li>
+        </ul>
+      </div>
+
+      <section id="getting-started">
+        <h2 data-i18n="gettingStartedTitle">Getting Started</h2>
+        <p data-i18n="gettingStartedDesc">Der Dritte is designed to be intuitive and user-friendly. Here's how to begin:</p>
+
+        <h3 data-i18n="firstStepsTitle">First Steps</h3>
+        <ol class="steps">
+          <li data-i18n="step1">Create your account or log in</li>
+          <li data-i18n="step2">Set up your profile</li>
+          <li data-i18n="step3">Explore the main dashboard</li>
+          <li data-i18n="step4">Try creating your first item</li>
+        </ol>
+
+        <div class="note">
+          <strong data-i18n="tipLabel">Tip:</strong>
+          <span data-i18n="firstStepsTip">
+            Don't worry about making everything perfect right away. You can always edit and adjust settings later!</span
+          >
+        </div>
+      </section>
+
+      <section id="features">
+        <h2 data-i18n="featuresTitle">Key Features</h2>
+        <p data-i18n="featuresDesc">Der Dritte comes with powerful features to enhance your experience:</p>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h4 data-i18n="feature1Title">Smart Analytics</h4>
+            <p data-i18n="feature1Desc">Get detailed insights and analytics about your usage patterns and activities.</p>
+          </div>
+          <div class="feature-card">
+            <h4 data-i18n="feature2Title">Real-time Sync</h4>
+            <p data-i18n="feature2Desc">All your data is synchronized in real-time across all your devices.</p>
+          </div>
+          <div class="feature-card">
+            <h4 data-i18n="feature3Title">Custom Notifications</h4>
+            <p data-i18n="feature3Desc">Stay informed with customizable notifications tailored to your preferences.</p>
+          </div>
+          <div class="feature-card">
+            <h4 data-i18n="feature4Title">Privacy First</h4>
+            <p data-i18n="feature4Desc">Your privacy is our priority. All data is encrypted and secure.</p>
+          </div>
+          <div class="feature-card">
+            <h4 data-i18n="feature5Title">Collaboration Tools</h4>
+            <p data-i18n="feature5Desc">Work together seamlessly with built-in collaboration features.</p>
+          </div>
+          <div class="feature-card">
+            <h4 data-i18n="feature6Title">API Access</h4>
+            <p data-i18n="feature6Desc">Integrate with other tools using our comprehensive API.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="navigation">
+        <h2 data-i18n="navigationTitle">Navigation Guide</h2>
+        <p data-i18n="navigationDesc">Understanding how to navigate Der Dritte will help you work more efficiently:</p>
+
+        <h3 data-i18n="mainMenuTitle">Main Menu</h3>
+        <ul>
+          <li data-i18n="menuDashboard">Dashboard: Your central hub for all information</li>
+          <li data-i18n="menuProjects">Projects: Manage and organize your work</li>
+          <li data-i18n="menuTeam">Team: Collaborate with team members</li>
+          <li data-i18n="menuSettings">Settings: Customize your experience</li>
+        </ul>
+
+        <h3 data-i18n="searchTitle">Using Search</h3>
+        <p>
+          <span data-i18n="searchDesc">Press</span>
+          <code><span data-i18n="ctrlF">Ctrl + F</span></code>
+          <span data-i18n="searchDesc"> to search for items and information quickly.</span>
+        </p>
+      </section>
+
+      <section id="settings">
+        <h2 data-i18n="settingsTitle">Settings & Configuration</h2>
+        <p data-i18n="settingsDesc">Customize Der Dritte to suit your needs:</p>
+
+        <h3 data-i18n="accountSettingsTitle">Account Settings</h3>
+        <ul>
+          <li data-i18n="accountChange">Change your profile information</li>
+          <li data-i18n="accountPassword">Update your password</li>
+          <li data-i18n="accountPrivacy">Manage privacy settings</li>
+          <li data-i18n="accountNotifications">Configure notification preferences</li>
+        </ul>
+
+        <h3 data-i18n="appearanceTitle">Appearance</h3>
+        <p data-i18n="appearanceDesc">
+          Customize the look and feel of your workspace. You can adjust the theme, language, and layout to match your preferences.
+        </p>
+
+        <div class="note">
+          <strong data-i18n="warningLabel">Important:</strong>
+          <span data-i18n="settingsWarning"> Changes to your account settings may require a page refresh to take effect.</span>
+        </div>
+      </section>
+
+      <section id="keyboard">
+        <h2 data-i18n="keyboardTitle">Keyboard Shortcuts</h2>
+        <p data-i18n="keyboardDesc">Speed up your workflow with these keyboard shortcuts:</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="shortcutAction">Action</th>
+              <th data-i18n="shortcutWindows">Windows/Linux</th>
+              <th data-i18n="shortcutMac">Mac</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="shortcutSearch">Search</td>
+              <td><code>Ctrl + F</code></td>
+              <td><code>Cmd + F</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="shortcutNew">New Item</td>
+              <td><code>Ctrl + N</code></td>
+              <td><code>Cmd + N</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="shortcutSave">Save</td>
+              <td><code>Ctrl + S</code></td>
+              <td><code>Cmd + S</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="shortcutUndo">Undo</td>
+              <td><code>Ctrl + Z</code></td>
+              <td><code>Cmd + Z</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="shortcutRedo">Redo</td>
+              <td><code>Ctrl + Y</code></td>
+              <td><code>Cmd + Shift + Z</code></td>
+            </tr>
+            <tr>
+              <td data-i18n="shortcutPrint">Print</td>
+              <td><code>Ctrl + P</code></td>
+              <td><code>Cmd + P</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="faq">
+        <h2 data-i18n="faqTitle">Frequently Asked Questions</h2>
+
+        <h3 data-i18n="faqQ1">How do I reset my password?</h3>
+        <p data-i18n="faqA1">Go to the login page and click "Forgot Password". Follow the instructions sent to your email address.</p>
+
+        <h3 data-i18n="faqQ2">Can I delete my account?</h3>
+        <p data-i18n="faqA2">
+          Yes, you can delete your account from the Account Settings page. Please note that this action is permanent and cannot be undone.
+        </p>
+
+        <h3 data-i18n="faqQ3">Is my data secure?</h3>
+        <p data-i18n="faqA3">
+          Yes, we use industry-standard encryption and security measures to protect your data. All information is stored securely on our
+          servers.
+        </p>
+
+        <h3 data-i18n="faqQ4">How do I contact support?</h3>
+        <p data-i18n="faqA4">
+          You can reach our support team via email at <APPLE-ID-REDACTED> or through the support page in your account settings.
+        </p>
+
+        <h3 data-i18n="faqQ5">Can I export my data?</h3>
+        <p data-i18n="faqA5">Yes, you can export your data at any time from the Settings page in various formats including JSON and CSV.</p>
+
+        <h3 data-i18n="faqQ6">What languages does Der Dritte support?</h3>
+        <p data-i18n="faqA6">
+          Der Dritte supports 6 languages: German, English, French, Spanish, Italian, and Portuguese. You can change your language
+          preference from the top navigation.
+        </p>
+      </section>
+
+      <section id="support">
+        <h2 data-i18n="supportTitle">Support & Feedback</h2>
+        <p data-i18n="supportDesc">We're here to help! If you have any questions or need assistance:</p>
+
+        <ul>
+          <li><strong data-i18n="emailSupport">Email:</strong> <a href="mailto:<APPLE-ID-REDACTED>"><APPLE-ID-REDACTED></a></li>
+        </ul>
+
+        <div class="note">
+          <strong data-i18n="feedbackNote">Note:</strong>
+          <span data-i18n="feedbackValue"> Your feedback helps us improve Der Dritte. We read and consider every suggestion!</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 Der Dritte. <span data-i18n="footerText">All rights reserved.</span></p>
+    </footer>
+
+    <script>
+      // Internationalization (i18n) translations
+      const translations = {
+        de: {
+          pageTitle: 'Der Dritte — Benutzerhandbuch',
+          mainTitle: 'Der Dritte — Benutzerhandbuch',
+          mainIntro:
+            'Willkommen bei Der Dritte! Dieses umfassende Handbuch hilft dir, alles über die Funktionen zu erfahren und optimal zu nutzen.',
+          tableOfContents: 'Inhaltsverzeichnis',
+          tocGettingStarted: 'Erste Schritte',
+          tocFeatures: 'Funktionen',
+          tocNavigation: 'Navigationsanleitung',
+          tocSettings: 'Einstellungen & Konfiguration',
+          tocKeyboard: 'Tastaturkürzel',
+          tocFAQ: 'Häufig gestellte Fragen',
+          tocSupport: 'Support & Feedback',
+          gettingStartedTitle: 'Erste Schritte',
+          gettingStartedDesc: 'Der Dritte ist benutzerfreundlich und intuitiv. So fängst du an:',
+          firstStepsTitle: 'Anfängliche Schritte',
+          step1: 'Erstelle dein Konto oder melde dich an',
+          step2: 'Richte dein Profil ein',
+          step3: 'Erkunde das Hauptdashboard',
+          step4: 'Versuche, dein erstes Element zu erstellen',
+          tipLabel: 'Tipp:',
+          firstStepsTip: ' Mach dir keine Sorgen, dass alles sofort perfekt ist. Du kannst Einstellungen jederzeit später anpassen!',
+          featuresTitle: 'Hauptfunktionen',
+          featuresDesc: 'Der Dritte kommt mit leistungsstarken Funktionen:',
+          feature1Title: 'Intelligente Analytik',
+          feature1Desc: 'Erhalte detaillierte Einblicke und Analysen über deine Nutzungsmuster.',
+          feature2Title: 'Echtzeit-Synchronisation',
+          feature2Desc: 'Alle deine Daten werden in Echtzeit auf allen deinen Geräten synchronisiert.',
+          feature3Title: 'Benutzerdefinierte Benachrichtigungen',
+          feature3Desc: 'Bleibe informiert mit angepassten Benachrichtigungen nach deinen Vorlieben.',
+          feature4Title: 'Datenschutz an erster Stelle',
+          feature4Desc: 'Dein Datenschutz ist unsere Priorität. Alle Daten sind verschlüsselt und sicher.',
+          feature5Title: 'Zusammenarbeitswerkzeuge',
+          feature5Desc: 'Arbeite nahtlos mit integrierten Zusammenarbeitsfunktionen.',
+          feature6Title: 'API-Zugriff',
+          feature6Desc: 'Integriere mit anderen Tools über unsere umfassende API.',
+          navigationTitle: 'Navigationsanleitung',
+          navigationDesc: 'Das Verstehen der Navigation hilft dir effizienter zu arbeiten:',
+          mainMenuTitle: 'Hauptmenü',
+          menuDashboard: 'Dashboard: Dein zentraler Hub für alle Informationen',
+          menuProjects: 'Projekte: Verwalte und organisiere deine Arbeit',
+          menuTeam: 'Team: Arbeite mit Teamkollegen zusammen',
+          menuSettings: 'Einstellungen: Passe deine Erfahrung an',
+          searchTitle: 'Suche verwenden',
+          searchDesc: 'Drücke',
+          ctrlF: 'Strg + F',
+          cmdF: 'Cmd + F',
+          settingsTitle: 'Einstellungen & Konfiguration',
+          settingsDesc: 'Passe Der Dritte deinen Bedürfnissen an:',
+          accountSettingsTitle: 'Kontoeinstellungen',
+          accountChange: 'Ändere deine Profilinformationen',
+          accountPassword: 'Aktualisiere dein Passwort',
+          accountPrivacy: 'Verwalte deine Datenschutzeinstellungen',
+          accountNotifications: 'Konfiguriere deine Benachrichtigungspräferenzen',
+          appearanceTitle: 'Erscheinungsbild',
+          appearanceDesc:
+            'Passe das Aussehen und Verhalten deines Arbeitsbereichs an. Du kannst das Thema, die Sprache und das Layout nach deinen Vorlieben ändern.',
+          warningLabel: 'Wichtig:',
+          settingsWarning: ' Änderungen an deinen Kontoeinstellungen erfordern möglicherweise ein Neuladen der Seite.',
+          keyboardTitle: 'Tastaturkürzel',
+          keyboardDesc: 'Beschleunige deinen Arbeitsablauf mit diesen Tastaturkürzeln:',
+          shortcutAction: 'Aktion',
+          shortcutWindows: 'Windows/Linux',
+          shortcutMac: 'Mac',
+          shortcutSearch: 'Suche',
+          shortcutNew: 'Neues Element',
+          shortcutSave: 'Speichern',
+          shortcutUndo: 'Rückgängig',
+          shortcutRedo: 'Wiederherstellen',
+          shortcutPrint: 'Drucken',
+          faqTitle: 'Häufig gestellte Fragen',
+          faqQ1: 'Wie setze ich mein Passwort zurück?',
+          faqA1: 'Gehe zur Anmeldeseite und klicke auf "Passwort vergessen". Folge den Anweisungen in deiner E-Mail.',
+          faqQ2: 'Kann ich mein Konto löschen?',
+          faqA2:
+            'Ja, du kannst dein Konto auf der Seite "Kontoeinstellungen" löschen. Diese Aktion ist dauerhaft und kann nicht rückgängig gemacht werden.',
+          faqQ3: 'Sind meine Daten sicher?',
+          faqA3:
+            'Ja, wir verwenden Verschlüsselung nach Branchenstandard und Sicherheitsmaßnahmen. Alle Informationen werden sicher auf unseren Servern gespeichert.',
+          faqQ4: 'Wie kontaktiere ich den Support?',
+          faqA4:
+            'Du kannst unser Support-Team per E-Mail unter <APPLE-ID-REDACTED> oder über die Support-Seite in deinen Kontoeinstellungen erreichen.',
+          faqQ5: 'Kann ich meine Daten exportieren?',
+          faqA5:
+            'Ja, du kannst deine Daten jederzeit auf der Seite "Einstellungen" in verschiedenen Formaten wie JSON und CSV exportieren.',
+          faqQ6: 'Welche Sprachen unterstützt Der Dritte?',
+          faqA6:
+            'Der Dritte unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch und Portugiesisch. Du kannst deine Sprachpräferenz oben in der Navigation ändern.',
+          supportTitle: 'Support & Feedback',
+          supportDesc: 'Wir sind hier, um zu helfen! Falls du Fragen hast oder Unterstützung benötigst:',
+          emailSupport: 'E-Mail:',
+          feedbackNote: 'Hinweis:',
+          feedbackValue: ' Dein Feedback hilft uns, Der Dritte zu verbessern. Wir lesen und berücksichtigen jeden Vorschlag!',
+          footerText: 'Alle Rechte vorbehalten.',
+        },
+        en: {
+          pageTitle: 'Der Dritte — User Guide',
+          mainTitle: 'Der Dritte — User Guide',
+          mainIntro: 'Welcome to Der Dritte! This comprehensive guide will help you get started and make the most of all features.',
+          tableOfContents: 'Table of Contents',
+          tocGettingStarted: 'Getting Started',
+          tocFeatures: 'Features',
+          tocNavigation: 'Navigation Guide',
+          tocSettings: 'Settings & Configuration',
+          tocKeyboard: 'Keyboard Shortcuts',
+          tocFAQ: 'FAQ',
+          tocSupport: 'Support & Feedback',
+          gettingStartedTitle: 'Getting Started',
+          gettingStartedDesc: "Der Dritte is designed to be intuitive and user-friendly. Here's how to begin:",
+          firstStepsTitle: 'First Steps',
+          step1: 'Create your account or log in',
+          step2: 'Set up your profile',
+          step3: 'Explore the main dashboard',
+          step4: 'Try creating your first item',
+          tipLabel: 'Tip:',
+          firstStepsTip: " Don't worry about making everything perfect right away. You can always edit and adjust settings later!",
+          featuresTitle: 'Key Features',
+          featuresDesc: 'Der Dritte comes with powerful features to enhance your experience:',
+          feature1Title: 'Smart Analytics',
+          feature1Desc: 'Get detailed insights and analytics about your usage patterns and activities.',
+          feature2Title: 'Real-time Sync',
+          feature2Desc: 'All your data is synchronized in real-time across all your devices.',
+          feature3Title: 'Custom Notifications',
+          feature3Desc: 'Stay informed with customizable notifications tailored to your preferences.',
+          feature4Title: 'Privacy First',
+          feature4Desc: 'Your privacy is our priority. All data is encrypted and secure.',
+          feature5Title: 'Collaboration Tools',
+          feature5Desc: 'Work together seamlessly with built-in collaboration features.',
+          feature6Title: 'API Access',
+          feature6Desc: 'Integrate with other tools using our comprehensive API.',
+          navigationTitle: 'Navigation Guide',
+          navigationDesc: 'Understanding how to navigate Der Dritte will help you work more efficiently:',
+          mainMenuTitle: 'Main Menu',
+          menuDashboard: 'Dashboard: Your central hub for all information',
+          menuProjects: 'Projects: Manage and organize your work',
+          menuTeam: 'Team: Collaborate with team members',
+          menuSettings: 'Settings: Customize your experience',
+          searchTitle: 'Using Search',
+          searchDesc: 'Press',
+          ctrlF: 'Ctrl + F',
+          cmdF: 'Cmd + F',
+          settingsTitle: 'Settings & Configuration',
+          settingsDesc: 'Customize Der Dritte to suit your needs:',
+          accountSettingsTitle: 'Account Settings',
+          accountChange: 'Change your profile information',
+          accountPassword: 'Update your password',
+          accountPrivacy: 'Manage privacy settings',
+          accountNotifications: 'Configure notification preferences',
+          appearanceTitle: 'Appearance',
+          appearanceDesc:
+            'Customize the look and feel of your workspace. You can adjust the theme, language, and layout to match your preferences.',
+          warningLabel: 'Important:',
+          settingsWarning: ' Changes to your account settings may require a page refresh to take effect.',
+          keyboardTitle: 'Keyboard Shortcuts',
+          keyboardDesc: 'Speed up your workflow with these keyboard shortcuts:',
+          shortcutAction: 'Action',
+          shortcutWindows: 'Windows/Linux',
+          shortcutMac: 'Mac',
+          shortcutSearch: 'Search',
+          shortcutNew: 'New Item',
+          shortcutSave: 'Save',
+          shortcutUndo: 'Undo',
+          shortcutRedo: 'Redo',
+          shortcutPrint: 'Print',
+          faqTitle: 'Frequently Asked Questions',
+          faqQ1: 'How do I reset my password?',
+          faqA1: 'Go to the login page and click "Forgot Password". Follow the instructions sent to your email address.',
+          faqQ2: 'Can I delete my account?',
+          faqA2:
+            'Yes, you can delete your account from the Account Settings page. Please note that this action is permanent and cannot be undone.',
+          faqQ3: 'Is my data secure?',
+          faqA3:
+            'Yes, we use industry-standard encryption and security measures to protect your data. All information is stored securely on our servers.',
+          faqQ4: 'How do I contact support?',
+          faqA4:
+            'You can reach our support team via email at <APPLE-ID-REDACTED> or through the support page in your account settings.',
+          faqQ5: 'Can I export my data?',
+          faqA5: 'Yes, you can export your data at any time from the Settings page in various formats including JSON and CSV.',
+          faqQ6: 'What languages does Der Dritte support?',
+          faqA6:
+            'Der Dritte supports 6 languages: German, English, French, Spanish, Italian, and Portuguese. You can change your language preference from the top navigation.',
+          supportTitle: 'Support & Feedback',
+          supportDesc: "We're here to help! If you have any questions or need assistance:",
+          emailSupport: 'Email:',
+          feedbackNote: 'Note:',
+          feedbackValue: ' Your feedback helps us improve Der Dritte. We read and consider every suggestion!',
+          footerText: 'All rights reserved.',
+        },
+        fr: {
+          pageTitle: "Der Dritte — Guide de l'utilisateur",
+          mainTitle: "Der Dritte — Guide de l'utilisateur",
+          mainIntro:
+            'Bienvenue chez Der Dritte! Ce guide complet vous aidera à commencer et à tirer le meilleur parti de toutes les fonctionnalités.',
+          tableOfContents: 'Table des matières',
+          tocGettingStarted: 'Démarrage',
+          tocFeatures: 'Fonctionnalités',
+          tocNavigation: 'Guide de navigation',
+          tocSettings: 'Paramètres et configuration',
+          tocKeyboard: 'Raccourcis clavier',
+          tocFAQ: 'FAQ',
+          tocSupport: 'Support et retours',
+          gettingStartedTitle: 'Démarrage',
+          gettingStartedDesc: 'Der Dritte est conçu pour être intuitif et convivial. Voici comment commencer:',
+          firstStepsTitle: 'Premières étapes',
+          step1: 'Créez votre compte ou connectez-vous',
+          step2: 'Configurez votre profil',
+          step3: 'Explorez le tableau de bord principal',
+          step4: 'Essayez de créer votre premier élément',
+          tipLabel: 'Conseil:',
+          firstStepsTip:
+            ' Ne vous inquiétez pas de faire tout parfaitement dès le départ. Vous pouvez toujours éditer et ajuster les paramètres plus tard!',
+          featuresTitle: 'Fonctionnalités clés',
+          featuresDesc: 'Der Dritte est doté de fonctionnalités puissantes:',
+          feature1Title: 'Analytiques intelligentes',
+          feature1Desc: "Obtenez des informations et des analyses détaillées sur vos habitudes d'utilisation.",
+          feature2Title: 'Synchronisation en temps réel',
+          feature2Desc: 'Toutes vos données sont synchronisées en temps réel sur tous vos appareils.',
+          feature3Title: 'Notifications personnalisées',
+          feature3Desc: 'Restez informé avec des notifications personnalisées selon vos préférences.',
+          feature4Title: 'Priorité à la confidentialité',
+          feature4Desc: 'Votre confidentialité est notre priorité. Toutes les données sont chiffrées et sécurisées.',
+          feature5Title: 'Outils de collaboration',
+          feature5Desc: 'Travaillez ensemble sans difficulté avec les fonctionnalités de collaboration intégrées.',
+          feature6Title: 'Accès API',
+          feature6Desc: "Intégrez-vous à d'autres outils en utilisant notre API complète.",
+          navigationTitle: 'Guide de navigation',
+          navigationDesc: 'Comprendre comment naviguer dans Der Dritte vous aidera à travailler plus efficacement:',
+          mainMenuTitle: 'Menu principal',
+          menuDashboard: 'Tableau de bord: Votre centre névralgique pour toutes les informations',
+          menuProjects: 'Projets: Gérez et organisez votre travail',
+          menuTeam: "Équipe: Collaborez avec les membres de l'équipe",
+          menuSettings: 'Paramètres: Personnalisez votre expérience',
+          searchTitle: 'Utiliser la recherche',
+          searchDesc: 'Appuyez sur',
+          ctrlF: 'Ctrl + F',
+          cmdF: 'Cmd + F',
+          settingsTitle: 'Paramètres et configuration',
+          settingsDesc: 'Personnalisez Der Dritte selon vos besoins:',
+          accountSettingsTitle: 'Paramètres du compte',
+          accountChange: 'Modifiez vos informations de profil',
+          accountPassword: 'Mettez à jour votre mot de passe',
+          accountPrivacy: 'Gérez les paramètres de confidentialité',
+          accountNotifications: 'Configurez les préférences de notification',
+          appearanceTitle: 'Apparence',
+          appearanceDesc:
+            "Personnalisez l'apparence et la convivialité de votre espace de travail. Vous pouvez ajuster le thème, la langue et la disposition selon vos préférences.",
+          warningLabel: 'Important:',
+          settingsWarning: ' Les modifications apportées aux paramètres de votre compte peuvent nécessiter un rafraîchissement de la page.',
+          keyboardTitle: 'Raccourcis clavier',
+          keyboardDesc: 'Accélérez votre flux de travail avec ces raccourcis clavier:',
+          shortcutAction: 'Action',
+          shortcutWindows: 'Windows/Linux',
+          shortcutMac: 'Mac',
+          shortcutSearch: 'Recherche',
+          shortcutNew: 'Nouvel élément',
+          shortcutSave: 'Enregistrer',
+          shortcutUndo: 'Annuler',
+          shortcutRedo: 'Rétablir',
+          shortcutPrint: 'Imprimer',
+          faqTitle: 'Foire aux questions',
+          faqQ1: 'Comment réinitialiser mon mot de passe?',
+          faqA1:
+            'Accédez à la page de connexion et cliquez sur "Mot de passe oublié". Suivez les instructions envoyées à votre adresse e-mail.',
+          faqQ2: 'Puis-je supprimer mon compte?',
+          faqA2:
+            'Oui, vous pouvez supprimer votre compte à partir de la page Paramètres du compte. Veuillez noter que cette action est permanente et ne peut pas être annulée.',
+          faqQ3: 'Mes données sont-elles sécurisées?',
+          faqA3:
+            'Oui, nous utilisons le chiffrement et les mesures de sécurité standard du secteur. Toutes les informations sont stockées de manière sécurisée sur nos serveurs.',
+          faqQ4: 'Comment puis-je contacter le support?',
+          faqA4:
+            'Vous pouvez contacter notre équipe de support par e-mail à <APPLE-ID-REDACTED> ou via la page de support dans les paramètres de votre compte.',
+          faqQ5: 'Puis-je exporter mes données?',
+          faqA5:
+            'Oui, vous pouvez exporter vos données à tout moment à partir de la page Paramètres dans divers formats, notamment JSON et CSV.',
+          faqQ6: 'Quelles langues Der Dritte supporte-t-il?',
+          faqA6:
+            'Der Dritte supporte 6 langues: allemand, anglais, français, espagnol, italien et portugais. Vous pouvez modifier vos préférences de langue en haut de la navigation.',
+          supportTitle: 'Support et retours',
+          supportDesc: "Nous sommes là pour vous aider! Si vous avez des questions ou besoin d'assistance:",
+          emailSupport: 'E-mail:',
+          feedbackNote: 'Remarque:',
+          feedbackValue: ' Vos retours nous aident à améliorer Der Dritte. Nous lisons et tenons compte de chaque suggestion!',
+          footerText: 'Tous droits réservés.',
+        },
+        es: {
+          pageTitle: 'Der Dritte — Guía del usuario',
+          mainTitle: 'Der Dritte — Guía del usuario',
+          mainIntro: 'Bienvenido a Der Dritte. Esta guía completa te ayudará a comenzar y aprovechar al máximo todas las características.',
+          tableOfContents: 'Índice de contenidos',
+          tocGettingStarted: 'Primeros pasos',
+          tocFeatures: 'Características',
+          tocNavigation: 'Guía de navegación',
+          tocSettings: 'Configuración',
+          tocKeyboard: 'Atajos de teclado',
+          tocFAQ: 'Preguntas frecuentes',
+          tocSupport: 'Soporte y comentarios',
+          gettingStartedTitle: 'Primeros pasos',
+          gettingStartedDesc: 'Der Dritte está diseñado para ser intuitivo y fácil de usar. Así es como se comienza:',
+          firstStepsTitle: 'Primeros pasos',
+          step1: 'Crea tu cuenta o inicia sesión',
+          step2: 'Configura tu perfil',
+          step3: 'Explora el panel de control principal',
+          step4: 'Intenta crear tu primer elemento',
+          tipLabel: 'Consejo:',
+          firstStepsTip:
+            ' No te preocupes por hacer todo perfecto de inmediato. ¡Siempre puedes editar y ajustar la configuración más adelante!',
+          featuresTitle: 'Características principales',
+          featuresDesc: 'Der Dritte viene con características poderosas:',
+          feature1Title: 'Analítica inteligente',
+          feature1Desc: 'Obtenga información detallada y análisis sobre sus patrones de uso.',
+          feature2Title: 'Sincronización en tiempo real',
+          feature2Desc: 'Todos tus datos se sincronizan en tiempo real en todos tus dispositivos.',
+          feature3Title: 'Notificaciones personalizadas',
+          feature3Desc: 'Mantente informado con notificaciones personalizables según tus preferencias.',
+          feature4Title: 'Privacidad primero',
+          feature4Desc: 'Tu privacidad es nuestra prioridad. Todos los datos están encriptados y seguros.',
+          feature5Title: 'Herramientas de colaboración',
+          feature5Desc: 'Trabaja sin problemas con características de colaboración integradas.',
+          feature6Title: 'Acceso API',
+          feature6Desc: 'Intégrate con otras herramientas usando nuestra API completa.',
+          navigationTitle: 'Guía de navegación',
+          navigationDesc: 'Comprender cómo navegar Der Dritte te ayudará a trabajar más eficientemente:',
+          mainMenuTitle: 'Menú principal',
+          menuDashboard: 'Panel de control: Tu centro central para toda la información',
+          menuProjects: 'Proyectos: Administra y organiza tu trabajo',
+          menuTeam: 'Equipo: Colabora con los miembros del equipo',
+          menuSettings: 'Configuración: Personaliza tu experiencia',
+          searchTitle: 'Usando la búsqueda',
+          searchDesc: 'Presiona',
+          ctrlF: 'Ctrl + F',
+          cmdF: 'Cmd + F',
+          settingsTitle: 'Configuración',
+          settingsDesc: 'Personaliza Der Dritte según tus necesidades:',
+          accountSettingsTitle: 'Configuración de cuenta',
+          accountChange: 'Cambiar tu información de perfil',
+          accountPassword: 'Actualizar tu contraseña',
+          accountPrivacy: 'Administrar la configuración de privacidad',
+          accountNotifications: 'Configurar preferencias de notificación',
+          appearanceTitle: 'Apariencia',
+          appearanceDesc:
+            'Personaliza el aspecto y la sensación de tu espacio de trabajo. Puedes ajustar el tema, el idioma y el diseño según tus preferencias.',
+          warningLabel: 'Importante:',
+          settingsWarning: ' Los cambios en la configuración de tu cuenta pueden requerir un actualizar de la página para que se apliquen.',
+          keyboardTitle: 'Atajos de teclado',
+          keyboardDesc: 'Acelera tu flujo de trabajo con estos atajos de teclado:',
+          shortcutAction: 'Acción',
+          shortcutWindows: 'Windows/Linux',
+          shortcutMac: 'Mac',
+          shortcutSearch: 'Buscar',
+          shortcutNew: 'Nuevo elemento',
+          shortcutSave: 'Guardar',
+          shortcutUndo: 'Deshacer',
+          shortcutRedo: 'Rehacer',
+          shortcutPrint: 'Imprimir',
+          faqTitle: 'Preguntas frecuentes',
+          faqQ1: 'Cómo restablezco mi contraseña?',
+          faqA1:
+            'Ve a la página de inicio de sesión y haz clic en "Olvidé mi contraseña". Sigue las instrucciones que se te envíen por correo electrónico.',
+          faqQ2: 'Puedo eliminar mi cuenta?',
+          faqA2:
+            'Sí, puedes eliminar tu cuenta desde la página de Configuración de cuenta. Tenga en cuenta que esta acción es permanente y no se puede deshacer.',
+          faqQ3: 'Es seguro mis datos?',
+          faqA3:
+            'Sí, utilizamos cifrado estándar de la industria y medidas de seguridad. Toda la información se almacena de forma segura en nuestros servidores.',
+          faqQ4: 'Como contacto al soporte?',
+          faqA4:
+            'Puedes contactar a nuestro equipo de soporte por correo electrónico a <APPLE-ID-REDACTED> o a través de la página de soporte en la configuración de tu cuenta.',
+          faqQ5: 'Puedo exportar mis datos?',
+          faqA5:
+            'Sí, puedes exportar tus datos en cualquier momento desde la página de Configuración en varios formatos, incluyendo JSON y CSV.',
+          faqQ6: 'Qué idiomas admite Der Dritte?',
+          faqA6:
+            'Der Dritte admite 6 idiomas: alemán, inglés, francés, español, italiano y portugués. Puedes cambiar tus preferencias de idioma desde la navegación superior.',
+          supportTitle: 'Soporte y comentarios',
+          supportDesc: '¡Estamos aquí para ayudarte! Si tienes preguntas o necesitas ayuda:',
+          emailSupport: 'Correo electrónico:',
+          feedbackNote: 'Nota:',
+          feedbackValue: ' Tu retroalimentación nos ayuda a mejorar Der Dritte. ¡Leemos y consideramos cada sugerencia!',
+          footerText: 'Todos los derechos reservados.',
+        },
+        it: {
+          pageTitle: 'Der Dritte — Guida utente',
+          mainTitle: 'Der Dritte — Guida utente',
+          mainIntro:
+            'Benvenuto a Der Dritte! Questa guida completa ti aiuterà a iniziare e ottenere il massimo da tutte le caratteristiche.',
+          tableOfContents: 'Indice dei contenuti',
+          tocGettingStarted: 'Inizia',
+          tocFeatures: 'Funzionalità',
+          tocNavigation: 'Guida di navigazione',
+          tocSettings: 'Impostazioni e configurazione',
+          tocKeyboard: 'Scorciatoie da tastiera',
+          tocFAQ: 'Domande frequenti',
+          tocSupport: 'Supporto e feedback',
+          gettingStartedTitle: 'Inizia',
+          gettingStartedDesc: 'Der Dritte è progettato per essere intuitivo e facile da usare. Ecco come iniziare:',
+          firstStepsTitle: 'Primi passi',
+          step1: 'Crea il tuo account o accedi',
+          step2: 'Configura il tuo profilo',
+          step3: 'Esplora il dashboard principale',
+          step4: 'Prova a creare il tuo primo elemento',
+          tipLabel: 'Suggerimento:',
+          firstStepsTip:
+            ' Non preoccuparti di rendere tutto perfetto subito. Puoi sempre modificare e regolare le impostazioni in seguito!',
+          featuresTitle: 'Caratteristiche principali',
+          featuresDesc: 'Der Dritte viene fornito con funzionalità potenti:',
+          feature1Title: 'Analitiche intelligenti',
+          feature1Desc: 'Ottieni informazioni dettagliate e analitiche sui tuoi modelli di utilizzo.',
+          feature2Title: 'Sincronizzazione in tempo reale',
+          feature2Desc: 'Tutti i tuoi dati vengono sincronizzati in tempo reale su tutti i tuoi dispositivi.',
+          feature3Title: 'Notifiche personalizzate',
+          feature3Desc: 'Rimani informato con notifiche personalizzabili secondo le tue preferenze.',
+          feature4Title: 'Privacy al primo posto',
+          feature4Desc: 'La tua privacy è la nostra priorità. Tutti i dati sono crittografati e sicuri.',
+          feature5Title: 'Strumenti di collaborazione',
+          feature5Desc: 'Lavora senza problemi con le funzionalità di collaborazione integrate.',
+          feature6Title: 'Accesso API',
+          feature6Desc: 'Integrati con altri strumenti usando la nostra API completa.',
+          navigationTitle: 'Guida di navigazione',
+          navigationDesc: 'Comprendere come navigare in Der Dritte ti aiuterà a lavorare più efficientemente:',
+          mainMenuTitle: 'Menu principale',
+          menuDashboard: 'Dashboard: Il tuo hub centrale per tutte le informazioni',
+          menuProjects: 'Progetti: Gestisci e organizza il tuo lavoro',
+          menuTeam: 'Team: Collabora con i membri del team',
+          menuSettings: 'Impostazioni: Personalizza la tua esperienza',
+          searchTitle: 'Utilizzare la ricerca',
+          searchDesc: 'Premi',
+          ctrlF: 'Ctrl + F',
+          cmdF: 'Cmd + F',
+          settingsTitle: 'Impostazioni e configurazione',
+          settingsDesc: 'Personalizza Der Dritte in base alle tue esigenze:',
+          accountSettingsTitle: 'Impostazioni account',
+          accountChange: 'Modifica le informazioni del tuo profilo',
+          accountPassword: 'Aggiorna la tua password',
+          accountPrivacy: 'Gestisci le impostazioni della privacy',
+          accountNotifications: 'Configura le preferenze di notifica',
+          appearanceTitle: 'Aspetto',
+          appearanceDesc:
+            "Personalizza l'aspetto del tuo spazio di lavoro. Puoi regolare il tema, la lingua e il layout secondo le tue preferenze.",
+          warningLabel: 'Importante:',
+          settingsWarning:
+            " Le modifiche alle impostazioni dell'account potrebbero richiedere un aggiornamento della pagina per avere effetto.",
+          keyboardTitle: 'Scorciatoie da tastiera',
+          keyboardDesc: 'Accelera il tuo flusso di lavoro con queste scorciatoie da tastiera:',
+          shortcutAction: 'Azione',
+          shortcutWindows: 'Windows/Linux',
+          shortcutMac: 'Mac',
+          shortcutSearch: 'Ricerca',
+          shortcutNew: 'Nuovo elemento',
+          shortcutSave: 'Salva',
+          shortcutUndo: 'Annulla',
+          shortcutRedo: 'Ripeti',
+          shortcutPrint: 'Stampa',
+          faqTitle: 'Domande frequenti',
+          faqQ1: 'Come ripristino la mia password?',
+          faqA1: 'Vai alla pagina di accesso e fai clic su "Password dimenticata". Segui le istruzioni inviate al tuo indirizzo e-mail.',
+          faqQ2: 'Posso eliminare il mio account?',
+          faqA2:
+            'Sì, puoi eliminare il tuo account dalla pagina Impostazioni account. Tieni presente che questa azione è permanente e non può essere annullata.',
+          faqQ3: 'I miei dati sono al sicuro?',
+          faqA3:
+            'Sì, utilizziamo la crittografia standard del settore e le misure di sicurezza. Tutte le informazioni vengono archiviate in modo sicuro sui nostri server.',
+          faqQ4: "Come contatto l'assistenza?",
+          faqA4:
+            'Puoi contattare il nostro team di supporto via email a <APPLE-ID-REDACTED> o tramite la pagina di supporto nelle impostazioni del tuo account.',
+          faqQ5: 'Posso esportare i miei dati?',
+          faqA5: 'Sì, puoi esportare i tuoi dati in qualsiasi momento dalla pagina Impostazioni in vari formati inclusi JSON e CSV.',
+          faqQ6: 'Quali lingue supporta Der Dritte?',
+          faqA6:
+            'Der Dritte supporta 6 lingue: tedesco, inglese, francese, spagnolo, italiano e portoghese. Puoi modificare le tue preferenze di lingua dalla navigazione in alto.',
+          supportTitle: 'Supporto e feedback',
+          supportDesc: 'Siamo qui per aiutarti! Se hai domande o hai bisogno di aiuto:',
+          emailSupport: 'E-mail:',
+          feedbackNote: 'Nota:',
+          feedbackValue: ' Il tuo feedback ci aiuta a migliorare Der Dritte. Leggiamo e consideriamo ogni suggerimento!',
+          footerText: 'Tutti i diritti riservati.',
+        },
+        pt: {
+          pageTitle: 'Der Dritte — Guia do usuário',
+          mainTitle: 'Der Dritte — Guia do usuário',
+          mainIntro: 'Bem-vindo ao Der Dritte! Este guia abrangente o ajudará a começar e aproveitar ao máximo todos os recursos.',
+          tableOfContents: 'Índice',
+          tocGettingStarted: 'Começando',
+          tocFeatures: 'Características',
+          tocNavigation: 'Guia de navegação',
+          tocSettings: 'Configurações',
+          tocKeyboard: 'Atalhos de teclado',
+          tocFAQ: 'Perguntas frequentes',
+          tocSupport: 'Suporte e feedback',
+          gettingStartedTitle: 'Começando',
+          gettingStartedDesc: 'Der Dritte foi projetado para ser intuitivo e fácil de usar. Veja como começar:',
+          firstStepsTitle: 'Primeiros passos',
+          step1: 'Crie sua conta ou faça login',
+          step2: 'Configure seu perfil',
+          step3: 'Explore o painel principal',
+          step4: 'Tente criar seu primeiro item',
+          tipLabel: 'Dica:',
+          firstStepsTip: ' Não se preocupe em deixar tudo perfeito de imediato. Você sempre pode editar e ajustar as configurações depois!',
+          featuresTitle: 'Recursos principais',
+          featuresDesc: 'Der Dritte vem com recursos poderosos:',
+          feature1Title: 'Análise inteligente',
+          feature1Desc: 'Obtenha insights detalhados e análises sobre seus padrões de uso.',
+          feature2Title: 'Sincronização em tempo real',
+          feature2Desc: 'Todos os seus dados são sincronizados em tempo real em todos os seus dispositivos.',
+          feature3Title: 'Notificações personalizadas',
+          feature3Desc: 'Mantenha-se informado com notificações personalizáveis de acordo com suas preferências.',
+          feature4Title: 'Privacidade em primeiro lugar',
+          feature4Desc: 'Sua privacidade é nossa prioridade. Todos os dados são criptografados e seguros.',
+          feature5Title: 'Ferramentas de colaboração',
+          feature5Desc: 'Trabalhe perfeitamente com recursos de colaboração integrados.',
+          feature6Title: 'Acesso à API',
+          feature6Desc: 'Integre-se a outras ferramentas usando nossa API abrangente.',
+          navigationTitle: 'Guia de navegação',
+          navigationDesc: 'Entender como navegar no Der Dritte o ajudará a trabalhar com mais eficiência:',
+          mainMenuTitle: 'Menu principal',
+          menuDashboard: 'Painel: Seu centro central para todas as informações',
+          menuProjects: 'Projetos: Gerencie e organize seu trabalho',
+          menuTeam: 'Equipe: Colabore com os membros da equipe',
+          menuSettings: 'Configurações: Personalize sua experiência',
+          searchTitle: 'Usando a pesquisa',
+          searchDesc: 'Pressione',
+          ctrlF: 'Ctrl + F',
+          cmdF: 'Cmd + F',
+          settingsTitle: 'Configurações',
+          settingsDesc: 'Personalize Der Dritte de acordo com suas necessidades:',
+          accountSettingsTitle: 'Configurações de conta',
+          accountChange: 'Altere suas informações de perfil',
+          accountPassword: 'Atualize sua senha',
+          accountPrivacy: 'Gerencie as configurações de privacidade',
+          accountNotifications: 'Configure as preferências de notificação',
+          appearanceTitle: 'Aparência',
+          appearanceDesc:
+            'Personalize a aparência e o comportamento do seu espaço de trabalho. Você pode ajustar o tema, idioma e layout de acordo com suas preferências.',
+          warningLabel: 'Importante:',
+          settingsWarning: ' As alterações nas configurações da sua conta podem exigir uma atualização da página para entrar em vigor.',
+          keyboardTitle: 'Atalhos de teclado',
+          keyboardDesc: 'Acelere seu fluxo de trabalho com esses atalhos de teclado:',
+          shortcutAction: 'Ação',
+          shortcutWindows: 'Windows/Linux',
+          shortcutMac: 'Mac',
+          shortcutSearch: 'Pesquisa',
+          shortcutNew: 'Novo item',
+          shortcutSave: 'Salvar',
+          shortcutUndo: 'Desfazer',
+          shortcutRedo: 'Refazer',
+          shortcutPrint: 'Imprimir',
+          faqTitle: 'Perguntas frequentes',
+          faqQ1: 'Como faço para redefinir minha senha?',
+          faqA1: 'Vá para a página de login e clique em "Esqueci minha senha". Siga as instruções enviadas para o seu endereço de e-mail.',
+          faqQ2: 'Posso excluir minha conta?',
+          faqA2:
+            'Sim, você pode excluir sua conta na página Configurações de conta. Observe que esta ação é permanente e não pode ser desfeita.',
+          faqQ3: 'Meus dados são seguros?',
+          faqA3:
+            'Sim, usamos criptografia padrão da indústria e medidas de segurança. Todas as informações são armazenadas com segurança em nossos servidores.',
+          faqQ4: 'Como faço para contatar o suporte?',
+          faqA4:
+            'Você pode entrar em contato com nosso time de suporte por email em <APPLE-ID-REDACTED> ou através da página de suporte nas configurações da sua conta.',
+          faqQ5: 'Posso exportar meus dados?',
+          faqA5: 'Sim, você pode exportar seus dados a qualquer momento na página Configurações em vários formatos, incluindo JSON e CSV.',
+          faqQ6: 'Quais idiomas o Der Dritte suporta?',
+          faqA6:
+            'Der Dritte suporta 6 idiomas: alemão, inglês, francês, espanhol, italiano e português. Você pode alterar suas preferências de idioma na navegação superior.',
+          supportTitle: 'Suporte e feedback',
+          supportDesc: 'Estamos aqui para ajudar! Se você tem dúvidas ou precisa de assistência:',
+          emailSupport: 'Email:',
+          feedbackNote: 'Nota:',
+          feedbackValue: ' Seu feedback nos ajuda a melhorar o Der Dritte. Nós lemos e consideramos todas as sugestões!',
+          footerText: 'Todos os direitos reservados.',
+        },
+      };
+
+      // Initialize i18n function
+      function initializeI18n() {
+        const lang = document.documentElement.lang || 'en';
+        const langSelect = document.getElementById('languageSelect');
+        if (langSelect) {
+          langSelect.value = lang;
+        }
+
+        // Set translation for elements with data-i18n attribute
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          const translation = translations[lang]?.[key];
+
+          if (translation) {
+            if (el.children.length === 0) {
+              el.textContent = translation;
+            } else {
+              for (const child of el.childNodes) {
+                if (child.nodeType === Node.TEXT_NODE) {
+                  child.textContent = translation;
+                  break;
+                }
+              }
+            }
+          }
+        });
+        document.documentElement.lang = lang;
+      }
+
+      function switchLanguage(lang) {
+        localStorage.setItem('preferredLanguage', lang);
+        document.documentElement.lang = lang;
+        initializeI18n();
+      }
+
+      // Check for saved language preference
+      const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+      document.documentElement.lang = savedLang;
+
+      // Initialize when DOM is ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeI18n);
+      } else {
+        initializeI18n();
+      }
+    </script>
+  </body>
+</html>
