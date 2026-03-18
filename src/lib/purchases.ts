@@ -43,6 +43,14 @@ export const SUB_TOKEN_LIMITS: Record<string, number> = {
 let isInitialized = false;
 let currentPurchasesUserId: string | null = null;
 
+function ensureInitialized(): boolean {
+  if (!isInitialized) {
+    console.warn('Purchases not initialized yet – skipping operation');
+    return false;
+  }
+  return true;
+}
+
 export async function initPurchases(userId: string): Promise<void> {
   if (!REVENUECAT_API_KEY) {
     console.warn('RevenueCat API key not set');
@@ -91,6 +99,8 @@ export async function resetPurchasesUser(): Promise<void> {
 // ---- Offerings ----
 
 export async function getOfferings(): Promise<PurchasesOffering | null> {
+  if (!ensureInitialized()) return null;
+
   try {
     const offerings = await Purchases.getOfferings();
     return offerings.current;
@@ -104,6 +114,8 @@ export async function getOfferings(): Promise<PurchasesOffering | null> {
 // ---- Purchase Flow ----
 
 export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: string }> {
+  if (!ensureInitialized()) return { success: false, error: 'not_initialized' };
+
   try {
     const { customerInfo } = await Purchases.purchasePackage(pkg);
 
@@ -130,6 +142,8 @@ export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success:
 // ---- Subscription Status ----
 
 export async function getCustomerInfo(): Promise<CustomerInfo | null> {
+  if (!ensureInitialized()) return null;
+
   try {
     return await Purchases.getCustomerInfo();
   } catch (error) {
@@ -185,6 +199,8 @@ export async function canSendMessage(): Promise<{
   reason?: 'no_tokens' | 'no_subscription';
   tokensLeft?: number;
 }> {
+  if (!ensureInitialized()) return { allowed: false, reason: 'no_tokens' as const, tokensLeft: 0 };
+
   // 1. Check subscription
   const customerInfo = await getCustomerInfo();
   if (customerInfo && hasActiveSubscription(customerInfo)) {
@@ -215,6 +231,8 @@ export async function canSendMessage(): Promise<{
 // ---- Restore Purchases ----
 
 export async function restorePurchases(): Promise<CustomerInfo | null> {
+  if (!ensureInitialized()) return null;
+
   try {
     const customerInfo = await Purchases.restorePurchases();
     return customerInfo;

@@ -17,12 +17,16 @@ const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 
 try {
-  GoogleSignin.configure({
-    // Web client ID from Google Cloud Console (OAuth 2.0 → Web application)
-    // This is used by both Android and iOS for Supabase token exchange
-    webClientId: GOOGLE_WEB_CLIENT_ID,
-    iosClientId: GOOGLE_IOS_CLIENT_ID,
-  });
+  if (!GOOGLE_WEB_CLIENT_ID) {
+    console.warn('[SSO] Google Sign-In not configured: missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
+  } else {
+    GoogleSignin.configure({
+      // Web client ID from Google Cloud Console (OAuth 2.0 → Web application)
+      // This is used by both Android and iOS for Supabase token exchange
+      webClientId: GOOGLE_WEB_CLIENT_ID,
+      iosClientId: GOOGLE_IOS_CLIENT_ID,
+    });
+  }
 } catch (e) {
   console.warn('[SSO] GoogleSignin.configure failed:', e);
   Sentry.captureException(e, {
@@ -37,7 +41,13 @@ try {
 
 export async function signInWithGoogle() {
   if (!GOOGLE_WEB_CLIENT_ID) {
-    throw new Error('Google Sign-In is not configured: missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
+    const message = 'Google Sign-In is not configured. Please contact support.';
+    console.error('[SSO] Google Sign-In failed: missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
+    Sentry.captureMessage(message, {
+      level: 'error',
+      tags: { module: 'auth', provider: 'google', operation: 'signIn' },
+    });
+    throw new Error(message);
   }
 
   Sentry.addBreadcrumb({

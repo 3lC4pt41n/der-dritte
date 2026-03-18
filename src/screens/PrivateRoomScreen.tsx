@@ -285,7 +285,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0} style={styles.container}>
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.privateBanner')}</Text>
       </View>
