@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -159,7 +160,7 @@ const HomeScreen = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text testID="home-title" style={styles.headerTitle}>
           {t('home.title')}
@@ -204,7 +205,7 @@ const HomeScreen = () => {
           accessibilityRole="button"
           accessibilityLabel={t('home.createRoom')}
         >
-          <Text style={styles.actionButtonText}>{t('home.createRoom')}</Text>
+          <Text style={styles.createButtonText}>{t('home.createRoom')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           testID="home-join-room-button"
@@ -213,7 +214,7 @@ const HomeScreen = () => {
           accessibilityRole="button"
           accessibilityLabel={t('home.joinRoom')}
         >
-          <Text style={styles.actionButtonText}>{t('home.joinRoom')}</Text>
+          <Text style={styles.joinButtonText}>{t('home.joinRoom')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -237,7 +238,7 @@ const HomeScreen = () => {
           scrollIndicatorInsets={{ right: 1 }}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: 8,
     paddingBottom: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -256,7 +257,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 28, fontWeight: '600', color: colors.textPrimary },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headerActionButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, minHeight: minTouchSize },
-  headerActionText: { fontSize: 12, color: colors.textSecondary },
+  headerActionText: { fontSize: 14, fontWeight: '600', color: colors.brand },
   tokenBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -283,7 +284,8 @@ const styles = StyleSheet.create({
   },
   createButton: { backgroundColor: colors.brand },
   joinButton: { borderWidth: 1, borderColor: colors.brand },
-  actionButtonText: { fontSize: 13, fontWeight: '600', color: colors.textInverse },
+  createButtonText: { fontSize: 14, fontWeight: '600', color: colors.textInverse },
+  joinButtonText: { fontSize: 14, fontWeight: '600', color: colors.brand },
   errorBanner: {
     marginHorizontal: spacing.lg,
     marginVertical: spacing.sm,
