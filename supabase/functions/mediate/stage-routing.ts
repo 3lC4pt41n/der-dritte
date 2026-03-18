@@ -83,6 +83,51 @@ function shouldNudgeReadiness({ privateUserMessageCount, recentMessages, latestU
   return clarityHits >= 1 && escalationHits === 0 && hesitationHits === 0;
 }
 
+// ---- Deep-Process Detection ----
+// When betrayal, shame, intimacy, separation or deep ambivalence are present,
+// the person needs more time in PRIVATE_INTAKE before distillation begins.
+
+const DEEP_PROCESS_PATTERNS = [
+  // DE
+  /\b(betrogen|betrug|fremdge(gangen|hen)|untreue)\b/i,
+  /\b(schaem|scham|peinlich|schande)\b/i,
+  /\b(intim|koerperlich|naehe|sexuell)\b/i,
+  /\b(trennung|scheidung|getrennt|auseinander)\b/i,
+  /\b(hin und her gerissen|ambivalent|nicht sicher ob|weiss nicht ob)\b/i,
+  /\bverrat\b/i,
+
+  // EN
+  /\b(cheated|cheating|affair|unfaithful|betrayed|betrayal)\b/i,
+  /\b(shame|ashamed|humiliated|embarrassed)\b/i,
+  /\b(intimate|physical|closeness|sexual)\b/i,
+  /\b(separation|divorce|split up|breaking up)\b/i,
+  /\b(torn|ambivalent|not sure (if|whether))\b/i,
+
+  // ES
+  /\b(enga[ñn]o|infiel|infidelidad|traicion)\b/i,
+  /\b(verg[üu]enza|humillaci[oó]n)\b/i,
+  /\b(separaci[oó]n|divorcio)\b/i,
+
+  // FR
+  /\b(tromp[eé]|infid[eè]le|trahison)\b/i,
+  /\b(honte|humili[eé])\b/i,
+  /\b(s[eé]paration|divorce)\b/i,
+
+  // IT
+  /\b(tradimento|tradito|infedelt[aà])\b/i,
+  /\b(vergogna|umiliazione)\b/i,
+  /\b(separazione|divorzio)\b/i,
+
+  // RU
+  /\b(измен|предательств|неверност)\b/i,
+  /\b(стыд|позор)\b/i,
+  /\b(развод|расставани)\b/i,
+];
+
+function hasDeepProcessSignals(userCorpus: string): boolean {
+  return DEEP_PROCESS_PATTERNS.some((pattern) => pattern.test(userCorpus));
+}
+
 interface SingleLanguagePromptInput {
   mode: MediationMode;
   language: SupportedLanguage;
@@ -93,16 +138,27 @@ interface SingleLanguagePromptInput {
   latestUserMessage: string;
 }
 
-export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): string {
+export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): { prompt: string; effectiveMode: MediationMode } {
   const { mode, language, sharedMessageCount, lastModeWasDeescalate, privateUserMessageCount, recentMessages, latestUserMessage } = input;
 
   if (mode === 'PRIVATE_INTAKE') {
-    return buildPrivateIntakePrompt(language);
+    return { prompt: buildPrivateIntakePrompt(language), effectiveMode: mode };
   }
 
   if (mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY') {
     if (privateUserMessageCount <= 2) {
-      return buildPrivateIntakePrompt(language);
+      return { prompt: buildPrivateIntakePrompt(language), effectiveMode: 'PRIVATE_INTAKE' };
+    }
+
+    // Deep-Process-Hold: If betrayal, shame, intimacy, separation or deep ambivalence
+    // are present and we're still early in conversation, stay in intake mode longer.
+    if (privateUserMessageCount < 4) {
+      const userCorpus = [...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content), latestUserMessage]
+        .join(' ')
+        .toLowerCase();
+      if (hasDeepProcessSignals(userCorpus)) {
+        return { prompt: buildPrivateIntakePrompt(language), effectiveMode: 'PRIVATE_INTAKE' };
+      }
     }
 
     const readinessNudge = shouldNudgeReadiness({
@@ -110,14 +166,14 @@ export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): str
       recentMessages,
       latestUserMessage,
     });
-    return buildPrivatePrepareSharedPrompt(language, privateUserMessageCount, readinessNudge);
+    return { prompt: buildPrivatePrepareSharedPrompt(language, privateUserMessageCount, readinessNudge), effectiveMode: mode };
   }
 
   if (mode === 'SHARED_BRIDGE') {
-    return buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate);
+    return { prompt: buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate), effectiveMode: mode };
   }
 
-  return buildDeescalateRewritePrompt(language);
+  return { prompt: buildDeescalateRewritePrompt(language), effectiveMode: mode };
 }
 
 interface BilingualPromptInput {

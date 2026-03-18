@@ -7,12 +7,15 @@ import type { EdgeSupabaseClient, SafetyAlertDelivery, SafetyEscalation, Support
 import {
   checkSafetyPatterns,
   checkHighRiskPatterns,
+  checkDistressPatterns,
   getSafetyResponse,
   getHighRiskReferralResponse,
+  getDistressResponse,
   buildSafetyAlertPayload,
   deliverSafetyAlert,
   clipSafetyExcerpt,
 } from './safety.ts';
+import { logMediationTurn } from './mediation-flow.ts';
 
 interface HandleSafetyIfNeededParams {
   req: Request;
@@ -29,14 +32,23 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   const { req, adminClient, roomId, threadId, userId, scope, language, messageText } = params;
   const matchedSafetyPattern = checkSafetyPatterns(messageText);
   const matchedHighRiskPattern = matchedSafetyPattern ? null : checkHighRiskPatterns(messageText);
+  const matchedDistressPattern = matchedSafetyPattern || matchedHighRiskPattern ? null : checkDistressPatterns(messageText);
 
-  if (!matchedSafetyPattern && !matchedHighRiskPattern) {
+  if (!matchedSafetyPattern && !matchedHighRiskPattern && !matchedDistressPattern) {
     return null;
   }
 
-  const escalation: SafetyEscalation = matchedSafetyPattern ? 'hotline_referral' : 'human_referral';
-  const matchedPattern = matchedSafetyPattern ?? matchedHighRiskPattern ?? 'unknown_pattern';
-  const safetyResponse = matchedSafetyPattern ? getSafetyResponse(language) : getHighRiskReferralResponse(language);
+  const escalation: SafetyEscalation = matchedSafetyPattern
+    ? 'hotline_referral'
+    : matchedHighRiskPattern
+      ? 'human_referral'
+      : 'distress_pause';
+  const matchedPattern = matchedSafetyPattern ?? matchedHighRiskPattern ?? matchedDistressPattern ?? 'unknown_pattern';
+  const safetyResponse = matchedSafetyPattern
+    ? getSafetyResponse(language)
+    : matchedHighRiskPattern
+      ? getHighRiskReferralResponse(language)
+      : getDistressResponse(language);
   const shouldRaiseHotlineAlert = escalation === 'hotline_referral';
   const messageExcerpt = clipSafetyExcerpt(messageText);
   let alertDelivery: SafetyAlertDelivery = 'skipped';
@@ -126,6 +138,18 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
       alert_delivery: alertDelivery,
       ...(safetyIncidentId ? { safety_incident_id: safetyIncidentId } : {}),
     },
+  });
+
+  // Log safety short-circuit for structured turn tracking
+  // Mode is not yet determined at safety-check time; use scope-based fallback
+  logMediationTurn({
+    room_id: roomId,
+    scope,
+    mode: scope === 'private' ? 'PRIVATE_INTAKE' : 'SHARED_BRIDGE',
+    prompt_version: 'safety_short_circuit:v2.1',
+    safety_flag: escalation,
+    asymmetry_flag: 'none',
+    essence_card_created: false,
   });
 
   return jsonResponse(req, {

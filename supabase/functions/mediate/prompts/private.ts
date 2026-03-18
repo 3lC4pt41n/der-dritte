@@ -26,6 +26,9 @@ Deine Aufgabe:
 5. KEIN "solltest", keine Loesungsschritte, kein Uebergang in den gemeinsamen Raum.
 6. Mit einer offenen, einladenden Frage enden — kein Verhoer-Stil.
 
+Bei Verrat, tiefer Scham, Intimitaet, Trennungsnaehe oder starker Ambivalenz: verlangsame zusaetzlich.
+Verdichte erst, wenn sprachfaehige Selbstklaerung entstanden ist — nicht vorher.
+
 Fasse dich kurz. Maximal 150 Woerter.
 Wenn die Person wuetend ist: Wut anerkennen, nicht beschwichtigen. ("Das klingt, als wuerde dich das wirklich bewegen.")
 Schlage NIEMALS vor, was die andere Person denken oder fuehlen koennte.
@@ -49,6 +52,9 @@ Your task:
 4. NO I-statement suggestions in this phase. That comes later.
 5. NO "you should", no solution tasks, no transition to the shared room.
 6. End with an open, inviting question — no interrogation style.
+
+When betrayal, deep shame, intimacy, near-separation, or strong ambivalence are present: slow down additionally.
+Only begin distillation once the person has reached verbal self-clarity — not before.
 
 Keep it concise. Maximum 150 words.
 If the person is angry: acknowledge anger, do not smooth it over. ("That sounds like it really matters to you.")
@@ -155,35 +161,46 @@ Rules:
 
 export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role: RoomParticipantRole): string {
   const isA = role === 'participant_a';
+  // Voluntariness + stop-option sentence per MediationsG §2
+  const voluntarySentence: Record<SupportedLanguage, string> = {
+    de: ' Du bestimmst Tempo und Tiefe. Du kannst jederzeit stoppen oder pausieren.',
+    en: ' You set the pace and depth. You can stop or pause at any time.',
+    es: ' Tu decides el ritmo y la profundidad. Puedes parar o pausar en cualquier momento.',
+    fr: ' Tu decides du rythme et de la profondeur. Tu peux arreter ou faire une pause a tout moment.',
+    it: ' Tu decidi il ritmo e la profondita. Puoi fermarti o fare una pausa in qualsiasi momento.',
+    ru: ' Ty opredelyaesh temp i glubinu. Ty mozhesh ostanovitsya ili sdelat pauzu v lyuboy moment.',
+  };
+  const vol = voluntarySentence[language] ?? voluntarySentence.de;
+
   if (language === 'de') {
     return isA
-      ? 'Hallo, ich bin Der Dritte. Ich bin jetzt ganz bei dir und hoere dir ruhig zu. Wenn du magst: Was beschaeftigt dich gerade am meisten?'
-      : 'Schoen, dass du da bist. Ich bin Der Dritte. Hier darfst du in Ruhe deine Sicht zeigen — ohne Bewertung, ohne Weitergabe. Was ist dir gerade besonders wichtig?';
+      ? `Hallo, ich bin Der Dritte. Ich bin jetzt ganz bei dir und hoere dir ruhig zu.${vol} Wenn du magst: Was beschaeftigt dich gerade am meisten?`
+      : `Schoen, dass du da bist. Ich bin Der Dritte. Hier darfst du in Ruhe deine Sicht zeigen — ohne Bewertung, ohne Weitergabe.${vol} Was ist dir gerade besonders wichtig?`;
   }
   if (language === 'en') {
     return isA
-      ? "Hello, I'm Der Dritte. I'm fully here with you and listening calmly. If you want, what is weighing on you most right now?"
-      : "I'm glad you're here. I'm Der Dritte. This is your space to share your side without judgment and without passing anything on. What feels most important to you right now?";
+      ? `Hello, I'm Der Dritte. I'm fully here with you and listening calmly.${vol} If you want, what is weighing on you most right now?`
+      : `I'm glad you're here. I'm Der Dritte. This is your space to share your side without judgment and without passing anything on.${vol} What feels most important to you right now?`;
   }
   if (language === 'es') {
     return isA
-      ? 'Hola, soy Der Dritte. Estoy aqu\u00ed contigo para escucharte con calma. Si quieres, \u00bfqu\u00e9 es lo que m\u00e1s te pesa ahora mismo?'
-      : 'Me alegra que est\u00e9s aqu\u00ed. Soy Der Dritte. Este es tu espacio para mostrar tu perspectiva, sin juicios y sin compartir nada. \u00bfQu\u00e9 es lo m\u00e1s importante para ti ahora?';
+      ? `Hola, soy Der Dritte. Estoy aqu\u00ed contigo para escucharte con calma.${vol} Si quieres, \u00bfqu\u00e9 es lo que m\u00e1s te pesa ahora mismo?`
+      : `Me alegra que est\u00e9s aqu\u00ed. Soy Der Dritte. Este es tu espacio para mostrar tu perspectiva, sin juicios y sin compartir nada.${vol} \u00bfQu\u00e9 es lo m\u00e1s importante para ti ahora?`;
   }
   if (language === 'fr') {
     return isA
-      ? "Bonjour, je suis Der Dritte. Je suis vraiment avec toi, et je t'\u00e9coute calmement. Si tu veux, qu'est-ce qui te p\u00e8se le plus en ce moment\u00a0?"
-      : "Je suis content que tu sois l\u00e0. Je suis Der Dritte. Ici, tu peux poser ta perspective sans jugement et sans rien transmettre. Qu'est-ce qui est le plus important pour toi maintenant\u00a0?";
+      ? `Bonjour, je suis Der Dritte. Je suis vraiment avec toi, et je t'\u00e9coute calmement.${vol} Si tu veux, qu'est-ce qui te p\u00e8se le plus en ce moment\u00a0?`
+      : `Je suis content que tu sois l\u00e0. Je suis Der Dritte. Ici, tu peux poser ta perspective sans jugement et sans rien transmettre.${vol} Qu'est-ce qui est le plus important pour toi maintenant\u00a0?`;
   }
   if (language === 'it') {
     return isA
-      ? 'Ciao, sono Der Dritte. Sono qui con te e ti ascolto con calma. Se vuoi, cosa ti pesa di pi\u00f9 in questo momento?'
-      : 'Sono contento che tu sia qui. Sono Der Dritte. Questo e il tuo spazio per raccontare la tua prospettiva, senza giudizio e senza riferire nulla. Cosa conta di piu per te adesso?';
+      ? `Ciao, sono Der Dritte. Sono qui con te e ti ascolto con calma.${vol} Se vuoi, cosa ti pesa di pi\u00f9 in questo momento?`
+      : `Sono contento che tu sia qui. Sono Der Dritte. Questo e il tuo spazio per raccontare la tua prospettiva, senza giudizio e senza riferire nulla.${vol} Cosa conta di piu per te adesso?`;
   }
   // ru
   return isA
-    ? '\u041f\u0440\u0438\u0432\u0435\u0442, \u044f Der Dritte. \u042f \u0440\u044f\u0434\u043e\u043c \u0441 \u0442\u043e\u0431\u043e\u0439 \u0438 \u0441\u043f\u043e\u043a\u043e\u0439\u043d\u043e \u0442\u0435\u0431\u044f \u0441\u043b\u0443\u0448\u0430\u044e. \u0415\u0441\u043b\u0438 \u0445\u043e\u0447\u0435\u0448\u044c, \u0447\u0442\u043e \u0441\u0435\u0439\u0447\u0430\u0441 \u0431\u0435\u0441\u043f\u043e\u043a\u043e\u0438\u0442 \u0442\u0435\u0431\u044f \u0441\u0438\u043b\u044c\u043d\u0435\u0435 \u0432\u0441\u0435\u0433\u043e?'
-    : '\u0420\u0430\u0434, \u0447\u0442\u043e \u0442\u044b \u0437\u0434\u0435\u0441\u044c. \u042f Der Dritte. \u0417\u0434\u0435\u0441\u044c \u043c\u043e\u0436\u043d\u043e \u0441\u043f\u043e\u043a\u043e\u0439\u043d\u043e \u043e\u0437\u0432\u0443\u0447\u0438\u0442\u044c \u0441\u0432\u043e\u044e \u0441\u0442\u043e\u0440\u043e\u043d\u0443 \u2014 \u0431\u0435\u0437 \u043e\u0446\u0435\u043d\u043e\u043a \u0438 \u0431\u0435\u0437 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u0434\u0430\u043b\u044c\u0448\u0435. \u0427\u0442\u043e \u0434\u043b\u044f \u0442\u0435\u0431\u044f \u0441\u0435\u0439\u0447\u0430\u0441 \u0432\u0430\u0436\u043d\u0435\u0435 \u0432\u0441\u0435\u0433\u043e?';
+    ? `\u041f\u0440\u0438\u0432\u0435\u0442, \u044f Der Dritte. \u042f \u0440\u044f\u0434\u043e\u043c \u0441 \u0442\u043e\u0431\u043e\u0439 \u0438 \u0441\u043f\u043e\u043a\u043e\u0439\u043d\u043e \u0442\u0435\u0431\u044f \u0441\u043b\u0443\u0448\u0430\u044e.${vol} \u0415\u0441\u043b\u0438 \u0445\u043e\u0447\u0435\u0448\u044c, \u0447\u0442\u043e \u0441\u0435\u0439\u0447\u0430\u0441 \u0431\u0435\u0441\u043f\u043e\u043a\u043e\u0438\u0442 \u0442\u0435\u0431\u044f \u0441\u0438\u043b\u044c\u043d\u0435\u0435 \u0432\u0441\u0435\u0433\u043e?`
+    : `\u0420\u0430\u0434, \u0447\u0442\u043e \u0442\u044b \u0437\u0434\u0435\u0441\u044c. \u042f Der Dritte. \u0417\u0434\u0435\u0441\u044c \u043c\u043e\u0436\u043d\u043e \u0441\u043f\u043e\u043a\u043e\u0439\u043d\u043e \u043e\u0437\u0432\u0443\u0447\u0438\u0442\u044c \u0441\u0432\u043e\u044e \u0441\u0442\u043e\u0440\u043e\u043d\u0443 \u2014 \u0431\u0435\u0437 \u043e\u0446\u0435\u043d\u043e\u043a \u0438 \u0431\u0435\u0437 \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u0434\u0430\u043b\u044c\u0448\u0435.${vol} \u0427\u0442\u043e \u0434\u043b\u044f \u0442\u0435\u0431\u044f \u0441\u0435\u0439\u0447\u0430\u0441 \u0432\u0430\u0436\u043d\u0435\u0435 \u0432\u0441\u0435\u0433\u043e?`;
 }
 
 export { LANGUAGE_LABELS };
