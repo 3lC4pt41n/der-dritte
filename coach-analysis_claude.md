@@ -436,6 +436,7 @@ Simulationen: B1–B5 (berufliche Konflikte), P1–P5 (private Konflikte)
 **Vorgeschlagene Änderung**:
 
 1. Statt 3 Basis-Modi, 5 Konfigurations-Achsen:
+
    - **Symmetrie**: 1–5 (asymmetrisch ↔ symmetrisch)
    - **Eskalation**: 1–5 (ruhig ↔ eskalierend)
    - **Zeithorizont**: 1–5 (kurzfristig ↔ langfristig existentiell)
