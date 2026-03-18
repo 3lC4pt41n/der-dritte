@@ -1,1 +1,397 @@
-$(cat /tmp/index_html_fixed.html)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Der Dritte</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f9f9f9;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        
+        nav a:hover {
+            opacity: 0.8;
+        }
+        
+        .lang-switcher {
+            position: relative;
+        }
+        
+        #langBtn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.3s;
+        }
+        
+        #langBtn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        #flag {
+            font-size: 1.2rem;
+        }
+        
+        #lang-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-width: 150px;
+            margin-top: 0.5rem;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        #lang-dropdown.show {
+            display: block;
+        }
+        
+        .lang-option {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .lang-option:last-child {
+            border-bottom: none;
+        }
+        
+        .lang-option:hover {
+            background: #f5f5f5;
+        }
+        
+        .lang-option.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        
+        .features {
+            padding: 4rem 0;
+            background: white;
+        }
+        
+        .features h2 {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+            color: #333;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .feature-card {
+            padding: 2rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        
+        .faq {
+            padding: 4rem 0;
+            background: #f9f9f9;
+        }
+        
+        .faq h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+            color: #333;
+        }
+        
+        .faq-intro {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #666;
+        }
+        
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .faq-item {
+            margin-bottom: 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .faq-question {
+            padding: 1.5rem;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-weight: 600;
+            color: #333;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .faq-question:hover {
+            background: #efefef;
+        }
+        
+        .faq-question::after {
+            content: '\u2193';
+            transition: transform 0.3s;
+        }
+        
+        .faq-item.open .faq-question::after {
+            transform: rotate(180deg);
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0 1.5rem;
+        }
+        
+        .faq-item.open .faq-answer {
+            max-height: 500px;
+            padding: 1.5rem;
+        }
+        
+        footer {
+            background: #333;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 1rem;
+            transition: opacity 0.3s;
+        }
+        
+        footer a:hover {
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Der Dritte</div>
+                <ul>
+                    <li><a href="#" data-i18n="nav_how">Overview</a></li>
+                    <li><a href="#" data-i18n="nav_features">Features</a></li>
+                    <li><a href="#" data-i18n="nav_guide">Guide</a></li>
+                    <li><a href="#" data-i18n="nav_download">Download</a></li>
+                    <li class="lang-switcher">
+                        <button id="langBtn"><span id="flag">🇬🇧</span> <span id="lang-code">EN</span></button>
+                        <div id="lang-dropdown">
+                            <a href="#" class="lang-option" data-lang="de">🇩🇪 Deutsch</a>
+                            <a href="#" class="lang-option" data-lang="en">🇬🇧 English</a>
+                            <a href="#" class="lang-option" data-lang="es">🇪🇸 Espa\u00f1ol</a>
+                            <a href="#" class="lang-option" data-lang="fr">🇫🇷 Fran\u00e7ais</a>
+                            <a href="#" class="lang-option" data-lang="it">🇮🇹 Italiano</a>
+                            <a href="#" class="lang-option" data-lang="ru">🇷🇺 \u0420\u0443\u0441\u0441\u043a\u0438\u0439</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+            <div class="hero">
+                <h1>Der Dritte</h1>
+                <p>The innovative third way</p>
+                <a href="#" class="btn" data-i18n="nav_download">Download</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="features">
+        <div class="container">
+            <h2 data-i18n="nav_features">Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Fast</h3>
+                    <p>Lightning-quick performance for all your needs</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Secure</h3>
+                    <p>Enterprise-grade security and encryption</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Simple</h3>
+                    <p>Intuitive interface that\u2019s easy to use</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq">
+        <div class="container">
+            <h2 data-i18n="faq_title">Frequently Asked Questions</h2>
+            <p class="faq-intro" data-i18n="faq_sub">Find answers to common questions</p>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq_q1">What is Der Dritte?</div>
+                    <div class="faq-answer" data-i18n="faq_a1">Der Dritte is an innovative solution...</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq_q2">How does it work?</div>
+                    <div class="faq-answer" data-i18n="faq_a2">It works through a simple and elegant approach...</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq_q3">Is it secure?</div>
+                    <div class="faq-answer" data-i18n="faq_a3">Yes, security is our top priority...</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq_q4">How can I use it?</div>
+                    <div class="faq-answer" data-i18n="faq_a4">Simply download and follow the guide...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Der Dritte. All rights reserved.</p>
+            <div>
+                <a href="#" data-i18n="footer_privacy">Privacy</a>
+                <a href="#" data-i18n="footer_terms">Terms</a>
+                <a href="#" data-i18n="footer_imprint">Imprint</a>
+                <a href="#" data-i18n="footer_guide">Guide</a>
+                <a href="#" data-i18n="footer_contact">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+(function(){var T={de:{nav_how:'\u00dcbersicht',nav_features:'Funktionen',nav_guide:'Anleitung',nav_download:'Download',faq_title:'H\u00e4ufig gestellte Fragen',faq_sub:'Hier finden Sie Antworten auf die wichtigsten Fragen',faq_q1:'Was ist Der Dritte?',faq_a1:'Der Dritte ist eine innovative L\u00f6sung f\u00fcr Ihre Anforderungen.',faq_q2:'Wie funktioniert es?',faq_a2:'Es funktioniert durch ein einfaches und elegantes System.',faq_q3:'Ist es sicher?',faq_a3:'Ja, Sicherheit ist unsere oberste Priorit\u00e4t.',faq_q4:'Wie kann ich es verwenden?',faq_a4:'Sie k\u00f6nnen es einfach herunterladen und der Anleitung folgen.',footer_privacy:'Datenschutz',footer_terms:'Nutzungsbedingungen',footer_imprint:'Impressum',footer_guide:'Anleitung',footer_contact:'Kontakt'},en:{nav_how:'Overview',nav_features:'Features',nav_guide:'Guide',nav_download:'Download',faq_title:'Frequently Asked Questions',faq_sub:'Here you\u2019ll find answers to common questions',faq_q1:'What is Der Dritte?',faq_a1:'Der Dritte is an innovative solution for your needs.',faq_q2:'How does it work?',faq_a2:'It works through a simple and elegant approach.',faq_q3:'Is it safe?',faq_a3:'Yes, security is our top priority.',faq_q4:'How can I use it?',faq_a4:'Simply download and follow the guide.',footer_privacy:'Privacy',footer_terms:'Terms',footer_imprint:'Imprint',footer_guide:'Guide',footer_contact:'Contact'},es:{nav_how:'Descripci\u00f3n',nav_features:'Caracter\u00edsticas',nav_guide:'Gu\u00eda',nav_download:'Descargar',faq_title:'Preguntas frecuentes',faq_sub:'Aqu\u00ed encontrar\u00e1 respuestas a las preguntas comunes',faq_q1:'\u00bfQu\u00e9 es Der Dritte?',faq_a1:'Der Dritte es una soluci\u00f3n innovadora para sus necesidades.',faq_q2:'\u00bfC\u00f3mo funciona?',faq_a2:'Funciona a trav\u00e9s de un enfoque simple y elegante.',faq_q3:'\u00bfEs seguro?',faq_a3:'S\u00ed, la seguridad es nuestra prioridad principal.',faq_q4:'\u00bfC\u00f3mo puedo usarlo?',faq_a4:'Simplemente desc\u00e1rguelo y siga la gu\u00eda.',footer_privacy:'Privacidad',footer_terms:'T\u00e9rminos',footer_imprint:'Pie de imprenta',footer_guide:'Gu\u00eda',footer_contact:'Contacto'},fr:{nav_how:'Aper\u00e7u',nav_features:'Fonctionnalit\u00e9s',nav_guide:'Guide',nav_download:'T\u00e9l\u00e9charger',faq_title:'Questions fr\u00e9quemment pos\u00e9es',faq_sub:'Vous trouverez ici des r\u00e9ponses aux questions courantes',faq_q1:'Qu\u2019est-ce que Der Dritte?',faq_a1:'Der Dritte est une solution innovante pour vos besoins.',faq_q2:'Comment fonctionne-t-il?',faq_a2:'Il fonctionne par une approche simple et \u00e9l\u00e9gante.',faq_q3:'Est-ce s\u00e9curis\u00e9?',faq_a3:'Oui, la s\u00e9curit\u00e9 est notre priorit\u00e9 absolue.',faq_q4:'Comment puis-je l\u2019utiliser?',faq_a4:'T\u00e9l\u00e9chargez simplement et suivez le guide.',footer_privacy:'Confidentialit\u00e9',footer_terms:'Conditions',footer_imprint:'Mentions l\u00e9gales',footer_guide:'Guide',footer_contact:'Contact'},it:{nav_how:'Panoramica',nav_features:'Caratteristiche',nav_guide:'Guida',nav_download:'Scarica',faq_title:'Domande frequenti',faq_sub:'Qui troverai risposte alle domande pi\u00f9 comuni',faq_q1:'Cos\u2019\u00e8 Der Dritte?',faq_a1:'Der Dritte \u00e8 una soluzione innovativa per le tue esigenze.',faq_q2:'Come funziona?',faq_a2:'Funziona attraverso un approccio semplice ed elegante.',faq_q3:'\u00c8 sicuro?',faq_a3:'S\u00ed, la sicurezza \u00e8 la nostra priorit\u00e0 assoluta.',faq_q4:'Come posso usarlo?',faq_a4:'Scarica semplicemente e segui la guida.',footer_privacy:'Privacy',footer_terms:'Condizioni',footer_imprint:'Colophon',footer_guide:'Guida',footer_contact:'Contatto'},ru:{nav_how:'\u041e\u0431\u0437\u043e\u0440',nav_features:'\u0412\u043e\u0437\u043c\u043e\u0436\u043d\u043e\u0441\u0442\u0438',nav_guide:'\u041f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u0435',nav_download:'\u0421\u043a\u0430\u0447\u0430\u0442\u044c',faq_title:'\u0427\u0430\u0441\u0442\u043e \u0437\u0430\u0434\u0430\u0432\u0430\u0435\u043c\u044b\u0435 \u0432\u043e\u043f\u0440\u043e\u0441\u044b',faq_sub:'\u041d\u0438\u0436\u0435 \u0432\u044b \u043d\u0430\u0439\u0434\u0451\u0442\u0435 \u043e\u0442\u0432\u0435\u0442\u044b \u043d\u0430 \u0447\u0430\u0441\u0442\u044b\u0435 \u0432\u043e\u043f\u0440\u043e\u0441\u044b',faq_q1:'\u0427\u0442\u043e \u0442\u0430\u043a\u043e\u0435 Der Dritte?',faq_a1:'Der Dritte - \u044d\u0442\u043e \u0438\u043d\u043d\u043e\u0432\u0430\u0446\u0438\u043e\u043d\u043d\u043e\u0435 \u0440\u0435\u0448\u0435\u043d\u0438\u0435 \u0434\u043b\u044f \u0432\u0430\u0448\u0438\u0445 \u043f\u043e\u0442\u0440\u0435\u0431\u043d\u043e\u0441\u0442\u0435\u0439.',faq_q2:'\u041a\u0430\u043a \u044d\u0442\u043e \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442?',faq_a2:'\u041e\u043d\u043e \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u043f\u043e\u0441\u0440\u0435\u0434\u0441\u0442\u0432\u043e\u043c \u043f\u0440\u043e\u0441\u0442\u043e\u0433\u043e \u0438 \u044d\u043b\u0435\u0433\u0430\u043d\u0442\u043d\u043e\u0433\u043e \u043f\u043e\u0434\u0445\u043e\u0434\u0430.',faq_q3:'\u042d\u0442\u043e \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e?',faq_a3:'\u0414\u0430, \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u044c - \u043d\u0430\u0448\u0430 \u0430\u0431\u0441\u043e\u043b\u044e\u0442\u043d\u0430\u044f \u043f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442.',faq_q4:'\u041a\u0430\u043a \u044f \u043c\u043e\u0433\u0443 \u044d\u0442\u043e \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c?',faq_a4:'\u041f\u0440\u043e\u0441\u0442\u043e \u0441\u043a\u0430\u0447\u0430\u0439\u0442\u0435 \u0438 \u0441\u043b\u0435\u0434\u0443\u0439\u0442\u0435 \u0433\u0438\u0434\u0443.',footer_privacy:'\u041f\u0440\u0438\u0432\u0430\u0442\u043d\u043e\u0441\u0442\u044c',footer_terms:'\u0423\u0441\u043b\u043e\u0432\u0438\u044f',footer_imprint:'\u041e\u0442\u043f\u0435\u0447\u0430\u0442\u043e\u043a',footer_guide:'\u041f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u0435',footer_contact:'\u041a\u043e\u043d\u0442\u0430\u043a\u0442'}};var currentLang='en';function detectLang(){var stored=localStorage.getItem('lang');if(stored&&T[stored]){return stored;}var browserLang=navigator.language.split('-')[0];if(T[browserLang]){return browserLang;}return 'en';}function applyLang(lang){if(!T[lang]){lang='en';}currentLang=lang;var elements=document.querySelectorAll('[data-i18n]');elements.forEach(function(el){var key=el.getAttribute('data-i18n');if(T[lang][key]){el.textContent=T[lang][key];}});var flagEl=document.getElementById('flag');if(flagEl){var flags={de:'\ud83c\udde9\ud83c\uddea',en:'\ud83c\uddec\ud83c\udde7',es:'\ud83c\uddea\ud83c\uddf8',fr:'\ud83c\uddeb\ud83c\udddf',it:'\ud83c\uddee\ud83c\uddf9',ru:'\ud83c\uddf7\ud83c\uddfa'};if(flags[lang]){flagEl.textContent=flags[lang];}}var codeEl=document.getElementById('lang-code');if(codeEl){codeEl.textContent=lang.toUpperCase();}var options=document.querySelectorAll('.lang-option');options.forEach(function(opt){var optLang=opt.getAttribute('data-lang');if(optLang===lang){opt.classList.add('active');}else{opt.classList.remove('active');}});localStorage.setItem('lang',lang);document.title='Der Dritte | '+T[lang].nav_how;}function toggleDropdown(){var dropdown=document.getElementById('lang-dropdown');if(dropdown){dropdown.classList.toggle('show');}}function toggleFAQ(el){var item=el.closest('.faq-item');if(item){item.classList.toggle('open');}}document.addEventListener('DOMContentLoaded',function(){currentLang=detectLang();applyLang(currentLang);var langBtn=document.getElementById('langBtn');if(langBtn){langBtn.addEventListener('click',toggleDropdown);}var options=document.querySelectorAll('.lang-option');options.forEach(function(opt){opt.addEventListener('click',function(e){e.preventDefault();var lang=opt.getAttribute('data-lang');applyLang(lang);var dropdown=document.getElementById('lang-dropdown');if(dropdown){dropdown.classList.remove('show');}});});var questions=document.querySelectorAll('.faq-question');questions.forEach(function(q){q.addEventListener('click',function(){toggleFAQ(q);});});document.addEventListener('click',function(e){var dropdown=document.getElementById('lang-dropdown');var langBtn=document.getElementById('langBtn');if(dropdown&&!dropdown.contains(e.target)&&!langBtn.contains(e.target)){dropdown.classList.remove('show');}});});})();
+    </script>
+</body>
+</html>
