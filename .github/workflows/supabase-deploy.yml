@@ -64,7 +64,7 @@ jobs:
       - name: Deploy Edge Functions
         run: |
           supabase functions deploy mediate \
-            --no-verify-jwt=false
+            --no-verify-jwt=true
           supabase functions deploy delete-account \
             --no-verify-jwt=false
 

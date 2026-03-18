@@ -18,7 +18,7 @@ double_confirm_changes = true
 enable_confirmations = false  # Fuer MVP: kein Email-Confirm noetig
 
 [functions.mediate]
-verify_jwt = true
+verify_jwt = false  # Auth is enforced in-function via Authorization + auth.getUser()
 
 [functions.delete-account]
 verify_jwt = true
