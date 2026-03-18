@@ -378,7 +378,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     return (
       <View testID="roomoverview-essences-section" style={styles.essenceSection}>
         <View style={styles.essenceHeader}>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={styles.essenceTitle}>{t('roomOverview.essenceTitle')}</Text>
             <Text style={styles.essenceHint}>{t('roomOverview.essenceHint')}</Text>
           </View>
@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
   },
   essenceHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   essenceTitle: { fontSize: 17, fontWeight: '600', color: colors.textPrimary },
-  viewAllLink: { fontSize: 13, color: colors.brand, fontWeight: '600' },
+  viewAllLink: { fontSize: 13, color: colors.brand, fontWeight: '600', flexShrink: 0 },
   essenceHint: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   essenceCardWrap: { gap: 6 },
   essenceScopeLabel: { fontSize: 11, color: colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },

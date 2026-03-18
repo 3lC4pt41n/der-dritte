@@ -47,11 +47,11 @@ export default function GfkEssenceCard({ card }: GfkEssenceCardProps) {
     <View style={styles.card}>
       <Text style={styles.dateLabel}>{dateLabel}</Text>
 
-      <Section icon="\u{1F50D}" titleKey="gfkEssence.observation" content={card.observation} />
-      <Section icon="\u{1F49A}" titleKey="gfkEssence.myFeeling" content={card.my_feelings} />
-      <Section icon="\u{1F331}" titleKey="gfkEssence.myNeed" content={card.my_needs} />
-      <Section icon="\u{1F91D}" titleKey="gfkEssence.commonGround" content={card.common_ground} />
-      <Section icon="\u{1F463}" titleKey="gfkEssence.nextStep" content={card.next_step} />
+      <Section icon="🔍" titleKey="gfkEssence.observation" content={card.observation} />
+      <Section icon="💚" titleKey="gfkEssence.myFeeling" content={card.my_feelings} />
+      <Section icon="🌱" titleKey="gfkEssence.myNeed" content={card.my_needs} />
+      <Section icon="🤝" titleKey="gfkEssence.commonGround" content={card.common_ground} />
+      <Section icon="👣" titleKey="gfkEssence.nextStep" content={card.next_step} />
     </View>
   );
 }
