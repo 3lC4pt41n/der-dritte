@@ -263,6 +263,7 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
               ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
             },
             body: JSON.stringify({

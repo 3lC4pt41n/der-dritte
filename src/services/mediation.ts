@@ -18,6 +18,7 @@ export async function requestManualEssence({ roomId, threadId, scope, language }
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
       ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
     },
     body: JSON.stringify({
