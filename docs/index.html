@@ -337,6 +337,70 @@
         color: var(--muted);
         line-height: 1.6;
       }
+      .faq-section {
+        padding: 80px 24px;
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .faq-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+      }
+      .faq-item {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+      .faq-item:hover {
+        border-color: var(--accent);
+      }
+      .faq-question {
+        padding: 20px 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-weight: 600;
+        font-size: 15px;
+        user-select: none;
+        background: var(--card-bg);
+        border: none;
+        width: 100%;
+        text-align: left;
+        transition: background 0.2s;
+      }
+      .faq-question:hover {
+        background: var(--accent-light);
+      }
+      .faq-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        margin-left: 12px;
+        flex-shrink: 0;
+        font-size: 18px;
+        color: var(--accent);
+        transition: transform 0.3s ease;
+      }
+      .faq-item.open .faq-toggle {
+        transform: rotate(180deg);
+      }
+      .faq-answer {
+        display: none;
+        padding: 0 24px 20px;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.6;
+        border-top: 1px solid var(--border);
+      }
+      .faq-item.open .faq-answer {
+        display: block;
+      }
       .cta-section {
         padding: 80px 24px;
         text-align: center;
@@ -411,6 +475,9 @@
         .cta-card {
           padding: 40px 24px;
         }
+        .faq-section {
+          padding: 60px 20px;
+        }
       }
     </style>
   </head>
@@ -424,6 +491,7 @@
         <div class="nav-links">
           <a href="#how-it-works" data-i18n="nav_how">So funktioniert&rsquo;s</a>
           <a href="#features" data-i18n="nav_features">Features</a>
+          <a href="/guide/" data-i18n="nav_guide">Guide</a>
           <div class="lang-picker">
             <button class="lang-btn" id="langBtn" aria-label="Language">
               <span id="langFlag">&#127465;&#127466;</span>
@@ -518,6 +586,38 @@
         </div>
       </div>
     </section>
+    <section class="faq-section" id="faq">
+      <div class="section-header">
+        <h2 data-i18n="faq_title">H&auml;ufig gestellte Fragen</h2>
+        <p data-i18n="faq_sub">Alles, was du wissen musst</p>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <button class="faq-question" data-i18n="faq_q1">Kann die andere Person meinen privaten Chat lesen?
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer" data-i18n="faq_a1">Nein, dein privater Raum ist nur f&uuml;r dich und Der Dritte sichtbar. Dein Gegen&uuml;ber sieht deine privaten Nachrichten niemals.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" data-i18n="faq_q2">Was sieht die andere Person genau?
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer" data-i18n="faq_a2">Im gemeinsamen Raum: deine Nachrichten in zusammengefasster Form. In deinen pers&ouml;nlichen Essensen: nur du.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" data-i18n="faq_q3">Kann Der Dritte mich diagnostizieren?
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer" data-i18n="faq_a3">Nein. Der Dritte ist kein Therapeut. Begriffe wie &quot;narzißtisch&quot; oder &quot;bindungsangst&quot; sind explizit blockiert.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" data-i18n="faq_q4">Was passiert in einem Notfall?
+            <span class="faq-toggle">+</span>
+          </button>
+          <div class="faq-answer" data-i18n="faq_a4">Der Dritte erkennt Notfallsignale und zeigt dir sofort Kontakte zu Krisentelefonen und Hilfshotlines in deinem Land.</div>
+        </div>
+      </div>
+    </section>
     <section class="cta-section" id="download">
       <div class="cta-card">
         <h2 data-i18n="cta_title">Bereit f&uuml;r bessere Gespr&auml;che?</h2>
@@ -537,6 +637,7 @@
     <footer>
       <div class="footer-inner">
         <div class="footer-links">
+          <a href="/guide/" data-i18n="footer_guide">Guide</a>
           <a href="/legal/privacy.html" data-i18n="footer_privacy">Datenschutz</a>
           <a href="/legal/terms.html" data-i18n="footer_terms">AGB</a>
           <a href="/legal/impressum.html" data-i18n="footer_imprint">Impressum</a>
@@ -553,6 +654,7 @@
             code: 'DE',
             nav_how: 'So funktioniert\u2019s',
             nav_features: 'Features',
+            nav_guide: 'Guide',
             nav_download: 'App laden',
             hero_badge: 'KI-Mediation \u2013 jetzt in der Beta',
             hero_title: 'Wenn Reden schwer f\u00e4llt, h\u00f6rt <span>Der Dritte</span> zu.',
@@ -580,8 +682,19 @@
             f5_desc: 'KI-gest\u00fctzte Analyse erkennt die wahren Bed\u00fcrfnisse hinter den Worten.',
             f6_title: 'Br\u00fccken bauen',
             f6_desc: 'Der gemeinsame Raum zeigt Gemeinsamkeiten und \u00f6ffnet den Weg zum Dialog.',
+            faq_title: 'H\u00e4ufig gestellte Fragen',
+            faq_sub: 'Alles, was du wissen musst',
+            faq_q1: 'Kann die andere Person meinen privaten Chat lesen?',
+            faq_a1: 'Nein, dein privater Raum ist nur f\u00fcr dich und Der Dritte sichtbar. Dein Gegen\u00fcber sieht deine privaten Nachrichten niemals.',
+            faq_q2: 'Was sieht die andere Person genau?',
+            faq_a2: 'Im gemeinsamen Raum: deine Nachrichten in zusammengefasster Form. In deinen pers\u00f6nlichen Essensen: nur du.',
+            faq_q3: 'Kann Der Dritte mich diagnostizieren?',
+            faq_a3: 'Nein. Der Dritte ist kein Therapeut. Begriffe wie "narz\u00dftisch" oder "bindungsangst" sind explizit blockiert.',
+            faq_q4: 'Was passiert in einem Notfall?',
+            faq_a4: 'Der Dritte erkennt Notfallsignale und zeigt dir sofort Kontakte zu Krisentelefonen und Hilfshotlines in deinem Land.',
             cta_title: 'Bereit f\u00fcr bessere Gespr\u00e4che?',
             cta_sub: 'Lade Der Dritte kostenlos herunter und starte deine erste Mediation.',
+            footer_guide: 'Guide',
             footer_privacy: 'Datenschutz',
             footer_terms: 'AGB',
             footer_imprint: 'Impressum',
@@ -592,6 +705,7 @@
             code: 'EN',
             nav_how: 'How it works',
             nav_features: 'Features',
+            nav_guide: 'Guide',
             nav_download: 'Get the app',
             hero_badge: 'AI Mediation \u2013 now in Beta',
             hero_title: 'When talking gets hard, <span>Der Dritte</span> listens.',
@@ -619,8 +733,19 @@
             f5_desc: 'AI-powered analysis detects the real needs behind the words.',
             f6_title: 'Building bridges',
             f6_desc: 'The shared room reveals common ground and opens the path to dialogue.',
+            faq_title: 'Frequently Asked Questions',
+            faq_sub: 'Everything you need to know',
+            faq_q1: 'Can the other person read my private chat?',
+            faq_a1: 'No, your private room is only visible to you and Der Dritte. The other person will never see your private messages.',
+            faq_q2: 'What exactly does the other person see?',
+            faq_a2: 'In the shared room: your messages in summarized form. In your personal essences: only you.',
+            faq_q3: 'Can Der Dritte diagnose me?',
+            faq_a3: 'No. Der Dritte is not a therapist. Terms like "narcissistic" or "attachment anxiety" are explicitly blocked.',
+            faq_q4: 'What happens in an emergency?',
+            faq_a4: 'Der Dritte recognizes emergency signals and immediately shows you crisis hotline contacts in your country.',
             cta_title: 'Ready for better conversations?',
             cta_sub: 'Download Der Dritte for free and start your first mediation.',
+            footer_guide: 'Guide',
             footer_privacy: 'Privacy',
             footer_terms: 'Terms',
             footer_imprint: 'Imprint',
@@ -631,6 +756,7 @@
             code: 'ES',
             nav_how: 'C\u00f3mo funciona',
             nav_features: 'Funciones',
+            nav_guide: 'Gu\u00eda',
             nav_download: 'Descargar',
             hero_badge: 'Mediaci\u00f3n con IA \u2013 ahora en Beta',
             hero_title: 'Cuando hablar es dif\u00edcil, <span>Der Dritte</span> escucha.',
@@ -658,8 +784,19 @@
             f5_desc: 'El an\u00e1lisis con IA detecta las verdaderas necesidades detr\u00e1s de las palabras.',
             f6_title: 'Tender puentes',
             f6_desc: 'La sala compartida muestra lo que ten\u00e9is en com\u00fan y abre el camino al di\u00e1logo.',
+            faq_title: 'Preguntas frecuentes',
+            faq_sub: 'Todo lo que necesitas saber',
+            faq_q1: '\u00bfPuede la otra persona leer mi chat privado?',
+            faq_a1: 'No, tu sala privada solo es visible para ti y Der Dritte. La otra persona nunca ver\u00e1 tus mensajes privados.',
+            faq_q2: '\u00bfQu\u00e9 ve exactamente la otra persona?',
+            faq_a2: 'En la sala compartida: tus mensajes de forma resumida. En tus esencias personales: solo t\u00fa.',
+            faq_q3: '\u00bfPuede Der Dritte diagnosticarme?',
+            faq_a3: 'No. Der Dritte no es terapeuta. T\u00e9rminos como "narc\u00edsista" o "ansiedad de apego" est\u00e1n expl\u00edcitamente bloqueados.',
+            faq_q4: '\u00bfQu\u00e9 sucede en una emergencia?',
+            faq_a4: 'Der Dritte reconoce se\u00f1ales de emergencia y te muestra inmediatamente contactos de l\u00edneas de crisis en tu pa\u00eds.',
             cta_title: '\u00bfListos para mejores conversaciones?',
             cta_sub: 'Descarga Der Dritte gratis y empieza tu primera mediaci\u00f3n.',
+            footer_guide: 'Gu\u00eda',
             footer_privacy: 'Privacidad',
             footer_terms: 'Condiciones',
             footer_imprint: 'Aviso legal',
@@ -670,6 +807,7 @@
             code: 'FR',
             nav_how: 'Comment \u00e7a marche',
             nav_features: 'Fonctions',
+            nav_guide: 'Guide',
             nav_download: 'T\u00e9l\u00e9charger',
             hero_badge: 'M\u00e9diation IA \u2013 maintenant en B\u00eata',
             hero_title: 'Quand parler devient difficile, <span>Der Dritte</span> \u00e9coute.',
@@ -697,8 +835,19 @@
             f5_desc: 'L\u2019analyse par IA d\u00e9tecte les vrais besoins derri\u00e8re les mots.',
             f6_title: 'Construire des ponts',
             f6_desc: 'L\u2019espace commun r\u00e9v\u00e8le vos points communs et ouvre la voie au dialogue.',
-            cta_title: 'Pr\u00eats pour de meilleures conversations ?',
+            faq_title: 'Questions fr\u00e9quemment pos\u00e9es',
+            faq_sub: 'Tout ce que vous devez savoir',
+            faq_q1: 'L\u2019autre personne peut-elle lire mon chat priv\u00e9?',
+            faq_a1: 'Non, votre espace priv\u00e9 n\u2019est visible que pour vous et Der Dritte. L\u2019autre personne ne verra jamais vos messages priv\u00e9s.',
+            faq_q2: 'Qu\u2019est-ce que l\u2019autre personne voit exactement?',
+            faq_a2: 'Dans l\u2019espace partag\u00e9: vos messages sous forme r\u00e9sum\u00e9e. Dans vos essences personnelles: seulement vous.',
+            faq_q3: 'Der Dritte peut-il me diagnostiquer?',
+            faq_a3: 'Non. Der Dritte n\u2019est pas un th\u00e9rapeute. Des termes comme "narcissique" ou "anxi\u00e9t\u00e9 d\u2019attachement" sont explicitement bloqu\u00e9s.',
+            faq_q4: 'Que se passe-t-il en cas d\u2019urgence?',
+            faq_a4: 'Der Dritte reconn\u00e7oit les signaux d\u2019urgence et vous montre imm\u00e9diatement les contacts des lignes de crise de votre pays.',
+            cta_title: 'Pr\u00eats pour de meilleures conversations?',
             cta_sub: 'T\u00e9l\u00e9chargez Der Dritte gratuitement et commencez votre premi\u00e8re m\u00e9diation.',
+            footer_guide: 'Guide',
             footer_privacy: 'Confidentialit\u00e9',
             footer_terms: 'CGU',
             footer_imprint: 'Mentions l\u00e9gales',
@@ -709,6 +858,7 @@
             code: 'IT',
             nav_how: 'Come funziona',
             nav_features: 'Funzioni',
+            nav_guide: 'Guida',
             nav_download: 'Scarica l\u2019app',
             hero_badge: 'Mediazione IA \u2013 ora in Beta',
             hero_title: 'Quando parlare \u00e8 difficile, <span>Der Dritte</span> ascolta.',
@@ -736,8 +886,19 @@
             f5_desc: 'L\u2019analisi IA rileva i veri bisogni dietro le parole.',
             f6_title: 'Costruire ponti',
             f6_desc: 'Lo spazio condiviso mostra i punti in comune e apre la strada al dialogo.',
-            cta_title: 'Pronti per conversazioni migliori?',
+            faq_title: 'Domande frequenti',
+            faq_sub: 'Tutto quello che devi sapere',
+            faq_q1: 'L\u2019altra persona pu\u00f2 leggere la mia chat privata?',
+            faq_a1: 'No, la tua stanza privata \u00e8 visibile solo a te e a Der Dritte. L\u2019altra persona non vedr\u00e0 mai i tuoi messaggi privati.',
+            faq_q2: 'Cosa vede esattamente l\u2019altra persona?',
+            faq_a2: 'Nella stanza condivisa: i tuoi messaggi in forma riassunta. Nelle tue essenze personali: solo tu.',
+            faq_q3: 'Pu\u00f2 Der Dritte diagnosticarmi?',
+            faq_a3: 'No. Der Dritte non \u00e8 un terapeuta. Termini come "narcisistico" o "ansia di attaccamento" sono esplicitamente bloccati.',
+            faq_q4: 'Cosa succede in un emergenza?',
+            faq_a4: 'Der Dritte riconosce i segnali di emergenza e ti mostra immediatamente i contatti delle linee di crisi del tuo paese.',
+            cta_title: 'Pronto per conversazioni migliori?',
             cta_sub: 'Scarica Der Dritte gratuitamente e inizia la tua prima mediazione.',
+            footer_guide: 'Guida',
             footer_privacy: 'Privacy',
             footer_terms: 'Termini',
             footer_imprint: 'Note legali',
@@ -748,6 +909,7 @@
             code: 'RU',
             nav_how: '\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442',
             nav_features: '\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438',
+            nav_guide: '\u041F\u0440\u0438\u043D\u0446\u0438\u043F',
             nav_download: '\u0421\u043A\u0430\u0447\u0430\u0442\u044C',
             hero_badge:
               '\u0418\u0418-\u043C\u0435\u0434\u0438\u0430\u0446\u0438\u044F \u2013 \u0441\u0435\u0439\u0447\u0430\u0441 \u0432 \u0411\u0435\u0442\u0435',
@@ -789,62 +951,26 @@
             f6_title: '\u0421\u0442\u0440\u043E\u0438\u0442\u044C \u043C\u043E\u0441\u0442\u044B',
             f6_desc:
               '\u041E\u0431\u0449\u0435\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u043E \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043E\u0431\u0449\u0435\u0435 \u0438 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u043F\u0443\u0442\u044C \u043A \u0434\u0438\u0430\u043B\u043E\u0433\u0443.',
+            faq_title:
+              '\u0427\u0430\u0441\u0442\u043E \u0437\u0430\u0434\u0430\u0432\u0430\u0435\u043C\u044B\u0435 \u0432\u043E\u043F\u0440\u043E\u0441\u044B',
+            faq_sub:
+              '\u0412\u0441\u0451, \u0447\u0442\u043E \u0432\u0430\u043C \u043D\u0443\u0436\u043D\u043E \u0437\u043D\u0430\u0442\u044C',
+            faq_q1: '\u041C\u043E\u0436\u0435\u0442 \u043B\u0438 \u0434\u0440\u0443\u0433\u0430\u044F \u0441\u0442\u043E\u0440\u043E\u043D\u0430 \u0447\u0438\u0442\u0430\u0442\u044C \u043C\u043E\u0439 \u043F\u0440\u0438\u0432\u0430\u0442\u043D\u044B\u0439 \u0447\u0430\u0442?',
+            faq_a1: '\u041D\u0435\u0442, \u0432\u0430\u0448\u0430 \u043F\u0440\u0438\u0432\u0430\u0442\u043D\u0430\u044F \u043A\u043E\u043C\u043D\u0430\u0442\u0430 \u0432\u0438\u0434\u043D\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0430\u043C \u0438 Der Dritte. \u0414\u0440\u0443\u0433\u0430\u044F \u0441\u0442\u043E\u0440\u043E\u043D\u0430 \u043D\u0438\u043A\u043E\u0433\u0434\u0430 \u043D\u0435 \u0443\u0432\u0438\u0434\u0438\u0442 \u0432\u0430\u0448\u0438 \u043F\u0440\u0438\u0432\u0430\u0442\u043D\u044B\u0435 \u043C\u043D\u044B.',
+            faq_q2: '\u0427\u0442\u043E \u0442\u043E\u0447\u043D\u043E \u0432\u0438\u0434\u0438\u0442 \u0434\u0440\u0443\u0433\u0430\u044F \u0441\u0442\u043E\u0440\u043E\u043D\u0430?',
+            faq_a2: '\u0412 \u043E\u0431\u0449\u0435\u0439 \u043A\u043E\u043C\u043D\u0430\u0442\u0435: \u0432\u0430\u0448\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0432 \u043A\u0440\u0430\u0442\u043A\u043E\u043C \u0432\u0438\u0434\u0435. \u0412 \u0432\u0430\u0448\u0438\u0445 \u043B\u0438\u0447\u043D\u044B\u0445 \u044D\u0441\u0441\u0435\u043D\u0446\u0438\u044F\u0445: \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u044B.',
+            faq_q3: '\u041C\u043E\u0436\u0435\u0442 \u043B\u0438 Der Dritte \u043C\u043D\u0435 \u0434\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u0446\u0438\u0440\u043E\u0432\u0430\u0442\u044C?',
+            faq_a3: '\u041D\u0435\u0442. Der Dritte \u043D\u0435 \u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0442\u0435\u0440\u0430\u043F\u0435\u0432\u0442\u043E\u043C. \u0422\u0430\u043A\u0438\u0435 \u0442\u0435\u0440\u043C\u0438\u043D\u044B, \u043A\u0430\u043A "\u043D\u0430\u0440\u0446\u0438\u0441\u0441\u0438\u0437\u043C" \u0438\u043B\u0438 "\u0442\u0440\u0435\u0432\u043E\u0433\u0430 \u043F\u0440\u0438\u0441\u043D\u0435\u0440\u0436\u0435\u043D\u043D\u043E\u0441\u0442\u0438" \u044F\u0432\u043B\u044F\u044E\u0442\u0441\u044F \u044F\u0432\u043D\u043E \u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u043C\u0438.',
+            faq_q4: '\u0427\u0442\u043E \u043F\u0440\u043E\u0438\u0441\u0445\u043E\u0434\u0438\u0442 \u0432 \u044D\u043C\u0435\u0440\u0433\u0435\u043D\u0446\u0438\u0438?',
+            faq_a4: 'Der Dritte \u0440\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u0451\u0442 \u0441\u0438\u0433\u043D\u0430\u043B\u044B \u044D\u043C\u0435\u0440\u0433\u0435\u043D\u0446\u0438\u0438 \u0438 \u0442\u0443\u0442 \u0436\u0435 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u0432\u0430\u043C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u043E\u0432 \u043A\u0440\u0438\u0437\u0438\u0441 \u0432 \u0432\u0430\u0448\u0435\u0439 \u0441\u0442\u0440\u0430\u043D\u0435.',
             cta_title:
               '\u0413\u043E\u0442\u043E\u0432\u044B \u043A \u043B\u0443\u0447\u0448\u0438\u043C \u0440\u0430\u0437\u0433\u043E\u0432\u043E\u0440\u0430\u043C?',
             cta_sub:
               '\u0421\u043A\u0430\u0447\u0430\u0439\u0442\u0435 Der Dritte \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E \u0438 \u043D\u0430\u0447\u043D\u0438\u0442\u0435 \u0441\u0432\u043E\u044E \u043F\u0435\u0440\u0432\u0443\u044E \u043C\u0435\u0434\u0438\u0430\u0446\u0438\u044E.',
+            footer_guide: '\u041F\u0440\u0438\u043D\u0446\u0438\u043F',
             footer_privacy: '\u041A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C',
             footer_terms: '\u0423\u0441\u043B\u043E\u0432\u0438\u044F',
             footer_imprint: '\u0418\u043C\u043F\u0440\u0435\u0441\u0441\u0443\u043C',
             footer_contact: '\u041A\u043E\u043D\u0442\u0430\u043A\u0442',
           },
-        };
-        var currentLang = 'de';
-        function detectLang() {
-          var s = localStorage.getItem('dd_lang');
-          if (s && T[s]) return s;
-          var b = (navigator.language || '').substring(0, 2).toLowerCase();
-          return T[b] ? b : 'de';
-        }
-        function applyLang(l) {
-          currentLang = l;
-          var s = T[l];
-          document.documentElement.lang = l;
-          document.querySelectorAll('[data-i18n]').forEach(function (el) {
-            var k = el.getAttribute('data-i18n');
-            if (s[k]) el.innerHTML = s[k];
-          });
-          document.getElementById('langFlag').textContent = s.flag;
-          document.getElementById('langCode').textContent = s.code;
-          document.querySelectorAll('.lang-option').forEach(function (o) {
-            o.classList.toggle('active', o.getAttribute('data-lang') === l);
-          });
-          localStorage.setItem('dd_lang', l);
-          var t = {
-            de: 'Der Dritte \u2013 Ein gemeinsamer digitaler Freund zur Verst\u00e4ndigung',
-            en: 'Der Dritte \u2013 A shared digital friend for understanding',
-            es: 'Der Dritte \u2013 Un amigo digital compartido para entenderse',
-            fr: 'Der Dritte \u2013 Un ami num\u00e9rique commun pour se comprendre',
-            it: 'Der Dritte \u2013 Un amico digitale condiviso per capirsi',
-            ru: 'Der Dritte \u2013 \u041E\u0431\u0449\u0438\u0439 \u0446\u0438\u0444\u0440\u043E\u0432\u043E\u0439 \u0434\u0440\u0443\u0433 \u0434\u043B\u044F \u0432\u0437\u0430\u0438\u043C\u043E\u043F\u043E\u043D\u0438\u043C\u0430\u043D\u0438\u044F',
-          };
-          document.title = t[l] || t.de;
-        }
-        document.getElementById('langBtn').addEventListener('click', function (e) {
-          e.stopPropagation();
-          document.getElementById('langDropdown').classList.toggle('open');
-        });
-        document.querySelectorAll('.lang-option').forEach(function (o) {
-          o.addEventListener('click', function () {
-            applyLang(this.getAttribute('data-lang'));
-            document.getElementById('langDropdown').classList.remove('open');
-          });
-        });
-        document.addEventListener('click', function () {
-          document.getElementById('langDropdown').classList.remove('open');
-        });
-        applyLang(detectLang());
-      })();
-    </script>
-  </body>
-</html>
+        };\n        var currentLang = 'de';\n        function detectLang() {\n          var s = localStorage.getItem('dd_lang');\n          if (s && T[s]) return s;\n          var b = (navigator.language || '').substring(0, 2).toLowerCase();\n          return T[b] ? b : 'de';\n        }\n        function applyLang(l) {\n          currentLang = l;\n          var s = T[l];\n          document.documentElement.lang = l;\n          document.querySelectorAll('[data-i18n]').forEach(function (el) {\n            var k = el.getAttribute('data-i18n');\n            if (s[k]) el.innerHTML = s[k];\n          });\n          document.getElementById('langFlag').textContent = s.flag;\n          document.getElementById('langCode').textContent = s.code;\n          document.querySelectorAll('.lang-option').forEach(function (o) {\n            o.classList.toggle('active', o.getAttribute('data-lang') === l);\n          });\n          localStorage.setItem('dd_lang', l);\n          var t = {\n            de: 'Der Dritte \u2013 Ein gemeinsamer digitaler Freund zur Verst\u00e4ndigung',\n            en: 'Der Dritte \u2013 A shared digital friend for understanding',\n            es: 'Der Dritte \u2013 Un amigo digital compartido para entenderse',\n            fr: 'Der Dritte \u2013 Un ami num\u00e9rique commun pour se comprendre',\n            it: 'Der Dritte \u2013 Un amico digitale condiviso per capirsi',\n            ru: 'Der Dritte \u2013 \u041e\u0431\u0449\u0438\u0439 \u0446\u0438\u0444\u0440\u043e\u0432\u043e\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f',\n          };\n          document.title = t[l] || t.de;\n        }\n        document.getElementById('langBtn').addEventListener('click', function (e) {\n          e.stopPropagation();\n          document.getElementById('langDropdown').classList.toggle('open');\n        });\n        document.querySelectorAll('.lang-option').forEach(function (o) {\n          o.addEventListener('click', function () {\n            applyLang(this.getAttribute('data-lang'));\n            document.getElementById('langDropdown').classList.remove('open');\n          });\n        });\n        document.addEventListener('click', function () {\n          document.getElementById('langDropdown').classList.remove('open');\n        });\n        document.querySelectorAll('.faq-question').forEach(function (btn) {\n          btn.addEventListener('click', function () {\n            var item = this.closest('.faq-item');\n            item.classList.toggle('open');\n          });\n        });\n        applyLang(detectLang());\n      })();\n    </script>\n  </body>\n</html>
