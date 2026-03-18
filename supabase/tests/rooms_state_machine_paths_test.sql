@@ -4,10 +4,10 @@ create extension if not exists pgtap;
 
 select plan(19);
 
-select public.has_function('public'::name, 'set_ready_for_shared_room'::name, array['uuid', 'boolean']::name[], 'set_ready_for_shared_room(uuid, boolean) exists'::text);
-select public.has_function('public'::name, 'activate_shared_room'::name, array['uuid']::name[], 'activate_shared_room(uuid) exists'::text);
-select public.has_function('public'::name, 'pause_room'::name, array['uuid']::name[], 'pause_room(uuid) exists'::text);
-select public.has_function('public'::name, 'resume_room'::name, array['uuid']::name[], 'resume_room(uuid) exists'::text);
+select has_function('public', 'set_ready_for_shared_room', array['uuid', 'boolean']::name[], 'set_ready_for_shared_room(uuid, boolean) exists'::text);
+select has_function('public', 'activate_shared_room', array['uuid']::name[], 'activate_shared_room(uuid) exists'::text);
+select has_function('public', 'pause_room', array['uuid']::name[], 'pause_room(uuid) exists'::text);
+select has_function('public', 'resume_room', array['uuid']::name[], 'resume_room(uuid) exists'::text);
 
 -- Use pg_temp search_path so temp tables shadow the real ones for RPC testing.
 -- pgTAP assertions must be schema-qualified because pg_temp takes priority.
