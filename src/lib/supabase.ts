@@ -38,6 +38,19 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 });
 
+function isSessionAccessTokenFresh(session: { access_token?: string; expires_at?: number | null } | null): boolean {
+  if (!session?.access_token) {
+    return false;
+  }
+
+  if (!session.expires_at) {
+    return true;
+  }
+
+  const nowInSeconds = Math.floor(Date.now() / 1000);
+  return session.expires_at - nowInSeconds > 60;
+}
+
 export async function getRequiredAccessToken(): Promise<string> {
   const {
     data: { session },
@@ -48,8 +61,9 @@ export async function getRequiredAccessToken(): Promise<string> {
     throw new Error(`Session lookup failed: ${sessionError.message}`);
   }
 
-  if (session?.access_token) {
-    return session.access_token;
+  const currentAccessToken = session?.access_token;
+  if (isSessionAccessTokenFresh(session) && currentAccessToken) {
+    return currentAccessToken;
   }
 
   const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
@@ -58,7 +72,7 @@ export async function getRequiredAccessToken(): Promise<string> {
   }
 
   const refreshedAccessToken = refreshed.session?.access_token;
-  if (!refreshedAccessToken) {
+  if (!isSessionAccessTokenFresh(refreshed.session) || !refreshedAccessToken) {
     throw new Error('Not authenticated');
   }
 
