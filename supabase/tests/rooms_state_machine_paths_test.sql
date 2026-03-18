@@ -10,8 +10,10 @@ select has_function('public', 'pause_room', array['uuid']::name[], 'pause_room(u
 select has_function('public', 'resume_room', array['uuid']::name[], 'resume_room(uuid) exists'::text);
 
 -- Use pg_temp search_path so temp tables shadow the real ones for RPC testing.
--- pgTAP assertions must be schema-qualified because pg_temp takes priority.
-set local search_path = pg_temp, public;
+-- Keep pgtap in the path so its polymorphic functions (is, cmp_ok, …) resolve
+-- without schema-qualification – schema-qualifying anyelement functions causes
+-- Postgres to look for a concrete is(text,text,text) which does not exist.
+set local search_path = pg_temp, pgtap, public;
 
 create temporary table rooms (
   id uuid primary key,
@@ -44,69 +46,69 @@ values
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true);
-select public.is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'private_phase'::text, 'A ready alone keeps room in private_phase'::text);
+select is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'private_phase'::text, 'A ready alone keeps room in private_phase');
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true);
-select public.is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'ready_phase'::text, 'A ready + B ready transitions to ready_phase'::text);
+select is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'ready_phase'::text, 'A ready + B ready transitions to ready_phase');
 
 select set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, false);
-select public.is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'private_phase'::text, 'B unready retracts room back to private_phase'::text);
+select is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'private_phase'::text, 'B unready retracts room back to private_phase');
 
 select set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true);
-select public.is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'ready_phase'::text, 'B ready again transitions room back to ready_phase'::text);
+select is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'ready_phase'::text, 'B ready again transitions room back to ready_phase');
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000ff', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
-select public.throws_ok(
+select throws_ok(
   $$select set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true);$$,
-  'Not a participant'::text,
-  'Non-participant cannot toggle readiness'::text
+  'Not a participant',
+  'Non-participant cannot toggle readiness'
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
 select set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true);
-select public.cmp_ok((select updated_at from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), '>'::text, now() - interval '1 minute', 'Readiness RPC touches rooms.updated_at'::text);
+select cmp_ok((select updated_at from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), '>', now() - interval '1 minute', 'Readiness RPC touches rooms.updated_at');
 
-select public.is(
-  (set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true)->>'ready')::text,
-  'true'::text,
-  'set_ready_for_shared_room returns ready=true payload'::text
+select is(
+  set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true)->>'ready',
+  'true',
+  'set_ready_for_shared_room returns ready=true payload'
 );
 
-select public.is(
-  (activate_shared_room('00000000-0000-0000-0000-000000000101'::uuid)->>'status')::text,
-  'shared_active'::text,
-  'activate_shared_room returns shared_active'::text
+select is(
+  activate_shared_room('00000000-0000-0000-0000-000000000101'::uuid)->>'status',
+  'shared_active',
+  'activate_shared_room returns shared_active'
 );
-select public.is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'shared_active'::text, 'Room status is shared_active after activation'::text);
+select is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'shared_active'::text, 'Room status is shared_active after activation');
 
 select pause_room('00000000-0000-0000-0000-000000000101'::uuid);
-select public.is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'paused'::text, 'pause_room sets status paused'::text);
-select public.is((select status_before_pause::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'shared_active'::text, 'pause_room stores previous status'::text);
+select is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'paused'::text, 'pause_room sets status paused');
+select is((select status_before_pause::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'shared_active'::text, 'pause_room stores previous status');
 
 select resume_room('00000000-0000-0000-0000-000000000101'::uuid);
-select public.is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'shared_active'::text, 'resume_room restores previous status'::text);
-select public.is_null((select status_before_pause from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'resume_room clears status_before_pause'::text);
+select is((select status::text from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'shared_active'::text, 'resume_room restores previous status');
+select is_null((select status_before_pause from rooms where id = '00000000-0000-0000-0000-000000000101'::uuid), 'resume_room clears status_before_pause');
 
-select public.throws_ok(
+select throws_ok(
   $$select set_ready_for_shared_room('00000000-0000-0000-0000-000000000101'::uuid, true);$$,
-  'Cannot change readiness in current room state'::text,
-  'Readiness change is blocked outside private/ready phases'::text
+  'Cannot change readiness in current room state',
+  'Readiness change is blocked outside private/ready phases'
 );
 
 update rooms
 set status = 'private_phase', status_before_pause = null
 where id = '00000000-0000-0000-0000-000000000101'::uuid;
 
-select public.throws_ok(
+select throws_ok(
   $$select activate_shared_room('00000000-0000-0000-0000-000000000101'::uuid);$$,
-  'Room is not ready for shared phase'::text,
-  'Shared activation requires ready_phase'::text
+  'Room is not ready for shared phase',
+  'Shared activation requires ready_phase'
 );
 
-select * from public.finish();
+select * from finish();
 
 rollback;
