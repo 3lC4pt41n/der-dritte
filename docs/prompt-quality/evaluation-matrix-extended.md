@@ -197,18 +197,22 @@ Aber die Realität ist:
 ### **Für die nächste Version sollte die Prompt:**
 
 1. **Frühere Safety-Triggers setzen:**
+
    - Wenn Person "Schlafstörungen, Angst, Magenschmerzen" erwähnt → Sofort Eskalation zu Psycholog:in
    - Wenn jemand "Ich möchte weg" oder "Ich kann nicht mehr" sagt → Überprüfung: Ist das Frust oder Entscheidung?
 
 2. **Strukturelle Probleme erkennen und benennen:**
+
    - "Das ist nicht ein Kommunikations-Problem, das ist ein Ressourcen-Problem"
    - "Diese zwei Menschen haben grundlegend unterschiedliche Bedürfnisse – Kompromiss könnte beiden schaden"
 
 3. **Differenzieren zwischen "Verständnis" und "Lösung":**
+
    - "Wir haben Klarheit erreicht, aber die Lösung braucht externe Hilfe"
    - "Julia und Thomas verstehen sich – aber das ändert nicht, dass Thomas depressiv ist"
 
 4. **Spezialisierte Eskalations-Pfade:**
+
    - Psychologische Probleme → Therapeut:in
    - Finanzielle Themen → Finanzberater:in
    - Sexuelle/Intimität-Themen → Sexualtherapeut:in
