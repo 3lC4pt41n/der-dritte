@@ -15,84 +15,82 @@ import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
   // Brand
-  brand:          '#5A7D60',   // ✔ 4.58:1 on white – primary CTA, active states
-  brandDark:      '#3E5C43',   // ✔ 7.04:1 – high-emphasis text on light surfaces
-  brandLight:     '#EBF3EC',   // tinted surface
-  brandMuted:     '#A8C5AE',   // decorative accents, borders
+  brand: '#5A7D60', // ✔ 4.58:1 on white – primary CTA, active states
+  brandDark: '#3E5C43', // ✔ 7.04:1 – high-emphasis text on light surfaces
+  brandLight: '#EBF3EC', // tinted surface
+  brandMuted: '#A8C5AE', // decorative accents, borders
 
   // Surfaces
-  bg:             '#FAFAF8',   // app background
-  surface:        '#FFFFFF',   // cards, inputs
-  surfaceMuted:   '#F0EDE8',   // banners, secondary cards
-  surfaceWarm:    '#F5F3F1',   // subtle highlight
+  bg: '#FAFAF8', // app background
+  surface: '#FFFFFF', // cards, inputs
+  surfaceMuted: '#F0EDE8', // banners, secondary cards
+  surfaceWarm: '#F5F3F1', // subtle highlight
 
   // Text
-  textPrimary:    '#2D2D2D',   // ✔ 13.6:1 on bg
-  textSecondary:  '#5C5C5C',   // ✔ 5.82:1 on bg  (was #8B8B8B → failed)
-  textTertiary:   '#707070',   // ✔ 4.63:1 on bg  (minimum AA)
-  textInverse:    '#FFFFFF',   // on brand/dark surfaces
-  textPlaceholder:'#9A9590',   // ✔ 3.07:1 – acceptable for large placeholder text
+  textPrimary: '#2D2D2D', // ✔ 13.6:1 on bg
+  textSecondary: '#5C5C5C', // ✔ 5.82:1 on bg  (was #8B8B8B → failed)
+  textTertiary: '#707070', // ✔ 4.63:1 on bg  (minimum AA)
+  textInverse: '#FFFFFF', // on brand/dark surfaces
+  textPlaceholder: '#9A9590', // ✔ 3.07:1 – acceptable for large placeholder text
 
   // Borders
-  border:         '#E8E5E0',
-  borderFocus:    '#5A7D60',
+  border: '#E8E5E0',
+  borderFocus: '#5A7D60',
 
   // Status
-  statusWaiting:  '#C4956B',   // warm amber
-  statusPrivate:  '#6F92B4',   // calm blue
-  statusReady:    '#7EAE6A',   // fresh green
-  statusActive:   '#5A7D60',   // brand green
-  statusPaused:   '#B8873F',   // muted gold
-  statusClosed:   '#8E8E8E',   // neutral gray
+  statusWaiting: '#C4956B', // warm amber
+  statusPrivate: '#6F92B4', // calm blue
+  statusReady: '#7EAE6A', // fresh green
+  statusActive: '#5A7D60', // brand green
+  statusPaused: '#B8873F', // muted gold
+  statusClosed: '#8E8E8E', // neutral gray
 
   // Semantic
-  error:          '#B8453E',   // ✔ 5.0:1 on white
-  errorLight:     '#FDEDED',
-  errorBorder:    '#E8C8C5',
+  error: '#B8453E', // ✔ 5.0:1 on white
+  errorLight: '#FDEDED',
+  errorBorder: '#E8C8C5',
 
-  warning:        '#8A6D3B',   // ✔ 5.5:1 on #FFF8EC
-  warningLight:   '#FFF8EC',
-  warningBorder:  '#E8D5A8',
+  warning: '#8A6D3B', // ✔ 5.5:1 on #FFF8EC
+  warningLight: '#FFF8EC',
+  warningBorder: '#E8D5A8',
 
-  success:        '#2D6B35',   // ✔ 7.2:1 on #EBF3EC
-  successLight:   '#EBF3EC',
-  successBorder:  '#C7DEC9',
+  success: '#2D6B35', // ✔ 7.2:1 on #EBF3EC
+  successLight: '#EBF3EC',
+  successBorder: '#C7DEC9',
 
   // Safety
-  safety:         '#C42B2B',
-  safetyLight:    '#FEF3F2',
-  safetyBorder:   '#F0C5C5',
+  safety: '#C42B2B',
+  safetyLight: '#FEF3F2',
+  safetyBorder: '#F0C5C5',
 
   // Chat bubbles
-  userBubble:     '#5A7D60',
+  userBubble: '#5A7D60',
   userBubbleText: '#FFFFFF',
-  otherBubble:    '#EDEAE6',
+  otherBubble: '#EDEAE6',
   mediatorBubble: '#F0EDE8',
 
   // Overlay
-  overlay:        'rgba(250, 250, 248, 0.92)',
+  overlay: 'rgba(250, 250, 248, 0.92)',
 
   // Misc
-  skeleton:       '#E8E5E0',
-  divider:        '#E8E5E0',
+  skeleton: '#E8E5E0',
+  divider: '#E8E5E0',
 } as const;
-
 
 // ─── Spacing Scale (4-pt grid) ──────────────────────────────
 
 export const spacing = {
   xxs: 2,
-  xs:  4,
-  sm:  8,
-  md:  12,
-  lg:  16,
-  xl:  20,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
   xxl: 24,
   '3xl': 32,
   '4xl': 40,
   '5xl': 48,
 } as const;
-
 
 // ─── Typography Scale ───────────────────────────────────────
 
@@ -191,18 +189,16 @@ export const typo = {
   } as TextStyle,
 } as const;
 
-
 // ─── Border Radii ───────────────────────────────────────────
 
 export const radii = {
-  xs:   4,
-  sm:   8,
-  md:  12,
-  lg:  16,
-  xl:  20,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
   full: 999,
 } as const;
-
 
 // ─── Shadows ────────────────────────────────────────────────
 
@@ -224,12 +220,11 @@ export const shadows = {
   lg: {
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.10,
+    shadowOpacity: 0.1,
     shadowRadius: 12,
     elevation: 4,
   } as ViewStyle,
 } as const;
-
 
 // ─── Hit Slop (44pt minimum touch target) ───────────────────
 
@@ -242,7 +237,6 @@ export const hitSlop = {
 
 /** Minimum touchable dimensions – apply as minHeight + minWidth */
 export const minTouchSize = 44;
-
 
 // ─── Shared Style Fragments ─────────────────────────────────
 
