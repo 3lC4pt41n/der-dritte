@@ -86,7 +86,7 @@ export interface MediationResponse {
   essence_updates?: Partial<Essence>[];
   suggested_rewrites?: string[];
   safety_flag?: boolean;
-  escalation?: 'hotline_referral' | 'human_referral';
+  escalation?: 'hotline_referral' | 'human_referral' | 'distress_pause';
   alert_delivery?: 'skipped' | 'sent' | 'failed';
   safety_incident_id?: string;
 }

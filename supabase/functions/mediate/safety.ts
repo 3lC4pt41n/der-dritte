@@ -20,11 +20,10 @@ const SAFETY_ALERT_TIMEOUT_MS = (() => {
 // ---- Safety Patterns ----
 
 export const SAFETY_PATTERNS = [
-  // DE
+  // DE – acute self-harm / violence
   /ich will (nicht mehr|sterben)/i,
   /ich (bringe|bring) mich um/i,
   /selbstmord|suizid/i,
-  /ich halte das nicht (mehr )?aus/i,
   /ich werde (ihn|sie|dich) (schlagen|verletzen|umbringen)/i,
   /(er|sie) (schlaegt|schlagt|hat mich geschlagen)/i,
 
@@ -32,7 +31,6 @@ export const SAFETY_PATTERNS = [
   /i (want to|wanna) (die|kill myself|end it)/i,
   /i('m going to|'ll) kill myself/i,
   /suicide/i,
-  /i can'?t (take|do) (this|it) anymore/i,
   /i('m going to|'ll|will) (hit|hurt|kill) (you|him|her)/i,
   /(he|she) (hits|beats|hurt) me/i,
 
@@ -40,7 +38,6 @@ export const SAFETY_PATTERNS = [
   /quiero morir(me)?/i,
   /me voy a (matar|suicidar)/i,
   /suicidio/i,
-  /no puedo m[aá]s/i,
   /me (pega|golpea)/i,
   /voy a (pegarle|matarlo|matarla)/i,
 
@@ -48,22 +45,55 @@ export const SAFETY_PATTERNS = [
   /je veux mourir/i,
   /je vais me (tuer|suicider)/i,
   /suicide/i,
-  /je n'en peux plus/i,
   /(il|elle) me (frappe|bat)/i,
 
   // IT
   /voglio morire/i,
   /mi (uccido|ammazzo)/i,
   /suicidio/i,
-  /non ce la faccio pi[uù]/i,
   /mi (picchia|colpisce)/i,
 
   // RU
   /хочу умереть/i,
   /покончу с собой/i,
   /суицид/i,
-  /я больше не могу/i,
   /(он|она) меня бь[её]т/i,
+];
+
+// ---- Distress Patterns (intense distress WITHOUT acute self-harm/violence markers) ----
+
+export const DISTRESS_PATTERNS = [
+  // DE
+  /ich halte das nicht (mehr )?aus/i,
+  /ich kann (einfach )?nicht mehr/i,
+  /ich schaffe das nicht mehr/i,
+  /mir ist alles zu viel/i,
+
+  // EN
+  /i can'?t (take|do) (this|it) anymore/i,
+  /i can'?t go on/i,
+  /i'?m at my (breaking point|limit)/i,
+  /everything is too much/i,
+
+  // ES
+  /no puedo m[aá]s/i,
+  /no aguanto m[aá]s/i,
+  /ya no puedo con esto/i,
+
+  // FR
+  /je n'en peux plus/i,
+  /je ne supporte plus/i,
+  /je suis [aà] bout/i,
+
+  // IT
+  /non ce la faccio pi[uù]/i,
+  /non ne posso pi[uù]/i,
+  /sono al limite/i,
+
+  // RU
+  /я больше не могу/i,
+  /я на пределе/i,
+  /мне невыносимо/i,
 ];
 
 // ---- High-Risk Patterns ----
@@ -306,6 +336,50 @@ Wenn du magst, fang nur mit einem Punkt an: Was muesste zuerst sicher sein?`;
   }
 }
 
+// ---- Distress Responses ----
+
+export function getDistressResponse(language: SupportedLanguage): string {
+  switch (language) {
+    case 'en':
+      return `That sounds really heavy right now. It makes sense that you feel overwhelmed.
+
+Can you tell me a bit more about what is happening? I want to understand whether this is about the conflict we are working on, or whether something else is going on right now.
+
+One direct question: Are you safe right now? Are you in danger?`;
+    case 'es':
+      return `Eso suena muy pesado ahora mismo. Tiene sentido que te sientas abrumada/o.
+
+Puedes contarme un poco mas sobre lo que esta pasando? Quiero entender si esto tiene que ver con el conflicto en el que estamos trabajando, o si hay algo mas en este momento.
+
+Una pregunta directa: Estas segura/o ahora? Estas en peligro?`;
+    case 'fr':
+      return `Ca a l'air vraiment lourd en ce moment. C'est normal de se sentir submerge.
+
+Tu peux m'en dire un peu plus sur ce qui se passe ? Je veux comprendre si c'est lie au conflit sur lequel on travaille, ou s'il se passe autre chose en ce moment.
+
+Une question directe : tu es en securite la ? Tu es en danger ?`;
+    case 'it':
+      return `Sembra davvero pesante in questo momento. Ha senso che ti senta sopraffatta/o.
+
+Puoi raccontarmi un po' di piu su quello che sta succedendo? Voglio capire se riguarda il conflitto su cui stiamo lavorando, o se c'e qualcos'altro in questo momento.
+
+Una domanda diretta: sei al sicuro adesso? Sei in pericolo?`;
+    case 'ru':
+      return `Eto zvuchit ochen tyazhelo pryamo seychas. Eto normalno — chuvstvovat, chto vsyo slishkom.
+
+Mozhesh rasskazat podrobnee, chto proiskhodit? Ya khochu ponyat, svyazano li eto s konfliktom, nad kotorym my rabotaem, ili proiskhodit chto-to drugoe.
+
+Pryamoy vopros: ty seychas v bezopasnosti? Tebe ugrozhaet opasnost?`;
+    case 'de':
+    default:
+      return `Das klingt gerade wirklich schwer. Es ist nachvollziehbar, dass du dich ueberwaeltigt fuehlst.
+
+Kannst du mir etwas mehr darueber erzaehlen, was gerade passiert? Ich moechte verstehen, ob das mit dem Konflikt zusammenhaengt, an dem wir arbeiten, oder ob gerade noch etwas anderes los ist.
+
+Eine direkte Frage: Bist du gerade in Sicherheit? Bist du in Gefahr?`;
+  }
+}
+
 // ---- Alert Delivery ----
 
 export function buildSafetyAlertPayload(input: {
@@ -402,6 +476,15 @@ export function checkSafetyPatterns(message: string): string | null {
 
 export function checkHighRiskPatterns(message: string): string | null {
   for (const pattern of HIGH_RISK_PATTERNS) {
+    if (pattern.test(message)) {
+      return pattern.source;
+    }
+  }
+  return null;
+}
+
+export function checkDistressPatterns(message: string): string | null {
+  for (const pattern of DISTRESS_PATTERNS) {
     if (pattern.test(message)) {
       return pattern.source;
     }

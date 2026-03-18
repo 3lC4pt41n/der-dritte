@@ -16,6 +16,34 @@ import {
   triggerGfkEssenceGeneration,
 } from './essence-generator.ts';
 
+// ---- Structured Turn Logging ----
+
+export interface MediationTurnLog {
+  room_id: string;
+  scope: 'private' | 'shared';
+  mode: MediationMode;
+  prompt_version: string;
+  safety_flag: 'none' | 'distress_pause' | 'human_referral' | 'hotline_referral';
+  asymmetry_flag: 'none' | 'suspected' | 'confirmed';
+  essence_card_created: boolean;
+}
+
+// eslint-disable-next-line no-console
+const mediationTurnLogger = console.info.bind(console);
+
+export function logMediationTurn(log: MediationTurnLog): void {
+  mediationTurnLogger(`[mediation-turn-log] ${JSON.stringify(log)}`);
+}
+
+// Prompt version constants for tracking
+const PROMPT_VERSIONS: Record<MediationMode, string> = {
+  PRIVATE_INTAKE: 'private_intake:v2.1',
+  PRIVATE_PREPARE_SHARED: 'private_prepare:v2.1',
+  PRIVATE_CLARIFY: 'private_clarify:v2.1',
+  SHARED_BRIDGE: 'shared_bridge:v2.1',
+  DEESCALATE_REWRITE: 'deescalate:v2.1',
+};
+
 interface LlmConversationMessage {
   role: 'user' | 'assistant';
   content: string;
@@ -60,7 +88,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   const { adminClient, roomId, threadId, userId, scope, mode, language, messageText, context } = params;
   const conversationMessages = [...context.conversationMessages, { role: 'user' as const, content: messageText }];
 
-  const systemPrompt = buildSingleLanguagePrompt({
+  const { prompt: systemPrompt, effectiveMode } = buildSingleLanguagePrompt({
     mode,
     language,
     sharedMessageCount: context.sharedMessageCount,
@@ -70,36 +98,37 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     latestUserMessage: messageText,
   });
 
-  const temperature = mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
-  const maxTokens = mode === 'DEESCALATE_REWRITE' ? 200 : 400;
+  const temperature = effectiveMode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
+  const maxTokens = effectiveMode === 'DEESCALATE_REWRITE' ? 200 : 400;
   const mediatorMessage = await enforceOutputRules(systemPrompt, conversationMessages, language, temperature, maxTokens);
 
   await persistSingleMediatorMessage({
     adminClient,
     threadId,
-    mode,
+    mode: effectiveMode,
     content: mediatorMessage,
     hasEssenceContext: context.hasEssenceContext,
   });
 
-  if (isPrivateMode(mode)) {
+  if (isPrivateMode(effectiveMode)) {
     await extractPrivateEssence(adminClient, roomId, userId, context.recentMessageRows, language);
   }
 
   if (scope === 'shared') {
-    await extractSharedEssence(adminClient, roomId, context.recentMessageRows, messageText, mediatorMessage, mode, language);
+    await extractSharedEssence(adminClient, roomId, context.recentMessageRows, messageText, mediatorMessage, effectiveMode, language);
   }
 
-  if (scope === 'shared' && mode === 'DEESCALATE_REWRITE') {
+  if (scope === 'shared' && effectiveMode === 'DEESCALATE_REWRITE') {
     await extractPostConflictSummary(adminClient, roomId, context.recentMessageRows, messageText, mediatorMessage, language);
   }
 
-  const gfkTriggerPhase: 'after_private' | 'after_shared' | null = isPrivateMode(mode)
+  const gfkTriggerPhase: 'after_private' | 'after_shared' | null = isPrivateMode(effectiveMode)
     ? 'after_private'
     : scope === 'shared'
       ? 'after_shared'
       : null;
 
+  let essenceCardCreated = false;
   if (gfkTriggerPhase) {
     const gfkLangs =
       context.participantLangs.userA && context.participantLangs.userB
@@ -112,11 +141,23 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     triggerGfkEssenceGeneration(adminClient, roomId, gfkTriggerPhase, langA, langB).catch((err) =>
       console.error('GFK essence generation (single-lang) failed:', err),
     );
+    essenceCardCreated = true;
   }
+
+  // Structured turn logging for future A/B testing
+  logMediationTurn({
+    room_id: roomId,
+    scope,
+    mode: effectiveMode,
+    prompt_version: PROMPT_VERSIONS[effectiveMode] ?? `${effectiveMode}:unknown`,
+    safety_flag: 'none',
+    asymmetry_flag: 'none',
+    essence_card_created: essenceCardCreated,
+  });
 
   return {
     mediator_message: mediatorMessage,
-    suggested_rewrites: mode === 'DEESCALATE_REWRITE' ? extractRewrites(mediatorMessage) : undefined,
+    suggested_rewrites: effectiveMode === 'DEESCALATE_REWRITE' ? extractRewrites(mediatorMessage) : undefined,
   };
 }
 
@@ -181,6 +222,17 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   triggerGfkEssenceGeneration(adminClient, roomId, 'after_shared', langCurrent, langOther).catch((err) =>
     console.error('GFK essence generation (bilingual) failed:', err),
   );
+
+  // Structured turn logging for future A/B testing
+  logMediationTurn({
+    room_id: roomId,
+    scope: 'shared',
+    mode,
+    prompt_version: PROMPT_VERSIONS[mode] ?? `${mode}:unknown`,
+    safety_flag: 'none',
+    asymmetry_flag: 'none',
+    essence_card_created: true,
+  });
 
   return {
     mediator_message: validatedCurrent,

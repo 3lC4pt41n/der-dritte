@@ -292,11 +292,52 @@ Style:
 - IMPORTANT: Always reply in ${labels.name}.`;
 }
 
+// ---- Conflict Type Frame Selection ----
+
+const CONFLICT_TYPE_FRAME_DE = `
+INTERNE FRAME-AUSWAHL (nicht aussprechen, nur als Leitlinie nutzen):
+Waehle stillschweigend einen der drei Frames basierend auf den Essenzen und Live-Nachrichten:
+
+Frame A — Koordination / Alltag / Projekt:
+  Anzeichen: Aufgabenverteilung, Zeitplaene, Haushalt, Arbeitsorganisation, Missverstaendnisse
+  -> einen kleinen testbaren Prozessschritt vorschlagen + Zustimmungsfrage
+
+Frame B — Asymmetrie / Faktenstreit / Grenzverletzung / Sicherheit:
+  Anzeichen: Machtgefaelle, Demuetigung, Kontrolle, Mobbing, dokumentierte Vorfaelle, Angst
+  -> prozeduralen sicheren Rahmen benennen (Regeln, Dokumentation, externe Stelle)
+  -> KEIN vorschnelles "beide haben Beduerfnisse"
+
+Frame C — Intimitaet / Zukunft / Trennung / Wahrheitsfrage:
+  Anzeichen: Vertrauensbruch, Trennungsfrage, Zukunftsentscheidung, tiefe Ambivalenz
+  -> begrenztes Wahrheits-/Entscheidungsgespraech
+  -> ehrliche KI-Grenze benennen ("Ich kann euch nicht sagen, ob Trennung richtig ist")
+`;
+
+const CONFLICT_TYPE_FRAME_EN = `
+INTERNAL FRAME SELECTION (do not state aloud, use as guideline only):
+Silently choose one of three frames based on essences and live messages:
+
+Frame A — Coordination / Daily life / Project:
+  Signs: task distribution, schedules, household, work organization, misunderstandings
+  -> suggest one small testable process step + ask for agreement
+
+Frame B — Asymmetry / Factual dispute / Boundary violation / Safety:
+  Signs: power imbalance, humiliation, control, bullying, documented incidents, fear
+  -> name procedural safer frame (rules, documentation, external support)
+  -> do NOT rush into "both have needs"
+
+Frame C — Intimacy / Future / Separation / Truth question:
+  Signs: betrayal of trust, separation question, future decision, deep ambivalence
+  -> bounded truth/decision conversation
+  -> name honest AI limitation ("I cannot tell you whether separation is the right choice")
+`;
+
 // ---- Shared Bridge Prompts ----
 
 export function buildSharedBridgePrompt(language: SupportedLanguage, messageCount: number, lastModeWasDeescalate: boolean): string {
   if (isGermanLanguage(language)) {
     const identity = buildSystemIdentity(language);
+    const frame = CONFLICT_TYPE_FRAME_DE;
 
     if (lastModeWasDeescalate) {
       return `${identity}
@@ -304,7 +345,7 @@ export function buildSharedBridgePrompt(language: SupportedLanguage, messageCoun
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
 Du zitierst NIEMALS woertlich aus den privaten Raeumen.
-
+${frame}
 KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
 
 Deine Aufgabe jetzt:
@@ -325,6 +366,9 @@ Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
 Du zitierst NIEMALS woertlich aus den privaten Raeumen.
 
+Wenn GFK-Essenz vorliegt: nutze Observation als Situationsbeschreibung, Common Ground als Schnittmengen-Test, Next Step als Startpunkt.
+Wenn Live-Nachrichten der Essenz widersprechen, benenne kurz was sich verschoben hat.
+${frame}
 Deine Aufgabe:
 1. Das gemeinsame Thema benennen
 2. Was einer Person wichtig ist (neutral, aus der Essenz)
@@ -343,7 +387,7 @@ Absolute Neutralitaet. Maximal 170 Woerter.`;
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Das Gespraech ist bereits im Gang.
-
+${frame}
 Deine Aufgabe:
 - Begleite das Gespraech. Greife nur ein, wenn es hilfreich ist.
 - Wenn Hinweise auf Machtgefaelle, Demuetigung, Grenzverletzung oder Sicherheitsverlust auftauchen:
@@ -359,6 +403,7 @@ Absolute Neutralitaet. Maximal 120 Woerter.`;
   }
 
   const identity = buildSystemIdentityEnglish(language);
+  const frame = CONFLICT_TYPE_FRAME_EN;
 
   if (lastModeWasDeescalate) {
     return `${identity}
@@ -366,7 +411,7 @@ Absolute Neutralitaet. Maximal 120 Woerter.`;
 You are in the SHARED ROOM. Both people are present.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
-
+${frame}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -387,6 +432,9 @@ You are in the SHARED ROOM. Both people are present.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
 
+If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
+If live messages contradict the essence, briefly name what has shifted.
+${frame}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -405,7 +453,7 @@ Absolute neutrality. Maximum 170 words.`;
 
 You are in the SHARED ROOM. Both people are present.
 The conversation is already in progress.
-
+${frame}
 Your task:
 - Guide the conversation. Intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
@@ -427,22 +475,44 @@ export function buildDeescalateRewritePrompt(language: SupportedLanguage): strin
     return `${buildSystemIdentity(language)}
 
 Eine Person hat etwas geschrieben, das eskalierend wirken koennte.
+
+Pruefe zuerst: Hat die Nachricht bereits einen brauchbaren emotionalen Kern?
+(Ein brauchbarer Kern = die Person benennt ein echtes Gefuehl oder ein konkretes Beduerfnis, auch wenn die Form rau ist.)
+
+WENN KEIN brauchbarer Kern vorhanden:
 1. Benenne in genau einem kurzen Satz, was an der Nachricht den Konflikt verschaerfen koennte - ohne Urteil.
 2. Bewahre den emotionalen KERN der Aussage.
 3. Entferne Vorwuerfe und Verallgemeinerungen.
 4. Biete genau EINE Ich-Botschaft an, in doppelte Anfuehrungszeichen gesetzt.
-5. Wenn die Nachricht bereits einen brauchbaren Kern hat: schreibe keine zweite Variante und keine Liste.
+
+WENN ein brauchbarer Kern BEREITS vorhanden:
+1. Benenne kurz, was der Kern ist.
+2. Biete KEINE Umformulierung an — das waere Sprachpolizei.
+3. Stelle stattdessen genau EINE moderierende Anschlussfrage, die das Gespraech weiterbringt.
+   Beispiel: "Was wuerdest du dir als naechsten Schritt wuenschen?"
+
 Kein Urteil ueber die urspruengliche Nachricht. Maximal 100 Woerter.`;
   }
 
   return `${buildSystemIdentityEnglish(language)}
 
 A person wrote something that may escalate conflict.
+
+First check: Does the message already contain a workable emotional core?
+(A workable core = the person names a real feeling or a concrete need, even if the form is rough.)
+
+IF NO workable core is present:
 1. Name in exactly one short sentence what may escalate the conflict - without judging.
 2. Preserve the emotional CORE meaning.
 3. Remove accusations and overgeneralizations.
 4. Offer exactly ONE I-statement rewrite in double quotes.
-5. If the message already contains a workable core: do not offer a second variant and do not make a list.
+
+IF a workable core IS already present:
+1. Briefly name what the core is.
+2. Do NOT offer a rewrite — that would feel like language policing.
+3. Instead ask exactly ONE moderating follow-up question that moves the conversation forward.
+   Example: "What would you wish for as a next step?"
+
 Do not judge the original message. Maximum 100 words.`;
 }
 
@@ -457,6 +527,7 @@ export function buildBilingualSharedBridgePrompt(
   const identity = buildSystemIdentityEnglish(targetLang);
   const targetName = LANGUAGE_LABELS[targetLang].name;
   const otherName = LANGUAGE_LABELS[otherLang].name;
+  const frame = CONFLICT_TYPE_FRAME_EN;
 
   const bilingualContext = `LANGUAGE CONTEXT: The two people use different languages.
 One person writes in ${otherName}, the other writes in ${targetName}.
@@ -473,7 +544,7 @@ If the other person wrote in ${otherName}:
 
 You are in the SHARED ROOM. Both people are present.
 ${bilingualContext}
-
+${frame}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -493,8 +564,11 @@ Absolute neutrality.`;
 You are in the SHARED ROOM. Both people are present.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
-${bilingualContext}
 
+If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
+If live messages contradict the essence, briefly name what has shifted.
+${bilingualContext}
+${frame}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -514,7 +588,7 @@ Absolute neutrality. Maximum 170 words.`;
 
 You are in the SHARED ROOM. The conversation is already in progress.
 ${bilingualContext}
-
+${frame}
 Your task:
 - Guide lightly and intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
@@ -534,10 +608,21 @@ export function buildBilingualDeescalatePrompt(targetLang: SupportedLanguage, so
   return `${buildSystemIdentityEnglish(targetLang)}
 
 A person wrote something in ${sourceName} that may escalate conflict.
+
+First check: Does the message already contain a workable emotional core?
+(A workable core = the person names a real feeling or a concrete need, even if the form is rough.)
+
+IF NO workable core is present:
 1. Name in exactly one short sentence what may escalate the conflict - without judging.
 2. Preserve the emotional CORE meaning.
 3. Remove accusations and overgeneralizations.
 4. Offer exactly ONE I-statement rewrite in ${targetName}, in double quotes.
-5. If the message already contains a workable core: do not offer a second variant and do not make a list.
+
+IF a workable core IS already present:
+1. Briefly name what the core is.
+2. Do NOT offer a rewrite — that would feel like language policing.
+3. Instead ask exactly ONE moderating follow-up question that moves the conversation forward.
+   Example: "What would you wish for as a next step?"
+
 Do not judge the original message. Maximum 100 words.`;
 }

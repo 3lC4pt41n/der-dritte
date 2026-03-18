@@ -62,7 +62,7 @@ test('stage routing guards readiness nudges when hesitation is present', () => {
   assert.match(content, /hesitationPatterns/);
   assert.match(content, /ich schaeme mich/i);
   assert.match(content, /privateUserMessageCount <= 2/);
-  assert.match(content, /return buildPrivateIntakePrompt\(language\)/);
+  assert.match(content, /prompt: buildPrivateIntakePrompt\(language\), effectiveMode: 'PRIVATE_INTAKE'/);
 });
 
 test('shared prompt handles asymmetry and asks for one small next step', () => {
@@ -79,7 +79,8 @@ test('deescalation prompt asks for exactly one quoted rewrite', () => {
 
   assert.match(content, /genau EINE Ich-Botschaft/i);
   assert.match(content, /double quotes/i);
-  assert.match(content, /do not offer a second variant/i);
+  assert.match(content, /Do NOT offer a rewrite/i);
+  assert.match(content, /moderating follow-up question/i);
 });
 
 test('safety flow includes high-risk human referral tier', () => {

@@ -182,5 +182,7 @@ Rules:
 - Do not output multiple actions in one sentence ("first..., then..., and also...")
 - If a field cannot be meaningfully filled, return null
 - Consider previous essences (observations, feelings, needs, common ground) and do not repeat them
-- Balance both perspectives fairly regardless of conversation depth differences`;
+- Balance both perspectives fairly.
+- Do NOT force symmetry when the content indicates harm, fear, coercion, humiliation, or boundary violations.
+- If safety/asymmetry is present: set common_ground = null and set next_step to a "safer frame" action (e.g. "Seek external support before continuing this conversation" / "Externe Unterstuetzung suchen, bevor dieses Gespraech fortgesetzt wird").`;
 }

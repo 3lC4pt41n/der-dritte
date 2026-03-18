@@ -116,7 +116,7 @@ export async function buildConversationContext(params: BuildConversationContextP
       ].filter(Boolean);
 
       if (gfkParts.length > 0) {
-        essenceContextParts.push(`[GFK ESSENCE]\n${gfkParts.join('\n')}`);
+        essenceContextParts.push(`[GFK ESSENCE — USE AS SCAFFOLD UNLESS LIVE MESSAGES CONTRADICT IT]\n${gfkParts.join('\n')}`);
       }
     }
 
