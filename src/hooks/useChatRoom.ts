@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { getRoom } from '../lib/db/rooms';
 import { getMessages, sendMessage as persistMessage, subscribeToMessages } from '../lib/db/messages';
 import { canSendMessage, consumeToken } from '../lib/purchases';
-import { supabase } from '../lib/supabase';
+import { getRequiredAccessToken, supabase } from '../lib/supabase';
 import i18n from '../i18n';
 import { track } from '../lib/analytics';
 import { Sentry } from '../lib/sentry';
 import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
+import { invokeMediationRequest } from '../services/mediation';
 import type { Message, RoomStatus } from '../types';
 
 interface UseChatRoomOptions {
@@ -252,36 +253,15 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
           return user?.id || null;
         },
         persistUserMessage: (threadIdValue, content, senderUserId) => persistMessage(threadIdValue, content, 'user', senderUserId),
-        getAccessToken: async () => {
-          const {
-            data: { session },
-          } = await supabase.auth.getSession();
-          return session?.access_token || null;
-        },
-        mediate: async ({ roomId: nextRoomId, threadId: nextThreadId, message, scope: nextScope, language, accessToken }) => {
-          const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
-              ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-            },
-            body: JSON.stringify({
-              room_id: nextRoomId,
-              thread_id: nextThreadId,
-              message,
-              scope: nextScope,
-              language,
-            }),
-          });
-
-          if (!response.ok) {
-            const errorBody = await response.text().catch(() => '');
-            throw new Error(`Mediation API failed (HTTP ${response.status}): ${errorBody.slice(0, 200)}`);
-          }
-
-          return response.json();
-        },
+        getAccessToken: getRequiredAccessToken,
+        mediate: async ({ roomId: nextRoomId, threadId: nextThreadId, message, scope: nextScope, language }) =>
+          invokeMediationRequest({
+            roomId: nextRoomId,
+            threadId: nextThreadId,
+            message,
+            scope: nextScope,
+            language,
+          }),
         parseSuggestedRewrites,
         consumeToken,
         onTokenConsumeWarning: () => {
