@@ -11,7 +11,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { type PurchasesPackage } from 'react-native-purchases';
-import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
+import { colors, minTouchSize } from '../theme';
 
 import { usePurchases } from '../hooks/usePurchases';
 import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS } from '../lib/purchases';

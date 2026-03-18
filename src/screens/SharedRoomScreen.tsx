@@ -17,7 +17,7 @@ import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message } from '../types';
-import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
+import { colors, minTouchSize } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';

@@ -13,7 +13,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
+import { colors, minTouchSize } from '../theme';
 import { resolveSupportedLanguage, supabase } from '../lib/supabase';
 import { signInWithGoogle, signInWithApple, isAppleSignInAvailable } from '../lib/sso';
 import { getErrorMessage } from '../lib/errors';

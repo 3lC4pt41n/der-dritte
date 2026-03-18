@@ -9,7 +9,7 @@ import { type RoomWithParticipants, type RootStackParamList } from '../types';
 import { getDateLocale } from '../i18n';
 import { usePurchases } from '../hooks/usePurchases';
 import { getErrorMessage } from '../lib/errors';
-import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
+import { colors, spacing, radii, minTouchSize, hitSlop } from '../theme';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 

@@ -6,7 +6,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, type ListRenderItem } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
+import { colors, minTouchSize } from '../theme';
 
 interface OnboardingStep {
   key: string;
