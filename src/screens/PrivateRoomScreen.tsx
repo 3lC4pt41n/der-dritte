@@ -24,17 +24,12 @@ import { useChatRoom } from '../hooks/useChatRoom';
 import { supabase } from '../lib/supabase';
 import ReadinessCard from '../components/ReadinessCard';
 import { activateSharedRoom, getRoom, getRoomState, getThread, setReadyForSharedRoom } from '../lib/db/rooms';
-import { requestManualEssence } from '../services/mediation';
+import { bootstrapPrivateGreetingRequest, requestManualEssence } from '../services/mediation';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
 interface Props {
   route: PrivateRoomScreenRouteProp;
-}
-
-interface BootstrapResponsePayload {
-  bootstrapped?: boolean;
-  mediator_message?: string;
 }
 
 const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
@@ -137,32 +132,11 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
 
     const bootstrapPrivateGreeting = async () => {
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/mediate`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
-            ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-          },
-          body: JSON.stringify({
-            room_id,
-            thread_id,
-            message: '',
-            scope: 'private',
-            action: 'bootstrap_private',
-            language: i18n.language,
-          }),
+        await bootstrapPrivateGreetingRequest({
+          roomId: room_id,
+          threadId: thread_id,
+          language: i18n.language,
         });
-
-        if (!response.ok) {
-          throw new Error(`Private bootstrap failed (HTTP ${response.status})`);
-        }
-
-        await response.json().catch(() => ({}) as BootstrapResponsePayload);
       } catch (error) {
         console.error('Private bootstrap failed:', error);
         if (!cancelled) {

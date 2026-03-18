@@ -15,9 +15,13 @@ const FALLBACK_SUPABASE_ANON_KEY =
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || FALLBACK_SUPABASE_URL;
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || FALLBACK_SUPABASE_ANON_KEY;
+export const functionsBaseUrl = process.env.EXPO_PUBLIC_API_URL || `${supabaseUrl}/functions/v1`;
 
 if (!process.env.EXPO_PUBLIC_SUPABASE_URL || !process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) {
   console.warn('[Config] Missing EXPO_PUBLIC_SUPABASE_* env values; using fallback Supabase config');
+}
+if (!process.env.EXPO_PUBLIC_API_URL) {
+  console.warn('[Config] Missing EXPO_PUBLIC_API_URL; using Supabase functions fallback URL');
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -33,6 +37,43 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     },
   },
 });
+
+export async function getRequiredAccessToken(): Promise<string> {
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession();
+
+  if (sessionError) {
+    throw new Error(`Session lookup failed: ${sessionError.message}`);
+  }
+
+  if (session?.access_token) {
+    return session.access_token;
+  }
+
+  const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+  if (refreshError) {
+    throw new Error(`Session refresh failed: ${refreshError.message}`);
+  }
+
+  const refreshedAccessToken = refreshed.session?.access_token;
+  if (!refreshedAccessToken) {
+    throw new Error('Not authenticated');
+  }
+
+  return refreshedAccessToken;
+}
+
+export async function getAuthenticatedFunctionHeaders(): Promise<Record<string, string>> {
+  const accessToken = await getRequiredAccessToken();
+
+  return {
+    'Content-Type': 'application/json',
+    apikey: supabaseAnonKey,
+    Authorization: `Bearer ${accessToken}`,
+  };
+}
 
 const SUPPORTED_LANGUAGE_CODES = ['de', 'en', 'es', 'fr', 'it', 'ru'] as const;
 type SupportedLanguageCode = (typeof SUPPORTED_LANGUAGE_CODES)[number];

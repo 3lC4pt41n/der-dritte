@@ -14,6 +14,7 @@ function createHarness(overrides = {}) {
     consumeToken: 0,
     tokenWarnings: 0,
     setSending: [],
+    callOrder: [],
   };
 
   const state = {
@@ -42,14 +43,17 @@ function createHarness(overrides = {}) {
     nowIso: () => '2026-03-12T12:00:00.000Z',
     canSendMessage: async () => {
       calls.canSendMessage += 1;
+      calls.callOrder.push('canSendMessage');
       return { allowed: true };
     },
     resolveUserId: async () => {
       calls.resolveUserId += 1;
+      calls.callOrder.push('resolveUserId');
       return 'user-1';
     },
     persistUserMessage: async (threadId, content, senderUserId) => {
       calls.persistUserMessage += 1;
+      calls.callOrder.push('persistUserMessage');
       return {
         id: 'msg-1',
         thread_id: threadId,
@@ -62,10 +66,12 @@ function createHarness(overrides = {}) {
     },
     getAccessToken: async () => {
       calls.getAccessToken += 1;
+      calls.callOrder.push('getAccessToken');
       return 'token-1';
     },
     mediate: async (request) => {
       calls.mediate += 1;
+      calls.callOrder.push('mediate');
       lastMediateRequest = request;
       return { suggested_rewrites: ['Rewrite 1', 'Rewrite 2', 'Rewrite 3'] };
     },
@@ -202,6 +208,13 @@ test('returns sent with shared rewrites and updates optimistic message', async (
   assert.equal(harness.state.mediatorTyping, true);
   assert.equal(harness.calls.parseSuggestedRewrites, 1);
   assert.equal(harness.calls.consumeToken, 1);
+  assert.deepEqual(harness.calls.callOrder.slice(0, 5), [
+    'canSendMessage',
+    'resolveUserId',
+    'getAccessToken',
+    'persistUserMessage',
+    'mediate',
+  ]);
   assert.deepEqual(harness.getLastMediateRequest(), {
     roomId: 'room-1',
     threadId: 'thread-1',
@@ -252,6 +265,30 @@ test('restores message text and removes optimistic message when persistence fail
   assert.equal(harness.state.messageText, 'hello world');
   assert.equal(harness.state.messages.length, 0);
   assert.equal(harness.state.mediatorTyping, false);
+});
+
+test('fails before persisting when access token is missing', async () => {
+  const harness = createHarness({
+    dependencies: {
+      getAccessToken: async () => {
+        harness.calls.getAccessToken += 1;
+        harness.calls.callOrder.push('getAccessToken');
+        throw new Error('Not authenticated');
+      },
+    },
+  });
+
+  const result = await executeSendMessageFlow({
+    context: harness.context,
+    dependencies: harness.dependencies,
+    mutations: harness.mutations,
+  });
+
+  assert.equal(result.status, 'error');
+  assert.equal(harness.calls.persistUserMessage, 0);
+  assert.equal(harness.calls.mediate, 0);
+  assert.equal(harness.state.messageText, 'hello world');
+  assert.deepEqual(harness.calls.callOrder.slice(0, 3), ['canSendMessage', 'resolveUserId', 'getAccessToken']);
 });
 
 test('uses existing currentUserId without calling resolveUserId', async () => {

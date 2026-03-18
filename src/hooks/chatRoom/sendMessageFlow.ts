@@ -90,6 +90,8 @@ export async function executeSendMessageFlow({
       throw new Error('Not authenticated');
     }
 
+    const accessToken = await dependencies.getAccessToken();
+
     mutations.setCurrentUserId(senderUserId);
     mutations.setMessageText('');
 
@@ -112,7 +114,6 @@ export async function executeSendMessageFlow({
     messagePersisted = true;
     mutations.setMediatorTyping(true);
 
-    const accessToken = await dependencies.getAccessToken();
     const mediationPayload = await dependencies.mediate({
       roomId: context.roomId,
       threadId: context.threadId,
