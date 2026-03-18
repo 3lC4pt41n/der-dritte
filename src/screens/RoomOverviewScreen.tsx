@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Scr
 import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
+import { colors, radii, minTouchSize } from '../theme';
 import {
   type RootStackParamList,
   type RoomWithParticipants,

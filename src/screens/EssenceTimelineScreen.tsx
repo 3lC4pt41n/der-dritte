@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, type ListRenderItem } from 'react-native';
 import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
+import { colors, radii, minTouchSize } from '../theme';
 import { type RootStackParamList, type Essence, type EssenceCard } from '../types';
 import { getEssences, getEssenceCards, subscribeToEssences, subscribeToEssenceCards } from '../lib/db/essences';
 import EssenceCardComponent from '../components/EssenceCard';

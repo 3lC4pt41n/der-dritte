@@ -7,7 +7,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors, spacing, typo, radii, shadows, minTouchSize } from '../theme';
+import { colors, spacing, typo, radii, minTouchSize } from '../theme';
 import type { RoomStatus } from '../types';
 
 interface ReadinessCardProps {
