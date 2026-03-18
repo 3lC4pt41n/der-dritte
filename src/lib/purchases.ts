@@ -42,13 +42,50 @@ export const SUB_TOKEN_LIMITS: Record<string, number> = {
 
 let isInitialized = false;
 let currentPurchasesUserId: string | null = null;
+let initializationPromise: Promise<boolean> | null = null;
 
-function ensureInitialized(): boolean {
-  if (!isInitialized) {
-    console.warn('Purchases not initialized yet – skipping operation');
+async function ensureInitializedForCurrentUser(): Promise<boolean> {
+  if (isInitialized) {
+    return true;
+  }
+
+  if (!REVENUECAT_API_KEY) {
+    console.warn('RevenueCat API key not set');
     return false;
   }
-  return true;
+
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  initializationPromise = (async () => {
+    try {
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
+      if (error) {
+        throw new Error(`RevenueCat user lookup failed: ${error.message}`);
+      }
+
+      if (!user) {
+        console.warn('RevenueCat init skipped because no authenticated user is available');
+        return false;
+      }
+
+      await initPurchases(user.id);
+      return isInitialized;
+    } catch (error) {
+      console.error('RevenueCat lazy init failed:', error);
+      Sentry.captureException(error, { tags: { module: 'purchases', operation: 'lazy_init' } });
+      return false;
+    } finally {
+      initializationPromise = null;
+    }
+  })();
+
+  return initializationPromise;
 }
 
 export async function initPurchases(userId: string): Promise<void> {
@@ -99,7 +136,7 @@ export async function resetPurchasesUser(): Promise<void> {
 // ---- Offerings ----
 
 export async function getOfferings(): Promise<PurchasesOffering | null> {
-  if (!ensureInitialized()) return null;
+  if (!(await ensureInitializedForCurrentUser())) return null;
 
   try {
     const offerings = await Purchases.getOfferings();
@@ -114,7 +151,7 @@ export async function getOfferings(): Promise<PurchasesOffering | null> {
 // ---- Purchase Flow ----
 
 export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: string }> {
-  if (!ensureInitialized()) return { success: false, error: 'not_initialized' };
+  if (!(await ensureInitializedForCurrentUser())) return { success: false, error: 'not_initialized' };
 
   try {
     const { customerInfo } = await Purchases.purchasePackage(pkg);
@@ -142,7 +179,7 @@ export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success:
 // ---- Subscription Status ----
 
 export async function getCustomerInfo(): Promise<CustomerInfo | null> {
-  if (!ensureInitialized()) return null;
+  if (!(await ensureInitializedForCurrentUser())) return null;
 
   try {
     return await Purchases.getCustomerInfo();
@@ -201,7 +238,7 @@ export async function canSendMessage(): Promise<{
 }> {
   // If RevenueCat is not initialized (e.g. Expo Go, missing API key),
   // skip subscription check but still allow sending via Supabase token balance.
-  if (!isInitialized) {
+  if (!(await ensureInitializedForCurrentUser())) {
     const balance = await getTokenBalance();
     if (balance > 0) {
       return { allowed: true, tokensLeft: balance };
@@ -239,7 +276,7 @@ export async function canSendMessage(): Promise<{
 // ---- Restore Purchases ----
 
 export async function restorePurchases(): Promise<CustomerInfo | null> {
-  if (!ensureInitialized()) return null;
+  if (!(await ensureInitializedForCurrentUser())) return null;
 
   try {
     const customerInfo = await Purchases.restorePurchases();
