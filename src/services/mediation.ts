@@ -1,4 +1,5 @@
-import { functionsBaseUrl, getAuthenticatedFunctionHeaders } from '../lib/supabase';
+import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
 
 export type MediationScope = 'private' | 'shared';
 
@@ -18,20 +19,36 @@ interface MediationRequestPayload {
   action?: 'mediate' | 'bootstrap_private' | 'generate_essence';
 }
 
-async function postMediationRequest(payload: MediationRequestPayload): Promise<Response> {
-  const headers = await getAuthenticatedFunctionHeaders();
-
-  return fetch(`${functionsBaseUrl}/mediate`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(payload),
+async function postMediationRequest<T>(payload: MediationRequestPayload, fallbackMessage: string): Promise<T> {
+  const { data, error, response } = await supabase.functions.invoke<T>('mediate', {
+    body: payload,
   });
+
+  if (error) {
+    throw await parseMediationError(error, response, fallbackMessage);
+  }
+
+  return data as T;
 }
 
-async function parseMediationError(response: Response, fallbackMessage: string): Promise<Error> {
-  const errorBody = await response.text().catch(() => '');
-  const suffix = errorBody ? `: ${errorBody.slice(0, 200)}` : '';
-  return new Error(`${fallbackMessage} (HTTP ${response.status})${suffix}`);
+async function parseMediationError(error: unknown, response: Response | undefined, fallbackMessage: string): Promise<Error> {
+  if (error instanceof FunctionsHttpError) {
+    const httpResponse = (error.context as Response | undefined) ?? response;
+    const errorBody = httpResponse ? await httpResponse.text().catch(() => '') : '';
+    const suffix = errorBody ? `: ${errorBody.slice(0, 200)}` : '';
+    const statusSuffix = httpResponse ? ` (HTTP ${httpResponse.status})` : '';
+    return new Error(`${fallbackMessage}${statusSuffix}${suffix}`);
+  }
+
+  if (error instanceof FunctionsRelayError || error instanceof FunctionsFetchError) {
+    return new Error(`${fallbackMessage}: ${error.message}`);
+  }
+
+  if (error instanceof Error) {
+    return new Error(`${fallbackMessage}: ${error.message}`);
+  }
+
+  return new Error(fallbackMessage);
 }
 
 export async function invokeMediationRequest(payload: {
@@ -41,50 +58,43 @@ export async function invokeMediationRequest(payload: {
   scope: MediationScope;
   language: string;
 }): Promise<unknown> {
-  const response = await postMediationRequest({
-    room_id: payload.roomId,
-    thread_id: payload.threadId,
-    message: payload.message,
-    scope: payload.scope,
-    language: payload.language,
-    action: 'mediate',
-  });
-
-  if (!response.ok) {
-    throw await parseMediationError(response, 'Mediation API failed');
-  }
-
-  return response.json();
+  return postMediationRequest(
+    {
+      room_id: payload.roomId,
+      thread_id: payload.threadId,
+      message: payload.message,
+      scope: payload.scope,
+      language: payload.language,
+      action: 'mediate',
+    },
+    'Mediation API failed',
+  );
 }
 
 export async function bootstrapPrivateGreetingRequest(payload: { roomId: string; threadId: string; language: string }): Promise<void> {
-  const response = await postMediationRequest({
-    room_id: payload.roomId,
-    thread_id: payload.threadId,
-    message: '',
-    scope: 'private',
-    action: 'bootstrap_private',
-    language: payload.language,
-  });
-
-  if (!response.ok) {
-    throw await parseMediationError(response, 'Private bootstrap failed');
-  }
-
-  await response.json().catch(() => ({}));
+  await postMediationRequest(
+    {
+      room_id: payload.roomId,
+      thread_id: payload.threadId,
+      message: '',
+      scope: 'private',
+      action: 'bootstrap_private',
+      language: payload.language,
+    },
+    'Private bootstrap failed',
+  );
 }
 
 export async function requestManualEssence({ roomId, threadId, scope, language }: RequestManualEssenceParams): Promise<void> {
-  const response = await postMediationRequest({
-    room_id: roomId,
-    thread_id: threadId,
-    message: '',
-    scope,
-    action: 'generate_essence',
-    language,
-  });
-
-  if (!response.ok) {
-    throw await parseMediationError(response, 'Manual essence request failed');
-  }
+  await postMediationRequest(
+    {
+      room_id: roomId,
+      thread_id: threadId,
+      message: '',
+      scope,
+      action: 'generate_essence',
+      language,
+    },
+    'Manual essence request failed',
+  );
 }
