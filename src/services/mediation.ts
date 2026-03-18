@@ -1,5 +1,5 @@
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { getRequiredAccessToken, supabase } from '../lib/supabase';
 
 export type MediationScope = 'private' | 'shared';
 
@@ -20,8 +20,12 @@ interface MediationRequestPayload {
 }
 
 async function postMediationRequest<T>(payload: MediationRequestPayload, fallbackMessage: string): Promise<T> {
+  const accessToken = await getRequiredAccessToken();
   const { data, error, response } = await supabase.functions.invoke<T>('mediate', {
     body: payload,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
   });
 
   if (error) {
