@@ -341,7 +341,13 @@ export default SharedRoomScreen;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  banner: { backgroundColor: colors.surfaceMuted, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 16, paddingVertical: 12 },
+  banner: {
+    backgroundColor: colors.surfaceMuted,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
   bannerText: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', fontWeight: '500', lineHeight: 18 },
   readOnlyBanner: {
     backgroundColor: colors.errorLight,
@@ -421,7 +427,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-  transparencyBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.successLight, paddingHorizontal: 16, paddingVertical: 8, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.successBorder },
+  transparencyBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.successLight,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    gap: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.successBorder,
+  },
   transparencyIcon: { fontSize: 14 },
   transparencyText: { fontSize: 12, color: colors.success, flex: 1, lineHeight: 16 },
   inputContainer: {
