@@ -199,7 +199,15 @@ export async function canSendMessage(): Promise<{
   reason?: 'no_tokens' | 'no_subscription';
   tokensLeft?: number;
 }> {
-  if (!ensureInitialized()) return { allowed: false, reason: 'no_tokens' as const, tokensLeft: 0 };
+  // If RevenueCat is not initialized (e.g. Expo Go, missing API key),
+  // skip subscription check but still allow sending via Supabase token balance.
+  if (!isInitialized) {
+    const balance = await getTokenBalance();
+    if (balance > 0) {
+      return { allowed: true, tokensLeft: balance };
+    }
+    return { allowed: false, reason: 'no_tokens', tokensLeft: 0 };
+  }
 
   // 1. Check subscription
   const customerInfo = await getCustomerInfo();

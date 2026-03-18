@@ -16,6 +16,7 @@ import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message, type RoomState, type RoomStatus } from '../types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, minTouchSize } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
@@ -39,6 +40,7 @@ interface BootstrapResponsePayload {
 const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
   const { room_id, thread_id } = route.params;
 
   const {
@@ -350,7 +352,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
               </Text>
             </TouchableOpacity>
           </View>
-          <View style={styles.inputContainer}>
+          <View style={[styles.inputContainer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
             <View style={styles.privacyIndicator}>
               <Text style={styles.privacyIcon}>🔒</Text>
               <Text style={styles.privacyText}>{t('chat.privateInputLabel')}</Text>
