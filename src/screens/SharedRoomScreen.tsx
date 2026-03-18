@@ -17,6 +17,7 @@ import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message } from '../types';
+import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
@@ -229,10 +230,14 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => dismissSafetyBanner(latestSafetyMessageId)} />}
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#6B8F71" />
+          <ActivityIndicator size="large" color={colors.brand} />
         </View>
       ) : (
         <>
+          <TouchableOpacity style={styles.transparencyBanner} accessibilityRole="button" accessibilityLabel={t('chat.transparencyHint')}>
+            <Text style={styles.transparencyIcon}>ℹ️</Text>
+            <Text style={styles.transparencyText}>{t('chat.transparencyHint')}</Text>
+          </TouchableOpacity>
           <FlatList
             ref={flatListRef}
             data={visibleMessages}
@@ -289,7 +294,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
               testID="sharedchat-input"
               style={styles.input}
               placeholder={t('chat.placeholder')}
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.textTertiary}
               value={messageText}
               onChangeText={setMessageText}
               multiline
@@ -334,18 +339,18 @@ const SharedRoomScreen: React.FC<Props> = (props) => {
 export default SharedRoomScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  container: { flex: 1, backgroundColor: colors.bg },
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  banner: { backgroundColor: '#F0EDE8', borderBottomWidth: 1, borderBottomColor: '#E8E5E0', paddingHorizontal: 16, paddingVertical: 12 },
-  bannerText: { fontSize: 13, color: '#666', textAlign: 'center', fontWeight: '500', lineHeight: 18 },
+  banner: { backgroundColor: colors.surfaceMuted, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 16, paddingVertical: 12 },
+  bannerText: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', fontWeight: '500', lineHeight: 18 },
   readOnlyBanner: {
-    backgroundColor: '#F5E6E0',
+    backgroundColor: colors.errorLight,
     borderBottomWidth: 1,
-    borderBottomColor: '#E8D1C8',
+    borderBottomColor: colors.errorBorder,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  readOnlyText: { fontSize: 13, color: '#8A4B3C', textAlign: 'center', lineHeight: 18, fontWeight: '500' },
+  readOnlyText: { fontSize: 13, color: colors.error, textAlign: 'center', lineHeight: 18, fontWeight: '500' },
   messageList: { paddingHorizontal: 12, paddingVertical: 12 },
   messageRow: { flexDirection: 'row', marginVertical: 6 },
   userMessageRow: { justifyContent: 'flex-end' },
@@ -353,95 +358,101 @@ const styles = StyleSheet.create({
   mediatorMessageRow: { flexDirection: 'row', justifyContent: 'center', marginVertical: 6 },
   messageStack: { maxWidth: '80%', gap: 6 },
   messageBubble: { maxWidth: '100%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
-  userBubble: { backgroundColor: '#6B8F71' },
-  otherBubble: { backgroundColor: '#E8E5E0' },
-  mediatorBubble: { backgroundColor: '#F0EDE8', maxWidth: '85%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
+  userBubble: { backgroundColor: colors.userBubble },
+  otherBubble: { backgroundColor: colors.otherBubble },
+  mediatorBubble: { backgroundColor: colors.mediatorBubble, maxWidth: '85%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
   typingBubble: { opacity: 0.9 },
-  mediatorSenderName: { fontSize: 12, fontWeight: '600', color: '#999', marginBottom: 4, fontStyle: 'italic' },
-  messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
-  userMessageText: { color: '#fff' },
-  mediatorMessageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20, fontStyle: 'italic' },
+  mediatorSenderName: { fontSize: 12, fontWeight: '600', color: colors.textTertiary, marginBottom: 4, fontStyle: 'italic' },
+  messageText: { fontSize: 16, color: colors.textPrimary, lineHeight: 20 },
+  userMessageText: { color: colors.userBubbleText },
+  mediatorMessageText: { fontSize: 16, color: colors.textPrimary, lineHeight: 20, fontStyle: 'italic' },
   paraphraseBubble: {
     borderLeftWidth: 3,
-    borderLeftColor: '#A8C5AE',
+    borderLeftColor: colors.brandMuted,
   },
   paraphraseHint: {
     fontSize: 11,
-    color: '#5A7D60',
+    color: colors.brandDark,
     marginBottom: 6,
     fontWeight: '600',
   },
   deescalationHint: {
     fontSize: 11,
-    color: '#7A6A4E',
+    color: colors.warning,
     marginBottom: 6,
     fontWeight: '600',
   },
-  typingText: { fontSize: 14, color: '#666', fontStyle: 'italic' },
+  typingText: { fontSize: 14, color: colors.textSecondary, fontStyle: 'italic' },
   suggestionsContainer: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#F5F3F1',
+    backgroundColor: colors.surfaceWarm,
     borderTopWidth: 1,
-    borderTopColor: '#E8E5E0',
+    borderTopColor: colors.border,
   },
-  suggestionsLabel: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 8, paddingHorizontal: 4 },
+  suggestionsLabel: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, marginBottom: 8, paddingHorizontal: 4 },
   suggestionsList: { gap: 8, paddingHorizontal: 4 },
   suggestionChip: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 6,
+    minHeight: minTouchSize,
   },
-  suggestionText: { fontSize: 13, color: '#2D2D2D' },
+  suggestionText: { fontSize: 13, color: colors.textPrimary },
   manualEssenceContainer: {
     paddingHorizontal: 12,
     paddingTop: 8,
   },
   manualEssenceButton: {
     alignSelf: 'flex-start',
-    backgroundColor: '#EAF4EC',
+    backgroundColor: colors.successLight,
     borderWidth: 1,
-    borderColor: '#BFD9C3',
+    borderColor: colors.successBorder,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
+    minHeight: minTouchSize,
   },
   manualEssenceButtonText: {
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     fontSize: 13,
     fontWeight: '600',
   },
+  transparencyBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.successLight, paddingHorizontal: 16, paddingVertical: 8, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.successBorder },
+  transparencyIcon: { fontSize: 14 },
+  transparencyText: { fontSize: 12, color: colors.success, flex: 1, lineHeight: 16 },
   inputContainer: {
     flexDirection: 'row',
     paddingHorizontal: 12,
     paddingVertical: 12,
     gap: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E8E5E0',
+    borderTopColor: colors.border,
   },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
-    color: '#2D2D2D',
-    backgroundColor: '#fff',
+    color: colors.textPrimary,
+    backgroundColor: colors.surface,
     maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: '#6B8F71',
+    backgroundColor: colors.brand,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
     justifyContent: 'center',
     alignItems: 'center',
+    minHeight: minTouchSize,
   },
   sendButtonDisabled: { opacity: 0.5 },
-  sendButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  sendButtonText: { color: colors.textInverse, fontSize: 14, fontWeight: '600' },
 });

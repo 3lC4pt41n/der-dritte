@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, type ListRenderItem } from 'react-native';
 import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
 import { type RootStackParamList, type Essence, type EssenceCard } from '../types';
 import { getEssences, getEssenceCards, subscribeToEssences, subscribeToEssenceCards } from '../lib/db/essences';
 import EssenceCardComponent from '../components/EssenceCard';
@@ -121,7 +122,7 @@ export default function EssenceTimelineScreen({ route }: Props) {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#6B8F71" />
+        <ActivityIndicator size="large" color={colors.brand} />
       </View>
     );
   }
@@ -157,17 +158,17 @@ export default function EssenceTimelineScreen({ route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, gap: 16 },
-  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FAFAF8', gap: 16 },
-  emptyText: { fontSize: 16, color: '#999' },
-  errorText: { fontSize: 16, color: '#C74444', marginBottom: 12 },
-  retryButton: { backgroundColor: '#6B8F71', borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
-  retryButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg, gap: 16 },
+  emptyText: { fontSize: 16, color: colors.textTertiary },
+  errorText: { fontSize: 16, color: colors.error, marginBottom: 12 },
+  retryButton: { backgroundColor: colors.brand, borderRadius: radii.sm, paddingHorizontal: 20, paddingVertical: 10, minHeight: minTouchSize },
+  retryButtonText: { color: colors.textInverse, fontSize: 14, fontWeight: '600' },
   timelineEntry: { gap: 6 },
-  timestamp: { fontSize: 11, color: '#999', fontWeight: '500' },
-  phaseTag: { backgroundColor: '#E8F0E8', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
-  phaseTagText: { fontSize: 10, color: '#4A7A4A', fontWeight: '600', textTransform: 'uppercase' },
-  legacyTag: { backgroundColor: '#F0EDE8', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
-  legacyTagText: { fontSize: 10, color: '#8A7A6A', fontWeight: '600', textTransform: 'uppercase' },
+  timestamp: { fontSize: 11, color: colors.textTertiary, fontWeight: '500' },
+  phaseTag: { backgroundColor: colors.successLight, borderRadius: radii.sm, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
+  phaseTagText: { fontSize: 10, color: colors.success, fontWeight: '600', textTransform: 'uppercase' },
+  legacyTag: { backgroundColor: colors.surfaceMuted, borderRadius: radii.sm, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' },
+  legacyTagText: { fontSize: 10, color: colors.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
 });

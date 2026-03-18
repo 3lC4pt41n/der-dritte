@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Linking, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, spacing, typo, radii, minTouchSize } from '../theme';
 import { getSafetyContacts } from '../lib/safetyContacts';
 
 interface SafetyBannerProps {
@@ -32,12 +33,15 @@ const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
+        <Text style={styles.header}>{t('safety.needHelp')}</Text>
+
         <TouchableOpacity
           testID="safety-crisis-hotline-button"
           style={styles.hotlineButton}
           onPress={handleCallHotline}
           accessibilityRole="button"
           accessibilityLabel={`${contacts.crisis.label}: ${contacts.crisis.displayNumber}`}
+          accessibilityHint={t('safety.callHelp')}
         >
           <Text style={styles.hotlineText}>{`${contacts.crisis.label}\n${contacts.crisis.displayNumber}`}</Text>
         </TouchableOpacity>
@@ -48,6 +52,7 @@ const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
           onPress={handleCallViolenceHotline}
           accessibilityRole="button"
           accessibilityLabel={`${contacts.violence.label}: ${contacts.violence.displayNumber}`}
+          accessibilityHint={t('safety.callHelp')}
         >
           <Text style={styles.hotlineText}>{`${contacts.violence.label}\n${contacts.violence.displayNumber}`}</Text>
         </TouchableOpacity>
@@ -58,6 +63,7 @@ const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
           onPress={onDismiss}
           accessibilityRole="button"
           accessibilityLabel={t('safety.understood')}
+          accessibilityHint={t('safety.dismissHint')}
         >
           <Text style={styles.dismissText}>{t('safety.understood')}</Text>
         </TouchableOpacity>
@@ -68,36 +74,44 @@ const SafetyBanner: React.FC<SafetyBannerProps> = ({ onDismiss }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FEF3F2',
+    backgroundColor: colors.safetyLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: 8,
-    marginHorizontal: 12,
-    marginVertical: 8,
-    padding: 16,
+    borderColor: colors.safetyBorder,
+    borderRadius: radii.sm,
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.sm,
+    padding: spacing.lg,
   },
   content: {
-    gap: 12,
+    gap: spacing.md,
+  },
+  header: {
+    ...typo.bodyMedium,
+    marginBottom: spacing.sm,
+    fontWeight: '600',
   },
   hotlineButton: {
-    backgroundColor: '#DC2626',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    backgroundColor: colors.safety,
+    borderRadius: radii.sm,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
+    minHeight: minTouchSize,
+    justifyContent: 'center',
   },
   hotlineText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    ...typo.buttonSmall,
+    color: colors.textInverse,
   },
   dismissButton: {
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: spacing.sm,
+    minHeight: minTouchSize,
+    justifyContent: 'center',
   },
   dismissText: {
-    fontSize: 13,
-    color: '#666',
+    ...typo.caption,
+    color: colors.textTertiary,
   },
 });
 

@@ -9,6 +9,7 @@ import { type RoomWithParticipants, type RootStackParamList } from '../types';
 import { getDateLocale } from '../i18n';
 import { usePurchases } from '../hooks/usePurchases';
 import { getErrorMessage } from '../lib/errors';
+import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
@@ -67,20 +68,20 @@ const HomeScreen = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'waiting':
-        return '#D4A574';
+        return colors.statusWaiting;
       case 'private_phase':
-        return '#7BA0C4';
+        return colors.statusPrivate;
       case 'ready_phase':
-        return '#A3C47B';
+        return colors.statusReady;
       case 'shared_active':
       case 'active':
-        return '#6B8F71';
+        return colors.statusActive;
       case 'paused':
-        return '#C28556';
+        return colors.statusPaused;
       case 'closed':
-        return '#9B9B9B';
+        return colors.statusClosed;
       default:
-        return '#8B8B8B';
+        return colors.textTertiary;
     }
   };
 
@@ -134,6 +135,7 @@ const HomeScreen = () => {
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`${item.title || t('home.defaultRoomTitle')} - ${statusLabel}`}
+        accessibilityHint={t('home.roomCardHint') || 'Tippe, um den Raum zu öffnen'}
       >
         <View style={styles.roomCardTop}>
           <View style={styles.roomCardInfo}>
@@ -168,6 +170,7 @@ const HomeScreen = () => {
           onPress={() => navigation.navigate('Settings')}
           accessibilityRole="button"
           accessibilityLabel={t('nav.settings')}
+          hitSlop={hitSlop}
         >
           <Text style={styles.headerActionText}>{t('nav.settings')}</Text>
         </TouchableOpacity>
@@ -222,7 +225,7 @@ const HomeScreen = () => {
 
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator color="#6B8F71" size="large" />
+          <ActivityIndicator color={colors.brand} size="large" />
         </View>
       ) : (
         <FlatList
@@ -239,65 +242,65 @@ const HomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  container: { flex: 1, backgroundColor: colors.bg },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 12,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#E8E5E0',
+    borderBottomColor: colors.border,
   },
-  headerTitle: { fontSize: 28, fontWeight: '600', color: '#2D2D2D' },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerActionButton: { paddingHorizontal: 12, paddingVertical: 6 },
-  headerActionText: { fontSize: 12, color: '#8B8B8B' },
+  headerTitle: { fontSize: 28, fontWeight: '600', color: colors.textPrimary },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  headerActionButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, minHeight: minTouchSize },
+  headerActionText: { fontSize: 12, color: colors.textSecondary },
   tokenBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginHorizontal: 24,
-    marginTop: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    backgroundColor: '#F0F7F1',
-    borderRadius: 8,
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.successLight,
+    borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: '#C7DEC9',
+    borderColor: colors.successBorder,
   },
-  tokenBarText: { fontSize: 13, color: '#2D5E33', fontWeight: '500' },
-  tokenBarAction: { fontSize: 12, color: '#6B8F71', fontWeight: '600' },
-  actionButtons: { flexDirection: 'row', paddingHorizontal: 24, paddingVertical: 16, gap: 12 },
-  actionButton: { flex: 1, paddingVertical: 12, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  createButton: { backgroundColor: '#6B8F71' },
-  joinButton: { borderWidth: 1, borderColor: '#6B8F71' },
-  actionButtonText: { fontSize: 13, fontWeight: '600', color: '#2D2D2D' },
+  tokenBarText: { fontSize: 13, color: colors.success, fontWeight: '500' },
+  tokenBarAction: { fontSize: 12, color: colors.brand, fontWeight: '600' },
+  actionButtons: { flexDirection: 'row', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+  actionButton: { flex: 1, paddingVertical: spacing.sm, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', minHeight: minTouchSize },
+  createButton: { backgroundColor: colors.brand },
+  joinButton: { borderWidth: 1, borderColor: colors.brand },
+  actionButtonText: { fontSize: 13, fontWeight: '600', color: colors.textInverse },
   errorBanner: {
-    marginHorizontal: 24,
-    marginVertical: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#F5E6E0',
-    borderRadius: 6,
+    marginHorizontal: spacing.lg,
+    marginVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.errorLight,
+    borderRadius: radii.sm,
     borderLeftWidth: 4,
-    borderLeftColor: '#C85A54',
+    borderLeftColor: colors.error,
   },
-  errorText: { fontSize: 13, color: '#C85A54', lineHeight: 18 },
+  errorText: { fontSize: 13, color: colors.error, lineHeight: 18 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  listContent: { paddingHorizontal: 24, paddingVertical: 16, gap: 12, flexGrow: 1 },
-  roomCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E8E5E0', borderRadius: 8, padding: 16 },
-  roomCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
-  roomCardInfo: { flex: 1, marginRight: 12 },
-  roomTitle: { fontSize: 16, fontWeight: '600', color: '#2D2D2D', marginBottom: 4 },
-  roomParticipant: { fontSize: 13, color: '#8B8B8B' },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 },
-  statusText: { fontSize: 11, fontWeight: '600', color: '#FFFFFF' },
-  roomDate: { fontSize: 12, color: '#B8B5B0' },
-  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-  emptyTitle: { fontSize: 18, fontWeight: '600', color: '#2D2D2D', marginBottom: 8 },
-  emptyText: { fontSize: 14, color: '#8B8B8B', textAlign: 'center', lineHeight: 20 },
+  listContent: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm, flexGrow: 1 },
+  roomCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, padding: spacing.md },
+  roomCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: spacing.sm },
+  roomCardInfo: { flex: 1, marginRight: spacing.sm },
+  roomTitle: { fontSize: 16, fontWeight: '600', color: colors.textPrimary, marginBottom: 4 },
+  roomParticipant: { fontSize: 13, color: colors.textSecondary },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radii.sm },
+  statusText: { fontSize: 11, fontWeight: '600', color: colors.textInverse },
+  roomDate: { fontSize: 12, color: colors.textTertiary },
+  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: spacing.lg },
+  emptyTitle: { fontSize: 18, fontWeight: '600', color: colors.textPrimary, marginBottom: spacing.xs },
+  emptyText: { fontSize: 14, color: colors.textSecondary, textAlign: 'center', lineHeight: 20 },
 });
 
 export default HomeScreen;

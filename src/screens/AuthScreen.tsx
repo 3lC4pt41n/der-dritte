@@ -13,6 +13,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
+import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
 import { resolveSupportedLanguage, supabase } from '../lib/supabase';
 import { signInWithGoogle, signInWithApple, isAppleSignInAvailable } from '../lib/sso';
 import { getErrorMessage } from '../lib/errors';
@@ -197,7 +198,7 @@ const AuthScreen = () => {
             accessibilityLabel={t('auth.continueWithGoogle')}
           >
             {ssoLoading === 'google' ? (
-              <ActivityIndicator color="#2D2D2D" size="small" />
+              <ActivityIndicator color={colors.textPrimary} size="small" />
             ) : (
               <>
                 <Text style={styles.ssoIcon}>G</Text>
@@ -216,7 +217,7 @@ const AuthScreen = () => {
               accessibilityLabel={t('auth.continueWithApple')}
             >
               {ssoLoading === 'apple' ? (
-                <ActivityIndicator color="#FAFAF8" size="small" />
+                <ActivityIndicator color={colors.bg} size="small" />
               ) : (
                 <>
                   <Text style={[styles.ssoIcon, styles.ssoIconApple]}>{'\uF8FF'}</Text>
@@ -240,7 +241,7 @@ const AuthScreen = () => {
             testID="auth-email-input"
             style={styles.input}
             placeholder={t('auth.email')}
-            placeholderTextColor="#B8B5B0"
+            placeholderTextColor={colors.textPlaceholder}
             value={email}
             onChangeText={setEmail}
             editable={!isAnyLoading}
@@ -254,7 +255,7 @@ const AuthScreen = () => {
               testID="auth-name-input"
               style={styles.input}
               placeholder={t('auth.name')}
-              placeholderTextColor="#B8B5B0"
+              placeholderTextColor={colors.textPlaceholder}
               value={displayName}
               onChangeText={setDisplayName}
               editable={!isAnyLoading}
@@ -266,7 +267,7 @@ const AuthScreen = () => {
             testID="auth-password-input"
             style={styles.input}
             placeholder={t('auth.password')}
-            placeholderTextColor="#B8B5B0"
+            placeholderTextColor={colors.textPlaceholder}
             value={password}
             onChangeText={setPassword}
             editable={!isAnyLoading}
@@ -302,7 +303,7 @@ const AuthScreen = () => {
             accessibilityLabel={mode === 'login' ? t('auth.login') : t('auth.signup')}
           >
             {loading ? (
-              <ActivityIndicator color="#FAFAF8" />
+              <ActivityIndicator color={colors.bg} />
             ) : (
               <Text style={styles.buttonText}>{mode === 'login' ? t('auth.login') : t('auth.signup')}</Text>
             )}
@@ -345,11 +346,11 @@ const AuthScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  container: { flex: 1, backgroundColor: colors.bg },
   content: { flex: 1, padding: 24, justifyContent: 'center' },
   header: { marginBottom: 32, alignItems: 'center' },
-  title: { fontSize: 36, fontWeight: '600', color: '#2D2D2D', marginBottom: 8, letterSpacing: 0.5 },
-  subtitle: { fontSize: 14, color: '#8B8B8B', textAlign: 'center', lineHeight: 20 },
+  title: { fontSize: 36, fontWeight: '600', color: colors.textPrimary, marginBottom: 8, letterSpacing: 0.5 },
+  subtitle: { fontSize: 14, color: colors.textSecondary, textAlign: 'center', lineHeight: 20 },
 
   // Social Sign-In
   ssoSection: { marginBottom: 16, gap: 12 },
@@ -358,15 +359,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingVertical: 13,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     gap: 10,
+    minHeight: minTouchSize,
   },
   ssoButtonApple: {
-    backgroundColor: '#2D2D2D',
-    borderColor: '#2D2D2D',
+    backgroundColor: colors.textPrimary,
+    borderColor: colors.textPrimary,
   },
   ssoIcon: {
     fontSize: 18,
@@ -374,16 +376,16 @@ const styles = StyleSheet.create({
     color: '#4285F4',
   },
   ssoIconApple: {
-    color: '#FAFAF8',
+    color: colors.bg,
     fontSize: 20,
   },
   ssoButtonText: {
     fontSize: 15,
     fontWeight: '500',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
   },
   ssoButtonTextApple: {
-    color: '#FAFAF8',
+    color: colors.bg,
   },
 
   // Divider
@@ -395,38 +397,38 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E8E5E0',
+    backgroundColor: colors.border,
   },
   dividerText: {
     paddingHorizontal: 12,
     fontSize: 13,
-    color: '#B8B5B0',
+    color: colors.textTertiary,
   },
 
   // Form
   form: { marginBottom: 32 },
   input: {
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     marginBottom: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
-  error: { color: '#C85A54', fontSize: 13, marginBottom: 16, lineHeight: 18 },
-  button: { backgroundColor: '#6B8F71', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
+  error: { color: colors.error, fontSize: 13, marginBottom: 16, lineHeight: 18 },
+  button: { backgroundColor: colors.brand, borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
   buttonDisabled: { opacity: 0.5 },
-  buttonText: { color: '#FAFAF8', fontSize: 16, fontWeight: '600' },
+  buttonText: { color: colors.bg, fontSize: 16, fontWeight: '600' },
   toggle: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  toggleText: { fontSize: 14, color: '#8B8B8B' },
-  toggleLink: { fontSize: 14, color: '#6B8F71', fontWeight: '600' },
-  resetLink: { alignSelf: 'flex-end', marginBottom: 8, marginTop: -8 },
-  resetText: { fontSize: 13, color: '#6B8F71' },
-  legalLink: { marginTop: 24, alignItems: 'center' },
-  legalText: { fontSize: 12, color: '#B8B5B0', textAlign: 'center' },
+  toggleText: { fontSize: 14, color: colors.textSecondary },
+  toggleLink: { fontSize: 14, color: colors.brand, fontWeight: '600' },
+  resetLink: { alignSelf: 'flex-end', marginBottom: 8, marginTop: -8, minHeight: minTouchSize, justifyContent: 'center', paddingVertical: 8 },
+  resetText: { fontSize: 13, color: colors.brand },
+  legalLink: { marginTop: 24, alignItems: 'center', minHeight: minTouchSize, justifyContent: 'center' },
+  legalText: { fontSize: 12, color: colors.textTertiary, textAlign: 'center' },
 });
 
 export default AuthScreen;

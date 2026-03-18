@@ -16,6 +16,7 @@ import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message, type RoomState, type RoomStatus } from '../types';
+import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
@@ -307,7 +308,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => dismissSafetyBanner(latestSafetyMessageId)} />}
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#6B8F71" />
+          <ActivityIndicator size="large" color={colors.brand} />
         </View>
       ) : (
         <>
@@ -346,27 +347,33 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
             </TouchableOpacity>
           </View>
           <View style={styles.inputContainer}>
-            <TextInput
-              testID="privatechat-input"
-              style={styles.input}
-              placeholder={t('chat.placeholder')}
-              placeholderTextColor="#999"
-              value={messageText}
-              onChangeText={setMessageText}
-              multiline
-              editable={!sending && !isReadOnly}
-              accessibilityLabel={t('chat.placeholder')}
-            />
-            <TouchableOpacity
-              testID="privatechat-send-button"
-              style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]}
-              onPress={handleSendMessage}
-              disabled={sending || !messageText.trim() || isReadOnly}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.send')}
-            >
-              <Text style={styles.sendButtonText}>{sending ? t('common.sending') : t('common.send')}</Text>
-            </TouchableOpacity>
+            <View style={styles.privacyIndicator}>
+              <Text style={styles.privacyIcon}>🔒</Text>
+              <Text style={styles.privacyText}>{t('chat.privateInputLabel')}</Text>
+            </View>
+            <View style={styles.inputRow}>
+              <TextInput
+                testID="privatechat-input"
+                style={styles.input}
+                placeholder={t('chat.placeholder')}
+                placeholderTextColor={colors.textTertiary}
+                value={messageText}
+                onChangeText={setMessageText}
+                multiline
+                editable={!sending && !isReadOnly}
+                accessibilityLabel={t('chat.placeholder')}
+              />
+              <TouchableOpacity
+                testID="privatechat-send-button"
+                style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]}
+                onPress={handleSendMessage}
+                disabled={sending || !messageText.trim() || isReadOnly}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.send')}
+              >
+                <Text style={styles.sendButtonText}>{sending ? t('common.sending') : t('common.send')}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </>
       )}
@@ -395,76 +402,85 @@ const PrivateRoomScreen: React.FC<Props> = (props) => {
 export default PrivateRoomScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  container: { flex: 1, backgroundColor: colors.bg },
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  banner: { backgroundColor: '#F0EDE8', borderBottomWidth: 1, borderBottomColor: '#E8E5E0', paddingHorizontal: 16, paddingVertical: 12 },
-  bannerText: { fontSize: 13, color: '#666', textAlign: 'center', fontWeight: '500', lineHeight: 18 },
+  banner: { backgroundColor: colors.surfaceMuted, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 16, paddingVertical: 12 },
+  bannerText: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', fontWeight: '500', lineHeight: 18 },
   readOnlyBanner: {
-    backgroundColor: '#F5E6E0',
+    backgroundColor: colors.errorLight,
     borderBottomWidth: 1,
-    borderBottomColor: '#E8D1C8',
+    borderBottomColor: colors.errorBorder,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  readOnlyText: { fontSize: 13, color: '#8A4B3C', textAlign: 'center', lineHeight: 18, fontWeight: '500' },
+  readOnlyText: { fontSize: 13, color: colors.error, textAlign: 'center', lineHeight: 18, fontWeight: '500' },
   messageList: { paddingHorizontal: 12, paddingVertical: 12 },
   messageRow: { flexDirection: 'row', marginVertical: 6 },
   userMessageRow: { justifyContent: 'flex-end' },
   mediatorMessageRow: { justifyContent: 'flex-start' },
   messageBubble: { maxWidth: '80%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
-  userBubble: { backgroundColor: '#6B8F71' },
-  mediatorBubble: { backgroundColor: '#F0EDE8' },
+  userBubble: { backgroundColor: colors.userBubble },
+  mediatorBubble: { backgroundColor: colors.mediatorBubble },
   typingBubble: { opacity: 0.9 },
-  senderName: { fontSize: 12, fontWeight: '600', color: '#666', marginBottom: 4 },
-  messageText: { fontSize: 16, color: '#2D2D2D', lineHeight: 20 },
-  userMessageText: { color: '#fff' },
-  typingText: { fontSize: 14, color: '#666', fontStyle: 'italic' },
+  senderName: { fontSize: 12, fontWeight: '600', color: colors.textSecondary, marginBottom: 4 },
+  messageText: { fontSize: 16, color: colors.textPrimary, lineHeight: 20 },
+  userMessageText: { color: colors.userBubbleText },
+  typingText: { fontSize: 14, color: colors.textSecondary, fontStyle: 'italic' },
   manualEssenceContainer: {
     paddingHorizontal: 12,
     paddingTop: 8,
   },
   manualEssenceButton: {
     alignSelf: 'flex-start',
-    backgroundColor: '#EAF4EC',
+    backgroundColor: colors.successLight,
     borderWidth: 1,
-    borderColor: '#BFD9C3',
+    borderColor: colors.successBorder,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
+    minHeight: minTouchSize,
   },
   manualEssenceButtonText: {
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     fontSize: 13,
     fontWeight: '600',
   },
+  privacyIndicator: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingTop: 4, gap: 4 },
+  privacyIcon: { fontSize: 11 },
+  privacyText: { fontSize: 11, color: colors.textTertiary, fontWeight: '500' },
   inputContainer: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     paddingHorizontal: 12,
     paddingVertical: 12,
     gap: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E8E5E0',
+    borderTopColor: colors.border,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 8,
   },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
-    color: '#2D2D2D',
-    backgroundColor: '#fff',
+    color: colors.textPrimary,
+    backgroundColor: colors.surface,
     maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: '#6B8F71',
+    backgroundColor: colors.brand,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
     justifyContent: 'center',
     alignItems: 'center',
+    minHeight: minTouchSize,
   },
   sendButtonDisabled: { opacity: 0.5 },
-  sendButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  sendButtonText: { color: colors.textInverse, fontSize: 14, fontWeight: '600' },
 });

@@ -6,6 +6,7 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, type ListRenderItem } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
 
 interface OnboardingStep {
   key: string;
@@ -15,9 +16,9 @@ interface OnboardingStep {
 }
 
 const STEPS: OnboardingStep[] = [
-  { key: '1', icon: '🤝', titleKey: 'onboarding.step1Title', descKey: 'onboarding.step1Desc' },
-  { key: '2', icon: '💬', titleKey: 'onboarding.step2Title', descKey: 'onboarding.step2Desc' },
-  { key: '3', icon: '🌉', titleKey: 'onboarding.step3Title', descKey: 'onboarding.step3Desc' },
+  { key: '1', icon: '1', titleKey: 'onboarding.step1Title', descKey: 'onboarding.step1Desc' },
+  { key: '2', icon: '2', titleKey: 'onboarding.step2Title', descKey: 'onboarding.step2Desc' },
+  { key: '3', icon: '3', titleKey: 'onboarding.step3Title', descKey: 'onboarding.step3Desc' },
 ];
 
 interface Props {
@@ -42,7 +43,9 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
   const renderItem: ListRenderItem<OnboardingStep> = ({ item }) => (
     <View style={[styles.slide, { width }]}>
-      <Text style={styles.icon}>{item.icon}</Text>
+      <View style={styles.iconContainer}>
+        <Text style={styles.icon}>{item.icon}</Text>
+      </View>
       <Text style={styles.title}>{t(item.titleKey)}</Text>
       <Text style={styles.description}>{t(item.descKey)}</Text>
     </View>
@@ -77,7 +80,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
         <TouchableOpacity
           testID="onboarding-skip-button"
           onPress={onComplete}
-          style={styles.skipButton}
+          style={[styles.skipButton, { minHeight: minTouchSize }]}
           accessibilityRole="button"
           accessibilityLabel={t('onboarding.skip')}
         >
@@ -86,7 +89,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
         <TouchableOpacity
           testID="onboarding-next-button"
           onPress={handleNext}
-          style={styles.nextButton}
+          style={[styles.nextButton, { minHeight: minTouchSize }]}
           accessibilityRole="button"
           accessibilityLabel={isLast ? t('onboarding.start') : t('onboarding.next')}
         >
@@ -100,7 +103,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.bg,
     paddingBottom: 48,
   },
   slide: {
@@ -109,20 +112,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 40,
   },
-  icon: {
-    fontSize: 64,
+  iconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.brand,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 24,
+  },
+  icon: {
+    fontSize: 32,
+    fontWeight: '700',
+    color: colors.surface,
   },
   title: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: 16,
   },
   description: {
     fontSize: 16,
-    color: '#5A5A5A',
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
   },
@@ -136,10 +149,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#D4D2CE',
+    backgroundColor: colors.border,
   },
   dotActive: {
-    backgroundColor: '#6B8F71',
+    backgroundColor: colors.brand,
     width: 24,
   },
   buttons: {
@@ -150,20 +163,22 @@ const styles = StyleSheet.create({
   skipButton: {
     paddingVertical: 14,
     paddingHorizontal: 24,
+    justifyContent: 'center',
   },
   skipText: {
     fontSize: 15,
-    color: '#8B8B8B',
+    color: colors.textTertiary,
   },
   nextButton: {
-    backgroundColor: '#6B8F71',
+    backgroundColor: colors.brand,
     paddingVertical: 14,
     paddingHorizontal: 32,
     borderRadius: 8,
+    justifyContent: 'center',
   },
   nextText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: colors.textInverse,
   },
 });

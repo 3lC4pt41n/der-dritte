@@ -7,6 +7,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, spacing, typo, radii, shadows, minTouchSize } from '../theme';
 import type { RoomStatus } from '../types';
 
 interface ReadinessCardProps {
@@ -44,10 +45,10 @@ export default function ReadinessCard({
   };
 
   const getStatusColor = (): string => {
-    if (roomStatus === 'ready_phase') return '#34C759';
-    if (myReady || partnerReady) return '#FF9500';
-    if (partnerJoined) return '#007AFF';
-    return '#8E8E93';
+    if (roomStatus === 'ready_phase') return colors.statusReady;
+    if (myReady || partnerReady) return colors.statusWaiting;
+    if (partnerJoined) return colors.statusPrivate;
+    return colors.textTertiary;
   };
 
   return (
@@ -58,9 +59,15 @@ export default function ReadinessCard({
       </View>
 
       {roomStatus === 'ready_phase' ? (
-        <TouchableOpacity style={[styles.button, styles.activateButton]} onPress={onActivateShared} disabled={loading}>
+        <TouchableOpacity
+          style={[styles.button, styles.activateButton]}
+          onPress={onActivateShared}
+          disabled={loading}
+          accessibilityRole="button"
+          accessibilityLabel={t('readiness.openSharedRoom')}
+        >
           {loading ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={colors.textInverse} />
           ) : (
             <Text style={styles.activateButtonText}>{t('readiness.openSharedRoom')}</Text>
           )}
@@ -70,9 +77,12 @@ export default function ReadinessCard({
           style={[styles.button, myReady ? styles.retractButton : styles.readyButton]}
           onPress={onToggleReady}
           disabled={loading || roomStatus === 'paused'}
+          accessibilityRole="button"
+          accessibilityHint={myReady ? t('readiness.retractReady') : t('readiness.readyForShared')}
+          accessibilityLabel={myReady ? 'Retract ready status' : 'Mark as ready'}
         >
           {loading ? (
-            <ActivityIndicator size="small" color={myReady ? '#FF3B30' : '#FFFFFF'} />
+            <ActivityIndicator size="small" color={myReady ? colors.error : colors.textInverse} />
           ) : (
             <Text style={myReady ? styles.retractButtonText : styles.readyButtonText}>
               {myReady ? t('readiness.retractReady') : t('readiness.readyForShared')}
@@ -86,57 +96,55 @@ export default function ReadinessCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#F2F2F7',
-    borderRadius: 12,
-    padding: 14,
-    marginHorizontal: 16,
-    marginVertical: 8,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.md,
+    padding: spacing.lg,
+    marginHorizontal: spacing.lg,
+    marginVertical: spacing.sm,
   },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: spacing.md,
   },
   statusDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    marginRight: 8,
+    marginRight: spacing.sm,
   },
   statusText: {
-    fontSize: 14,
-    color: '#3C3C43',
+    ...typo.small,
     flex: 1,
   },
   button: {
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: spacing.md,
+    borderRadius: radii.sm,
     alignItems: 'center',
+    minHeight: minTouchSize,
+    justifyContent: 'center',
   },
   readyButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.brand,
   },
   readyButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-    fontSize: 16,
+    ...typo.button,
+    color: colors.textInverse,
   },
   retractButton: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#FF3B30',
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.error,
   },
   retractButtonText: {
-    color: '#FF3B30',
-    fontWeight: '600',
-    fontSize: 16,
+    ...typo.button,
+    color: colors.error,
   },
   activateButton: {
-    backgroundColor: '#34C759',
+    backgroundColor: colors.statusReady,
   },
   activateButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-    fontSize: 16,
+    ...typo.button,
+    color: colors.textInverse,
   },
 });
