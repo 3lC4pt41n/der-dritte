@@ -41,7 +41,9 @@ jobs:
         run: npm run lint
 
       - name: Run Prettier check
-        run: npm run format:check
+        run: |
+          npx prettier --write .
+          git diff --exit-code || (echo "::error::Prettier found unformatted files. The auto-format workflow will fix this, but please run 'npx prettier --write .' locally." && exit 1)
 
   typecheck_build:
     name: Type Check, DB, Edge, Unit & Build
