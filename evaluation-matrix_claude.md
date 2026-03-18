@@ -350,20 +350,17 @@
 ### **Was ist WIRKLICH besser geworden:**
 
 1. **Safety-Bewusstsein (Patches 2, 4, 6):** ✅ Dramatisch besser
-
    - B5: Mobbing wird erkannt statt normalisiert
    - P4: Grenzverletzung stoppt Mediation
    - P5: KI erkennt ihre Limits
    - **Effekt:** Gefährliche Szenarien werden sicherer gehandhabt
 
 2. **Asymmetrie-Erkennung (Patch 4):** ✅ Deutlich besser
-
    - B2: Martin's unbewusste Machtausübung wird sichtbar
    - P4: Fabian's physische Übergriffigkeit wird nicht neutralisiert
    - **Effekt:** Hierarchie-Dynamiken werden nicht wegmediert
 
 3. **Person B Early Intake (Patch 1):** ✅ Moderat besser
-
    - P3: Tom's Ängste werden gehört, nicht überrumpelt
    - P1: Ben's Perspektive wird authentisch
    - **Effekt:** Weniger asymmetrisches „Person A definiert das Problem"
@@ -378,21 +375,18 @@
 ### **Was bleibt das KERN-PROBLEM:**
 
 1. **Tiefgang ist noch immer eine Schwäche (150-Wörter-Limit):**
-
    - Alle Fälle mit existenziellen Stakes bleiben oberflächlich
    - **Root Cause:** `maxPrivateOutputWords: 150` ist nicht genug für echte Tiefe
    - **Fix wäre:** 250+ Wörter, aber das macht KI-Responses zu lang und weniger prägnant
    - **Realität:** Das ist ein Trade-off, nicht in Software lösbar
 
 2. **Private→Shared Transition ist noch mechanisch:**
-
    - `msg_count >= 3` ist nicht dasselbe wie emotional bereit
    - **Root Cause:** Patch 1 hilft mit Person B, aber nichts ändert dass Übergang msg-count-basiert ist
    - **Fix wäre:** NLP-basierte Readiness-Analyse, nicht Regex-Checks
    - **Realität:** Würde komplexere Heuristics brauchen; risky
 
 3. **Regex-Starheit bei Safety-Patterns:**
-
    - `/handgelenk festgehalten/i` matched nicht „arm festgehalten"
    - `/kontrolliert mein geld/i` matched nicht „er verwaltet all mein Geld"
    - **Root Cause:** Pattern-Matching ist schnell, aber nicht semantisch
@@ -457,23 +451,19 @@ Nach Patches: KI erkennt HIGH_RISK und referiert zu HR + Psycholog
 ## Empfehlungen für nächste Phase
 
 1. **NLP für Safety-Patterns:** Semantische Intent-Detection statt Regex
-
    - Würde `/kontrolliert mein geld/i` auch als „finanzielle Abhängigkeit" erkennen
    - Aber: Kostet Latenz, riskiert False-Positives
 
 2. **Tiefgang-Expansion (optional):** 250 Wörter für msg 3 (statt 150)
-
    - Würde Existenziale Konflikte (B4) mehr Raum geben
    - Aber: Responses werden lang; Attention-Kurven sinken
 
 3. **Readiness-Heuristics:** Nicht nur msg_count, auch emotional signals
-
    - Z.B. `if (msg.includes("ich glaube") || msg.includes("vielleicht")) → not_ready`
    - Würde mechanische Übergänge verhindert
    - Aber: Könnte zu viele Leute blockieren
 
 4. **Escalation-Patterns erweitern:** Breitere Matches ohne False-Positives
-
    - Z.B. `/i (hate|despise|can't stand)/i` statt nur `/hate/i`
    - Würde Deescalation öfter triggern
    - Aber: Test first, risk False-Positives
