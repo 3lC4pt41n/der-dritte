@@ -31,7 +31,6 @@
     },
     "android": {
       "package": "com.derdritte.app",
-      "softwareKeyboardLayoutMode": "adjustResize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"
