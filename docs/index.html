@@ -26,348 +26,144 @@
         --border: #e8e5e0;
         --card-bg: #ffffff;
       }
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
       body {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.7;
+        background: var(--bg); color: var(--text); line-height: 1.7;
         -webkit-font-smoothing: antialiased;
       }
-
-      /* ---- Nav ---- */
       nav {
-        position: fixed;
-        top: 0;
-        width: 100%;
+        position: fixed; top: 0; width: 100%;
         background: rgba(250, 250, 248, 0.92);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--border);
-        z-index: 100;
-        padding: 0 24px;
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border); z-index: 100; padding: 0 24px;
       }
       .nav-inner {
-        max-width: 960px;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 60px;
+        max-width: 960px; margin: 0 auto; display: flex;
+        align-items: center; justify-content: space-between; height: 60px;
       }
       .nav-logo {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        text-decoration: none;
-        color: var(--text);
-        font-weight: 700;
-        font-size: 18px;
+        display: flex; align-items: center; gap: 10px;
+        text-decoration: none; color: var(--text); font-weight: 700; font-size: 18px;
       }
       .nav-logo-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 18px;
-        background: var(--accent);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        font-weight: 700;
-        color: #fff;
+        width: 36px; height: 36px; border-radius: 18px; background: var(--accent);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; font-weight: 700; color: #fff;
       }
-      .nav-links {
-        display: flex;
-        gap: 24px;
-        align-items: center;
-      }
+      .nav-links { display: flex; gap: 24px; align-items: center; }
       .nav-links a {
-        text-decoration: none;
-        color: var(--muted);
-        font-size: 14px;
-        font-weight: 500;
-        transition: color 0.2s;
+        text-decoration: none; color: var(--muted); font-size: 14px;
+        font-weight: 500; transition: color 0.2s;
       }
-      .nav-links a:hover {
-        color: var(--text);
-      }
+      .nav-links a:hover { color: var(--text); }
       .nav-cta {
-        padding: 8px 20px !important;
-        border-radius: 8px !important;
-        background: var(--accent) !important;
-        color: #fff !important;
-        font-weight: 600 !important;
-        transition: background 0.2s !important;
+        padding: 8px 20px !important; border-radius: 8px !important;
+        background: var(--accent) !important; color: #fff !important;
+        font-weight: 600 !important; transition: background 0.2s !important;
       }
-      .nav-cta:hover {
-        background: #5a7d60 !important;
+      .nav-cta:hover { background: #5a7d60 !important; }
+      .lang-picker { position: relative; display: inline-flex; align-items: center; }
+      .lang-btn {
+        background: none; border: 1px solid var(--border); border-radius: 6px;
+        padding: 4px 10px; font-size: 13px; font-weight: 500; color: var(--muted);
+        cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 4px;
       }
-
-      /* ---- Hero ---- */
+      .lang-btn:hover { border-color: var(--accent); color: var(--text); }
+      .lang-dropdown {
+        display: none; position: absolute; top: 100%; right: 0; margin-top: 4px;
+        background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08); min-width: 140px; z-index: 200; overflow: hidden;
+      }
+      .lang-dropdown.open { display: block; }
+      .lang-option {
+        display: block; width: 100%; padding: 8px 14px; border: none; background: none;
+        text-align: left; font-size: 13px; color: var(--text); cursor: pointer; transition: background 0.15s;
+      }
+      .lang-option:hover { background: var(--accent-light); }
+      .lang-option.active { color: var(--accent); font-weight: 600; }
       .hero {
-        padding: 140px 24px 80px;
-        text-align: center;
-        max-width: 720px;
-        margin: 0 auto;
+        padding: 140px 24px 80px; text-align: center; max-width: 720px; margin: 0 auto;
       }
       .hero-badge {
-        display: inline-block;
-        padding: 6px 16px;
-        border-radius: 20px;
-        background: var(--accent-light);
-        color: var(--accent);
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 24px;
-        letter-spacing: 0.3px;
+        display: inline-block; padding: 6px 16px; border-radius: 20px;
+        background: var(--accent-light); color: var(--accent);
+        font-size: 13px; font-weight: 600; margin-bottom: 24px; letter-spacing: 0.3px;
       }
       .hero h1 {
-        font-size: clamp(36px, 6vw, 56px);
-        font-weight: 700;
-        line-height: 1.15;
-        margin-bottom: 20px;
-        color: var(--text);
-        letter-spacing: -0.5px;
+        font-size: clamp(36px, 6vw, 56px); font-weight: 700; line-height: 1.15;
+        margin-bottom: 20px; color: var(--text); letter-spacing: -0.5px;
       }
-      .hero h1 span {
-        color: var(--accent);
-      }
+      .hero h1 span { color: var(--accent); }
       .hero p {
-        font-size: 18px;
-        color: var(--muted);
-        max-width: 520px;
-        margin: 0 auto 40px;
-        line-height: 1.6;
+        font-size: 18px; color: var(--muted); max-width: 520px;
+        margin: 0 auto 40px; line-height: 1.6;
       }
-      .hero-actions {
-        display: flex;
-        gap: 16px;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
+      .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
       .btn-primary {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 16px 32px;
-        border-radius: 12px;
-        background: var(--accent);
-        color: #fff;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 16px;
-        transition:
-          background 0.2s,
-          transform 0.15s;
+        display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px;
+        border-radius: 12px; background: var(--accent); color: #fff; text-decoration: none;
+        font-weight: 600; font-size: 16px; transition: background 0.2s, transform 0.15s;
       }
-      .btn-primary:hover {
-        background: #5a7d60;
-        transform: translateY(-1px);
-      }
+      .btn-primary:hover { background: #5a7d60; transform: translateY(-1px); }
       .btn-secondary {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 16px 32px;
-        border-radius: 12px;
-        background: var(--card-bg);
-        color: var(--text);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 16px;
-        border: 1px solid var(--border);
-        transition: all 0.2s;
+        display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px;
+        border-radius: 12px; background: var(--card-bg); color: var(--text); text-decoration: none;
+        font-weight: 600; font-size: 16px; border: 1px solid var(--border); transition: all 0.2s;
       }
-      .btn-secondary:hover {
-        border-color: var(--accent);
-        background: var(--accent-light);
-        transform: translateY(-1px);
-      }
-
-      /* ---- How it works ---- */
-      .section {
-        padding: 80px 24px;
-        max-width: 960px;
-        margin: 0 auto;
-      }
-      .section-header {
-        text-align: center;
-        margin-bottom: 56px;
-      }
-      .section-header h2 {
-        font-size: 32px;
-        font-weight: 700;
-        margin-bottom: 12px;
-      }
-      .section-header p {
-        font-size: 16px;
-        color: var(--muted);
-        max-width: 500px;
-        margin: 0 auto;
-      }
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 24px;
-      }
+      .btn-secondary:hover { border-color: var(--accent); background: var(--accent-light); transform: translateY(-1px); }
+      .section { padding: 80px 24px; max-width: 960px; margin: 0 auto; }
+      .section-header { text-align: center; margin-bottom: 56px; }
+      .section-header h2 { font-size: 32px; font-weight: 700; margin-bottom: 12px; }
+      .section-header p { font-size: 16px; color: var(--muted); max-width: 500px; margin: 0 auto; }
+      .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
       .step {
-        background: var(--card-bg);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 32px 24px;
-        text-align: center;
-        transition:
-          border-color 0.2s,
-          box-shadow 0.2s;
+        background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+        padding: 32px 24px; text-align: center; transition: border-color 0.2s, box-shadow 0.2s;
       }
-      .step:hover {
-        border-color: var(--accent);
-        box-shadow: 0 4px 24px rgba(107, 143, 113, 0.08);
-      }
+      .step:hover { border-color: var(--accent); box-shadow: 0 4px 24px rgba(107, 143, 113, 0.08); }
       .step-number {
-        width: 48px;
-        height: 48px;
-        border-radius: 24px;
-        background: var(--accent-light);
-        color: var(--accent);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        font-weight: 700;
-        margin-bottom: 16px;
+        width: 48px; height: 48px; border-radius: 24px; background: var(--accent-light);
+        color: var(--accent); display: inline-flex; align-items: center; justify-content: center;
+        font-size: 20px; font-weight: 700; margin-bottom: 16px;
       }
-      .step h3 {
-        font-size: 18px;
-        font-weight: 600;
-        margin-bottom: 8px;
-      }
-      .step p {
-        font-size: 14px;
-        color: var(--muted);
-        line-height: 1.6;
-      }
-
-      /* ---- Features ---- */
-      .features {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 24px;
-      }
+      .step h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+      .step p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+      .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
       .feature {
-        background: var(--card-bg);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 28px 24px;
-        transition: border-color 0.2s;
+        background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+        padding: 28px 24px; transition: border-color 0.2s;
       }
-      .feature:hover {
-        border-color: var(--accent);
-      }
-      .feature-icon {
-        font-size: 28px;
-        margin-bottom: 12px;
-        display: block;
-      }
-      .feature h3 {
-        font-size: 17px;
-        font-weight: 600;
-        margin-bottom: 6px;
-      }
-      .feature p {
-        font-size: 14px;
-        color: var(--muted);
-        line-height: 1.6;
-      }
-
-      /* ---- CTA ---- */
-      .cta-section {
-        padding: 80px 24px;
-        text-align: center;
-      }
+      .feature:hover { border-color: var(--accent); }
+      .feature-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+      .feature h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+      .feature p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+      .cta-section { padding: 80px 24px; text-align: center; }
       .cta-card {
-        max-width: 600px;
-        margin: 0 auto;
-        background: var(--accent);
-        border-radius: 24px;
-        padding: 56px 40px;
-        color: #fff;
+        max-width: 600px; margin: 0 auto; background: var(--accent);
+        border-radius: 24px; padding: 56px 40px; color: #fff;
       }
-      .cta-card h2 {
-        font-size: 28px;
-        font-weight: 700;
-        margin-bottom: 12px;
-      }
-      .cta-card p {
-        font-size: 16px;
-        opacity: 0.85;
-        margin-bottom: 32px;
-      }
-      .cta-card .btn-primary {
-        background: #fff;
-        color: var(--accent);
-      }
-      .cta-card .btn-primary:hover {
-        background: #f0f0ee;
-      }
-
-      /* ---- Footer ---- */
-      footer {
-        padding: 40px 24px;
-        border-top: 1px solid var(--border);
-        text-align: center;
-      }
-      .footer-inner {
-        max-width: 960px;
-        margin: 0 auto;
-      }
-      .footer-links {
-        display: flex;
-        gap: 24px;
-        justify-content: center;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
-      }
-      .footer-links a {
-        color: var(--muted);
-        text-decoration: none;
-        font-size: 14px;
-        transition: color 0.2s;
-      }
-      .footer-links a:hover {
-        color: var(--accent);
-      }
-      .footer-copy {
-        font-size: 13px;
-        color: var(--border);
-      }
-
-      /* ---- Mobile ---- */
+      .cta-card h2 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+      .cta-card p { font-size: 16px; opacity: 0.85; margin-bottom: 32px; }
+      .cta-card .btn-primary { background: #fff; color: var(--accent); }
+      .cta-card .btn-primary:hover { background: #f0f0ee; }
+      footer { padding: 40px 24px; border-top: 1px solid var(--border); text-align: center; }
+      .footer-inner { max-width: 960px; margin: 0 auto; }
+      .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+      .footer-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+      .footer-links a:hover { color: var(--accent); }
+      .footer-copy { font-size: 13px; color: var(--border); }
       @media (max-width: 640px) {
-        .nav-links a:not(.nav-cta) {
-          display: none;
-        }
-        .hero {
-          padding: 120px 20px 60px;
-        }
-        .section {
-          padding: 60px 20px;
-        }
-        .cta-card {
-          padding: 40px 24px;
-        }
+        .nav-links a:not(.nav-cta) { display: none; }
+        .lang-picker { display: inline-flex !important; }
+        .hero { padding: 120px 20px 60px; }
+        .section { padding: 60px 20px; }
+        .cta-card { padding: 40px 24px; }
       }
     </style>
   </head>
   <body>
-    <!-- Nav -->
     <nav>
       <div class="nav-inner">
         <a href="/" class="nav-logo">
@@ -375,132 +171,84 @@
           Der Dritte
         </a>
         <div class="nav-links">
-          <a href="#so-funktionierts">So funktioniert&rsquo;s</a>
-          <a href="#features">Features</a>
-          <a href="#download" class="nav-cta">App laden</a>
+          <a href="#how-it-works" data-i18n="nav_how">So funktioniert&rsquo;s</a>
+          <a href="#features" data-i18n="nav_features">Features</a>
+          <div class="lang-picker">
+            <button class="lang-btn" id="langBtn" aria-label="Language">
+              <span id="langFlag">&#127465;&#127466;</span>
+              <span id="langCode">DE</span>
+              <span style="font-size:10px">&#9662;</span>
+            </button>
+            <div class="lang-dropdown" id="langDropdown">
+              <button class="lang-option active" data-lang="de">&#127465;&#127466; Deutsch</button>
+              <button class="lang-option" data-lang="en">&#127468;&#127463; English</button>
+              <button class="lang-option" data-lang="es">&#127466;&#127480; Espa&ntilde;ol</button>
+              <button class="lang-option" data-lang="fr">&#127467;&#127479; Fran&ccedil;ais</button>
+              <button class="lang-option" data-lang="it">&#127470;&#127481; Italiano</button>
+              <button class="lang-option" data-lang="ru">&#127479;&#127482; &#x420;&#x443;&#x441;&#x441;&#x43A;&#x438;&#x439;</button>
+            </div>
+          </div>
+          <a href="#download" class="nav-cta" data-i18n="nav_download">App laden</a>
         </div>
       </div>
     </nav>
-
-    <!-- Hero -->
     <section class="hero">
-      <div class="hero-badge">KI-Mediation &ndash; jetzt in der Beta</div>
-      <h1>Wenn Reden schwer f&auml;llt, h&ouml;rt <span>Der Dritte</span> zu.</h1>
-      <p>
-        Ein neutraler KI-Mediator, der beiden Seiten geduldig zuh&ouml;rt und euch hilft, wieder zueinander zu finden. Kein Richter, kein
-        Therapeut &ndash; ein gemeinsamer Freund.
-      </p>
+      <div class="hero-badge" data-i18n="hero_badge">KI-Mediation &ndash; jetzt in der Beta</div>
+      <h1 data-i18n="hero_title">Wenn Reden schwer f&auml;llt, h&ouml;rt <span>Der Dritte</span> zu.</h1>
+      <p data-i18n="hero_sub">Ein neutraler KI-Mediator, der beiden Seiten geduldig zuh&ouml;rt und euch hilft, wieder zueinander zu finden. Kein Richter, kein Therapeut &ndash; ein gemeinsamer Freund.</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank"> &#xF8FF;&ensp;App Store </a>
-        <a class="btn-secondary" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank">
-          &#x25B6;&ensp;Google Play
-        </a>
+        <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank">&#xF8FF;&ensp;App Store</a>
+        <a class="btn-secondary" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank">&#x25B6;&ensp;Google Play</a>
       </div>
     </section>
-
-    <!-- How it works -->
-    <section class="section" id="so-funktionierts">
+    <section class="section" id="how-it-works">
       <div class="section-header">
-        <h2>So funktioniert&rsquo;s</h2>
-        <p>Drei einfache Schritte zur besseren Verst&auml;ndigung</p>
+        <h2 data-i18n="how_title">So funktioniert&rsquo;s</h2>
+        <p data-i18n="how_sub">Drei einfache Schritte zur besseren Verst&auml;ndigung</p>
       </div>
       <div class="steps">
-        <div class="step">
-          <div class="step-number">1</div>
-          <h3>Raum erstellen</h3>
-          <p>Erstelle einen Mediationsraum und teile den Einladungscode mit deinem Gegen&uuml;ber.</p>
-        </div>
-        <div class="step">
-          <div class="step-number">2</div>
-          <h3>Privat erz&auml;hlen</h3>
-          <p>Jeder erz&auml;hlt dem Dritten seine Sicht &ndash; privat, ohne Angst vor Bewertung.</p>
-        </div>
-        <div class="step">
-          <div class="step-number">3</div>
-          <h3>Gemeinsam verstehen</h3>
-          <p>Der Dritte fasst zusammen, findet Gemeinsamkeiten und baut Br&uuml;cken zwischen euch.</p>
-        </div>
+        <div class="step"><div class="step-number">1</div><h3 data-i18n="step1_title">Raum erstellen</h3><p data-i18n="step1_desc">Erstelle einen Mediationsraum und teile den Einladungscode mit deinem Gegen&uuml;ber.</p></div>
+        <div class="step"><div class="step-number">2</div><h3 data-i18n="step2_title">Privat erz&auml;hlen</h3><p data-i18n="step2_desc">Jeder erz&auml;hlt dem Dritten seine Sicht &ndash; privat, ohne Angst vor Bewertung.</p></div>
+        <div class="step"><div class="step-number">3</div><h3 data-i18n="step3_title">Gemeinsam verstehen</h3><p data-i18n="step3_desc">Der Dritte fasst zusammen, findet Gemeinsamkeiten und baut Br&uuml;cken zwischen euch.</p></div>
       </div>
     </section>
-
-    <!-- Features -->
     <section class="section" id="features">
       <div class="section-header">
-        <h2>Was Der Dritte kann</h2>
-        <p>Entwickelt f&uuml;r echte Konflikte &ndash; mit Empathie und Neutralit&auml;t</p>
+        <h2 data-i18n="feat_title">Was Der Dritte kann</h2>
+        <p data-i18n="feat_sub">Entwickelt f&uuml;r echte Konflikte &ndash; mit Empathie und Neutralit&auml;t</p>
       </div>
       <div class="features">
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F6E1;</span>
-          <h3>Absolut neutral</h3>
-          <p>Der Dritte ergreift nie Partei. Er h&ouml;rt beiden Seiten gleich aufmerksam zu.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F512;</span>
-          <h3>Private R&auml;ume</h3>
-          <p>Dein privater Chat bleibt privat. Nur du und Der Dritte sehen, was du schreibst.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F30D;</span>
-          <h3>6 Sprachen</h3>
-          <p>Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch und Russisch.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F552;</span>
-          <h3>Immer verf&uuml;gbar</h3>
-          <p>Kein Termin n&ouml;tig, keine Wartezeit. Der Dritte ist da, wenn ihr ihn braucht.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F4A1;</span>
-          <h3>Erkennt Bed&uuml;rfnisse</h3>
-          <p>KI-gest&uuml;tzte Analyse erkennt die wahren Bed&uuml;rfnisse hinter den Worten.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F91D;</span>
-          <h3>Br&uuml;cken bauen</h3>
-          <p>Der gemeinsame Raum zeigt Gemeinsamkeiten und &ouml;ffnet den Weg zum Dialog.</p>
-        </div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">&#x1F6E1;</span><h3 data-i18n="f1_title">Absolut neutral</h3><p data-i18n="f1_desc">Der Dritte ergreift nie Partei. Er h&ouml;rt beiden Seiten gleich aufmerksam zu.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">&#x1F512;</span><h3 data-i18n="f2_title">Private R&auml;ume</h3><p data-i18n="f2_desc">Dein privater Chat bleibt privat. Nur du und Der Dritte sehen, was du schreibst.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">&#x1F30D;</span><h3 data-i18n="f3_title">6 Sprachen</h3><p data-i18n="f3_desc">Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch und Russisch.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">&#x1F552;</span><h3 data-i18n="f4_title">Immer verf&uuml;gbar</h3><p data-i18n="f4_desc">Kein Termin n&ouml;tig, keine Wartezeit. Der Dritte ist da, wenn ihr ihn braucht.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">&#x1F4A1;</span><h3 data-i18n="f5_title">Erkennt Bed&uuml;rfnisse</h3><p data-i18n="f5_desc">KI-gest&uuml;tzte Analyse erkennt die wahren Bed&uuml;rfnisse hinter den Worten.</p></div>
+        <div class="feature"><span class="feature-icon" aria-hidden="true">&#x1F91D;</span><h3 data-i18n="f6_title">Br&uuml;cken bauen</h3><p data-i18n="f6_desc">Der gemeinsame Raum zeigt Gemeinsamkeiten und &ouml;ffnet den Weg zum Dialog.</p></div>
       </div>
     </section>
-
-    <!-- CTA -->
     <section class="cta-section" id="download">
       <div class="cta-card">
-        <h2>Bereit f&uuml;r bessere Gespr&auml;che?</h2>
-        <p>Lade Der Dritte kostenlos herunter und starte deine erste Mediation.</p>
+        <h2 data-i18n="cta_title">Bereit f&uuml;r bessere Gespr&auml;che?</h2>
+        <p data-i18n="cta_sub">Lade Der Dritte kostenlos herunter und starte deine erste Mediation.</p>
         <div class="hero-actions">
-          <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank"> &#xF8FF;&ensp;App Store </a>
-          <a
-            class="btn-secondary"
-            href="https://play.google.com/store/apps/details?id=com.derdritte.app"
-            target="_blank"
-            style="border-color: rgba(255, 255, 255, 0.3); color: #fff; background: transparent"
-          >
-            &#x25B6;&ensp;Google Play
-          </a>
+          <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id<ASC-APP-ID-REDACTED>" target="_blank">&#xF8FF;&ensp;App Store</a>
+          <a class="btn-secondary" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank" style="border-color:rgba(255,255,255,0.3);color:#fff;background:transparent">&#x25B6;&ensp;Google Play</a>
         </div>
       </div>
     </section>
-
-    <!-- Footer -->
     <footer>
       <div class="footer-inner">
         <div class="footer-links">
-          <a href="/legal/privacy.html">Datenschutz</a>
-          <a href="/legal/terms.html">AGB</a>
-          <a href="/legal/impressum.html">Impressum</a>
-          <a href="mailto:<APPLE-ID-REDACTED>">Kontakt</a>
+          <a href="/legal/privacy.html" data-i18n="footer_privacy">Datenschutz</a>
+          <a href="/legal/terms.html" data-i18n="footer_terms">AGB</a>
+          <a href="/legal/impressum.html" data-i18n="footer_imprint">Impressum</a>
+          <a href="mailto:<APPLE-ID-REDACTED>" data-i18n="footer_contact">Kontakt</a>
         </div>
         <p class="footer-copy">&copy; 2026 Der Dritte &middot; Tim Mergenthaler, Berlin</p>
       </div>
     </footer>
-
     <script>
-      // Smooth language detection for future i18n
-      (function () {
-        var lang = (navigator.language || '').substring(0, 2);
-        // Currently single-language landing page; can expand later
-      })();
+(function(){var T={de:{flag:"\uD83C\uDDE9\uD83C\uDDEA",code:"DE",nav_how:"So funktioniert\u2019s",nav_features:"Features",nav_download:"App laden",hero_badge:"KI-Mediation \u2013 jetzt in der Beta",hero_title:"Wenn Reden schwer f\u00e4llt, h\u00f6rt <span>Der Dritte</span> zu.",hero_sub:"Ein neutraler KI-Mediator, der beiden Seiten geduldig zuh\u00f6rt und euch hilft, wieder zueinander zu finden. Kein Richter, kein Therapeut \u2013 ein gemeinsamer Freund.",how_title:"So funktioniert\u2019s",how_sub:"Drei einfache Schritte zur besseren Verst\u00e4ndigung",step1_title:"Raum erstellen",step1_desc:"Erstelle einen Mediationsraum und teile den Einladungscode mit deinem Gegen\u00fcber.",step2_title:"Privat erz\u00e4hlen",step2_desc:"Jeder erz\u00e4hlt dem Dritten seine Sicht \u2013 privat, ohne Angst vor Bewertung.",step3_title:"Gemeinsam verstehen",step3_desc:"Der Dritte fasst zusammen, findet Gemeinsamkeiten und baut Br\u00fccken zwischen euch.",feat_title:"Was Der Dritte kann",feat_sub:"Entwickelt f\u00fcr echte Konflikte \u2013 mit Empathie und Neutralit\u00e4t",f1_title:"Absolut neutral",f1_desc:"Der Dritte ergreift nie Partei. Er h\u00f6rt beiden Seiten gleich aufmerksam zu.",f2_title:"Private R\u00e4ume",f2_desc:"Dein privater Chat bleibt privat. Nur du und Der Dritte sehen, was du schreibst.",f3_title:"6 Sprachen",f3_desc:"Deutsch, Englisch, Spanisch, Franz\u00f6sisch, Italienisch und Russisch.",f4_title:"Immer verf\u00fcgbar",f4_desc:"Kein Termin n\u00f6tig, keine Wartezeit. Der Dritte ist da, wenn ihr ihn braucht.",f5_title:"Erkennt Bed\u00fcrfnisse",f5_desc:"KI-gest\u00fctzte Analyse erkennt die wahren Bed\u00fcrfnisse hinter den Worten.",f6_title:"Br\u00fccken bauen",f6_desc:"Der gemeinsame Raum zeigt Gemeinsamkeiten und \u00f6ffnet den Weg zum Dialog.",cta_title:"Bereit f\u00fcr bessere Gespr\u00e4che?",cta_sub:"Lade Der Dritte kostenlos herunter und starte deine erste Mediation.",footer_privacy:"Datenschutz",footer_terms:"AGB",footer_imprint:"Impressum",footer_contact:"Kontakt"},en:{flag:"\uD83C\uDDEC\uD83C\uDDE7",code:"EN",nav_how:"How it works",nav_features:"Features",nav_download:"Get the app",hero_badge:"AI Mediation \u2013 now in Beta",hero_title:"When talking gets hard, <span>Der Dritte</span> listens.",hero_sub:"A neutral AI mediator that patiently listens to both sides and helps you find your way back to each other. Not a judge, not a therapist \u2013 a shared friend.",how_title:"How it works",how_sub:"Three simple steps to better understanding",step1_title:"Create a room",step1_desc:"Create a mediation room and share the invite code with the other person.",step2_title:"Share privately",step2_desc:"Each person tells Der Dritte their perspective \u2013 privately, without fear of judgment.",step3_title:"Understand together",step3_desc:"Der Dritte summarizes, finds common ground and builds bridges between you.",feat_title:"What Der Dritte can do",feat_sub:"Built for real conflicts \u2013 with empathy and neutrality",f1_title:"Completely neutral",f1_desc:"Der Dritte never takes sides. It listens to both perspectives with equal attention.",f2_title:"Private rooms",f2_desc:"Your private chat stays private. Only you and Der Dritte can see what you write.",f3_title:"6 languages",f3_desc:"German, English, Spanish, French, Italian and Russian.",f4_title:"Always available",f4_desc:"No appointment needed, no waiting. Der Dritte is there when you need it.",f5_title:"Recognizes needs",f5_desc:"AI-powered analysis detects the real needs behind the words.",f6_title:"Building bridges",f6_desc:"The shared room reveals common ground and opens the path to dialogue.",cta_title:"Ready for better conversations?",cta_sub:"Download Der Dritte for free and start your first mediation.",footer_privacy:"Privacy",footer_terms:"Terms",footer_imprint:"Imprint",footer_contact:"Contact"},es:{flag:"\uD83C\uDDEA\uD83C\uDDF8",code:"ES",nav_how:"C\u00f3mo funciona",nav_features:"Funciones",nav_download:"Descargar",hero_badge:"Mediaci\u00f3n con IA \u2013 ahora en Beta",hero_title:"Cuando hablar es dif\u00edcil, <span>Der Dritte</span> escucha.",hero_sub:"Un mediador de IA neutral que escucha pacientemente a ambas partes y os ayuda a reencontraros. Ni juez, ni terapeuta \u2013 un amigo compartido.",how_title:"C\u00f3mo funciona",how_sub:"Tres pasos sencillos para entenderse mejor",step1_title:"Crear una sala",step1_desc:"Crea una sala de mediaci\u00f3n y comparte el c\u00f3digo de invitaci\u00f3n con la otra persona.",step2_title:"Contar en privado",step2_desc:"Cada uno cuenta su visi\u00f3n a Der Dritte \u2013 en privado, sin miedo a ser juzgado.",step3_title:"Comprender juntos",step3_desc:"Der Dritte resume, encuentra puntos en com\u00fan y tiende puentes entre vosotros.",feat_title:"Qu\u00e9 puede hacer Der Dritte",feat_sub:"Dise\u00f1ado para conflictos reales \u2013 con empat\u00eda y neutralidad",f1_title:"Totalmente neutral",f1_desc:"Der Dritte nunca toma partido. Escucha ambas partes con la misma atenci\u00f3n.",f2_title:"Salas privadas",f2_desc:"Tu chat privado sigue siendo privado. Solo t\u00fa y Der Dritte ven lo que escribes.",f3_title:"6 idiomas",f3_desc:"Alem\u00e1n, ingl\u00e9s, espa\u00f1ol, franc\u00e9s, italiano y ruso.",f4_title:"Siempre disponible",f4_desc:"Sin citas, sin esperas. Der Dritte est\u00e1 ah\u00ed cuando lo necesit\u00e9is.",f5_title:"Reconoce necesidades",f5_desc:"El an\u00e1lisis con IA detecta las verdaderas necesidades detr\u00e1s de las palabras.",f6_title:"Tender puentes",f6_desc:"La sala compartida muestra lo que ten\u00e9is en com\u00fan y abre el camino al di\u00e1logo.",cta_title:"\u00bfListos para mejores conversaciones?",cta_sub:"Descarga Der Dritte gratis y empieza tu primera mediaci\u00f3n.",footer_privacy:"Privacidad",footer_terms:"Condiciones",footer_imprint:"Aviso legal",footer_contact:"Contacto"},fr:{flag:"\uD83C\uDDEB\uD83C\uDDF7",code:"FR",nav_how:"Comment \u00e7a marche",nav_features:"Fonctions",nav_download:"T\u00e9l\u00e9charger",hero_badge:"M\u00e9diation IA \u2013 maintenant en B\u00eata",hero_title:"Quand parler devient difficile, <span>Der Dritte</span> \u00e9coute.",hero_sub:"Un m\u00e9diateur IA neutre qui \u00e9coute patiemment les deux c\u00f4t\u00e9s et vous aide \u00e0 vous retrouver. Ni juge, ni th\u00e9rapeute \u2013 un ami commun.",how_title:"Comment \u00e7a marche",how_sub:"Trois \u00e9tapes simples vers une meilleure compr\u00e9hension",step1_title:"Cr\u00e9er un espace",step1_desc:"Cr\u00e9ez un espace de m\u00e9diation et partagez le code d\u2019invitation avec l\u2019autre personne.",step2_title:"Raconter en priv\u00e9",step2_desc:"Chacun raconte sa version \u00e0 Der Dritte \u2013 en priv\u00e9, sans crainte d\u2019\u00eatre jug\u00e9.",step3_title:"Comprendre ensemble",step3_desc:"Der Dritte r\u00e9sume, trouve les points communs et construit des ponts entre vous.",feat_title:"Ce que Der Dritte peut faire",feat_sub:"Con\u00e7u pour les vrais conflits \u2013 avec empathie et neutralit\u00e9",f1_title:"Totalement neutre",f1_desc:"Der Dritte ne prend jamais parti. Il \u00e9coute les deux c\u00f4t\u00e9s avec la m\u00eame attention.",f2_title:"Espaces priv\u00e9s",f2_desc:"Votre conversation priv\u00e9e reste priv\u00e9e. Seuls vous et Der Dritte voient ce que vous \u00e9crivez.",f3_title:"6 langues",f3_desc:"Allemand, anglais, espagnol, fran\u00e7ais, italien et russe.",f4_title:"Toujours disponible",f4_desc:"Pas de rendez-vous, pas d\u2019attente. Der Dritte est l\u00e0 quand vous en avez besoin.",f5_title:"Reconna\u00eet les besoins",f5_desc:"L\u2019analyse par IA d\u00e9tecte les vrais besoins derri\u00e8re les mots.",f6_title:"Construire des ponts",f6_desc:"L\u2019espace commun r\u00e9v\u00e8le vos points communs et ouvre la voie au dialogue.",cta_title:"Pr\u00eats pour de meilleures conversations ?",cta_sub:"T\u00e9l\u00e9chargez Der Dritte gratuitement et commencez votre premi\u00e8re m\u00e9diation.",footer_privacy:"Confidentialit\u00e9",footer_terms:"CGU",footer_imprint:"Mentions l\u00e9gales",footer_contact:"Contact"},it:{flag:"\uD83C\uDDEE\uD83C\uDDF9",code:"IT",nav_how:"Come funziona",nav_features:"Funzioni",nav_download:"Scarica l\u2019app",hero_badge:"Mediazione IA \u2013 ora in Beta",hero_title:"Quando parlare \u00e8 difficile, <span>Der Dritte</span> ascolta.",hero_sub:"Un mediatore IA neutrale che ascolta pazientemente entrambe le parti e vi aiuta a ritrovarvi. N\u00e9 giudice, n\u00e9 terapeuta \u2013 un amico comune.",how_title:"Come funziona",how_sub:"Tre semplici passi verso una migliore comprensione",step1_title:"Crea una stanza",step1_desc:"Crea uno spazio di mediazione e condividi il codice di invito con l\u2019altra persona.",step2_title:"Racconta in privato",step2_desc:"Ognuno racconta il proprio punto di vista a Der Dritte \u2013 in privato, senza paura di essere giudicato.",step3_title:"Capire insieme",step3_desc:"Der Dritte riassume, trova punti in comune e costruisce ponti tra voi.",feat_title:"Cosa pu\u00f2 fare Der Dritte",feat_sub:"Progettato per conflitti reali \u2013 con empatia e neutralit\u00e0",f1_title:"Completamente neutrale",f1_desc:"Der Dritte non prende mai parte. Ascolta entrambi i lati con la stessa attenzione.",f2_title:"Stanze private",f2_desc:"La tua chat privata resta privata. Solo tu e Der Dritte vedete ci\u00f2 che scrivi.",f3_title:"6 lingue",f3_desc:"Tedesco, inglese, spagnolo, francese, italiano e russo.",f4_title:"Sempre disponibile",f4_desc:"Nessun appuntamento, nessuna attesa. Der Dritte c\u2019\u00e8 quando ne avete bisogno.",f5_title:"Riconosce i bisogni",f5_desc:"L\u2019analisi IA rileva i veri bisogni dietro le parole.",f6_title:"Costruire ponti",f6_desc:"Lo spazio condiviso mostra i punti in comune e apre la strada al dialogo.",cta_title:"Pronti per conversazioni migliori?",cta_sub:"Scarica Der Dritte gratuitamente e inizia la tua prima mediazione.",footer_privacy:"Privacy",footer_terms:"Termini",footer_imprint:"Note legali",footer_contact:"Contatto"},ru:{flag:"\uD83C\uDDF7\uD83C\uDDFA",code:"RU",nav_how:"\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442",nav_features:"\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438",nav_download:"\u0421\u043A\u0430\u0447\u0430\u0442\u044C",hero_badge:"\u0418\u0418-\u043C\u0435\u0434\u0438\u0430\u0446\u0438\u044F \u2013 \u0441\u0435\u0439\u0447\u0430\u0441 \u0432 \u0411\u0435\u0442\u0435",hero_title:"\u041A\u043E\u0433\u0434\u0430 \u0433\u043E\u0432\u043E\u0440\u0438\u0442\u044C \u0441\u043B\u043E\u0436\u043D\u043E, <span>Der Dritte</span> \u0441\u043B\u0443\u0448\u0430\u0435\u0442.",hero_sub:"\u041D\u0435\u0439\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u0418\u0418-\u043C\u0435\u0434\u0438\u0430\u0442\u043E\u0440, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u0442\u0435\u0440\u043F\u0435\u043B\u0438\u0432\u043E \u0441\u043B\u0443\u0448\u0430\u0435\u0442 \u043E\u0431\u0435 \u0441\u0442\u043E\u0440\u043E\u043D\u044B \u0438 \u043F\u043E\u043C\u043E\u0433\u0430\u0435\u0442 \u0432\u0430\u043C \u0441\u043D\u043E\u0432\u0430 \u043D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430. \u041D\u0435 \u0441\u0443\u0434\u044C\u044F, \u043D\u0435 \u0442\u0435\u0440\u0430\u043F\u0435\u0432\u0442 \u2013 \u043E\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433.",how_title:"\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442",how_sub:"\u0422\u0440\u0438 \u043F\u0440\u043E\u0441\u0442\u044B\u0445 \u0448\u0430\u0433\u0430 \u043A \u043B\u0443\u0447\u0448\u0435\u043C\u0443 \u0432\u0437\u0430\u0438\u043C\u043E\u043F\u043E\u043D\u0438\u043C\u0430\u043D\u0438\u044E",step1_title:"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443",step1_desc:"\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043A\u043E\u043C\u043D\u0430\u0442\u0443 \u043C\u0435\u0434\u0438\u0430\u0446\u0438\u0438 \u0438 \u043F\u043E\u0434\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043A\u043E\u0434\u043E\u043C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044F \u0441 \u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u043E\u0439.",step2_title:"\u0420\u0430\u0441\u0441\u043A\u0430\u0437\u0430\u0442\u044C \u043B\u0438\u0447\u043D\u043E",step2_desc:"\u041A\u0430\u0436\u0434\u044B\u0439 \u0440\u0430\u0441\u0441\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 Der Dritte \u0441\u0432\u043E\u044E \u0442\u043E\u0447\u043A\u0443 \u0437\u0440\u0435\u043D\u0438\u044F \u2013 \u043B\u0438\u0447\u043D\u043E, \u0431\u0435\u0437 \u0441\u0442\u0440\u0430\u0445\u0430 \u043E\u0441\u0443\u0436\u0434\u0435\u043D\u0438\u044F.",step3_title:"\u041F\u043E\u043D\u044F\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435",step3_desc:"Der Dritte \u043F\u043E\u0434\u0432\u043E\u0434\u0438\u0442 \u0438\u0442\u043E\u0433\u0438, \u043D\u0430\u0445\u043E\u0434\u0438\u0442 \u043E\u0431\u0449\u0435\u0435 \u0438 \u0441\u0442\u0440\u043E\u0438\u0442 \u043C\u043E\u0441\u0442\u044B \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438.",feat_title:"\u0427\u0442\u043E \u0443\u043C\u0435\u0435\u0442 Der Dritte",feat_sub:"\u0421\u043E\u0437\u0434\u0430\u043D \u0434\u043B\u044F \u0440\u0435\u0430\u043B\u044C\u043D\u044B\u0445 \u043A\u043E\u043D\u0444\u043B\u0438\u043A\u0442\u043E\u0432 \u2013 \u0441 \u044D\u043C\u043F\u0430\u0442\u0438\u0435\u0439 \u0438 \u043D\u0435\u0439\u0442\u0440\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C\u044E",f1_title:"\u041F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E \u043D\u0435\u0439\u0442\u0440\u0430\u043B\u0435\u043D",f1_desc:"Der Dritte \u043D\u0438\u043A\u043E\u0433\u0434\u0430 \u043D\u0435 \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u0442 \u0447\u044C\u044E-\u043B\u0438\u0431\u043E \u0441\u0442\u043E\u0440\u043E\u043D\u0443. \u041E\u043D \u0441\u043B\u0443\u0448\u0430\u0435\u0442 \u043E\u0431\u0435 \u0441\u0442\u043E\u0440\u043E\u043D\u044B \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u043E \u0432\u043D\u0438\u043C\u0430\u0442\u0435\u043B\u044C\u043D\u043E.",f2_title:"\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u044B\u0435 \u043A\u043E\u043C\u043D\u0430\u0442\u044B",f2_desc:"\u0412\u0430\u0448 \u043B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043B\u0438\u0447\u043D\u044B\u043C. \u0422\u043E\u043B\u044C\u043A\u043E \u0432\u044B \u0438 Der Dritte \u0432\u0438\u0434\u0438\u0442\u0435, \u0447\u0442\u043E \u0432\u044B \u043F\u0438\u0448\u0435\u0442\u0435.",f3_title:"6 \u044F\u0437\u044B\u043A\u043E\u0432",f3_desc:"\u041D\u0435\u043C\u0435\u0446\u043A\u0438\u0439, \u0430\u043D\u0433\u043B\u0438\u0439\u0441\u043A\u0438\u0439, \u0438\u0441\u043F\u0430\u043D\u0441\u043A\u0438\u0439, \u0444\u0440\u0430\u043D\u0446\u0443\u0437\u0441\u043A\u0438\u0439, \u0438\u0442\u0430\u043B\u044C\u044F\u043D\u0441\u043A\u0438\u0439 \u0438 \u0440\u0443\u0441\u0441\u043A\u0438\u0439.",f4_title:"\u0412\u0441\u0435\u0433\u0434\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D",f4_desc:"\u0411\u0435\u0437 \u0437\u0430\u043F\u0438\u0441\u0438, \u0431\u0435\u0437 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F. Der Dritte \u0440\u044F\u0434\u043E\u043C, \u043A\u043E\u0433\u0434\u0430 \u0432\u044B \u0432 \u043D\u0451\u043C \u043D\u0443\u0436\u0434\u0430\u0435\u0442\u0435\u0441\u044C.",f5_title:"\u0420\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u0451\u0442 \u043F\u043E\u0442\u0440\u0435\u0431\u043D\u043E\u0441\u0442\u0438",f5_desc:"\u0410\u043D\u0430\u043B\u0438\u0437 \u043D\u0430 \u043E\u0441\u043D\u043E\u0432\u0435 \u0418\u0418 \u0432\u044B\u044F\u0432\u043B\u044F\u0435\u0442 \u0438\u0441\u0442\u0438\u043D\u043D\u044B\u0435 \u043F\u043E\u0442\u0440\u0435\u0431\u043D\u043E\u0441\u0442\u0438 \u0437\u0430 \u0441\u043B\u043E\u0432\u0430\u043C\u0438.",f6_title:"\u0421\u0442\u0440\u043E\u0438\u0442\u044C \u043C\u043E\u0441\u0442\u044B",f6_desc:"\u041E\u0431\u0449\u0435\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u043E \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043E\u0431\u0449\u0435\u0435 \u0438 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u043F\u0443\u0442\u044C \u043A \u0434\u0438\u0430\u043B\u043E\u0433\u0443.",cta_title:"\u0413\u043E\u0442\u043E\u0432\u044B \u043A \u043B\u0443\u0447\u0448\u0438\u043C \u0440\u0430\u0437\u0433\u043E\u0432\u043E\u0440\u0430\u043C?",cta_sub:"\u0421\u043A\u0430\u0447\u0430\u0439\u0442\u0435 Der Dritte \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E \u0438 \u043D\u0430\u0447\u043D\u0438\u0442\u0435 \u0441\u0432\u043E\u044E \u043F\u0435\u0440\u0432\u0443\u044E \u043C\u0435\u0434\u0438\u0430\u0446\u0438\u044E.",footer_privacy:"\u041A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C",footer_terms:"\u0423\u0441\u043B\u043E\u0432\u0438\u044F",footer_imprint:"\u0418\u043C\u043F\u0440\u0435\u0441\u0441\u0443\u043C",footer_contact:"\u041A\u043E\u043D\u0442\u0430\u043A\u0442"}};var currentLang='de';function detectLang(){var s=localStorage.getItem('dd_lang');if(s&&T[s])return s;var b=(navigator.language||'').substring(0,2).toLowerCase();return T[b]?b:'de'}function applyLang(l){currentLang=l;var s=T[l];document.documentElement.lang=l;document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(s[k])el.innerHTML=s[k]});document.getElementById('langFlag').textContent=s.flag;document.getElementById('langCode').textContent=s.code;document.querySelectorAll('.lang-option').forEach(function(o){o.classList.toggle('active',o.getAttribute('data-lang')===l)});localStorage.setItem('dd_lang',l);var t={de:'Der Dritte \u2013 Ein gemeinsamer digitaler Freund zur Verst\u00e4ndigung',en:'Der Dritte \u2013 A shared digital friend for understanding',es:'Der Dritte \u2013 Un amigo digital compartido para entenderse',fr:'Der Dritte \u2013 Un ami num\u00e9rique commun pour se comprendre',it:'Der Dritte \u2013 Un amico digitale condiviso per capirsi',ru:'Der Dritte \u2013 \u041E\u0431\u0449\u0438\u0439 \u0446\u0438\u0444\u0440\u043E\u0432\u043E\u0439 \u0434\u0440\u0443\u0433 \u0434\u043B\u044F \u0432\u0437\u0430\u0438\u043C\u043E\u043F\u043E\u043D\u0438\u043C\u0430\u043D\u0438\u044F'};document.title=t[l]||t.de}document.getElementById('langBtn').addEventListener('click',function(e){e.stopPropagation();document.getElementById('langDropdown').classList.toggle('open')});document.querySelectorAll('.lang-option').forEach(function(o){o.addEventListener('click',function(){applyLang(this.getAttribute('data-lang'));document.getElementById('langDropdown').classList.remove('open')})});document.addEventListener('click',function(){document.getElementById('langDropdown').classList.remove('open')});applyLang(detectLang())})();
     </script>
   </body>
 </html>
