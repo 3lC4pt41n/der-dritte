@@ -593,28 +593,42 @@
       </div>
       <div class="faq-grid">
         <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q1">Kann die andere Person meinen privaten Chat lesen?
+          <button class="faq-question" data-i18n="faq_q1">
+            Kann die andere Person meinen privaten Chat lesen?
             <span class="faq-toggle">+</span>
           </button>
-          <div class="faq-answer" data-i18n="faq_a1">Nein, dein privater Raum ist nur f&uuml;r dich und Der Dritte sichtbar. Dein Gegen&uuml;ber sieht deine privaten Nachrichten niemals.</div>
+          <div class="faq-answer" data-i18n="faq_a1">
+            Nein, dein privater Raum ist nur f&uuml;r dich und Der Dritte sichtbar. Dein Gegen&uuml;ber sieht deine privaten Nachrichten
+            niemals.
+          </div>
         </div>
         <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q2">Was sieht die andere Person genau?
+          <button class="faq-question" data-i18n="faq_q2">
+            Was sieht die andere Person genau?
             <span class="faq-toggle">+</span>
           </button>
-          <div class="faq-answer" data-i18n="faq_a2">Im gemeinsamen Raum: deine Nachrichten in zusammengefasster Form. In deinen pers&ouml;nlichen Essensen: nur du.</div>
+          <div class="faq-answer" data-i18n="faq_a2">
+            Im gemeinsamen Raum: deine Nachrichten in zusammengefasster Form. In deinen pers&ouml;nlichen Essensen: nur du.
+          </div>
         </div>
         <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q3">Kann Der Dritte mich diagnostizieren?
+          <button class="faq-question" data-i18n="faq_q3">
+            Kann Der Dritte mich diagnostizieren?
             <span class="faq-toggle">+</span>
           </button>
-          <div class="faq-answer" data-i18n="faq_a3">Nein. Der Dritte ist kein Therapeut. Begriffe wie &quot;narzißtisch&quot; oder &quot;bindungsangst&quot; sind explizit blockiert.</div>
+          <div class="faq-answer" data-i18n="faq_a3">
+            Nein. Der Dritte ist kein Therapeut. Begriffe wie &quot;narzißtisch&quot; oder &quot;bindungsangst&quot; sind explizit
+            blockiert.
+          </div>
         </div>
         <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q4">Was passiert in einem Notfall?
+          <button class="faq-question" data-i18n="faq_q4">
+            Was passiert in einem Notfall?
             <span class="faq-toggle">+</span>
           </button>
-          <div class="faq-answer" data-i18n="faq_a4">Der Dritte erkennt Notfallsignale und zeigt dir sofort Kontakte zu Krisentelefonen und Hilfshotlines in deinem Land.</div>
+          <div class="faq-answer" data-i18n="faq_a4">
+            Der Dritte erkennt Notfallsignale und zeigt dir sofort Kontakte zu Krisentelefonen und Hilfshotlines in deinem Land.
+          </div>
         </div>
       </div>
     </section>
@@ -973,4 +987,9 @@
             footer_imprint: '\u0418\u043C\u043F\u0440\u0435\u0441\u0441\u0443\u043C',
             footer_contact: '\u041A\u043E\u043D\u0442\u0430\u043A\u0442',
           },
-        };\n        var currentLang = 'de';\n        function detectLang() {\n          var s = localStorage.getItem('dd_lang');\n          if (s && T[s]) return s;\n          var b = (navigator.language || '').substring(0, 2).toLowerCase();\n          return T[b] ? b : 'de';\n        }\n        function applyLang(l) {\n          currentLang = l;\n          var s = T[l];\n          document.documentElement.lang = l;\n          document.querySelectorAll('[data-i18n]').forEach(function (el) {\n            var k = el.getAttribute('data-i18n');\n            if (s[k]) el.innerHTML = s[k];\n          });\n          document.getElementById('langFlag').textContent = s.flag;\n          document.getElementById('langCode').textContent = s.code;\n          document.querySelectorAll('.lang-option').forEach(function (o) {\n            o.classList.toggle('active', o.getAttribute('data-lang') === l);\n          });\n          localStorage.setItem('dd_lang', l);\n          var t = {\n            de: 'Der Dritte \u2013 Ein gemeinsamer digitaler Freund zur Verst\u00e4ndigung',\n            en: 'Der Dritte \u2013 A shared digital friend for understanding',\n            es: 'Der Dritte \u2013 Un amigo digital compartido para entenderse',\n            fr: 'Der Dritte \u2013 Un ami num\u00e9rique commun pour se comprendre',\n            it: 'Der Dritte \u2013 Un amico digitale condiviso per capirsi',\n            ru: 'Der Dritte \u2013 \u041e\u0431\u0449\u0438\u0439 \u0446\u0438\u0444\u0440\u043e\u0432\u043e\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f',\n          };\n          document.title = t[l] || t.de;\n        }\n        document.getElementById('langBtn').addEventListener('click', function (e) {\n          e.stopPropagation();\n          document.getElementById('langDropdown').classList.toggle('open');\n        });\n        document.querySelectorAll('.lang-option').forEach(function (o) {\n          o.addEventListener('click', function () {\n            applyLang(this.getAttribute('data-lang'));\n            document.getElementById('langDropdown').classList.remove('open');\n          });\n        });\n        document.addEventListener('click', function () {\n          document.getElementById('langDropdown').classList.remove('open');\n        });\n        document.querySelectorAll('.faq-question').forEach(function (btn) {\n          btn.addEventListener('click', function () {\n            var item = this.closest('.faq-item');\n            item.classList.toggle('open');\n          });\n        });\n        applyLang(detectLang());\n      })();\n    </script>\n  </body>\n</html>
+        };\n        var currentLang = 'de';\n        function detectLang() {\n          var s = localStorage.getItem('dd_lang');\n          if (s && T[s]) return s;\n          var b = (navigator.language || '').substring(0, 2).toLowerCase();\n          return T[b] ? b : 'de';\n        }\n        function applyLang(l) {\n          currentLang = l;\n          var s = T[l];\n          document.documentElement.lang = l;\n          document.querySelectorAll('[data-i18n]').forEach(function (el) {\n            var k = el.getAttribute('data-i18n');\n            if (s[k]) el.innerHTML = s[k];\n          });\n          document.getElementById('langFlag').textContent = s.flag;\n          document.getElementById('langCode').textContent = s.code;\n          document.querySelectorAll('.lang-option').forEach(function (o) {\n            o.classList.toggle('active', o.getAttribute('data-lang') === l);\n          });\n          localStorage.setItem('dd_lang', l);\n          var t = {\n            de: 'Der Dritte \u2013 Ein gemeinsamer digitaler Freund zur Verst\u00e4ndigung',\n            en: 'Der Dritte \u2013 A shared digital friend for understanding',\n            es: 'Der Dritte \u2013 Un amigo digital compartido para entenderse',\n            fr: 'Der Dritte \u2013 Un ami num\u00e9rique commun pour se comprendre',\n            it: 'Der Dritte \u2013 Un amico digitale condiviso per capirsi',\n            ru: 'Der Dritte \u2013 \u041e\u0431\u0449\u0438\u0439 \u0446\u0438\u0444\u0440\u043e\u0432\u043e\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f',\n          };\n          document.title = t[l] || t.de;\n        }\n        document.getElementById('langBtn').addEventListener('click', function (e) {\n          e.stopPropagation();\n          document.getElementById('langDropdown').classList.toggle('open');\n        });\n        document.querySelectorAll('.lang-option').forEach(function (o) {\n          o.addEventListener('click', function () {\n            applyLang(this.getAttribute('data-lang'));\n            document.getElementById('langDropdown').classList.remove('open');\n          });\n        });\n        document.addEventListener('click', function () {\n          document.getElementById('langDropdown').classList.remove('open');\n        });\n        document.querySelectorAll('.faq-question').forEach(function (btn) {\n          btn.addEventListener('click', function () {\n            var item = this.closest('.faq-item');\n            item.classList.toggle('open');\n          });\n        });\n        applyLang(detectLang());\n      })();\n
+    </script>
+    \n
+  </body>
+  \n
+</html>
