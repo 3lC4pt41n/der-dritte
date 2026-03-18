@@ -53,7 +53,8 @@
     "statusCompleted": "Abgeschlossen",
     "statusUnknown": "Unbekannt",
     "defaultRoomTitle": "Mediationsraum",
-    "defaultParticipant": "Teilnehmer"
+    "defaultParticipant": "Teilnehmer",
+    "roomCardHint": "Tippe, um den Raum zu öffnen"
   },
   "roomSetup": {
     "title": "Neuen Raum erstellen",
@@ -127,7 +128,9 @@
     "sharedBanner": "Gemeinsamer Raum. Der Dritte moderiert und bringt die Essenz beider Seiten ein.",
     "suggestions": "Vorschläge zum Umformulieren:",
     "mediatorTyping": "Der Dritte schreibt...",
-    "whatDidTheySay": "Was hat er/sie gesagt?",
+    "whatDidTheySay": "Was hat die andere Person gesagt?",
+    "privateInputLabel": "Nur du siehst das",
+    "transparencyHint": "Der Dritte moderiert: Ihr seht jeweils eure eigenen Nachrichten und die Antworten des Mediators. Rohtexte der anderen Person werden nicht direkt angezeigt.",
     "translating": "Wird uebersetzt...",
     "translation": "Uebersetzung",
     "paraphraseHint": "Die andere Seite meint sinngemäß:",
@@ -144,7 +147,7 @@
     "manualEssenceLoading": "Essenz wird erstellt...",
     "manualEssenceTitle": "Essenz angefragt",
     "manualEssenceQueued": "Der Dritte erstellt eine strukturierte Zusammenfassung.",
-    "partnerJoinedTitle": "Die andere Person ist jetzt da",
+    "partnerJoinedTitle": "Die andere Person ist da",
     "partnerJoinedMessage": "Ihr koennt jetzt beide im privaten Raum starten und euch auf den gemeinsamen Raum vorbereiten."
   },
   "essence": {
@@ -164,7 +167,8 @@
     "understood": "Verstanden",
     "callError": "Telefonanrufe sind auf diesem Gerät nicht verfügbar.",
     "hotlineNumber": "08001110111",
-    "violenceNumber": "116006"
+    "violenceNumber": "116006",
+    "needHelp": "Brauchst du Hilfe?"
   },
   "paywall": {
     "title": "Nachrichten-Pakete",
@@ -271,10 +275,10 @@
     "safetyResponse": "Ich höre, dass du gerade in einer sehr schwierigen Situation bist. Deine Sicherheit ist das Wichtigste.\n\nBitte wende dich an professionelle Hilfe:\n- Telefonseelsorge: 0800 111 0 111 (kostenlos, 24/7)\n- Hilfetelefon Gewalt: 116 006\n\nDu bist nicht allein. Es gibt Menschen, die dir jetzt helfen können."
   },
   "readiness": {
-    "waitingForPartner": "Warte auf deinen Partner...",
+    "waitingForPartner": "Warte auf die andere Person...",
     "privatePhaseActive": "Private Phase aktiv",
-    "waitingForPartnerReady": "Du bist bereit. Warte auf deinen Partner...",
-    "partnerIsReady": "Dein Partner ist bereit. Bist du auch bereit?",
+    "waitingForPartnerReady": "Du bist bereit. Warte auf die andere Person...",
+    "partnerIsReady": "Die andere Person ist bereit. Bist du auch bereit?",
     "bothReady": "Ihr seid beide bereit!",
     "readyForShared": "Bereit f\u00fcr gemeinsames Gespr\u00e4ch",
     "retractReady": "Noch nicht bereit",

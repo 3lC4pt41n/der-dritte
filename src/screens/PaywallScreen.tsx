@@ -11,6 +11,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { type PurchasesPackage } from 'react-native-purchases';
+import { colors, spacing, typo, radii, shadows, hitSlop, minTouchSize, atoms } from '../theme';
 
 import { usePurchases } from '../hooks/usePurchases';
 import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS } from '../lib/purchases';
@@ -99,7 +100,7 @@ const PaywallScreen = () => {
   if (loadingOfferings) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#6B8F71" />
+        <ActivityIndicator size="large" color={colors.brand} />
       </View>
     );
   }
@@ -141,7 +142,7 @@ const PaywallScreen = () => {
             accessibilityLabel={t('paywall.retryLoad')}
           >
             {retrying ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.surface} />
             ) : (
               <Text style={styles.retryButtonText}>{t('paywall.retryLoad')}</Text>
             )}
@@ -161,7 +162,7 @@ const PaywallScreen = () => {
             accessibilityLabel={t('paywall.retryLoad')}
           >
             {retrying ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.surface} />
             ) : (
               <Text style={styles.retryButtonText}>{t('paywall.retryLoad')}</Text>
             )}
@@ -219,6 +220,7 @@ const PaywallScreen = () => {
                 const productId = pkg.product.identifier;
                 const tokenCount = TOKEN_PACKAGES[productId] || 0;
 
+                const sizeLabel = tokenCount <= 50 ? 'S' : tokenCount <= 150 ? 'M' : 'L';
                 return (
                   <TouchableOpacity
                     key={pkg.identifier}
@@ -229,7 +231,9 @@ const PaywallScreen = () => {
                     accessibilityRole="button"
                     accessibilityLabel={`${tokenCount} ${t('paywall.messages')}`}
                   >
-                    <Text style={styles.tokenEmoji}>{tokenCount <= 50 ? '💬' : tokenCount <= 150 ? '💬💬' : '💬💬💬'}</Text>
+                    <View style={styles.tokenIcon}>
+                      <Text style={styles.tokenIconText}>{sizeLabel}</Text>
+                    </View>
                     <Text style={styles.tokenAmount}>{tokenCount}</Text>
                     <Text style={styles.tokenLabel}>{t('paywall.messages')}</Text>
                     <Text style={styles.tokenPrice}>{pkg.product.priceString}</Text>
@@ -251,7 +255,7 @@ const PaywallScreen = () => {
         accessibilityLabel={t('paywall.restorePurchases')}
       >
         {restoring ? (
-          <ActivityIndicator size="small" color="#8B8B8B" />
+          <ActivityIndicator size="small" color={colors.textSecondary} />
         ) : (
           <Text style={styles.restoreText}>{t('paywall.restorePurchases')}</Text>
         )}
@@ -260,7 +264,7 @@ const PaywallScreen = () => {
       {/* Loading overlay */}
       {purchasing && (
         <View style={styles.purchasingOverlay}>
-          <ActivityIndicator size="large" color="#6B8F71" />
+          <ActivityIndicator size="large" color={colors.brand} />
           <Text style={styles.purchasingText}>{t('paywall.processing')}</Text>
         </View>
       )}
@@ -269,13 +273,13 @@ const PaywallScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAFAF8' },
+  container: { flex: 1, backgroundColor: colors.bg },
   content: { paddingBottom: 40 },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FAFAF8',
+    backgroundColor: colors.bg,
   },
   header: {
     paddingHorizontal: 24,
@@ -285,73 +289,75 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     marginBottom: 8,
   },
   headerSubtitle: {
     fontSize: 15,
-    color: '#6B6B6B',
+    color: colors.textSecondary,
     lineHeight: 22,
   },
   statusCard: {
     marginHorizontal: 24,
     marginBottom: 24,
     padding: 16,
-    backgroundColor: '#EBF3EC',
+    backgroundColor: colors.successLight,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#C7DEC9',
+    borderColor: colors.successBorder,
   },
   statusTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#4A7A50',
+    color: colors.success,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 4,
   },
   statusText: {
     fontSize: 15,
-    color: '#2D5E33',
+    color: colors.success,
     fontWeight: '500',
   },
   tokenCount: {
     fontSize: 14,
-    color: '#4A7A50',
+    color: colors.success,
     marginTop: 4,
   },
   stateCard: {
     marginHorizontal: 24,
     marginBottom: 24,
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
   },
   stateTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     marginBottom: 6,
   },
   stateText: {
     fontSize: 14,
-    color: '#6B6B6B',
+    color: colors.textSecondary,
     lineHeight: 20,
     marginBottom: 14,
   },
   retryButton: {
-    backgroundColor: '#6B8F71',
+    backgroundColor: colors.brand,
     borderRadius: 8,
     paddingVertical: 10,
     alignItems: 'center',
+    minHeight: minTouchSize,
+    justifyContent: 'center',
   },
   retryButtonDisabled: {
     opacity: 0.7,
   },
   retryButtonText: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -362,37 +368,37 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     marginBottom: 4,
   },
   sectionSubtitle: {
     fontSize: 13,
-    color: '#8B8B8B',
+    color: colors.textSecondary,
     marginBottom: 16,
   },
   packageCard: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
     borderRadius: 12,
     marginBottom: 10,
   },
   popularCard: {
-    borderColor: '#6B8F71',
+    borderColor: colors.brand,
     borderWidth: 2,
   },
   activeCard: {
-    backgroundColor: '#F0F7F1',
-    borderColor: '#6B8F71',
+    backgroundColor: colors.bg,
+    borderColor: colors.brand,
   },
   popularBadge: {
     position: 'absolute',
     top: -10,
     right: 16,
-    backgroundColor: '#6B8F71',
+    backgroundColor: colors.brand,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 10,
@@ -400,7 +406,7 @@ const styles = StyleSheet.create({
   popularText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.surface,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -408,22 +414,22 @@ const styles = StyleSheet.create({
   packageTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
     marginBottom: 2,
   },
   packageDescription: {
     fontSize: 13,
-    color: '#6B6B6B',
+    color: colors.textSecondary,
   },
   priceContainer: { alignItems: 'flex-end' },
   priceText: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
   },
   pricePeriod: {
     fontSize: 11,
-    color: '#8B8B8B',
+    color: colors.textSecondary,
   },
   activeLabel: {
     position: 'absolute',
@@ -431,7 +437,7 @@ const styles = StyleSheet.create({
     right: 12,
     fontSize: 10,
     fontWeight: '600',
-    color: '#6B8F71',
+    color: colors.brand,
     textTransform: 'uppercase',
   },
   tokenRow: {
@@ -442,49 +448,61 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E8E5E0',
+    borderColor: colors.border,
     borderRadius: 12,
   },
-  tokenEmoji: {
-    fontSize: 20,
+  tokenIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.brand,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 8,
+  },
+  tokenIconText: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.surface,
   },
   tokenAmount: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#2D2D2D',
+    color: colors.textPrimary,
   },
   tokenLabel: {
     fontSize: 12,
-    color: '#8B8B8B',
+    color: colors.textSecondary,
     marginBottom: 8,
   },
   tokenPrice: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#6B8F71',
+    color: colors.brand,
   },
   restoreButton: {
     alignItems: 'center',
     paddingVertical: 16,
     marginHorizontal: 24,
+    minHeight: minTouchSize,
+    justifyContent: 'center',
   },
   restoreText: {
     fontSize: 13,
-    color: '#8B8B8B',
+    color: colors.textSecondary,
     textDecorationLine: 'underline',
   },
   purchasingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(250, 250, 248, 0.9)',
+    backgroundColor: `rgba(${parseInt(colors.bg.slice(1, 3), 16)}, ${parseInt(colors.bg.slice(3, 5), 16)}, ${parseInt(colors.bg.slice(5, 7), 16)}, 0.9)`,
     justifyContent: 'center',
     alignItems: 'center',
   },
   purchasingText: {
     fontSize: 14,
-    color: '#6B6B6B',
+    color: colors.textSecondary,
     marginTop: 12,
   },
 });

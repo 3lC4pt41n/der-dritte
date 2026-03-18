@@ -8,6 +8,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, spacing, typo, radii, shadows } from '../theme';
 import type { EssenceCard } from '../types';
 
 interface GfkEssenceCardProps {
@@ -57,38 +58,29 @@ export default function GfkEssenceCard({ card }: GfkEssenceCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    marginVertical: 8,
-    marginHorizontal: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    marginVertical: spacing.sm,
+    ...shadows.md,
   },
   dateLabel: {
-    fontSize: 12,
-    color: '#8E8E93',
-    marginBottom: 12,
+    ...typo.caption,
+    color: colors.textTertiary,
+    marginBottom: spacing.md,
   },
   section: {
-    paddingVertical: 10,
+    paddingVertical: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#E5E5EA',
+    borderTopColor: colors.border,
   },
   sectionHeader: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#3C3C43',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    marginBottom: 6,
+    ...typo.overline,
+    color: colors.textSecondary,
+    marginBottom: spacing.sm,
   },
   sectionContent: {
-    fontSize: 15,
-    color: '#1C1C1E',
-    lineHeight: 22,
+    ...typo.body,
+    color: colors.textPrimary,
   },
 });

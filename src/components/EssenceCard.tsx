@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, spacing, typo, radii } from '../theme';
 
 interface EssenceCardProps {
   kind: string;
@@ -34,32 +35,28 @@ const EssenceCard: React.FC<EssenceCardProps> = ({ kind, content, version }) => 
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#F0EDE8',
-    borderRadius: 8,
-    padding: 12,
-    marginVertical: 6,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.sm,
+    padding: spacing.md,
+    marginVertical: spacing.xs,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   kindLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#6B8F71',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    ...typo.overline,
+    color: colors.brand,
   },
   version: {
-    fontSize: 11,
-    color: '#999',
+    ...typo.caption,
+    color: colors.textTertiary,
   },
   content: {
-    fontSize: 14,
-    color: '#2D2D2D',
-    lineHeight: 20,
+    ...typo.small,
+    color: colors.textPrimary,
   },
 });
 
