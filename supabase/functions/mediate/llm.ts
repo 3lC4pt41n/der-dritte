@@ -8,6 +8,22 @@ import type { SupportedLanguage } from './types.ts';
 const LLM_TIMEOUT_MS = 30_000;
 const LLM_MAX_RETRIES = 2;
 
+function summarizeApiUrl(apiUrl: string): string {
+  try {
+    const url = new URL(apiUrl);
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return apiUrl;
+  }
+}
+
+function truncateForLogs(value: string, maxLength = 600): string {
+  if (value.length <= maxLength) {
+    return value;
+  }
+  return `${value.slice(0, maxLength)}…`;
+}
+
 export async function callLLM(
   system: string,
   messages: { role: string; content: string }[],
@@ -49,8 +65,18 @@ export async function callLLM(
       clearTimeout(timeout);
 
       if (!res.ok) {
-        const body = await res.text();
+        const body = truncateForLogs(await res.text());
         const err = new Error(`LLM API error ${res.status}: ${body}`);
+        const extra = {
+          status: res.status,
+          model,
+          apiUrl: summarizeApiUrl(apiUrl),
+          attempt: attempt + 1,
+          responseBody: body,
+        };
+
+        console.error('LLM API request failed:', extra);
+        captureException(err, { functionName: 'callLLM', extra });
 
         // Don't retry on 4xx (client errors) — only 5xx and network issues
         if (res.status >= 400 && res.status < 500) {
@@ -63,7 +89,23 @@ export async function callLLM(
       }
 
       const data = await res.json();
-      return data.choices[0].message.content;
+      const content = data?.choices?.[0]?.message?.content;
+      if (typeof content !== 'string' || content.trim().length === 0) {
+        const responseBody = truncateForLogs(JSON.stringify(data));
+        const err = new Error(`LLM API returned unexpected response shape: ${responseBody}`);
+        captureException(err, {
+          functionName: 'callLLM',
+          extra: {
+            model,
+            apiUrl: summarizeApiUrl(apiUrl),
+            attempt: attempt + 1,
+            responseBody,
+          },
+        });
+        throw err;
+      }
+
+      return content;
     } catch (err) {
       clearTimeout(timeout);
 
