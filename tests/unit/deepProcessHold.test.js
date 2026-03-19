@@ -81,7 +81,11 @@ test('deep hold keeps French betrayal topics in intake even after self-clarifica
   const { buildSingleLanguagePrompt } = await importStageRouting();
 
   const result = buildSingleLanguagePrompt(
-    buildDeepHoldInput('fr', "La trahison m'a d\u00e9truit, mais ce dont j'ai besoin c'est de la clart\u00e9.", 'on ne peut pas parler avec toi'),
+    buildDeepHoldInput(
+      'fr',
+      "La trahison m'a d\u00e9truit, mais ce dont j'ai besoin c'est de la clart\u00e9.",
+      'on ne peut pas parler avec toi',
+    ),
   );
 
   assert.equal(result.effectiveMode, 'PRIVATE_INTAKE');
@@ -101,7 +105,11 @@ test('deep hold keeps Russian betrayal topics in intake when the window is unsta
   const { buildSingleLanguagePrompt } = await importStageRouting();
 
   const result = buildSingleLanguagePrompt(
-    buildDeepHoldInput('ru', '\u0418\u0437\u043c\u0435\u043d\u0430 \u0440\u0430\u0437\u0440\u0443\u0448\u0438\u043b\u0430 \u0432\u0441\u0451. First thing I need is clarity.', '\u0441 \u0442\u043e\u0431\u043e\u0439 \u043d\u0435\u0432\u043e\u0437\u043c\u043e\u0436\u043d\u043e \u0440\u0430\u0437\u0433\u043e\u0432\u0430\u0440\u0438\u0432\u0430\u0442\u044c'),
+    buildDeepHoldInput(
+      'ru',
+      '\u0418\u0437\u043c\u0435\u043d\u0430 \u0440\u0430\u0437\u0440\u0443\u0448\u0438\u043b\u0430 \u0432\u0441\u0451. First thing I need is clarity.',
+      '\u0441 \u0442\u043e\u0431\u043e\u0439 \u043d\u0435\u0432\u043e\u0437\u043c\u043e\u0436\u043d\u043e \u0440\u0430\u0437\u0433\u043e\u0432\u0430\u0440\u0438\u0432\u0430\u0442\u044c',
+    ),
   );
 
   assert.equal(result.effectiveMode, 'PRIVATE_INTAKE');
