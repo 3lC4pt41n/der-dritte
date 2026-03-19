@@ -32,11 +32,7 @@ HIGH INTENSITY DETECTED.
 - Your goal is NOT distillation, but accompaniment.`;
 }
 
-export function buildPrivateIntakePrompt(
-  language: SupportedLanguage,
-  intensityLevel: IntensityLevel = 'low',
-  wordLimit = 150,
-): string {
+export function buildPrivateIntakePrompt(language: SupportedLanguage, intensityLevel: IntensityLevel = 'low', wordLimit = 150): string {
   if (isGermanLanguage(language)) {
     return `${buildSystemIdentity(language)}
 

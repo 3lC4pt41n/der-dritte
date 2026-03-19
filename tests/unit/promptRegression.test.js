@@ -72,7 +72,10 @@ test('stage routing guards readiness nudges when hesitation is present', () => {
   assert.match(content, /ich schaeme mich/i);
   assert.match(content, /hasSelfClarificationSignals/);
   assert.match(content, /hasStableWindow/);
-  assert.match(content, /prompt: buildPrivateIntakePrompt\(language, intensityLevel, preset\.privateWordLimit\), effectiveMode: 'PRIVATE_INTAKE'/);
+  assert.match(
+    content,
+    /prompt: buildPrivateIntakePrompt\(language, intensityLevel, preset\.privateWordLimit\), effectiveMode: 'PRIVATE_INTAKE'/,
+  );
 });
 
 test('shared prompt handles asymmetry and asks for one small next step', () => {

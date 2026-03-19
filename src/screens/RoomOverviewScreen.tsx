@@ -377,7 +377,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
           <Text style={styles.transitionTitle}>{t('roomOverview.referralTitle', { defaultValue: 'Weiterverweis empfohlen' })}</Text>
           <Text style={styles.transitionText}>
             {t('roomOverview.referralDescription', {
-              defaultValue: 'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
+              defaultValue:
+                'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
             })}
           </Text>
         </View>
@@ -460,7 +461,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               <Text style={styles.participantLabel}>{t('roomOverview.withParticipant', { name: getOtherParticipantName() })}</Text>
             </View>
           )}
-        <View style={styles.lifecycleBox}>
+          <View style={styles.lifecycleBox}>
             <Text style={styles.lifecycleTitle}>
               {isPaused
                 ? t('roomOverview.pausedTitle')
@@ -473,7 +474,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
                 ? t('roomOverview.pausedDescription')
                 : isReferralMode
                   ? t('roomOverview.referralDescription', {
-                      defaultValue: 'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
+                      defaultValue:
+                        'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
                     })
                   : t('roomOverview.closedDescription')}
             </Text>

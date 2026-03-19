@@ -414,11 +414,7 @@ export interface SharedBridgePromptOptions {
   transitionMode?: TransitionMode;
 }
 
-function buildSharedStrategyOverlay(
-  language: SupportedLanguage,
-  intensityLevel: IntensityLevel,
-  transitionMode: TransitionMode,
-): string {
+function buildSharedStrategyOverlay(language: SupportedLanguage, intensityLevel: IntensityLevel, transitionMode: TransitionMode): string {
   if (transitionMode === 'SAFE_FRAME_REFERRAL') {
     return '';
   }

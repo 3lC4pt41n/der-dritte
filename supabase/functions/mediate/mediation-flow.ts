@@ -182,8 +182,10 @@ async function persistTransitionDecision(
   transitionDecision: TransitionDecision,
 ): Promise<{ transitionMode: TransitionMode; intensityAssessment: IntensityAssessment }> {
   const shouldReplace = transitionModePriority(transitionDecision.mode) >= transitionModePriority(existingTransitionMode);
-  const nextTransitionMode = shouldReplace ? transitionDecision.mode : existingTransitionMode ?? transitionDecision.mode;
-  const nextIntensityAssessment = shouldReplace ? transitionDecision.intensity_assessment : existingIntensityAssessment ?? transitionDecision.intensity_assessment;
+  const nextTransitionMode = shouldReplace ? transitionDecision.mode : (existingTransitionMode ?? transitionDecision.mode);
+  const nextIntensityAssessment = shouldReplace
+    ? transitionDecision.intensity_assessment
+    : (existingIntensityAssessment ?? transitionDecision.intensity_assessment);
 
   const updatePayload: Record<string, unknown> = {
     transition_mode: nextTransitionMode,
@@ -330,7 +332,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   });
 
   let activeSystemPrompt = systemPrompt;
-  let activeMaxTokens = effectiveMode === 'DEESCALATE_REWRITE' ? 200 : bridgeOptions?.maxTokens ?? 400;
+  let activeMaxTokens = effectiveMode === 'DEESCALATE_REWRITE' ? 200 : (bridgeOptions?.maxTokens ?? 400);
   let transitionMode = roomTransitionMode;
   let intensityAssessment = roomIntensityAssessment ?? promptIntensityAssessment;
 
@@ -382,7 +384,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     mode: effectiveMode,
     content: mediatorContent,
     hasEssenceContext: context.hasEssenceContext,
-    hasConcreteStep: effectiveMode === 'SHARED_BRIDGE' ? hasConcreteStep ?? true : undefined,
+    hasConcreteStep: effectiveMode === 'SHARED_BRIDGE' ? (hasConcreteStep ?? true) : undefined,
   });
 
   if (isPrivateMode(effectiveMode)) {
@@ -439,7 +441,10 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     suggested_rewrites: effectiveMode === 'DEESCALATE_REWRITE' ? extractRewrites(mediatorContent) : undefined,
     transition_mode: transitionMode ?? undefined,
     intensity_assessment: intensityAssessment ?? null,
-    transfer_preview: scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED' && transitionMode !== 'SAFE_FRAME_REFERRAL' ? mediatorContent : null,
+    transfer_preview:
+      scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED' && transitionMode !== 'SAFE_FRAME_REFERRAL'
+        ? mediatorContent
+        : null,
   };
 }
 
@@ -462,7 +467,8 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   transition_mode?: TransitionMode;
   intensity_assessment?: IntensityAssessment | null;
 }> {
-  const { adminClient, roomId, threadId, mode, messageText, context, relationshipType, roomTransitionMode, roomIntensityAssessment } = params;
+  const { adminClient, roomId, threadId, mode, messageText, context, relationshipType, roomTransitionMode, roomIntensityAssessment } =
+    params;
 
   if (!context.currentParticipant || !context.otherParticipant) {
     throw new Error('Bilingual flow requires both current and other participant.');
@@ -544,7 +550,7 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   });
 
   const temperature = mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
-  const maxTokens = mode === 'DEESCALATE_REWRITE' ? 200 : bridgeOptions?.maxTokens ?? 400;
+  const maxTokens = mode === 'DEESCALATE_REWRITE' ? 200 : (bridgeOptions?.maxTokens ?? 400);
 
   const [validatedCurrent, validatedOther] = await Promise.all([
     enforceOutputRules(promptCurrent, conversationMessages, langCurrent, temperature, maxTokens),
