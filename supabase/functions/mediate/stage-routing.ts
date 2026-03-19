@@ -146,9 +146,9 @@ export const DEEP_PROCESS_PATTERNS = [
   /\b(separazione|divorzio)\b/i,
 
   // RU
-  /\b(измен|предательств|неверност)\b/i,
-  /\b(стыд|позор)\b/i,
-  /\b(развод|расставани)\b/i,
+  /(измен|предательств|неверност)/i,
+  /(стыд|позор)/i,
+  /(развод|расставани)/i,
 ];
 
 export function hasDeepProcessSignals(userCorpus: string): boolean {
@@ -156,15 +156,37 @@ export function hasDeepProcessSignals(userCorpus: string): boolean {
 }
 
 export const DEEP_HOLD_TOPICS = [
+  // DE
   /\b(?:betrug|betrogen|verrat(?:en)?|untreu|fremdge(?:gangen|hen))\b/i,
   /\b(?:scham|schaem|peinlich|blossgestellt|gedemuetigt)\b/i,
   /\b(?:intimitaet|koerper|sexuell|sexleben|koerperlich)\b/i,
-  /\b(?:trennung|scheidung|ausziehen|getrennte wege)\b/i,
+  /\b(?:trennung|scheidung|ausziehen|getrennte\s*wege)\b/i,
   /\b(?:demuetigung|erniedrigung|blossstellen)\b/i,
+  // EN
   /\b(?:betrayal|cheated?|affair|infidelity)\b/i,
   /\b(?:shame|ashamed|humiliat)\b/i,
   /\b(?:intimacy|sexual|body\s*image)\b/i,
   /\b(?:separation|divorce|moving\s*out)\b/i,
+  // ES
+  /\b(?:traicion|enga(?:ño|nar|nado)|infidelidad|aventura)\b/i,
+  /\b(?:verg(?:ü|u)enza|humillaci[oó]n|avergonzad[oa])\b/i,
+  /\b(?:intimidad|sexual(?:idad)?|cuerpo)\b/i,
+  /\b(?:separaci[oó]n|divorcio|mudarse)\b/i,
+  // FR
+  /\b(?:trahison|tromp[eé]|infid[eé]lit[eé]|aventure)\b/i,
+  /\b(?:honte|humiliation|humili[eé])\b/i,
+  /\b(?:intimit[eé]|sexuel(?:le)?|corps)\b/i,
+  /\b(?:s[eé]paration|divorce|d[eé]m[eé]nager)\b/i,
+  // IT
+  /\b(?:tradimento|tradito|infedelt[aà]|avventura)\b/i,
+  /\b(?:vergogna|umiliazione|umiliat[oa])\b/i,
+  /\b(?:intimit[aà]|sessual(?:e|it[aà])|corpo)\b/i,
+  /\b(?:separazione|divorzio|trasferirsi)\b/i,
+  // RU
+  /(?:предательство|измен[аы]|неверность|роман)/i,
+  /(?:стыд|унижение|стыдно)/i,
+  /(?:интимность|сексуальн|тело)/i,
+  /(?:разлука|развод|разъехаться|расставание)/i,
 ];
 
 function buildRecentUserMessages(recentMessages: ThreadMessageRow[], latestUserMessage: string): string[] {
