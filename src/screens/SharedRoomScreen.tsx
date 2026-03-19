@@ -86,6 +86,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     currentUserId,
     readOnlyReason,
     isReadOnly,
+    transitionMode,
     showSafetyBanner,
     latestSafetyMessageId,
     dismissSafetyBanner,
@@ -99,6 +100,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
   const [manualEssenceLoading, setManualEssenceLoading] = useState(false);
   const flatListRef = useRef<FlatList<Message>>(null);
+  const isAsyncShared = transitionMode === 'ASYNC_SHARED';
 
   const visibleMessages = useMemo(() => {
     return messages.filter((messageItem) => {
@@ -224,6 +226,16 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.sharedBanner')}</Text>
       </View>
+      {isAsyncShared && (
+        <View style={styles.asyncBanner}>
+          <Text style={styles.asyncBannerTitle}>{t('chat.asyncTitle', { defaultValue: 'Versetzter gemeinsamer Raum' })}</Text>
+          <Text style={styles.asyncBannerText}>
+            {t('chat.asyncDescription', {
+              defaultValue: 'Die Antworten laufen hier versetzt. Nutzt den Raum eher wie einen sorgfaeltig gefuehrten Austausch als wie einen Live-Chat.',
+            })}
+          </Text>
+        </View>
+      )}
       {isReadOnly && (
         <View style={styles.readOnlyBanner}>
           <Text style={styles.readOnlyText}>{getReadOnlyMessage()}</Text>
@@ -250,7 +262,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
             onLayout={scrollToBottom}
             onContentSizeChange={scrollToBottom}
             ListFooterComponent={
-              isMediatorTyping ? (
+              isMediatorTyping && !isAsyncShared ? (
                 <View style={styles.mediatorMessageRow}>
                   <View style={[styles.mediatorBubble, styles.typingBubble]}>
                     <Text style={styles.mediatorSenderName}>Der Dritte</Text>
@@ -351,6 +363,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   bannerText: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', fontWeight: '500', lineHeight: 18 },
+  asyncBanner: {
+    backgroundColor: colors.surfaceMuted,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  asyncBannerTitle: {
+    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  asyncBannerText: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
   readOnlyBanner: {
     backgroundColor: colors.errorLight,
     borderBottomWidth: 1,

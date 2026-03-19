@@ -169,7 +169,8 @@ Reply EXCLUSIVELY in the following JSON format:
   "needs_a": "...",
   "needs_b": "...",
   "common_ground": { "lang_a": "...", "lang_b": "..." },
-  "next_step": { "lang_a": "...", "lang_b": "..." }
+  "next_step": { "lang_a": "...", "lang_b": "..." },
+  "safe_frame_reason": "..."
 }
 
 Rules:
@@ -184,5 +185,12 @@ Rules:
 - Consider previous essences (observations, feelings, needs, common ground) and do not repeat them
 - Balance both perspectives fairly.
 - Do NOT force symmetry when the content indicates harm, fear, coercion, humiliation, or boundary violations.
-- If safety/asymmetry is present: set common_ground = null and set next_step to a "safer frame" action (e.g. "Seek external support before continuing this conversation" / "Externe Unterstuetzung suchen, bevor dieses Gespraech fortgesetzt wird").`;
+- If asymmetry is present:
+  - feelings_a and feelings_b MAY differ in length and weight
+  - common_ground may be null. That is correct, not a failure.
+  - Do NOT force commonality where none exists
+- If safety/asymmetry is present:
+  - set common_ground = null
+  - set next_step to a "safer frame" action (e.g. "Seek external support before continuing this conversation" / "Externe Unterstuetzung suchen, bevor dieses Gespraech fortgesetzt wird")
+  - fill safe_frame_reason with one neutral sentence explaining why a human/procedural frame is needed first.`;
 }

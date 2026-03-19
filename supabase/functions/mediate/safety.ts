@@ -492,8 +492,16 @@ export function checkDistressPatterns(message: string): string | null {
   return null;
 }
 
-export function checkEscalation(message: string): boolean {
-  return ESCALATION_PATTERNS.some((pattern) => pattern.test(message));
+export function countEscalationHits(messages: string[]): number {
+  return messages.filter((text) => ESCALATION_PATTERNS.some((pattern) => pattern.test(text))).length;
+}
+
+export function checkEscalation(message: string, recentMessages: string[] = []): boolean {
+  const currentHit = ESCALATION_PATTERNS.some((pattern) => pattern.test(message));
+  const trailingHits = countEscalationHits(recentMessages);
+
+  if (currentHit) return true;
+  return trailingHits >= 2;
 }
 
 export function clipText(value: string, maxLength: number): string {

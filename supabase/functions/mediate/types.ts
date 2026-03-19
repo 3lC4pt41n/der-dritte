@@ -17,6 +17,9 @@ export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_a
 
 export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
 export type SafetyEscalation = 'hotline_referral' | 'human_referral' | 'distress_pause';
+export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
+export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';
+export type TransitionMode = 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL';
 
 export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
 
@@ -34,6 +37,25 @@ export interface MediationRequestBody {
   message_id?: string;
 }
 
+export interface IntensityAssessment {
+  level: IntensityLevel;
+  signals: string[];
+  deep_process_active: boolean;
+  asymmetry_detected: boolean;
+  escalation_trail_count: number;
+}
+
+export interface TransitionDecision {
+  mode: TransitionMode;
+  reason: string;
+  prompt_overrides: {
+    max_tokens?: number;
+    bridge_strategy?: 'standard' | 'two_step' | 'frame_only';
+    word_limit?: number;
+  };
+  intensity_assessment: IntensityAssessment;
+}
+
 export interface ThreadMessageRow {
   sender_type: 'user' | 'mediator';
   sender_user_id?: string | null;
@@ -45,6 +67,7 @@ export interface ThreadMessageRow {
     is_paraphrase?: boolean;
     bilingual?: boolean;
     language?: SupportedLanguage;
+    has_concrete_step?: boolean;
   } | null;
 }
 

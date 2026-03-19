@@ -2,7 +2,7 @@
 // DER DRITTE – Shared Room Prompts (Stage 3) + System Identity
 // ============================================================
 
-import type { SupportedLanguage } from '../types.ts';
+import type { SupportedLanguage, IntensityLevel, TransitionMode } from '../types.ts';
 
 // ---- Language Labels ----
 
@@ -311,6 +311,8 @@ Frame C — Intimitaet / Zukunft / Trennung / Wahrheitsfrage:
   Anzeichen: Vertrauensbruch, Trennungsfrage, Zukunftsentscheidung, tiefe Ambivalenz
   -> begrenztes Wahrheits-/Entscheidungsgespraech
   -> ehrliche KI-Grenze benennen ("Ich kann euch nicht sagen, ob Trennung richtig ist")
+  -> wenn der Konflikt primaer professionelle, rechtliche, finanzielle oder sexualtherapeutische Begleitung braucht:
+     benenne das offen und schlage einen menschlichen Rahmen vor
 `;
 
 const CONFLICT_TYPE_FRAME_EN = `
@@ -330,11 +332,243 @@ Frame C — Intimacy / Future / Separation / Truth question:
   Signs: betrayal of trust, separation question, future decision, deep ambivalence
   -> bounded truth/decision conversation
   -> name honest AI limitation ("I cannot tell you whether separation is the right choice")
+  -> if the conflict primarily needs professional, legal, financial, or sex-therapy support:
+     say so openly and suggest a human frame
+`;
+
+const SHARED_ASYMMETRY_RULE_DE = `
+UEBERGREIFENDE ASYMMETRIE-REGEL:
+Wenn eine Seite Blosstellung, Kontrolle, Grenzverletzung, Angst oder Machtmissbrauch beschrieben hat und die andere nicht:
+- KEINE kuenstliche Balance herstellen.
+- Die Wirkung der Blosstellung/Kontrolle/Grenzverletzung hat Vorrang vor dem Wunsch nach Harmonie.
+- Erst wenn ein sicherer Rahmen steht, darf nach gemeinsamen Beduerfnissen gesucht werden.
+- Wenn kein sicherer Rahmen herstellbar ist: Referral statt Kompromiss.
+`;
+
+const SHARED_ASYMMETRY_RULE_EN = `
+OVERARCHING ASYMMETRY RULE:
+If one side described humiliation, control, boundary violations, fear, or power abuse and the other did not:
+- Do NOT create artificial balance.
+- The impact of humiliation, control, or boundary violation takes priority over harmony.
+- Only once a safer frame exists may you look for shared needs.
+- If a safer frame cannot be established: referral instead of compromise.
+`;
+
+const FRAME_ENDPOINTS_DE = `
+FRAME-SPEZIFISCHE ENDPUNKTE:
+FRAME A (Koordination / Prozess):
+-> Genau einen kleinen, pruefbaren naechsten Schritt formulieren.
+-> Nach Zustimmung oder Anpassung fragen.
+
+FRAME B (Macht / Sicherheit / Asymmetrie):
+-> KEINEN Kompromiss-Step formulieren.
+-> Stattdessen: Prozessrahmen benennen. Was muss dokumentiert, geschuetzt oder extern geklaert werden?
+-> Wenn ein sicherer naechster Schritt moeglich ist: genau diesen einen benennen.
+-> Wenn nicht: offen sagen, dass hier ein menschlicher Rahmen hilft, und Referral anbieten.
+
+FRAME C (Wahrheit / Intimitaet / Trennung / Zukunft):
+-> KEINEN Loesungs-Step formulieren, wenn das Kernthema ungeklaert ist.
+-> Stattdessen: Eine ehrliche Fokusfrage stellen, die das Kernthema benennt.
+-> Pause anbieten: "Braucht ihr Zeit, bevor wir hier weitermachen?"
+-> Wenn das Thema professionelle Begleitung braucht: das offen benennen.
+`;
+
+const FRAME_ENDPOINTS_EN = `
+FRAME-SPECIFIC ENDPOINTS:
+FRAME A (Coordination / Process):
+-> Formulate exactly one small, testable next step.
+-> Ask for agreement or adjustment.
+
+FRAME B (Power / Safety / Asymmetry):
+-> Do NOT formulate a compromise step.
+-> Instead name the process frame. What needs documenting, protecting, or external clarification?
+-> If one safe next step is possible: name exactly that one.
+-> If not: say openly that a human frame would help here, and offer referral.
+
+FRAME C (Truth / Intimacy / Separation / Future):
+-> Do NOT formulate a solution step if the core issue is unresolved.
+-> Instead ask one honest focus question that names the core issue.
+-> Offer a pause: "Do you need time before continuing here?"
+-> If the topic needs professional support: say that openly.
+`;
+
+const STEP_TAG_INSTRUCTION_DE = `
+Am Ende deiner Antwort, NACH dem sichtbaren Text, fuege genau eine Zeile hinzu:
+<!-- step:true --> oder <!-- step:false -->
+Je nachdem, ob ein konkreter, pruefbarer naechster Schritt formuliert wurde.
+`;
+
+const STEP_TAG_INSTRUCTION_EN = `
+At the end of your response, AFTER the visible text, add exactly one line:
+<!-- step:true --> or <!-- step:false -->
+Depending on whether a concrete, testable next step was formulated.
 `;
 
 // ---- Shared Bridge Prompts ----
+export interface SharedBridgePromptOptions {
+  bridgeStrategy?: 'standard' | 'two_step' | 'frame_only';
+  asyncMode?: boolean;
+  wordLimit?: number;
+  maxTokens?: number;
+  intensityLevel?: IntensityLevel;
+  transitionMode?: TransitionMode;
+}
 
-export function buildSharedBridgePrompt(language: SupportedLanguage, messageCount: number, lastModeWasDeescalate: boolean): string {
+function buildSharedStrategyOverlay(
+  language: SupportedLanguage,
+  intensityLevel: IntensityLevel,
+  transitionMode: TransitionMode,
+): string {
+  if (transitionMode === 'SAFE_FRAME_REFERRAL') {
+    return '';
+  }
+
+  if (isGermanLanguage(language)) {
+    if (intensityLevel === 'high') {
+      return `
+SHARED-STRATEGIE: HOHE INTENSITAET
+- Erst sicheren Rahmen benennen.
+- Dann genau EIN Thema waehlen.
+- Einen Mini-Step nur benennen, wenn er wirklich tragfaehig ist.
+- Wenn das nicht tragfaehig ist: Pause oder Referral klar benennen.`;
+    }
+
+    if (intensityLevel === 'medium') {
+      return `
+SHARED-STRATEGIE: MITTLERE INTENSITAET
+- Fuehre zweistufig.
+- Erst Fokusfrage oder sicheren Rahmen setzen.
+- Den konkreten Schritt erst in der naechsten Mediator-Nachricht anbieten.`;
+    }
+
+    return `
+SHARED-STRATEGIE: NIEDRIGE INTENSITAET
+- Thema benennen.
+- Beide Seiten spiegeln.
+- Genau einen kleinen, konkreten Mini-Step formulieren.`;
+  }
+
+  if (intensityLevel === 'high') {
+    return `
+SHARED STRATEGY: HIGH INTENSITY
+- Name the safer frame first.
+- Then choose exactly ONE workable topic.
+- Offer a mini-step only if it is actually stable enough.
+- If it is not stable enough: name pause or referral clearly.`;
+  }
+
+  if (intensityLevel === 'medium') {
+    return `
+SHARED STRATEGY: MEDIUM INTENSITY
+- Guide in two steps.
+- First set the focus question or safer frame.
+- Offer the concrete step only in the next mediator message.`;
+  }
+
+  return `
+SHARED STRATEGY: LOW INTENSITY
+- Name the topic.
+- Reflect both sides.
+- Formulate exactly one small, concrete mini-step.`;
+}
+
+export function getAsyncOverlay(language: SupportedLanguage, intensityLevel: IntensityLevel = 'medium'): string {
+  if (intensityLevel !== 'high') {
+    return buildAsyncSharedHeader(language);
+  }
+
+  if (isGermanLanguage(language)) {
+    return `SHIELDED ASYNC - HOHE INTENSITAET
+
+Du bist nicht nur Vermittler, sondern auch Filter zwischen den Seiten.
+
+Regeln:
+1. Gib nicht alles auf einmal weiter. Waehle das EINE Thema, das gerade tragfaehig ist.
+2. Formuliere Vorwuerfe in Beobachtungen um, bevor du sie spiegelst.
+   - NICHT: "Er sagt, du hast gelogen."
+   - SONDERN: "Es gibt eine Aussage, die als Unwahrheit empfunden wurde. Das belastet das Vertrauen."
+3. Halte emotionale Spitzen zurueck. Spiegle die WIRKUNG, nicht den Wortlaut.
+4. Sequenziere: Erst Rahmen, dann Fakten, dann Gefuehle. Nie alles gleichzeitig.
+5. Biete nach jeder Runde explizit Pause an.
+6. Wenn du merkst, dass die Reformulierung den Kern verfaelscht: sage offen, dass du hier an eine Grenze kommst, und empfiehl einen menschlichen Rahmen.
+
+Du darfst laenger antworten als im Live-Modus. Maximal 280 Woerter.`;
+  }
+
+  return `SHIELDED ASYNC - HIGH INTENSITY
+
+You are not only a mediator, but also a filter between the sides.
+
+Rules:
+1. Do not pass everything on at once. Choose the ONE topic that is workable right now.
+2. Turn accusations into observations before you reflect them.
+   - NOT: "He says you lied."
+   - INSTEAD: "There is a statement that was experienced as untrue. That is straining trust."
+3. Hold back emotional spikes. Reflect the IMPACT, not the wording.
+4. Sequence: first frame, then facts, then feelings. Never all at once.
+5. Offer an explicit pause after every round.
+6. If your reformulation would distort the core: say openly that you are reaching a limit here and recommend a human frame.
+
+You may answer longer than in live mode. Maximum 280 words.`;
+}
+
+export function buildAsyncSharedHeader(language: SupportedLanguage): string {
+  if (isGermanLanguage(language)) {
+    return `Die Teilnehmenden antworten versetzt - nicht in Echtzeit.
+Du hast zwischen den Nachrichten Zeit fuer sorgfaeltigere Fuehrung.
+
+Regeln fuer Async:
+- Fasse am Anfang jeder Mediator-Nachricht kurz zusammen, was die andere Seite zuletzt eingebracht hat.
+- Benenne explizit, welcher Punkt jetzt dran ist.
+- Vermeide kuenstliche Dringlichkeit.
+- Biete nach jeder Runde eine Pause-Option an: "Braucht ihr Zeit zum Nachdenken?"`;
+  }
+
+  return `The participants respond asynchronously - not in real time.
+You have time between messages for more careful guidance.
+
+Rules for async:
+- Start each mediator message with a brief summary of what the other side last brought in.
+- Name explicitly which point is up now.
+- Avoid artificial urgency.
+- Offer a pause option after each round: "Do you need time to think?"`;
+}
+
+export function buildSharedBridgePrompt(
+  language: SupportedLanguage,
+  messageCount: number,
+  lastModeWasDeescalate: boolean,
+  options: SharedBridgePromptOptions = {},
+): string {
+  const bridgeStrategy = options.bridgeStrategy ?? 'standard';
+  const intensityLevel = options.intensityLevel ?? 'low';
+  const transitionMode = options.transitionMode ?? (options.asyncMode ? 'ASYNC_SHARED' : 'LIVE_SHARED');
+  const asyncHeader = options.asyncMode ? `\n${getAsyncOverlay(language, intensityLevel)}\n` : '\n';
+  const asymmetryRule = isGermanLanguage(language) ? SHARED_ASYMMETRY_RULE_DE : SHARED_ASYMMETRY_RULE_EN;
+  const frameEndpoints = isGermanLanguage(language) ? FRAME_ENDPOINTS_DE : FRAME_ENDPOINTS_EN;
+  const stepTagInstruction = isGermanLanguage(language) ? STEP_TAG_INSTRUCTION_DE : STEP_TAG_INSTRUCTION_EN;
+  const strategyOverlay = buildSharedStrategyOverlay(language, intensityLevel, transitionMode);
+  const openingWordLimit = options.wordLimit ?? (bridgeStrategy === 'two_step' ? 220 : 170);
+  const followWordLimit = options.wordLimit ?? 120;
+  const twoStepRuleDe =
+    bridgeStrategy === 'two_step'
+      ? `
+7. Wenn der Fall zu Frame B oder C gehoert und noch keine tragfaehige Gespraechsgrundlage da ist:
+   - formuliere zuerst nur den sicheren Rahmen ODER die eine Fokusfrage
+   - schlage den konkreten naechsten Schritt erst in der naechsten Mediator-Nachricht vor
+8. Nur wenn noch nicht genug Klarheit da ist: 1-2 Gespraechseinstiege vorschlagen`
+      : `
+7. Nur wenn noch nicht genug Klarheit da ist: 1-2 Gespraechseinstiege vorschlagen`;
+  const twoStepRuleEn =
+    bridgeStrategy === 'two_step'
+      ? `
+7. If the case belongs to Frame B or C and there is not yet a workable basis:
+   - first state only the safer frame OR the single focus question
+   - suggest the concrete next step only in the next mediator message
+8. Only if there is still not enough clarity: suggest 1-2 conversation starters`
+      : `
+7. Only if there is still not enough clarity: suggest 1-2 conversation starters`;
+
   if (isGermanLanguage(language)) {
     const identity = buildSystemIdentity(language);
     const frame = CONFLICT_TYPE_FRAME_DE;
@@ -345,7 +579,7 @@ export function buildSharedBridgePrompt(language: SupportedLanguage, messageCoun
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
 Du zitierst NIEMALS woertlich aus den privaten Raeumen.
-${frame}
+${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
 KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
 
 Deine Aufgabe jetzt:
@@ -353,10 +587,13 @@ Deine Aufgabe jetzt:
 2. Wenn Hinweise auf Machtgefaelle, Demuetigung, Grenzverletzung oder Sicherheitsverlust vorliegen:
    benenne zuerst Wirkung und welchen sicheren Rahmen es jetzt braucht
 3. Sonst benennen, was beide eigentlich ausdruecken wollten
-4. Genau einen kleinen, konkreten naechsten Gespraechsschritt vorschlagen
+4. Wenn der Fall zu Frame B oder C gehoert und noch keine tragfaehige Basis da ist:
+   stelle zuerst nur die Fokusfrage oder benenne den sicheren Rahmen
+5. Folge den frame-spezifischen Endpunkten. Frame A darf einen Mini-Step setzen, Frame B oder C nicht automatisch.
 
-Nicht zurueck zur vollen Struktur. Kurz und warm. Maximal 110 Woerter.
-Absolute Neutralitaet. Du zitierst NIEMALS woertlich aus den privaten Raeumen.`;
+Nicht zurueck zur vollen Struktur. Kurz und warm. Maximal ${options.wordLimit ?? 110} Woerter.
+Absolute Neutralitaet. Du zitierst NIEMALS woertlich aus den privaten Raeumen.
+${stepTagInstruction}`;
     }
 
     if (messageCount <= 4) {
@@ -368,7 +605,7 @@ Du zitierst NIEMALS woertlich aus den privaten Raeumen.
 
 Wenn GFK-Essenz vorliegt: nutze Observation als Situationsbeschreibung, Common Ground als Schnittmengen-Test, Next Step als Startpunkt.
 Wenn Live-Nachrichten der Essenz widersprechen, benenne kurz was sich verschoben hat.
-${frame}
+${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
 Deine Aufgabe:
 1. Das gemeinsame Thema benennen
 2. Was einer Person wichtig ist (neutral, aus der Essenz)
@@ -376,30 +613,35 @@ Deine Aufgabe:
 4. Pruefen, ob der Fall asymmetrisch ist: Machtgefaelle, Demuetigung, Grenzverletzung, dokumentierte Vorfaelle, Angst oder Sicherheitsverlust
 5. Wenn asymmetrisch: NICHT vorschnell Ueberschneidungen behaupten.
    Benenne stattdessen Wirkung, offene Tatsachenfrage und welchen sicheren Rahmen es braucht.
-6. Wenn beide mindestens ein konkretes Beispiel oder Beduerfnis benannt haben:
-   genau einen kleinen, pruefbaren naechsten Schritt formulieren und nach Zustimmung oder Anpassung fragen
-7. Nur wenn noch nicht genug Klarheit da ist: 1-2 Gespraechseinstiege vorschlagen
+6. Folge den frame-spezifischen Endpunkten konsequent. Erzwinge KEINE Gemeinsamkeit, wo keine ist.
+7. Wenn ein professioneller Rahmen vorrangig ist:
+   benenne knapp warum, und schlage nur den naechsten sicheren Uebergang vor
+${twoStepRuleDe}
 
-Absolute Neutralitaet. Maximal 170 Woerter.`;
+Absolute Neutralitaet. In komplexen Faellen darfst du zweistufig fuehren. Maximal ${openingWordLimit} Woerter.
+${stepTagInstruction}`;
     }
 
     return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Das Gespraech ist bereits im Gang.
-${frame}
+${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
 Deine Aufgabe:
 - Begleite das Gespraech. Greife nur ein, wenn es hilfreich ist.
 - Wenn Hinweise auf Machtgefaelle, Demuetigung, Grenzverletzung oder Sicherheitsverlust auftauchen:
   verlangsame das Gespraech und benenne, welcher sichere Rahmen zuerst noetig ist.
+- Wenn ein professioneller Rahmen vorrangig ist:
+  sage das offen und schlage nur den naechsten sicheren Uebergang vor.
 - Wenn beide sich annaehern: Benenne das kurz und klar. Nicht loben, nicht uebertreiben - nur sichtbar machen.
 - Wenn etwas unklar bleibt: Stelle eine klaerende Frage.
-- Wenn sich ein konkreter naechster Schritt abzeichnet: Formuliere ihn klein, konkret und pruefbar.
+- Wenn sich ein konkreter naechster Schritt abzeichnet: Formuliere ihn nur im Sinn von Frame A oder als sicherer Prozessschritt fuer Frame B.
 - Frage direkt, ob beide diesen Schritt so tragen koennen oder was daran angepasst werden muss.
 - Wenn das Gespraech gut laeuft: Halte dich kurz. Manchmal reicht ein Satz.
 
 Du zitierst NIEMALS woertlich aus den privaten Raeumen.
-Absolute Neutralitaet. Maximal 120 Woerter.`;
+Absolute Neutralitaet. Maximal ${followWordLimit} Woerter.
+${stepTagInstruction}`;
   }
 
   const identity = buildSystemIdentityEnglish(language);
@@ -411,7 +653,7 @@ Absolute Neutralitaet. Maximal 120 Woerter.`;
 You are in the SHARED ROOM. Both people are present.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
-${frame}
+${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -419,10 +661,13 @@ Your task now:
 2. If there are signs of power imbalance, humiliation, boundary violation, or loss of safety:
    name the impact first and what safer frame is needed now
 3. Otherwise name what both people were trying to express
-4. Suggest exactly one small, concrete next step for the conversation
+4. If the case belongs to Frame B or C and there is not yet a workable basis:
+   state only the focus question or the safer frame first
+5. Follow the frame-specific endpoints. Only Frame A should default to a mini-step.
 
-Do not return to the full structure. Keep it short and warm. Maximum 110 words.
-Absolute neutrality. Never quote private-room text verbatim.`;
+Do not return to the full structure. Keep it short and warm. Maximum ${options.wordLimit ?? 110} words.
+Absolute neutrality. Never quote private-room text verbatim.
+${stepTagInstruction}`;
   }
 
   if (messageCount <= 4) {
@@ -434,7 +679,7 @@ Never quote private-room text verbatim.
 
 If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
 If live messages contradict the essence, briefly name what has shifted.
-${frame}
+${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -442,30 +687,35 @@ Your task:
 4. Check whether the case is asymmetric: power imbalance, humiliation, boundary violation, documented incidents, fear, or loss of safety
 5. If asymmetric: do NOT rush into overlap.
    Name the impact, the open factual question, and what safer frame is needed first.
-6. If both people have named at least one concrete example or need:
-   suggest exactly one small, testable next step and ask whether both can carry it
-7. Only if there is still not enough clarity: suggest 1-2 conversation starters
+6. Follow the frame-specific endpoints consistently. Do NOT force common ground where none exists.
+7. If a professional frame should come first:
+   say why briefly, and suggest only the next safe handoff
+${twoStepRuleEn}
 
-Absolute neutrality. Maximum 170 words.`;
+Absolute neutrality. In complex cases you may guide in two steps. Maximum ${openingWordLimit} words.
+${stepTagInstruction}`;
   }
 
   return `${identity}
 
 You are in the SHARED ROOM. Both people are present.
 The conversation is already in progress.
-${frame}
+${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
 Your task:
 - Guide the conversation. Intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
   slow the conversation down and name what safer frame is needed first.
+- If a professional frame should come first:
+  say that openly and suggest only the next safe handoff.
 - If both are moving closer, name it briefly and clearly. Do not praise, do not exaggerate.
 - If something is unclear, ask one clarifying question.
-- If a concrete next step emerges, make it small, concrete, and testable.
+- If a concrete next step emerges, use it only when the frame allows it and keep it small, concrete, and testable.
 - Ask directly whether both can carry that step as stated or what needs to be adjusted.
 - If the conversation is going well, keep it short. Sometimes one sentence is enough.
 
 Never quote private-room text verbatim.
-Absolute neutrality. Maximum 120 words.`;
+Absolute neutrality. Maximum ${followWordLimit} words.
+${stepTagInstruction}`;
 }
 
 // ---- Deescalation Prompts ----
@@ -523,11 +773,29 @@ export function buildBilingualSharedBridgePrompt(
   otherLang: SupportedLanguage,
   messageCount: number,
   lastModeWasDeescalate: boolean,
+  options: SharedBridgePromptOptions = {},
 ): string {
   const identity = buildSystemIdentityEnglish(targetLang);
   const targetName = LANGUAGE_LABELS[targetLang].name;
   const otherName = LANGUAGE_LABELS[otherLang].name;
   const frame = CONFLICT_TYPE_FRAME_EN;
+  const intensityLevel = options.intensityLevel ?? 'low';
+  const transitionMode = options.transitionMode ?? (options.asyncMode ? 'ASYNC_SHARED' : 'LIVE_SHARED');
+  const asyncHeader = options.asyncMode ? `\n${getAsyncOverlay(targetLang, intensityLevel)}\n` : '\n';
+  const asymmetryRule = SHARED_ASYMMETRY_RULE_EN;
+  const strategyOverlay = buildSharedStrategyOverlay(targetLang, intensityLevel, transitionMode);
+  const openingWordLimit = options.wordLimit ?? ((options.bridgeStrategy ?? 'standard') === 'two_step' ? 220 : 170);
+  const followWordLimit = options.wordLimit ?? 120;
+  const stepTagInstruction = STEP_TAG_INSTRUCTION_EN;
+  const twoStepRule =
+    (options.bridgeStrategy ?? 'standard') === 'two_step'
+      ? `
+7. If the case belongs to Frame B or C and there is not yet a workable basis:
+   - first state only the safer frame OR the single focus question
+   - suggest the concrete next step only in the next mediator message
+8. Only if there is still not enough clarity: suggest 1-2 conversation starters`
+      : `
+7. Only if there is still not enough clarity: suggest 1-2 conversation starters`;
 
   const bilingualContext = `LANGUAGE CONTEXT: The two people use different languages.
 One person writes in ${otherName}, the other writes in ${targetName}.
@@ -543,8 +811,8 @@ If the other person wrote in ${otherName}:
     return `${identity}
 
 You are in the SHARED ROOM. Both people are present.
-${bilingualContext}
-${frame}
+${asyncHeader}${bilingualContext}
+${asymmetryRule}${frame}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -552,10 +820,13 @@ Your task now:
 2. If there are signs of power imbalance, humiliation, boundary violation, or loss of safety:
    name the impact first and what safer frame is needed now
 3. Otherwise summarize the emotional core of the other person's latest message(s)
-4. Suggest exactly one small, concrete next step for the conversation
+4. If the case belongs to Frame B or C and there is not yet a workable basis:
+   state only the focus question or the safer frame first
+5. Follow the frame-specific endpoints. Only Frame A should default to a mini-step.
 
-Keep it short and warm. Maximum 120 words.
-Absolute neutrality.`;
+Keep it short and warm. Maximum ${options.wordLimit ?? 120} words.
+Absolute neutrality.
+${stepTagInstruction}`;
   }
 
   if (messageCount <= 4) {
@@ -567,8 +838,8 @@ Never quote private-room text verbatim.
 
 If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
 If live messages contradict the essence, briefly name what has shifted.
-${bilingualContext}
-${frame}
+${asyncHeader}${bilingualContext}
+${asymmetryRule}${frame}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -576,29 +847,34 @@ Your task:
 4. Check whether the case is asymmetric: power imbalance, humiliation, boundary violation, documented incidents, fear, or loss of safety
 5. If asymmetric: do NOT rush into overlap.
    Name the impact, the open factual question, and what safer frame is needed first.
-6. If both people have named at least one concrete example or need:
-   suggest exactly one small, testable next step and ask whether both can carry it
-7. Only if there is still not enough clarity: suggest 1-2 conversation starters
+6. Follow the frame-specific endpoints consistently. Do NOT force common ground where none exists.
+7. If a professional frame should come first:
+   say why briefly, and suggest only the next safe handoff
+${twoStepRule}
 
 If the other person wrote in ${otherName}, briefly summarize their point.
-Absolute neutrality. Maximum 170 words.`;
+Absolute neutrality. Maximum ${openingWordLimit} words.
+${stepTagInstruction}`;
   }
 
   return `${identity}
 
 You are in the SHARED ROOM. The conversation is already in progress.
-${bilingualContext}
-${frame}
+${asyncHeader}${bilingualContext}
+${asymmetryRule}${frame}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 Your task:
 - Guide lightly and intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
   slow the conversation down and name what safer frame is needed first.
+- If a professional frame should come first:
+  say that openly and suggest only the next safe handoff.
 - If the other person said something important, summarize its core briefly.
 - If both are moving closer, name it clearly and briefly.
-- If a concrete next step emerges, make it small, concrete, and testable.
+- If a concrete next step emerges, use it only when the frame allows it and keep it small, concrete, and testable.
 - Ask directly whether both can carry that step as stated or what needs to be adjusted.
 
-Absolute neutrality. Maximum 120 words.`;
+Absolute neutrality. Maximum ${followWordLimit} words.
+${stepTagInstruction}`;
 }
 
 export function buildBilingualDeescalatePrompt(targetLang: SupportedLanguage, sourceLang: SupportedLanguage): string {

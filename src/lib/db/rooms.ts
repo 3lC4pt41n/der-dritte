@@ -3,7 +3,7 @@
 // ============================================================
 
 import { supabase } from '../supabase';
-import type { Room, RoomWithParticipants, RoomState, Thread, ParticipantRole } from '../../types';
+import type { Room, RoomWithParticipants, RoomState, Thread, ParticipantRole, RelationshipType, TransitionMode } from '../../types';
 
 export type JoinRoomErrorCode = 'not_found' | 'already_active' | 'already_joined' | 'own_room' | 'unknown';
 
@@ -26,13 +26,17 @@ export class JoinRoomError extends Error {
 
 // ---- Raum erstellen ----
 
-export async function createRoom(title?: string): Promise<Room> {
+export async function createRoom(title?: string, relationshipType: RelationshipType = 'partner'): Promise<Room> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error('Nicht eingeloggt');
 
-  const { data: room, error } = await supabase.from('rooms').insert({ created_by: user.id, title }).select().single();
+  const { data: room, error } = await supabase
+    .from('rooms')
+    .insert({ created_by: user.id, title, relationship_type: relationshipType })
+    .select()
+    .single();
 
   if (error) throw error;
 
@@ -206,12 +210,13 @@ export async function setReadyForSharedRoom(roomId: string, ready: boolean): Pro
   if (error) throw error;
 }
 
-export async function activateSharedRoom(roomId: string): Promise<void> {
-  const { error } = await supabase.rpc('activate_shared_room', {
+export async function activateSharedRoom(roomId: string): Promise<{ status: string; transition_mode: TransitionMode | null }> {
+  const { data, error } = await supabase.rpc('activate_shared_room', {
     p_room_id: roomId,
   });
 
   if (error) throw error;
+  return data as { status: string; transition_mode: TransitionMode | null };
 }
 
 export async function pauseRoom(roomId: string): Promise<{ status: string; previous_status: string }> {
