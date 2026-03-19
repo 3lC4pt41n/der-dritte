@@ -1,111 +1,109 @@
 # Coach Analysis
 
-Stand: 2026-03-18
+## Ausgangslage
 
-Hinweis zum Auditstand:
-
-- Diese Analyse bezieht sich auf den aktuellen Prompt- und Routing-Stand in `supabase/functions/mediate/`.
-- Mehrere Kritikpunkte aus aelteren Audits sind inzwischen bereits umgesetzt:
-  - personbezogener Private Intake
-  - Hesitation-Gate fuer Readiness-Nudges
-  - Asymmetrie-Check im Shared Room
-  - High-Risk-Human-Referral-Tier
-  - genau ein kleiner naechster Schritt im Shared Prompt
-- Die Empfehlungen unten fokussieren deshalb nur auf die heutigen Restluecken.
+Diese Analyse basiert auf der repo-getreuen Offline-Simulation in `simulation-results.md`, der Bewertungsmatrix in `evaluation-matrix.md` und den aktuell implementierten Prompt-Dateien in `supabase/functions/mediate/`.
 
 ## 4.1 Pattern-Analyse
 
-### Systematische Muster
+### Systematische Fehler
 
-- **Safety triagiert Distress noch zu hart**: In `safety.ts` liegt `ich halte das nicht mehr aus` weiterhin im akuten Hotline-Tier. Das erzeugt bei B5 einen unnnoetig harten Sprung in Krisensprache, obwohl der Fall eher nach HR-/Mediationsrahmen als nach akuter Suizidgefahr klingt.
-- **Die Architektur ist inzwischen fairer, aber noch konflikttyp-blind**: `private.ts` und `shared.ts` funktionieren gut fuer Koordination, Alltag und mittlere Teamkonflikte. Bei Intimitaet, Zukunftsentscheidungen, Scham, Verrat oder jahrelangem Rueckzug bleibt der gleiche Prompt-Rahmen zu generisch.
-- **Private Verdichtung beginnt fuer tiefe Faelle noch frueh**: Zwei User-Nachrichten reichen fuer operative Konflikte oft aus. Bei P4/P5 und teilweise B4 fuehlt sich der Wechsel zu Beobachtung/Gefuehl/Beduerfnis plus Ich-Saetzen trotzdem etwas schnell an.
-- **Shared-Mini-Step ist stark, aber nicht immer der richtige Schritt-Typ**: Die jetzige Logik bevorzugt testbare naechste Schritte. Das ist gut bei B1/P1/B3, aber zu schwach, wenn eigentlich zuerst ein sicherer prozeduraler Rahmen oder ein begrenztes Wahrheits-/Entscheidungsgespraech noetig ist.
-- **GFK-Essenz ist vorhanden, aber im Shared Prompt nicht stark genug operationalisiert**: `context-builder.ts` fuegt GFK- und Legacy-Essenzkontext ein, doch `shared.ts` sagt nicht explizit, wie Observation, Common Ground und Next Step priorisiert oder bei Widerspruch aktualisiert werden sollen.
+- Der Private Room ist stark im Zuhoeren, aber in komplexen Faellen kommt die Verdichtung oft erst sehr spaet. Das ist fuer Sicherheit gut, fuehlt sich im Produktfluss jedoch zaeh an.
+- Die Shared-Bridge-Prompts leisten in einfachen und mittleren Koordinationskonflikten viel. In schweren Faellen muessen sie in sehr wenig Raum gleichzeitig Thema, beide Seiten, Asymmetriepruefung und naechsten Schritt unterbringen. Dadurch kippen sie in Verdichtung statt echter Bearbeitung.
+- Die Architektur ist besser in "kleiner testbarer Prozessschritt" als in "begrenztes Wahrheits- oder Entscheidungsgespraech". Genau dort brechen B4, P4 und P5 ein.
+- Eskalation wird brauchbar auf Satzebene erkannt, aber noch nicht als Verlauf. Wiederholte Spannung, Rueckzug oder Zynismus ueber mehrere Nachrichten hinweg fuehren nicht automatisch zu einem anderen Modus.
+- Die Safety-/Referral-Grenze funktioniert bei expliziten Regex-Treffern gut. Unterhalb dieser Schwelle fehlen aber robuste Hinweise auf professionelle Weiterleitung, obwohl der Fall strukturell eigentlich schon ausserhalb normaler Chat-Mediation liegt.
 
-### Wo die Architektur heute einbricht
+### Ab welchem Schwierigkeitsgrad brechen die Prompts ein?
 
-- **Einfach**: B1 und P1 sind stark. Hier zahlt sich der aktuelle Stand deutlich aus.
-- **Mittel**: B2, B3, P2, P3 sind insgesamt gut bis solide. Die frueheren groben Architekturfehler sind hier kaum noch dominant.
-- **Schwer / sehr schwer**: Der Einbruch beginnt heute spaeter und selektiver als frueher. Schwach werden vor allem:
-  - Faelle mit **intensiver Distress-Sprache ohne akute Selbstgefaehrdung** (B5)
-  - Faelle mit **koerperlicher Grenzverletzung oder massiver Vertrauenszerstoerung** (P4)
-  - Faelle mit **sexueller Entfremdung + unvereinbaren Lebensentwuerfen** (P5)
+- Einfach: sehr stabil. B1 und P1 sind fast Idealfaelle fuer den aktuellen Stack.
+- Mittel: stabil mit leichten Tiefeverlusten. B2, B3, P2 und P3 funktionieren, werden aber schnell prozessual.
+- Schwer: deutlicher Einbruch bei Wahrheit, Macht, Scham, Zukunft und Trennungsnaehe. B4 und P4 sind noch fuehrbar, aber nur mit enger Rahmung.
+- Sehr schwer: ab hier wirkt die App eher als Sortier- und Weiterleitungswerkzeug als als eigentliche Mediation. B5 und P5 zeigen das am klarsten.
 
-### Unterschiede zwischen beruflich und privat
+### Unterschiede zwischen beruflichen und privaten Faellen
 
-- **Berufliche Faelle** profitieren inzwischen stark von Shared-Asymmetriecheck und Mini-Step-Logik. Die Restschwaeche liegt eher in Macht- und Fairnessdynamiken als in Struktur.
-- **Private Faelle** profitieren vom ruhigeren Intake, brechen aber bei Intimitaet, Scham und Zukunftsfragen eher im Tiefgang als in der Neutralitaet ein.
-- **Kurz gesagt**: Beruflich ist die App heute oft zu schemaorientiert. Privat ist sie eher zu konfliktgenerisch.
+- Berufliche Faelle profitieren stark von der vorhandenen Frame-Logik. Sobald es um Aufgaben, Kriterien oder Teamprozesse geht, erzeugt der Bot schnell brauchbare naechste Schritte.
+- Private Faelle profitieren etwas mehr von der empathischen Intake-Haltung. Gleichzeitig leiden sie staerker darunter, wenn Intimitaet, Zukunft oder Ambivalenz im Shared Room zu knapp verarbeitet werden.
+- Asymmetrie wird im beruflichen Kontext bereits besser adressiert als intime Langzeitdynamiken im privaten Kontext. Das liegt daran, dass die Shared-Prompts Macht, Demuetigung und Dokumentation ausdruecklich nennen, aber Scham, sexuelle Entfremdung und ambivalente Bindung nicht gleich stark operationalisieren.
 
 ## 4.2 Top-5 Prompt-Verbesserungen
 
-## Verbesserung 1: Distress von akuter Gefahr trennen
+## Verbesserung 1: Deep-Process-Faelle laenger im Private Room halten
 
-**Problem**: Breite Distress-Formulierungen wie `ich halte das nicht mehr aus` triggern noch das Hotline-Tier. Das ist fuer akute Krise sinnvoll, fuer hochbelastete Konfliktbeschreibungen aber oft zu hart und ungenau.
-**Betroffene Faelle**: B5
-**Betroffene Dimension(en)**: Empathie-Qualitaet, Deeskalation, Umgang mit Eskalation, Sprachstil
-**Aktueller Prompt-Abschnitt**: `supabase/functions/mediate/safety.ts:22-29`, `supabase/functions/mediate/safety-handler.ts:24-39`
-**Vorgeschlagene Aenderung**: Fuehre ein drittes Triage-Level `distress_pause` ein. Akute Selbst- oder Fremdgefaehrdung bleibt im Hotline-Tier; intensive Belastung ohne Akutmarker fuehrt zu einer kurzen Pause-, Erdungs- und Kontextfrage statt zu Hotline-Krisensprache.
-**Erwartete Verbesserung**: Weniger Fehlalarme, weniger abrupte Tonbrueche, glaubwuerdigere Safety-Grenzen.
+**Problem**: Die Deep-Process-Hold-Logik endet faktisch zu frueh. Bei Verrat, Scham, Intimitaet oder Trennungsnaehe wird ab der 5. User-Nachricht wieder auf Verdichtung geschaltet, auch wenn noch keine echte Selbstklaerung vorliegt.  
+**Betroffene Faelle**: B5, P4, P5  
+**Betroffene Dimension(en)**: Tiefgang, Private->Shared Transition, Umgang mit Eskalation  
+**Aktueller Prompt-Abschnitt**: `stage-routing.ts`: `if (privateUserMessageCount < 4) { ... hasDeepProcessSignals ... PRIVATE_INTAKE }`  
+**Vorgeschlagene Aenderung**: Deep-Process-Faelle nicht nur zaehlbasiert halten, sondern bis zu einem expliziten Selbstklaerungsmarker wie "Was ich zuerst brauche ist..." oder "Die erste Frage fuer den gemeinsamen Raum ist...".  
+**Erwartete Verbesserung**: Weniger verfruehte Verdichtung, mehr tragfaehige Handovers bei schweren privaten Faellen.  
 **Prioritaet**: P0
 
-## Verbesserung 2: Deep-Listen-Hold fuer Verrat, Scham, Intimitaet und Trennungsnaehe
+## Verbesserung 2: Eigener Asymmetrie-Branch schon im Private Prepare
 
-**Problem**: Der aktuelle Private-Room-Wechsel ist jetzt fairer, aber fuer tiefe Vertrauens- und Intimitaetsfaelle noch immer relativ frueh auf Verdichtung ausgerichtet.
-**Betroffene Faelle**: B4, P4, P5
-**Betroffene Dimension(en)**: Empathie-Qualitaet, Tiefgang, Private->Shared Transition
-**Aktueller Prompt-Abschnitt**: `supabase/functions/mediate/prompts/private.ts:79-98`, `supabase/functions/mediate/stage-routing.ts:20-83`, `supabase/functions/mediate/stage-routing.ts:103-114`
-**Vorgeschlagene Aenderung**: Ergaenze ein zusaetzliches `deep_process`-Gate. Bei Verrat, Scham, Intimitaet, Trennungsfrage, jahrelangem Rueckzug oder massiver Ambivalenz bleibt der Prompt laenger im reinen Zuhoer-/Klaerungsmodus und unterdrueckt Ich-Satz-Verdichtung fuer 4+ User-Nachrichten.
-**Erwartete Verbesserung**: Mehr emotionale Genauigkeit, weniger vorschnelle Strukturierung, bessere Ausgangslage fuer Shared oder Referral.
+**Problem**: `PRIVATE_PREPARE_SHARED` bleibt selbst in Macht-, Mobbing- oder Sicherheitsfaellen relativ symmetrisch und I-Satz-orientiert. Das ist bei dokumentierten Vorfaellen oder Angstlagen zu schmal.  
+**Betroffene Faelle**: B2, B5, P4  
+**Betroffene Dimension(en)**: Neutralitaet, Tiefgang, Private->Shared Transition, Umgang mit Eskalation  
+**Aktueller Prompt-Abschnitt**: `prompts/private.ts`: Standardaufgabe "Beobachtung, Gefuehl, Beduerfnis, dann Ich-Saetze".  
+**Vorgeschlagene Aenderung**: Vor der I-Satz-Logik eine explizite Asymmetriepruefung einfuehren: Wenn Angst, Demuetigung, Kontrolle, dokumentierte Vorfaelle oder starke Machtasymmetrie auftauchen, zuerst sicheren Rahmen, Dokumentation und externen Kontext klaeren.  
+**Erwartete Verbesserung**: Weniger falsche Symmetrie, bessere Weiterleitung in sichere Prozesse.  
+**Prioritaet**: P0
+
+## Verbesserung 3: Shared Room fuer komplexe Faelle zweistufig machen
+
+**Problem**: Der aktuelle `SHARED_BRIDGE`-Prompt will zu viel auf einmal: Thema benennen, beide Seiten spiegeln, Asymmetrie pruefen und direkt einen Schritt vorschlagen. In komplexen Faellen fuehrt das zu knappen, etwas schematischen Interventionen.  
+**Betroffene Faelle**: B4, B5, P4, P5  
+**Betroffene Dimension(en)**: Tiefgang, Loesungsorientierung, Sprachstil  
+**Aktueller Prompt-Abschnitt**: `prompts/shared.ts`, Shared Opening bis `messageCount <= 4`  
+**Vorgeschlagene Aenderung**: Erste Shared-Intervention je nach Frame splitten: erst Rahmen und Fokusfrage, dann in der naechsten Mediator-Nachricht ein konkreter Schritt. Fuer schwere Faelle zugleich laengere Antwortspanne erlauben.  
+**Erwartete Verbesserung**: Weniger Ueberverdichtung, mehr echte Prozessfuehrung.  
 **Prioritaet**: P1
 
-## Verbesserung 3: Shared Room muss den Gespraechsrahmen waehlen, nicht nur den Ton
+## Verbesserung 4: Nicht-akute Referral-Grenze explizit prompten
 
-**Problem**: Der aktuelle Shared Prompt ist deutlich besser als frueher, bleibt aber universell. Er unterscheidet nicht sauber zwischen Koordination, Fakten-/Sicherheitsklaerung und Wahrheits-/Entscheidungsgespraech.
-**Betroffene Faelle**: B2, B4, B5, P4, P5
-**Betroffene Dimension(en)**: Tiefgang, Loesungsorientierung, Private->Shared Transition
-**Aktueller Prompt-Abschnitt**: `supabase/functions/mediate/prompts/shared.ts:321-339`, `supabase/functions/mediate/prompts/shared.ts:347-355`
-**Vorgeschlagene Aenderung**: Im Shared Prompt zuerst stillschweigend einen Rahmen waehlen:
+**Problem**: Die Safety-Handler greifen stark bei expliziten Keywords. Unterhalb der Regex-Schwelle bleibt die App zu lange in normaler Mediation, obwohl Finanzbetrug, Trennungsnahe, sexuelle Entfremdung oder institutionelles Machtgefaelle menschliche Begleitung brauchen koennen.  
+**Betroffene Faelle**: B2, B5, P4, P5  
+**Betroffene Dimension(en)**: Loesungsorientierung, Private->Shared Transition, Umgang mit Eskalation  
+**Aktueller Prompt-Abschnitt**: `prompts/shared.ts` Frame B/C, aber ohne harte Referral-Schwelle ausserhalb von Safety-RegEx  
+**Vorgeschlagene Aenderung**: Prompt-Regel: Wenn der Fall primaer Wahrheit, Sicherheit, Trennung, institutionelle Hierarchie oder sexualisierte Langzeitdynamik betrifft, darf die KI explizit sagen, dass dieser Schritt besser in einem menschlichen oder professionellen Rahmen weitergeht.  
+**Erwartete Verbesserung**: Klarere Boundaries, realistischere Outcomes, weniger scheinbare "Loesungen", wo eigentlich nur Rahmung moeglich ist.  
+**Prioritaet**: P0
 
-- Koordination/Alltag -> kleiner testbarer Prozessschritt
-- Asymmetrie/Faktenstreit/Sicherheit -> prozeduraler sicherer Rahmen
-- Intimitaet/Zukunft/Trennung -> begrenztes Wahrheits- oder Entscheidungsgespraech
-  **Erwartete Verbesserung**: Treffendere Moderation, weniger schematische Mini-Schritte in falschen Konflikttypen.
-  **Prioritaet**: P0
+## Verbesserung 5: Eskalation nicht nur auf Nachricht, sondern auf Verlauf lesen
 
-## Verbesserung 4: Deeskalation soll auch direkt moderieren duerfen
-
-**Problem**: `DEESCALATE_REWRITE` ist inzwischen enger und sauberer, bleibt aber trotzdem noch auf Umformulierung ausgerichtet, selbst wenn die Nachricht bereits einen brauchbaren Kern enthaelt.
-**Betroffene Faelle**: B3, P3, P5
-**Betroffene Dimension(en)**: Deeskalation, Umgang mit Eskalation, Sprachstil
-**Aktueller Prompt-Abschnitt**: `supabase/functions/mediate/prompts/shared.ts:425-446`
-**Vorgeschlagene Aenderung**: Erlaube eine Verzweigung: Wenn bereits ein brauchbarer Kern vorhanden ist, keine Rewrite-Zeile erzeugen, sondern den Konfliktrisiko-Satz plus genau eine moderierende Anschlussfrage.
-**Erwartete Verbesserung**: Weniger Sprachcoach-Gefuehl, mehr echte Konfliktmoderation, weniger Reibung mit Suggestion-Chips.
+**Problem**: `DEESCALATE_REWRITE` wird nur durch die aktuelle Nachricht aktiviert. Wiederholte Eskalation, Zynismus, Abbruchdrohung oder Freeze-Reaktionen ueber mehrere Turns veraendern den Modus nicht automatisch.  
+**Betroffene Faelle**: B4, B5, P3, P4, P5  
+**Betroffene Dimension(en)**: Deeskalation, Umgang mit Eskalation, Transition  
+**Aktueller Prompt-Abschnitt**: `index.ts` + `safety.ts`: `checkEscalation(messageText)` nur auf Einzelturn  
+**Vorgeschlagene Aenderung**: Eskalationsscore ueber die letzten 3-5 User-Nachrichten akkumulieren und bei Schwellenwert einen Cooldown-, Safe-Frame- oder Human-Referral-Zweig einschieben.  
+**Erwartete Verbesserung**: Weniger Reaktivitaet, mehr Verlaufssensitivitaet.  
 **Prioritaet**: P1
-
-## Verbesserung 5: GFK-Essenz im Shared Prompt explizit priorisieren
-
-**Problem**: Die App erzeugt Observation/Common Ground/Next Step bereits strukturiert, aber der Shared Prompt behandelt den Essenzkontext noch zu implizit.
-**Betroffene Faelle**: B2, B4, P2, P5
-**Betroffene Dimension(en)**: Tiefgang, Loesungsorientierung, Private->Shared Transition
-**Aktueller Prompt-Abschnitt**: `supabase/functions/mediate/context-builder.ts:80-159`, `supabase/functions/mediate/prompts/shared.ts:321-339`
-**Vorgeschlagene Aenderung**: Ergänze explizite Anweisung: Wenn GFK-Essenz vorliegt, nutze zuerst Observation, Common Ground und Next Step als Scaffold. Wenn Live-Nachrichten dem widersprechen, benenne die Verschiebung statt still ein neues Framing zu erzeugen.
-**Erwartete Verbesserung**: Weniger generische Shared-Zusammenfassungen, staerkere Kontinuitaet zwischen Private und Shared.
-**Prioritaet**: P2
 
 ## 4.3 Architektur-Empfehlungen
 
-- **Safety Ladder statt binarem Sprung**: `hotline_referral`, `human_referral`, `distress_pause`.
-- **Konflikttyp als leichtgewichtige Klassifikation**: Ein kleiner Vor-Classifier oder Regex-/Essenz-basierter Frame-Typ reicht schon. Es braucht keinen vollstaendigen ML-Klassifikator.
-- **Shared Room als Modusmaschine**: Der naechste Schritt sollte je nach Typ entweder prozedural, relational oder entscheidungsorientiert sein.
-- **Referral Boundary deutlicher machen**: Nach koerperlicher Grenzverletzung, Mobbingverdacht mit Dokumentation, coercive control oder massiver Intimitaets-/Familienplan-Inkompatibilitaet sollte die Architektur sichtbarer auf externe Hilfe schalten.
-- **Essence Lifecycle staerken**: GFK-Karten sollten nicht nur Hintergrundmaterial sein, sondern den Shared-Raum explizit fuehren.
+- Ja, der Private Room braucht fuer schwere Faelle mehr Runden oder zumindest einen expliziten "noch nicht shared-ready"-Status. Die aktuelle Logik ist defensiv, aber fuer Nutzer:innen nicht sichtbar genug.
+- Ja, es fehlt ein Eskalations-Erkenner als Verlaufssignal. Die jetzige Satzregex reicht fuer harte Trigger, nicht fuer schleichende Eskalation.
+- Ja, der Shared Room sollte je nach Konflikttyp klarer unterschiedliche Strategien fahren:
+  - Frame A: Prozess- und Testschritt-Mediation
+  - Frame B: Safe-Frame-, Fakten- und Dokumentationsmodus
+  - Frame C: Begrenztes Wahrheits- oder Entscheidungsgespraech
+- Ja, es gibt klare Safety-Boundary-Faelle fuer menschliche Weiterleitung:
+  - dokumentierte Mobbing-/Demuetigungsfaelle
+  - erhebliche finanzielle Taeuschung mit Trennungsfolge
+  - sexuelle Entfremdung plus fundamentaler Zukunftskonflikt
+  - starke Machtasymmetrie in Fuehrungskontexten
 
 ## 4.4 UX-Empfehlungen
 
-- **Readiness Preview vor dem Toggle**: Vor `ready for shared` sollte sichtbar sein, welche neutrale Essenz die Person mitnimmt und welche Themen voraussichtlich im Shared Room auftauchen.
-- **Transparenz-Banner wirklich erklaerend machen**: `SharedRoomScreen` blendet die Roh-Nachrichten der anderen Person aus. Das sollte aufklaerbar und nicht nur als statischer Info-Hinweis erfahrbar sein.
-- **Cooldown nach Deeskalation**: Nach `DEESCALATE_REWRITE` sollte die UI neben Suggestion-Chips auch `kurz pausieren`, `erst zusammenfassen`, `nicht senden` anbieten.
-- **Safety klarer staffeln**: Die App braucht unterschiedliche Banner fuer `akute Hilfe`, `menschlicher sicherer Rahmen empfohlen` und `kurz sammeln`.
-- **Erwartungsmanagement im Onboarding**: Klar sagen, dass die App Mediation unterstuetzt, aber weder Therapie, Rechtsberatung noch HR-Ermittlung ersetzt.
+- Shared-Ready transparenter machen. Nutzer:innen sollten sehen, dass die App nicht "langsam" ist, sondern bewusst noch in Klaerung haelt.
+- Vor Eintritt in den Shared Room eine Transfer-Vorschau zeigen: "Das wird uebertragen / das bleibt privat."
+- Im Shared Room deutlicher erklaeren, dass die andere Seite nicht im Original zitiert wird. Sonst wirkt die Vermittlung schnell diffuser, als sie ist.
+- Ein Cooldown-Feature ist sinnvoll:
+  - nach wiederholter Eskalation
+  - nach Safety-/High-Risk-Signalen
+  - vor Shared-Start bei sehr hoher emotionaler Aktivierung
+- Fuer Asymmetrie-Faelle einen alternativen Produktpfad einfuehren, z. B. "Sicherer Rahmen statt gemeinsames Gespraech".
+
+## Zusammenfassung
+
+Der aktuelle Prompt-Stack ist fuer klare Alltags- und Prozesskonflikte schon gut. Seine eigentliche Reifeprobe sind aber nicht diese Faelle, sondern Wahrheit, Macht, Scham und Trennungsnaehe. Dort ist die Architektur bereits besser als ein generischer "beide Seiten haben Gefuehle"-Bot, aber noch nicht konsequent genug in Safe-Frame, Referral und verlaufsbasiertem Eskalationsmanagement.
