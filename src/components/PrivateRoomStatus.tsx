@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { type MediationMode } from '../types';
@@ -10,7 +10,7 @@ interface Props {
 
 const PrivateRoomStatus: React.FC<Props> = ({ effectiveMode }) => {
   const { t } = useTranslation();
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
 
   const getText = (): string | null => {
     switch (effectiveMode) {

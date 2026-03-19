@@ -68,7 +68,7 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   const [roomStatus, setRoomStatus] = useState<RoomStatus | null>(null);
   const [transitionMode, setTransitionMode] = useState<TransitionMode | null>(null);
   const [intensityAssessment, setIntensityAssessment] = useState<IntensityAssessment | null>(null);
-  const [dismissedSafetyMessageId, setDismissedSafetyMessageId] = useState<string | null>(null);
+  const [dismissedSafetyBannerKey, setDismissedSafetyBannerKey] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -90,10 +90,6 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    setDismissedSafetyMessageId(null);
-  }, [threadId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -245,7 +241,19 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   }, [roomStatus, scope]);
 
   const latestSafetyMessageId = useMemo(() => getLatestSafetyMessageId(messages), [messages]);
-  const showSafetyBanner = Boolean(latestSafetyMessageId) && latestSafetyMessageId !== dismissedSafetyMessageId;
+  const latestSafetyBannerKey = useMemo(
+    () => (latestSafetyMessageId ? `${threadId}:${latestSafetyMessageId}` : null),
+    [threadId, latestSafetyMessageId],
+  );
+  const showSafetyBanner = Boolean(latestSafetyBannerKey) && latestSafetyBannerKey !== dismissedSafetyBannerKey;
+
+  const dismissSafetyBanner = (messageId: string | null) => {
+    if (!messageId) {
+      return;
+    }
+
+    setDismissedSafetyBannerKey(`${threadId}:${messageId}`);
+  };
 
   const sendMessage = async (): Promise<SendChatMessageResult> => {
     const result = await executeSendMessageFlow({
@@ -349,7 +357,7 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
     readOnlyReason,
     latestSafetyMessageId,
     showSafetyBanner,
-    dismissSafetyBanner: setDismissedSafetyMessageId,
+    dismissSafetyBanner,
     sendMessage,
   };
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Text, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing } from '../theme';
@@ -26,7 +26,7 @@ function formatRelativeTime(dateString: string): string {
 
 const AsyncMessageWrapper: React.FC<Props> = ({ createdAt, isMediator, children }) => {
   const { t } = useTranslation();
-  const opacity = useRef(new Animated.Value(isMediator ? 0 : 1)).current;
+  const [opacity] = useState(() => new Animated.Value(isMediator ? 0 : 1));
   const [showContent, setShowContent] = useState(!isMediator);
   const [showThinking, setShowThinking] = useState(isMediator);
 
