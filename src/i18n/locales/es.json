@@ -286,5 +286,63 @@
     "myNeed": "MI NECESIDAD",
     "commonGround": "PUNTOS EN COM\u00daN",
     "nextStep": "PR\u00d3XIMO PASO"
+  },
+  "relationshipPicker": {
+    "title": "¿De qué se trata?",
+    "work": "💼 Trabajo",
+    "friends": "👋 Amistad",
+    "partner": "❤️ Pareja",
+    "family": "🏠 Familia"
+  },
+  "privateRoomStatus": {
+    "deepProcess": "🔒 Aún en clarificación — tómate tu tiempo.",
+    "prepareShared": "✨ Casi listo para la sala compartida."
+  },
+  "transferPreview": {
+    "title": "Esto se compartirá:",
+    "observation": "📋 Observación",
+    "feelingsNeeds": "💭 Sentimiento y necesidad",
+    "privateSection": "🔒 Esto queda privado:",
+    "privateSectionBody": "Todo lo demás de tu conversación privada.",
+    "adjustButton": "Ajustar",
+    "continueButton": "Continuar →",
+    "waitingForOther": "Esperando a la otra parte..."
+  },
+  "async": {
+    "waitingForOther": "La otra parte aún no ha respondido.",
+    "mediatorThinking": "Der Dritte está reflexionando...",
+    "pauseButton": "Hacer una pausa",
+    "pauseConfirmTitle": "¿Hacer una pausa?",
+    "pauseConfirmBody": "Podéis continuar en cualquier momento.",
+    "pauseCancel": "Cancelar",
+    "pauseStart": "Iniciar pausa",
+    "pauseScreenTitle": "⏸️  Pausa",
+    "pauseScreenBody": "Habéis hecho una pausa.\nTomaos el tiempo que necesitéis.",
+    "pausedSince": "En pausa desde: {{time}}",
+    "resumeButton": "Reanudar conversación",
+    "timeAgo": "Hace {{time}}"
+  },
+  "shielded": {
+    "disclaimer": "Vuestras declaraciones son filtradas por el mediador y reformuladas. Escucharéis el impacto, no las palabras exactas."
+  },
+  "shared": {
+    "noLiteralQuotesDisclaimer": "La otra parte no se cita literalmente. Escucharéis la esencia, no las palabras exactas."
+  },
+  "referral": {
+    "screenTitle": "🤝 Acompañamiento profesional recomendado",
+    "screenBody": "El mediador ha detectado que vuestro tema se aborda mejor con apoyo profesional.",
+    "sessionStatus": "Completada — Derivación",
+    "backToOverview": "Volver al resumen",
+    "findCounselor": "Buscar asesoría",
+    "continueLater": "Continuar más tarde",
+    "exitReferralHint": "El mediador ha recomendado acompañamiento profesional. Podéis buscar servicios de asesoría o continuar más tarde."
+  },
+  "sessionList": {
+    "statusClarifying": "En clarificación",
+    "statusLiveShared": "Conversación compartida",
+    "statusAsyncShared": "Conversación compartida (asíncrona)",
+    "statusPaused": "En pausa",
+    "statusCompleted": "Completada",
+    "statusReferral": "Derivación"
   }
 }

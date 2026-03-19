@@ -289,5 +289,63 @@
     "myNeed": "MON BESOIN",
     "commonGround": "POINTS COMMUNS",
     "nextStep": "PROCHAINE \u00c9TAPE"
+  },
+  "relationshipPicker": {
+    "title": "De quoi s'agit-il ?",
+    "work": "💼 Travail",
+    "friends": "👋 Amitié",
+    "partner": "❤️ Couple",
+    "family": "🏠 Famille"
+  },
+  "privateRoomStatus": {
+    "deepProcess": "🔒 Encore en clarification — prends ton temps.",
+    "prepareShared": "✨ Bientôt prêt pour le salon partagé."
+  },
+  "transferPreview": {
+    "title": "Ceci sera partagé :",
+    "observation": "📋 Observation",
+    "feelingsNeeds": "💭 Sentiment et besoin",
+    "privateSection": "🔒 Ceci reste privé :",
+    "privateSectionBody": "Tout le reste de votre conversation privée.",
+    "adjustButton": "Ajuster",
+    "continueButton": "Continuer →",
+    "waitingForOther": "En attente de l'autre côté..."
+  },
+  "async": {
+    "waitingForOther": "L'autre côté n'a pas encore répondu.",
+    "mediatorThinking": "Der Dritte réfléchit...",
+    "pauseButton": "Faire une pause",
+    "pauseConfirmTitle": "Faire une pause ?",
+    "pauseConfirmBody": "Vous pouvez reprendre à tout moment.",
+    "pauseCancel": "Annuler",
+    "pauseStart": "Commencer la pause",
+    "pauseScreenTitle": "⏸️  Pause",
+    "pauseScreenBody": "Vous avez fait une pause.\nPrenez le temps qu'il vous faut.",
+    "pausedSince": "En pause depuis : {{time}}",
+    "resumeButton": "Reprendre la conversation",
+    "timeAgo": "Il y a {{time}}"
+  },
+  "shielded": {
+    "disclaimer": "Vos déclarations sont filtrées par le médiateur et reformulées. Vous entendrez l'impact, pas les mots exacts."
+  },
+  "shared": {
+    "noLiteralQuotesDisclaimer": "L'autre côté n'est pas cité mot pour mot. Vous entendrez l'essentiel, pas les mots exacts."
+  },
+  "referral": {
+    "screenTitle": "🤝 Accompagnement professionnel recommandé",
+    "screenBody": "Le médiateur a déterminé que votre sujet se poursuit au mieux avec un soutien professionnel.",
+    "sessionStatus": "Terminé — Orientation",
+    "backToOverview": "Retour à l'aperçu",
+    "findCounselor": "Trouver un conseiller",
+    "continueLater": "Continuer plus tard",
+    "exitReferralHint": "Le médiateur a recommandé un soutien professionnel. Vous pouvez rechercher des services de conseil ou continuer plus tard."
+  },
+  "sessionList": {
+    "statusClarifying": "En clarification",
+    "statusLiveShared": "Conversation partagée",
+    "statusAsyncShared": "Conversation partagée (asynchrone)",
+    "statusPaused": "En pause",
+    "statusCompleted": "Terminé",
+    "statusReferral": "Orientation"
   }
 }

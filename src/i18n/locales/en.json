@@ -287,5 +287,63 @@
     "commonGround": "COMMON GROUND",
     "nextStep": "NEXT STEP",
     "safeFrameReason": "SAFER FRAME"
+  },
+  "relationshipPicker": {
+    "title": "What's this about?",
+    "work": "💼 Work",
+    "friends": "👋 Friendship",
+    "partner": "❤️ Partnership",
+    "family": "🏠 Family"
+  },
+  "privateRoomStatus": {
+    "deepProcess": "🔒 Still clarifying — take your time.",
+    "prepareShared": "✨ Almost ready for the shared room."
+  },
+  "transferPreview": {
+    "title": "This will be shared:",
+    "observation": "📋 Observation",
+    "feelingsNeeds": "💭 Feeling & Need",
+    "privateSection": "🔒 This stays private:",
+    "privateSectionBody": "Everything else from your private conversation.",
+    "adjustButton": "Adjust",
+    "continueButton": "Continue →",
+    "waitingForOther": "Waiting for the other side..."
+  },
+  "async": {
+    "waitingForOther": "The other side hasn't responded yet.",
+    "mediatorThinking": "Der Dritte is reflecting...",
+    "pauseButton": "Take a break",
+    "pauseConfirmTitle": "Take a break?",
+    "pauseConfirmBody": "You can continue anytime.",
+    "pauseCancel": "Cancel",
+    "pauseStart": "Start break",
+    "pauseScreenTitle": "⏸️  Pause",
+    "pauseScreenBody": "You've taken a break.\nTake the time you need.",
+    "pausedSince": "Paused since: {{time}}",
+    "resumeButton": "Resume conversation",
+    "timeAgo": "{{time}} ago"
+  },
+  "shielded": {
+    "disclaimer": "Your statements are filtered by the mediator and rephrased. You'll hear the impact, not the exact wording."
+  },
+  "shared": {
+    "noLiteralQuotesDisclaimer": "The other side is not quoted literally. You'll hear the essence, not the exact words."
+  },
+  "referral": {
+    "screenTitle": "🤝 Professional support recommended",
+    "screenBody": "The mediator has determined that your topic is best continued with professional support.",
+    "sessionStatus": "Completed — Referral",
+    "backToOverview": "Back to overview",
+    "findCounselor": "Find a counselor",
+    "continueLater": "Continue later",
+    "exitReferralHint": "The mediator has recommended professional support. You can search for counseling services or continue later."
+  },
+  "sessionList": {
+    "statusClarifying": "Clarifying",
+    "statusLiveShared": "Shared conversation",
+    "statusAsyncShared": "Shared conversation (async)",
+    "statusPaused": "Paused",
+    "statusCompleted": "Completed",
+    "statusReferral": "Referral"
   }
 }

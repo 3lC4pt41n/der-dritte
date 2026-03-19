@@ -286,5 +286,63 @@
     "myNeed": "МОЯ ПОТРЕБНОСТЬ",
     "commonGround": "ОБЩЕЕ",
     "nextStep": "СЛЕДУЮЩИЙ ШАГ"
+  },
+  "relationshipPicker": {
+    "title": "О чём речь?",
+    "work": "💼 Работа",
+    "friends": "👋 Дружба",
+    "partner": "❤️ Партнёрство",
+    "family": "🏠 Семья"
+  },
+  "privateRoomStatus": {
+    "deepProcess": "🔒 Ещё в прояснении — не торопись.",
+    "prepareShared": "✨ Почти готово к общей комнате."
+  },
+  "transferPreview": {
+    "title": "Это будет передано:",
+    "observation": "📋 Наблюдение",
+    "feelingsNeeds": "💭 Чувство и потребность",
+    "privateSection": "🔒 Это останется приватным:",
+    "privateSectionBody": "Всё остальное из вашего приватного разговора.",
+    "adjustButton": "Настроить",
+    "continueButton": "Продолжить →",
+    "waitingForOther": "Ожидание другой стороны..."
+  },
+  "async": {
+    "waitingForOther": "Другая сторона ещё не ответила.",
+    "mediatorThinking": "Der Dritte размышляет...",
+    "pauseButton": "Сделать паузу",
+    "pauseConfirmTitle": "Сделать паузу?",
+    "pauseConfirmBody": "Вы можете продолжить в любое время.",
+    "pauseCancel": "Отмена",
+    "pauseStart": "Начать паузу",
+    "pauseScreenTitle": "⏸️  Пауза",
+    "pauseScreenBody": "Вы сделали паузу.\nТакое время, которое вам нужно.",
+    "pausedSince": "На паузе с: {{time}}",
+    "resumeButton": "Продолжить разговор",
+    "timeAgo": "{{time}} назад"
+  },
+  "shielded": {
+    "disclaimer": "Ваши высказывания фильтруются медиатором и перефразируются. Вы услышите воздействие, а не точные слова."
+  },
+  "shared": {
+    "noLiteralQuotesDisclaimer": "Другая сторона не цитируется дословно. Вы услышите суть, а не точные слова."
+  },
+  "referral": {
+    "screenTitle": "🤝 Рекомендуется профессиональная поддержка",
+    "screenBody": "Медиатор определил, что ваша тема лучше всего продолжается с профессиональной поддержкой.",
+    "sessionStatus": "Завершено — Направление",
+    "backToOverview": "Вернуться к обзору",
+    "findCounselor": "Найти консультанта",
+    "continueLater": "Продолжить позже",
+    "exitReferralHint": "Медиатор рекомендовал профессиональную поддержку. Вы можете найти консультационные службы или продолжить позже."
+  },
+  "sessionList": {
+    "statusClarifying": "В прояснении",
+    "statusLiveShared": "Совместный разговор",
+    "statusAsyncShared": "Совместный разговор (асинхронный)",
+    "statusPaused": "На паузе",
+    "statusCompleted": "Завершено",
+    "statusReferral": "Направление"
   }
 }

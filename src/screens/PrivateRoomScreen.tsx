@@ -25,6 +25,11 @@ import { supabase } from '../lib/supabase';
 import ReadinessCard from '../components/ReadinessCard';
 import { activateSharedRoom, getRoom, getRoomState, getThread, setReadyForSharedRoom } from '../lib/db/rooms';
 import { bootstrapPrivateGreetingRequest, requestManualEssence } from '../services/mediation';
+import PrivateRoomStatus from '../components/PrivateRoomStatus';
+import TransferPreview from '../components/TransferPreview';
+import ReferralScreen from '../components/ReferralScreen';
+import { getEssenceCards, updateEssenceCardFields } from '../lib/db/essences';
+import type { EssenceCard, MediationMode } from '../types';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
@@ -65,6 +70,9 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   const [roomState, setRoomState] = useState<RoomState | null>(null);
   const [readinessLoading, setReadinessLoading] = useState(false);
   const [manualEssenceLoading, setManualEssenceLoading] = useState(false);
+  const [showTransferPreview, setShowTransferPreview] = useState(false);
+  const [essenceCard, setEssenceCard] = useState<EssenceCard | null>(null);
+  const [referralMessage, setReferralMessage] = useState<string | null>(null);
 
   const scrollToBottom = () => {
     requestAnimationFrame(() => {
@@ -118,6 +126,30 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     };
   }, [room_id]);
 
+  // Show TransferPreview when transition_mode is set (LIVE or ASYNC) after private room
+  useEffect(() => {
+    if (roomState?.transition_mode && roomState.transition_mode !== 'SAFE_FRAME_REFERRAL' && !showTransferPreview) {
+      // Load essence cards for transfer preview
+      void getEssenceCards(room_id).then((cards) => {
+        if (cards.length > 0) {
+          setEssenceCard(cards[0]);
+          setShowTransferPreview(true);
+        }
+      });
+    }
+  }, [roomState?.transition_mode, room_id, showTransferPreview]);
+
+  // Show referral screen when SAFE_FRAME_REFERRAL is set
+  useEffect(() => {
+    if (roomState?.transition_mode === 'SAFE_FRAME_REFERRAL' && messages.length > 0) {
+      // The last mediator message is the referral message
+      const lastMediatorMessage = [...messages].reverse().find(m => m.sender_type === 'mediator');
+      if (lastMediatorMessage) {
+        setReferralMessage(lastMediatorMessage.content);
+      }
+    }
+  }, [roomState?.transition_mode, messages]);
+
   useEffect(() => {
     bootstrapRequestedRef.current = false;
   }, [thread_id]);
@@ -158,6 +190,23 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   const partnerReady = roomState?.partner_ready ?? false;
   const isReferralMode = roomState?.transition_mode === 'SAFE_FRAME_REFERRAL';
   const isAsyncMode = roomState?.transition_mode === 'ASYNC_SHARED';
+
+  // Derive effectiveMode from room state: the backend updates room.status and
+  // intensity_assessment via Realtime, so we can infer the mediation phase from those.
+  const effectiveMode: MediationMode | null = (() => {
+    if (roomState?.transition_mode) {
+      // transition_mode is set → private phase is wrapping up
+      return 'PRIVATE_PREPARE_SHARED';
+    }
+    if (roomState?.intensity_assessment?.deep_process_active) {
+      // deep_process_active signals the hold phase → show "still clarifying"
+      return 'PRIVATE_CLARIFY';
+    }
+    if (roomStatus === 'private_phase') {
+      return 'PRIVATE_INTAKE';
+    }
+    return null;
+  })();
 
   useEffect(() => {
     const previous = previousPartnerJoinedRef.current;
@@ -217,6 +266,51 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     }
   };
 
+  const handleTransferContinue = async () => {
+    setShowTransferPreview(false);
+
+    if (isAsyncMode) {
+      // In ASYNC mode: user confirms their side, but the shared room only opens
+      // when BOTH sides have confirmed. Navigate to RoomOverview which will show
+      // the waiting state until the other side is ready too.
+      try {
+        await setReadyForSharedRoom(room_id, true);
+        await refreshReadinessState();
+      } catch (error) {
+        console.error('Failed to confirm transfer in async mode:', error);
+      }
+      navigation.navigate('RoomOverview', { room_id });
+      return;
+    }
+
+    // In LIVE mode: navigate directly to shared room (both sides are present)
+    const sharedThread = await getThread(room_id, 'shared');
+    if (sharedThread) {
+      navigation.navigate('SharedRoom', { room_id, thread_id: sharedThread.id });
+    } else {
+      navigation.navigate('RoomOverview', { room_id });
+    }
+  };
+
+  const handleUpdateEssence = async (fields: { observation?: string; my_feelings?: string; my_needs?: string }) => {
+    if (!essenceCard) return;
+    try {
+      await updateEssenceCardFields(essenceCard.id, fields);
+      // Refresh essence card from the view after successful write
+      const cards = await getEssenceCards(room_id);
+      if (cards.length > 0) {
+        setEssenceCard(cards[0]);
+      }
+    } catch (error) {
+      console.error('Failed to update essence card:', error);
+      Alert.alert(t('common.error'), String(error));
+    }
+  };
+
+  const handleReferralBack = () => {
+    navigation.navigate('Home');
+  };
+
   const getReadOnlyMessage = (): string => {
     switch (readOnlyReason) {
       case 'paused':
@@ -262,6 +356,11 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       </View>
     );
   };
+
+  // Show referral screen instead of private room when SAFE_FRAME_REFERRAL is set
+  if (isReferralMode && referralMessage) {
+    return <ReferralScreen referralMessage={referralMessage} onBackToOverview={() => navigation.navigate('Home')} />;
+  }
 
   return (
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 30} style={styles.container}>
@@ -344,6 +443,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
               </Text>
             </TouchableOpacity>
           </View>
+          <PrivateRoomStatus effectiveMode={effectiveMode} />
           <View style={[styles.inputContainer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
             <View style={styles.privacyIndicator}>
               <Text style={styles.privacyIcon}>🔒</Text>
@@ -375,6 +475,13 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
           </View>
         </>
       )}
+      <TransferPreview
+        essenceCard={essenceCard}
+        visible={showTransferPreview}
+        isAsync={isAsyncMode}
+        onContinue={handleTransferContinue}
+        onUpdateEssence={handleUpdateEssence}
+      />
     </KeyboardAvoidingView>
   );
 };

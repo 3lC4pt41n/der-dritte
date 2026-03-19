@@ -94,6 +94,22 @@ export async function getEssenceCards(roomId: string): Promise<EssenceCard[]> {
   return data || [];
 }
 
+// ---- Essenz-Card-Felder aktualisieren (via RPC, da View read-only) ----
+
+export async function updateEssenceCardFields(
+  cardId: string,
+  fields: { observation?: string; my_feelings?: string; my_needs?: string },
+): Promise<void> {
+  const { error } = await supabase.rpc('update_essence_card_fields', {
+    p_card_id: cardId,
+    p_observation: fields.observation ?? null,
+    p_my_feelings: fields.my_feelings ?? null,
+    p_my_needs: fields.my_needs ?? null,
+  });
+
+  if (error) throw error;
+}
+
 export function subscribeToEssenceCards(roomId: string, onCard: (card: EssenceCard) => void) {
   // Subscribe to room-scoped events instead of the base table.
   // This keeps the client on one consistent realtime surface.

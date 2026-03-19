@@ -19,6 +19,7 @@ export interface IntensityAssessment {
   deep_process_active: boolean;
   asymmetry_detected: boolean;
   escalation_trail_count: number;
+  shielded?: boolean;
 }
 
 // ---- Database Models ----
