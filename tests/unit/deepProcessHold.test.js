@@ -30,7 +30,8 @@ function ensureDenoEnv() {
 
 async function importStageRouting() {
   ensureDenoEnv();
-  return import(pathToFileURL(stageRoutingPath).href);
+  const mod = await import(pathToFileURL(stageRoutingPath).href);
+  return mod.default && typeof mod.default === 'object' ? mod.default : mod;
 }
 
 function buildDeepHoldInput(language, latestUserMessage, escalationMessage) {
@@ -59,7 +60,7 @@ test('deep process hold keeps longer on betrayal, shame, intimacy, and separatio
   assert.match(content, /traicion|enga/i);
   assert.match(content, /trahison|tromp/i);
   assert.match(content, /tradimento|tradito/i);
-  assert.match(content, /предательство|измен/i);
+  assert.match(content, /\u043f\u0440\u0435\u0434\u0430\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e|\u0438\u0437\u043c\u0435\u043d/i);
   assert.match(content, /privateUserMessageCount < preset\.deepProcessHoldThreshold/);
   assert.match(content, /hasStableWindow/);
   assert.match(content, /ESCALATION_PATTERNS/);
@@ -70,7 +71,7 @@ test('deep hold keeps Spanish shame topics in intake even after self-clarificati
   const { buildSingleLanguagePrompt } = await importStageRouting();
 
   const result = buildSingleLanguagePrompt(
-    buildDeepHoldInput('es', 'Siento vergüenza por lo que pasó, pero lo que necesito es claridad.', 'no se puede hablar contigo'),
+    buildDeepHoldInput('es', 'Siento verg\u00fcenza por lo que pas\u00f3, pero lo que necesito es claridad.', 'no se puede hablar contigo'),
   );
 
   assert.equal(result.effectiveMode, 'PRIVATE_INTAKE');
@@ -80,7 +81,7 @@ test('deep hold keeps French betrayal topics in intake even after self-clarifica
   const { buildSingleLanguagePrompt } = await importStageRouting();
 
   const result = buildSingleLanguagePrompt(
-    buildDeepHoldInput('fr', "La trahison m'a détruit, mais ce dont j'ai besoin c'est de la clarté.", 'on ne peut pas parler avec toi'),
+    buildDeepHoldInput('fr', "La trahison m'a d\u00e9truit, mais ce dont j'ai besoin c'est de la clart\u00e9.", 'on ne peut pas parler avec toi'),
   );
 
   assert.equal(result.effectiveMode, 'PRIVATE_INTAKE');
@@ -100,7 +101,7 @@ test('deep hold keeps Russian betrayal topics in intake when the window is unsta
   const { buildSingleLanguagePrompt } = await importStageRouting();
 
   const result = buildSingleLanguagePrompt(
-    buildDeepHoldInput('ru', 'Измена разрушила всё. First thing I need is clarity.', 'с тобой невозможно разговаривать'),
+    buildDeepHoldInput('ru', '\u0418\u0437\u043c\u0435\u043d\u0430 \u0440\u0430\u0437\u0440\u0443\u0448\u0438\u043b\u0430 \u0432\u0441\u0451. First thing I need is clarity.', '\u0441 \u0442\u043e\u0431\u043e\u0439 \u043d\u0435\u0432\u043e\u0437\u043c\u043e\u0436\u043d\u043e \u0440\u0430\u0437\u0433\u043e\u0432\u0430\u0440\u0438\u0432\u0430\u0442\u044c'),
   );
 
   assert.equal(result.effectiveMode, 'PRIVATE_INTAKE');

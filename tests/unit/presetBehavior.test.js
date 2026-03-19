@@ -26,12 +26,14 @@ function ensureDenoEnv() {
 
 async function importSituationGate() {
   ensureDenoEnv();
-  return import(pathToFileURL(situationGatePath).href);
+  const mod = await import(pathToFileURL(situationGatePath).href);
+  return mod.default && typeof mod.default === 'object' ? mod.default : mod;
 }
 
 async function importStageRouting() {
   ensureDenoEnv();
-  return import(pathToFileURL(stageRoutingPath).href);
+  const mod = await import(pathToFileURL(stageRoutingPath).href);
+  return mod.default && typeof mod.default === 'object' ? mod.default : mod;
 }
 
 function buildPromptInput(relationshipType, privateUserMessageCount, latestUserMessage = 'I want to understand what matters here.') {
