@@ -17,7 +17,7 @@
     "test:edge": "bash ./scripts/check-edge.sh",
     "build:check": "bash ./scripts/validate-build.sh",
     "hooks:install": "git config core.hooksPath .githooks",
-    "test:unit": "tsc -p tsconfig.unit.json && node --test tests/unit/*.test.js",
+    "test:unit": "tsc -p tsconfig.unit.json && node --import tsx --test tests/unit/*.test.js",
     "test:e2e": "bash ./scripts/run-maestro.sh",
     "test:e2e:headless": "bash ./scripts/run-maestro.sh --headless"
   },
@@ -55,6 +55,7 @@
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-react-hooks": "^4.6.2",
     "prettier": "^3.3.3",
+    "tsx": "^4.21.0",
     "typescript": "~5.9.3"
   },
   "private": true

@@ -30,7 +30,8 @@ function ensureDenoEnv() {
 
 async function importSituationGate() {
   ensureDenoEnv();
-  return import(pathToFileURL(gatePath).href);
+  const mod = await import(pathToFileURL(gatePath).href);
+  return mod.default && typeof mod.default === 'object' ? mod.default : mod;
 }
 
 test('situation gate routes medium intensity asynchronously unless live is explicitly allowed', () => {
