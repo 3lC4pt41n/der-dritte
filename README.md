@@ -1,278 +1,391 @@
 # Der Dritte
 
+Stand: 2026-03-19
+
 Ein gemeinsamer digitaler Freund zur Verstaendigung zwischen Menschen.
 Kein Therapeut, kein Ratgeber, kein Richter. Die App begleitet ruhig, neutral und klar.
 
+## Was das Produkt heute ist
+
+Der Dritte ist eine React-Native-/Expo-App mit Supabase-Backend und einer modularisierten `mediate`-Edge-Function. Zwei Menschen bearbeiten einen Konflikt in getrennten privaten Raeumen und wechseln erst spaeter in einen moderierten gemeinsamen Raum. Die App ist mehrsprachig (`de`, `en`, `es`, `fr`, `it`, `ru`), unterstuetzt dual-language Mediation und kombiniert Safety-Checks, strukturierte GFK-Essenzkarten, Token-/Abo-Zugriff und Realtime-Updates.
+
+## Was aktuell im Produkt steckt
+
+- Drei-Stufen-Room-Architektur: `waiting` -> `private_phase` -> `ready_phase` -> `shared_active`, plus `paused`, `closed` und Legacy-`active`.
+- Person A bekommt sofort nach `createRoom()` ihren privaten Thread (`private_a`); Person B bekommt `private_b` erst beim Join via Einladungscode.
+- Readiness-Flow im Private Room mit `set_ready_for_shared_room()` und `activate_shared_room()`.
+- Shared Room mit mediator-zentrierter Darstellung: eigene User-Nachrichten bleiben sichtbar, rohe Nachrichten der Gegenseite werden bewusst ausgeblendet.
+- Mediation Operating System mit Relationship Presets (`work`, `friends`, `partner`, `family`), Intensitaetsbewertung (`low`, `medium`, `high`, `critical`) und Transition Modes (`LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`).
+- Safety-Detection mit Eskalationspfad, `safety_incidents`-Persistenz und optionalem Webhook fuer Ops.
+- Strukturierte GFK-Essenzkarten (`essence_cards`) plus Legacy-`essences`, inkl. manueller Essenz-Generierung.
+- Email-, Google- und Apple-Sign-In, Passwort-Reset per Deep Link und optionalem Auth-Mail-Hook.
+- RevenueCat Paywall mit Token-Paketen und Abos.
+- Sentry, PostHog, GitHub Actions, EAS Build und EAS OTA Update.
+
 ## Architektur
 
-```text
-React Native (Expo SDK 55, CNG)
-  -> Supabase (Auth, Postgres, Realtime, RLS, Edge Functions)
-  -> LLM API (OpenAI-kompatibel, mit Timeout + Retry)
-  -> Mediation Edge Function (Prompts, Guardrails, Essenz-Extraktion, Rate Limiting)
-  -> RevenueCat (In-App Purchases / Paywall)
-  -> Sentry (Crash Reporting, Session Replay, User Feedback)
-  -> PostHog (Analytics via HTTP API, kein SDK)
-  -> i18n (UI + Mediation in 6 Sprachen: de, en, es, fr, it, ru)
+### System-Ueberblick
+
+```mermaid
+flowchart TD
+  subgraph Client["Expo / React Native App"]
+    App["App.tsx bootstrap"]
+    Nav["Navigation + Screens"]
+    Chat["useChatRoom + services/mediation.ts"]
+    Obs["Sentry + PostHog + RevenueCat"]
+    App --> Nav --> Chat
+    App --> Obs
+  end
+
+  subgraph Backend["Supabase"]
+    Auth["Auth + Profiles"]
+    DB["Postgres + RLS"]
+    RT["Realtime"]
+    Views["room_state_view / essence_cards_view / room_events"]
+    Edge["Edge Functions"]
+    Auth --> DB
+    DB --> RT
+    DB --> Views
+  end
+
+  subgraph EdgeFns["Edge Functions"]
+    Mediate["mediate"]
+    Delete["delete-account"]
+    Mail["send-auth-email (optional auth hook)"]
+  end
+
+  subgraph Mediation["mediate internals"]
+    Middleware["middleware.ts"]
+    Safety["safety.ts + safety-handler.ts"]
+    Routing["routing.ts + stage-routing.ts"]
+    Context["context-builder.ts"]
+    Flow["mediation-flow.ts"]
+    Essence["essence-generator.ts"]
+    LLM["llm.ts"]
+    Middleware --> Safety --> Routing --> Context --> Flow --> Essence
+    Flow --> LLM
+  end
+
+  Chat --> RT
+  Chat --> Views
+  Chat --> Edge
+  Edge --> Mediate
+  Edge --> Delete
+  Edge --> Mail
+  Mediate --> DB
 ```
 
-## Kernfunktionen
+### Wichtige Architekturpunkte
 
-- Private Klaerung (`PRIVATE_CLARIFY`): neutrales Spiegeln, Beduerfnisse, Ich-Satz-Vorschlaege.
-- Gemeinsame Bruecke (`SHARED_BRIDGE`): verbindende Moderation im Shared Room.
-- Deeskalation (`DEESCALATE_REWRITE`): respektvolles Umschreiben eskalierender Formulierungen.
-- Dual-Language Shared Room: pro Nutzer eigene Mediator-Antwort in seiner Sprache (targeted messages).
-- Message-Translation im Shared Room (nur fremde User-Nachrichten, nicht eigene).
-- Essence-System (`needs`, `summary`, `hot_topics`, `agreements`, `bridge`, `post_conflict_summary`) mit Versionierung.
-- Token-basierter Send-Flow inkl. Optimistic UI und Realtime-Updates.
-- 3-Step Onboarding nach Registrierung mit Skip-Option.
-- Passwort-Recovery via Deep-Link (`derdritte://reset-password`).
-- Account-Loeschung mit Doppel-Bestaetigung (DSGVO-konform).
-- Safety-Flagging mit Eskalationspfad und Kontaktliste.
+- Client: Expo SDK 55, React 19, React Native 0.83, React Navigation 7, i18next.
+- Backend: Supabase Auth, Postgres, Realtime, RLS, RPCs, Security-Definer Views und Edge Functions.
+- Mediation: OpenAI-kompatibler Chat-Completions-Endpoint mit 30s Timeout, Retry auf Timeout/5xx und Output-Guardrails.
+- Monetarisierung: RevenueCat fuer Token-Pakete, Abo-Status und Paywall.
+- Beobachtbarkeit: Sentry im Client und als lightweight HTTP sender in Edge Functions; PostHog via HTTP API ohne Client-SDK.
 
-## Projektstruktur
+## Room Lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> waiting: createRoom()
+  waiting: private_a thread exists
+
+  waiting --> private_phase: join_room_by_code()
+  private_phase: private_a + private_b
+
+  private_phase --> ready_phase: both ready_for_shared_room = true
+  ready_phase --> private_phase: readiness retracted
+  ready_phase --> shared_active: activate_shared_room()
+  shared_active: shared thread exists
+
+  private_phase --> paused: pause_room()
+  ready_phase --> paused: pause_room()
+  shared_active --> paused: pause_room()
+
+  paused --> private_phase: resume_room()
+  paused --> ready_phase: resume_room()
+  paused --> shared_active: resume_room()
+
+  shared_active --> closed: close / referral / exit gate
+```
+
+Hinweise:
+
+- Legacy-Raeume mit Status `active` werden im Frontend und in der Edge Function weiterhin akzeptiert.
+- `room_state_view` liefert pro Teilnehmer lesbare Readiness- und Partner-Infos ohne RLS-Rekursion.
+- `essence_cards_view` zeigt jeder Person nur ihre eigenen Gefuehle/Beduerfnisse, aber gemeinsame Beobachtungen, Common Ground und Next Step in der jeweils passenden Sprache.
+
+## Mediation Operating System
+
+Das Mediation Operating System ist die Routing- und Sicherheitslogik in `supabase/functions/mediate/`. Es entscheidet, wie eine Unterhaltung in den Private Rooms vorbereitet wird, ob ein Shared Room live oder shielded/async laufen sollte und wann ein Referral oder ein kontrollierter Exit noetig ist.
+
+### Kernbausteine
+
+| Ebene                | Aktuelle Implementierung                                                               |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| Safety-First         | `handleSafetyIfNeeded()` und `checkEscalation()` laufen vor jedem inhaltlichen Routing |
+| Relationship Presets | `work`, `friends`, `partner`, `family`                                                 |
+| Intensitaet          | `low`, `medium`, `high`, `critical` mit Signals + Asymmetrie-Flags                     |
+| Private Modes        | `PRIVATE_INTAKE`, `PRIVATE_CLARIFY`, `PRIVATE_PREPARE_SHARED`                          |
+| Shared Modes         | `SHARED_BRIDGE`, `DEESCALATE_REWRITE`                                                  |
+| Transition Modes     | `LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`                                   |
+| Exit-Logik           | Shared Exit Gate fuer Pause, Referral oder Abschluss                                   |
+| Essenz-Ausgabe       | GFK-Karten mit `trigger_phase = after_private \| after_shared \| manual`               |
+
+```mermaid
+flowchart TD
+  Msg["Neue User-Nachricht"] --> Safety{"Safety-Treffer?"}
+  Safety -->|ja| Referral["Referral / Hotline / Webhook"]
+  Safety -->|nein| Scope{"Private oder Shared?"}
+
+  Scope -->|private| Intake["PRIVATE_INTAKE"]
+  Intake --> Assess["Relationship preset + intensity + asymmetry"]
+  Assess --> Hold{"Deep process active?"}
+  Hold -->|ja| Clarify["PRIVATE_CLARIFY / PRIVATE_PREPARE_SHARED"]
+  Hold -->|nein| Gate["Situation Gate"]
+  Clarify --> Gate
+
+  Gate -->|LIVE_SHARED| Live["Live shared bridge"]
+  Gate -->|ASYNC_SHARED| Async["Shielded async bridge"]
+  Gate -->|SAFE_FRAME_REFERRAL| Referral
+
+  Scope -->|shared| Shared["SHARED_BRIDGE or DEESCALATE_REWRITE"]
+
+  Live --> Exit["Shared exit gate"]
+  Async --> Exit
+  Shared --> Exit
+
+  Exit -->|weiter| Essence["GFK essence card + transfer preview"]
+  Exit -->|pause| Pause["Pause room"]
+  Exit -->|referral| Referral
+```
+
+Wichtige Produktentscheidungen im OS:
+
+- Partner-Faelle koennen nicht versehentlich in `LIVE_SHARED` landen.
+- High-Intensity kann in `ASYNC_SHARED` shielded laufen.
+- `SAFE_FRAME_REFERRAL` schliesst den Room kontrolliert und zeigt stattdessen einen sicheren Weiterverweis.
+- Im Shared Room werden keine ungefilterten privaten Rohtexte der anderen Person angezeigt.
+
+## Repo-Struktur
 
 ```text
-der-dritte/
-├── App.tsx                          # Entry Point
-├── app.json                         # Expo Config (scheme: derdritte)
-├── eas.json                         # EAS Build + Submit Config
-├── metro.config.js                  # Metro + Sentry Source Maps
-├── package.json
-├── .env.example                     # Alle Env-Variablen dokumentiert
-├── .env.local                       # Sentry Auth Token (gitignored)
-├── scripts/
-│   ├── validate-build.sh
-│   └── run-maestro.sh
-├── .github/workflows/
-│   ├── ci.yml                       # Lint, Format, Typecheck, Tests, E2E
-│   ├── lint-pr.yml                  # Schneller PR-Check
-│   ├── eas-build.yml                # EAS Build Trigger
-│   ├── auto-format.yml              # Prettier Auto-Format + Commit
-│   ├── supabase-deploy.yml          # Production Deploy (main)
-│   └── supabase-deploy-staging.yml  # Staging Deploy (PRs)
+.
+├── App.tsx
+├── app.json
+├── eas.json
+├── src/
+│   ├── components/              # UI building blocks (EssenceCard, ReadinessCard, SafetyBanner, ...)
+│   ├── hooks/                   # useChatRoom + sendMessageFlow
+│   ├── i18n/                    # 6 Locales
+│   ├── lib/                     # Supabase, purchases, analytics, sentry, db helpers, SSO
+│   ├── navigation/              # AppNavigator + deep linking
+│   ├── screens/                 # Auth, Home, PrivateRoom, SharedRoom, Timeline, Settings, ...
+│   ├── services/                # Mediation service client
+│   └── types/
 ├── supabase/
 │   ├── config.toml
+│   ├── functions/
+│   │   ├── mediate/             # Routing, prompts, safety, LLM, persistence, essence generation
+│   │   ├── delete-account/
+│   │   ├── send-auth-email/
+│   │   └── _shared/
 │   ├── migrations/
-│   │   ├── 001_initial_schema.sql
-│   │   ├── 002_token_system.sql
-│   │   ├── 003_fixes.sql
-│   │   ├── 004_join_room_error_precision.sql
-│   │   ├── 005_post_conflict_summary_essence.sql
-│   │   ├── 006_dual_language.sql
-│   │   ├── 007_safety_incidents.sql
-│   │   ├── 008_safety_alert_delivery.sql
-│   │   ├── 009_account_deletion.sql       # FK-Kaskaden
-│   │   └── 010_rate_limiting.sql          # Distributed Rate Limiting
-│   └── functions/
-│       ├── _shared/
-│       │   ├── cors.ts                    # CORS Allowlist
-│       │   └── sentry.ts                  # Lightweight Sentry (HTTP)
-│       ├── mediate/index.ts               # Haupt-Edge-Function
-│       └── delete-account/index.ts        # Account-Loeschung
-├── src/
-│   ├── components/
-│   │   ├── EssenceCard.tsx
-│   │   ├── SafetyBanner.tsx
-│   │   └── ScreenErrorBoundary.tsx
-│   ├── hooks/
-│   │   ├── chatRoom/sendMessageFlow.ts    # Kern-Send-Flow (DI, unit-tested)
-│   │   ├── useChatRoom.ts
-│   │   └── usePurchases.ts
-│   ├── i18n/locales/                      # de, en, es, fr, it, ru
-│   ├── lib/
-│   │   ├── analytics.ts                   # PostHog HTTP API
-│   │   ├── purchases.ts                   # RevenueCat
-│   │   ├── sentry.ts                      # Sentry Init + User Context
-│   │   ├── supabase.ts
-│   │   ├── errors.ts
-│   │   ├── safetyContacts.ts
-│   │   └── db/                            # DB-Queries
-│   ├── services/                          # Service-Layer (UI-zu-API)
-│   ├── navigation/AppNavigator.tsx        # Stack Nav + Deep Linking
-│   ├── screens/
-│   │   ├── AuthScreen.tsx                 # Login/Signup + Passwort-Reset
-│   │   ├── PasswordResetScreen.tsx        # Deep-Link Reset Flow
-│   │   ├── OnboardingScreen.tsx           # 3-Step Swipeable
-│   │   ├── HomeScreen.tsx                 # Room-Liste
-│   │   ├── RoomSetupScreen.tsx            # Room erstellen
-│   │   ├── JoinRoomScreen.tsx
-│   │   ├── RoomOverviewScreen.tsx
-│   │   ├── PrivateRoomScreen.tsx
-│   │   ├── SharedRoomScreen.tsx
-│   │   ├── PaywallScreen.tsx              # RevenueCat Paywall
-│   │   ├── SettingsScreen.tsx             # Sprache, Legal, Logout, Account-Loeschung
-│   │   ├── LegalScreen.tsx                # Legal-Uebersicht
-│   │   ├── LegalWebViewScreen.tsx         # In-App WebView
-│   │   └── LanguagePickerScreen.tsx
-│   └── types/index.ts
+│   └── tests/                   # pgTAP tests
 ├── tests/
-│   ├── unit/sendMessageFlow.test.js       # 8 Unit Tests
-│   └── e2e/flows/
-│       ├── auth.test.yaml
-│       ├── core-feature.test.yaml
-│       ├── navigation.test.yaml
-│       ├── onboarding.test.yaml
-│       ├── legal.test.yaml
-│       └── settings.test.yaml
-└── docs/
-    ├── legal/                             # GitHub Pages (terms, privacy, impressum)
-    └── ALERTING-RUNBOOK.md                # Sentry Alerts + PostHog Events
+│   ├── e2e/                     # Maestro flows
+│   └── unit/                    # prompt/routing/send-flow regression tests
+├── docs/
+│   ├── architecture/
+│   ├── operations/
+│   ├── legal/
+│   └── ...
+└── emails/                      # localized email content previews
 ```
 
-## Setup
+## Lokale Entwicklung
 
-### 1. Voraussetzungen
+### Voraussetzungen
 
 - Node.js 20+
 - npm
-- Expo CLI via `npx expo ...`
-- Supabase CLI (fuer Migrations/Functions)
-- EAS CLI: `npm install -g eas-cli`
+- Deno 2.x
+- Supabase CLI
+- Docker Desktop fuer `supabase db start` / `supabase test db`
+- Java 17 + Maestro CLI fuer E2E
+- Expo via `npx expo ...`
+- Optional: `eas-cli` fuer Cloud Builds / Submit
 
-### 2. App konfigurieren
+### Betriebssysteme
+
+- macOS ist der reibungsloseste Weg und fuer lokale iOS-Simulatoren/-Builds erforderlich.
+- Linux funktioniert fuer JS-, Supabase-, Android- und CI-nahe Arbeit gut.
+- Windows ist nicht first-class dokumentiert; falls noetig, WSL2 fuer CLI-Tools und Android Studio auf dem Host verwenden.
+
+### Schnellstart
 
 ```bash
-cp .env.example .env
-# Werte in .env ausfuellen (Supabase URL/Key, RevenueCat, etc.)
 npm install
+cp .env.example .env
+npm run hooks:install
+# .env ausfuellen
 npx expo start
 ```
 
-### 3. Supabase deployen
+Nuetzliche Startkommandos:
+
+```bash
+npm run ios
+npm run android
+npm run web
+```
+
+## Umgebungsvariablen
+
+### Client (`.env`)
+
+| Variable                                | Pflicht             | Zweck                                                         |
+| --------------------------------------- | ------------------- | ------------------------------------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`              | ja                  | Supabase Projekt-URL                                          |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY`         | ja                  | Public Anon Key                                               |
+| `EXPO_PUBLIC_API_URL`                   | ja                  | Edge-Function-Basis-URL, meist `${SUPABASE_URL}/functions/v1` |
+| `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY`  | ja fuer iOS IAP     | RevenueCat Public SDK Key fuer iOS                            |
+| `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY` | ja fuer Android IAP | RevenueCat Public SDK Key fuer Android                        |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`      | empfohlen           | Google Sign-In / Supabase ID token exchange                   |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`      | optional            | zusaetzlicher iOS Client fuer Google Sign-In                  |
+| `EXPO_PUBLIC_SENTRY_DSN`                | empfohlen           | Client-Side Sentry                                            |
+| `EXPO_PUBLIC_SENTRY_ENABLE_IN_DEV`      | optional            | aktiviert Sentry lokal in Dev Builds                          |
+| `EXPO_PUBLIC_POSTHOG_API_KEY`           | optional            | Analytics via PostHog HTTP API                                |
+| `EXPO_PUBLIC_POSTHOG_HOST`              | optional            | Default ist `https://eu.i.posthog.com`                        |
+| `EXPO_PUBLIC_LEGAL_BASE_URL`            | optional            | Base-URL fuer gehostete Legal-Seiten                          |
+
+Hinweise:
+
+- `.env.example` ist die gepflegte Vorlage fuer lokale Setups.
+- `src/lib/supabase.ts` hat Fallback-Werte fuer bestehende Produktions-Builds; neue Umgebungen sollten trotzdem explizit konfiguriert werden.
+
+### Supabase Secrets / Edge-Function-Konfiguration
+
+| Secret                              | Pflicht   | Zweck                                        |
+| ----------------------------------- | --------- | -------------------------------------------- |
+| `LLM_API_KEY`                       | ja        | API Key fuer den OpenAI-kompatiblen Endpoint |
+| `LLM_API_URL`                       | empfohlen | Default ist OpenAI Chat Completions          |
+| `LLM_MODEL`                         | empfohlen | Modellname fuer `callLLM()`                  |
+| `CORS_ALLOWED_ORIGINS`              | empfohlen | Allowlist fuer Edge Functions                |
+| `SENTRY_DSN`                        | optional  | Edge-Function Sentry                         |
+| `SAFETY_ALERT_WEBHOOK_URL`          | optional  | Ops-/Slack-Webhook fuer Safety Alerts        |
+| `SAFETY_ALERT_WEBHOOK_BEARER_TOKEN` | optional  | Bearer Token fuer den Webhook                |
+| `SAFETY_ALERT_TIMEOUT_MS`           | optional  | Timeout fuer Alert Delivery                  |
+
+Optional fuer den Auth-Mail-Hook:
+
+| Secret              | Zweck                                                |
+| ------------------- | ---------------------------------------------------- |
+| `RESEND_API_KEY`    | Versand ueber Resend                                 |
+| `RESEND_FROM_EMAIL` | Absender, z. B. `Der Dritte <noreply@derdritte.app>` |
+| `AUTH_HOOK_SECRET`  | Shared Secret fuer Supabase Auth Hook                |
+
+## Supabase und Deployment
+
+### Lokales DB-/Schema-Setup
+
+```bash
+supabase db start
+supabase db push
+npm run test:edge
+```
+
+### Remote Deploy
 
 ```bash
 supabase link --project-ref <PROJECT_REF>
 supabase db push
-supabase functions deploy mediate --no-verify-jwt=false
+supabase functions deploy mediate --no-verify-jwt=true
 supabase functions deploy delete-account --no-verify-jwt=false
 ```
 
-### 4. EAS Build
+Optional fuer den Auth-Mail-Hook:
 
 ```bash
-eas build --platform ios --profile preview
-eas build --platform android --profile preview
+supabase functions deploy send-auth-email --no-verify-jwt
 ```
 
-### Umgebungsvariablen
+Wichtige Nuance:
 
-**Client (`.env`):**
+- `mediate` wird mit `verify_jwt = false` deployt, weil die Function den Bearer Token selbst prueft und den User danach ueber Supabase Auth aufloest.
+- `delete-account` laeuft mit JWT-Verifikation.
+- `send-auth-email` ist fuer Supabase Auth Hooks gedacht und benoetigt kein User-JWT.
 
-| Variable                                | Beschreibung                            |
-| --------------------------------------- | --------------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`              | Supabase Projekt-URL                    |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY`         | Supabase Anon Key                       |
-| `EXPO_PUBLIC_API_URL`                   | Edge Function Base URL                  |
-| `EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY`  | RevenueCat iOS Public API Key           |
-| `EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY` | RevenueCat Android Public API Key       |
-| `EXPO_PUBLIC_SENTRY_DSN`                | Sentry DSN (Fallback hardcoded)         |
-| `EXPO_PUBLIC_POSTHOG_API_KEY`           | PostHog API Key                         |
-| `EXPO_PUBLIC_LEGAL_BASE_URL`            | Legal Pages URL (Default: GitHub Pages) |
+## Qualitaet und Tests
 
-**Edge Function Secrets (Supabase Dashboard):**
-
-| Secret                     | Beschreibung                   |
-| -------------------------- | ------------------------------ |
-| `LLM_API_KEY`              | OpenAI-kompatibler API Key     |
-| `LLM_API_URL`              | LLM Endpoint URL               |
-| `LLM_MODEL`                | Modell-Name                    |
-| `CORS_ALLOWED_ORIGINS`     | Comma-separated Allowlist      |
-| `SAFETY_ALERT_WEBHOOK_URL` | Webhook fuer Safety-Alerts     |
-| `SENTRY_DSN`               | Sentry DSN fuer Edge Functions |
-
-## Qualitaet, Build und Tests
+### Lokale Checks
 
 ```bash
-npm run lint          # ESLint
-npm run lint:fix      # ESLint Auto-Fix
-npm run format        # Prettier (printWidth 140, singleQuote, semi)
-npm run format:check  # Prettier Check
-npm run test:db:security # Supabase RLS/Policy Preflight
-npm run typecheck     # TypeScript
-npm run test:unit     # Node Unit Tests
-npm run build:check   # Expo Build Validation
-npm run test:e2e      # Maestro E2E (Emulator)
+npm run lint
+npm run lint:fix
+npm run format
+npm run format:check
+npm run typecheck
+npm run test:db:security
+npm run test:edge
+npm run test:unit
+npm run build:check
 ```
 
-Teststrategie und Maestro-Flows: `tests/README.md`.
+### pgTAP / Datenbanktests
+
+```bash
+supabase db start
+supabase test db --linked=false
+```
+
+Die pgTAP-Suite prueft u. a.:
+
+- Room-Statuspfade und Guard Rails
+- Pause/Resume und `status_before_pause`
+- Sichtbarkeitsmatrix von `essence_cards_view`
+
+### E2E
+
+```bash
+export E2E_TEST_USER_EMAIL="test-user@example.com"
+export E2E_TEST_USER_PASSWORD="your-password"
+npm run test:e2e
+npm run test:e2e:headless
+```
+
+Wichtige Flows liegen unter `tests/e2e/flows/`, darunter `three-stage-smoke.test.yaml`, Auth, Onboarding, Paywall, Settings und Legal.
 
 ## CI/CD
 
-### `ci.yml` — Hauptpipeline
+| Workflow                                        | Zweck                                                                                              |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`                      | Lint, Format, DB-Security, pgTAP, Typecheck, Edge Check, Unit Tests, Build Validation, Maestro E2E |
+| `.github/workflows/lint-pr.yml`                 | schneller PR-Only Lint-/Format-Check                                                               |
+| `.github/workflows/auto-format.yml`             | automatische Prettier-Korrektur auf `main` / `develop`                                             |
+| `.github/workflows/eas-build.yml`               | EAS Cloud Builds fuer iOS/Android, optional Submit                                                 |
+| `.github/workflows/eas-update.yml`              | OTA Updates fuer JS-only Aenderungen oder manuelle Releases                                        |
+| `.github/workflows/supabase-deploy.yml`         | Production-Deploy fuer Migrationen und Edge Functions                                              |
+| `.github/workflows/supabase-deploy-staging.yml` | Staging-Deploy fuer `develop`                                                                      |
 
-Trigger: Push auf `main`/`develop`, Pull Requests.
+Die Deploy-Workflows enthalten zusaetzlich Smoke Tests fuer `mediate` und `delete-account`.
 
-- **Job 1:** Lint + Format Check
-- **Job 2:** DB-Security-Preflight + Typecheck + Edge-Typecheck + Unit Tests + Build Validation
-- **Job 3:** Maestro E2E (Android Emulator, Artifacts + JUnit Report)
+## Sicherheit und Beobachtbarkeit
 
-Concurrency aktiviert — alte Runs werden bei Folge-Pushes abgebrochen. E2E wird bei fehlenden Secrets (Dependabot) sauber geskippt.
+- RLS bleibt das Sicherheitsfundament fuer Kern-Tabellen.
+- Private Threads sind strikt getrennt; Person A sieht nicht die privaten Nachrichten von Person B und umgekehrt.
+- `essence_cards_view` reduziert Sichtbarkeit auf die fuer den jeweiligen Teilnehmer freigegebenen Spalten.
+- Safety-Treffer werden als `safety_incidents` gespeichert und koennen an einen Webhook gespiegelt werden.
+- Sentry ist im Client frueh initialisiert und redigiert sensible Header in Breadcrumbs.
+- PostHog laeuft bewusst leichtgewichtig ueber die HTTP API.
 
-### `supabase-deploy.yml` / `supabase-deploy-staging.yml`
+## Weiterfuehrende Dokumentation
 
-- **Production:** Deploy bei Push auf `main` mit Aenderungen unter `supabase/**`
-- **Staging:** Deploy bei PRs mit Aenderungen unter `supabase/**`
-- Deployed: `mediate` + `delete-account` Edge Functions + Smoke Tests
-- Recovery-Logik fuer Out-of-Order-Migration-Historien (Repair 001-004, dann Retry)
-
-### `auto-format.yml`
-
-Prettier Auto-Format bei Push, committet mit `[skip ci]`.
-
-### `eas-build.yml`
-
-EAS Build Trigger fuer iOS und Android.
-
-## Sicherheit
-
-- RLS auf allen Kern-Tabellen in Supabase.
-- Automatisierter Migrations-Preflight fuer `ENABLE ROW LEVEL SECURITY` + `CREATE POLICY` in CI.
-- Output-Validation mit Retry bei Guardrail-Verletzungen.
-- Safety-Flagging im Chatverlauf mit Webhook-Eskalation.
-- Distributed Rate Limiting via PostgreSQL RPC (instanzuebergreifend, fail-open).
-- LLM-Aufrufe mit 30s AbortController Timeout + max 2 Retries (nur 5xx/Timeout).
-- Shared Room nutzt nur Essenzen, keine ungefilterten privaten Rohtexte.
-- CORS Origin-Allowlist via Supabase Secret.
-- Sensitive Header-Redaction in Sentry `beforeSend`.
-- Account-Loeschung mit FK-Kaskaden (Migration 009).
-
-## Monitoring & Observability
-
-- **Sentry** (Org: `digitaler-gaertner`, Projekt: `der-dritte`): Crash Reporting, Session Replay (10%/100% on error), User Feedback Widget, Sentry Logs. Source Maps via `metro.config.js`.
-- **PostHog** (HTTP API, kein SDK): Events `room_created`, `message_sent`, `mediation_received`, `paywall_viewed`, `purchase_completed`. Kein Session Recording client-seitig.
-- **Edge Function Sentry**: Lightweight HTTP Envelope API in `supabase/functions/_shared/sentry.ts`.
-- Alert-Regeln und Triage: `docs/ALERTING-RUNBOOK.md`.
-
-## i18n und Dual-Language
-
-- Unterstuetzte Sprachen: `de`, `en`, `es`, `fr`, `it`, `ru`.
-- UI-Strings in `src/i18n/locales/*.json`.
-- Die Edge Function lokalisiert Prompting, User-facing Fehler und Kontext-Texte pro Sprache.
-- Bei bilingualen Shared-Rooms werden zwei Mediator-Nachrichten erzeugt, jeweils zielsprachlich und nutzerspezifisch ausgeliefert.
-
-## Store-Konfiguration
-
-| Store           | ID                                                  | Status                     |
-| --------------- | --------------------------------------------------- | -------------------------- |
-| Apple App Store | ASC App ID `6760568568`, Bundle `com.derdritte.app` | Erstellt (In Vorbereitung) |
-| Google Play     | Package `com.derdritte.app`, Konto ElCaptain        | Erstellt (Entwurf)         |
-| Apple Team ID   | `2B8N88X5M8`                                        | In `eas.json`              |
-
-## Rechtliches
-
-Legal-Seiten werden via GitHub Pages aus `docs/legal/` serviert (6 Sprachen). Konfigurierbare Base-URL ueber `EXPO_PUBLIC_LEGAL_BASE_URL`.
-
-- Datenschutzerklaerung (Privacy Policy)
-- Allgemeine Geschaeftsbedingungen (Terms)
-- Impressum
-
-## Weitergehende Dokumentation
-
-| Dokument                               | Inhalt                                       |
-| -------------------------------------- | -------------------------------------------- |
-| `HANDOFF.md`                           | Session-Uebergabe mit aktuellem Projektstand |
-| `BETA-COMPLETION-PLAN.md`              | 5-Tage-Plan fuer die letzten Beta-Luecken    |
-| `BETA-READINESS-RECHECK-2026-03-13.md` | Recheck-Report (8.4/10)                      |
-| `docs/ALERTING-RUNBOOK.md`             | Sentry Alerts, PostHog Events, Triage        |
-| `tests/README.md`                      | Teststrategie und Maestro-Flows              |
+- [`docs/architecture/three-stage-rooms-spec.md`](docs/architecture/three-stage-rooms-spec.md) - Detail-Spec fuer Room-State-Machine und Essenzkarten
+- [`docs/architecture/understanding.md`](docs/architecture/understanding.md) - komprimierter Ist-Stand nach der Umstellung
+- [`docs/operations/alerting-runbook.md`](docs/operations/alerting-runbook.md) - Sentry, PostHog und allgemeines Alerting
+- [`docs/operations/safety-alerting-runbook.md`](docs/operations/safety-alerting-runbook.md) - Safety-Webhook und Incident Handling
+- [`docs/operations/email-setup.md`](docs/operations/email-setup.md) - Resend + Auth-Hook Setup
+- [`tests/README.md`](tests/README.md) - Teststrategie, lokale Ausfuehrung und E2E-Hinweise
+- [`emails/README.md`](emails/README.md) - Struktur der lokalisierten Email-Inhalte
+- [`docs/legal/`](docs/legal/) - Privacy, Terms, Impressum fuer GitHub Pages / WebView
