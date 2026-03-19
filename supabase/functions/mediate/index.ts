@@ -38,7 +38,18 @@ serve(async (req: Request) => {
 
     const { adminClient } = authCtx;
     const user = authCtx.user;
-    const { room_id, thread_id, scope, action, messageText, messageIdToTranslate, participantRole } = validated;
+    const {
+      room_id,
+      thread_id,
+      scope,
+      action,
+      messageText,
+      messageIdToTranslate,
+      participantRole,
+      relationshipType,
+      transitionMode,
+      intensityAssessment,
+    } = validated;
     language = validated.language;
 
     if (action === 'translate') {
@@ -100,7 +111,18 @@ serve(async (req: Request) => {
       }
     }
 
-    const isEscalating = checkEscalation(messageText);
+    const { data: recentMessageRows } = await adminClient
+      .from('messages')
+      .select('content, sender_type')
+      .eq('thread_id', thread_id)
+      .order('created_at', { ascending: false })
+      .limit(4);
+
+    const recentUserTexts = ((recentMessageRows || []) as Array<{ content: string; sender_type: string }>)
+      .filter((row) => row.sender_type === 'user')
+      .map((row) => row.content);
+
+    const isEscalating = checkEscalation(messageText, recentUserTexts);
     const routing = selectMediationMode({
       roomStatus: validated.roomStatus,
       scope,
@@ -142,6 +164,9 @@ serve(async (req: Request) => {
         language,
         messageText,
         context,
+        relationshipType,
+        roomTransitionMode: transitionMode,
+        roomIntensityAssessment: intensityAssessment,
       });
 
       return jsonResponse(req, singleLanguageResponse);
@@ -154,6 +179,9 @@ serve(async (req: Request) => {
       mode,
       messageText,
       context,
+      relationshipType,
+      roomTransitionMode: transitionMode,
+      roomIntensityAssessment: intensityAssessment,
     });
 
     return jsonResponse(req, bilingualResponse);

@@ -9,7 +9,7 @@ import { getErrorMessage } from '../lib/errors';
 import { Sentry } from '../lib/sentry';
 import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
 import { invokeMediationRequest } from '../services/mediation';
-import type { Message, RoomStatus } from '../types';
+import type { IntensityAssessment, Message, RoomStatus, TransitionMode } from '../types';
 
 interface UseChatRoomOptions {
   roomId: string;
@@ -66,6 +66,8 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   const [sending, setSending] = useState(false);
   const [isMediatorTyping, setIsMediatorTyping] = useState(false);
   const [roomStatus, setRoomStatus] = useState<RoomStatus | null>(null);
+  const [transitionMode, setTransitionMode] = useState<TransitionMode | null>(null);
+  const [intensityAssessment, setIntensityAssessment] = useState<IntensityAssessment | null>(null);
   const [dismissedSafetyMessageId, setDismissedSafetyMessageId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
@@ -101,6 +103,8 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
         const room = await getRoom(roomId);
         if (!cancelled) {
           setRoomStatus(room.status);
+          setTransitionMode(room.transition_mode);
+          setIntensityAssessment(room.intensity_assessment);
         }
       } catch (error) {
         console.error('Room status could not be loaded:', error);
@@ -126,9 +130,20 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
           filter: `id=eq.${roomId}`,
         },
         (payload) => {
-          const nextStatus = (payload.new as { status?: RoomStatus }).status;
+          const nextRoom = payload.new as {
+            status?: RoomStatus;
+            transition_mode?: TransitionMode | null;
+            intensity_assessment?: IntensityAssessment | null;
+          };
+          const nextStatus = nextRoom.status;
           if (nextStatus) {
             setRoomStatus(nextStatus);
+          }
+          if ('transition_mode' in nextRoom) {
+            setTransitionMode(nextRoom.transition_mode ?? null);
+          }
+          if ('intensity_assessment' in nextRoom) {
+            setIntensityAssessment(nextRoom.intensity_assessment ?? null);
           }
         },
       )
@@ -328,6 +343,8 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
     isMediatorTyping,
     currentUserId,
     roomStatus,
+    transitionMode,
+    intensityAssessment,
     isReadOnly: Boolean(readOnlyReason),
     readOnlyReason,
     latestSafetyMessageId,

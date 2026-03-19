@@ -13,6 +13,7 @@ interface SingleMessageParams {
   targetUserId?: string;
   bilingual?: boolean;
   hasEssenceContext?: boolean;
+  hasConcreteStep?: boolean;
 }
 
 function shouldMarkParaphrase(mode: MediationMode, hasEssenceContext = false): boolean {
@@ -23,11 +24,14 @@ function shouldMarkParaphrase(mode: MediationMode, hasEssenceContext = false): b
 }
 
 export async function persistSingleMediatorMessage(params: SingleMessageParams): Promise<void> {
-  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext } = params;
+  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep } = params;
 
   const metadata: Record<string, unknown> = { mode };
   if (language) metadata.language = language;
   if (bilingual) metadata.bilingual = true;
+  if (typeof hasConcreteStep === 'boolean') {
+    metadata.has_concrete_step = hasConcreteStep;
+  }
   if (shouldMarkParaphrase(mode, hasEssenceContext)) {
     metadata.is_paraphrase = true;
   }
@@ -51,10 +55,12 @@ interface BilingualMessagesParams {
   otherLanguage: SupportedLanguage;
   currentMessage: string;
   otherMessage: string;
+  hasConcreteStep?: boolean;
 }
 
 export async function persistBilingualMediatorMessages(params: BilingualMessagesParams): Promise<void> {
-  const { adminClient, threadId, mode, currentUserId, otherUserId, currentLanguage, otherLanguage, currentMessage, otherMessage } = params;
+  const { adminClient, threadId, mode, currentUserId, otherUserId, currentLanguage, otherLanguage, currentMessage, otherMessage, hasConcreteStep } =
+    params;
 
   const isParaphrase = mode === 'SHARED_BRIDGE';
 
@@ -68,6 +74,7 @@ export async function persistBilingualMediatorMessages(params: BilingualMessages
         mode,
         language: currentLanguage,
         bilingual: true,
+        ...(typeof hasConcreteStep === 'boolean' ? { has_concrete_step: hasConcreteStep } : {}),
         ...(isParaphrase ? { is_paraphrase: true } : {}),
       },
     },
@@ -80,6 +87,7 @@ export async function persistBilingualMediatorMessages(params: BilingualMessages
         mode,
         language: otherLanguage,
         bilingual: true,
+        ...(typeof hasConcreteStep === 'boolean' ? { has_concrete_step: hasConcreteStep } : {}),
         ...(isParaphrase ? { is_paraphrase: true } : {}),
       },
     },

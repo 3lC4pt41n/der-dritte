@@ -2,29 +2,49 @@
 // DER DRITTE – Stage-specific Prompt Selection
 // ============================================================
 
-import type { MediationMode, SupportedLanguage, ThreadMessageRow } from './types.ts';
+import type { MediationMode, SupportedLanguage, ThreadMessageRow, RelationshipType, IntensityLevel } from './types.ts';
 import { buildPrivateIntakePrompt, buildPrivatePrepareSharedPrompt } from './prompts/private.ts';
 import {
   buildSharedBridgePrompt,
   buildDeescalateRewritePrompt,
   buildBilingualSharedBridgePrompt,
   buildBilingualDeescalatePrompt,
+  type SharedBridgePromptOptions,
 } from './prompts/shared.ts';
+import { RELATIONSHIP_PRESETS } from './relationship-presets.ts';
+import { ESCALATION_PATTERNS } from './safety.ts';
 
 interface ReadinessSignalInput {
   privateUserMessageCount: number;
+  minPrivateMessages: number;
   recentMessages: ThreadMessageRow[];
   latestUserMessage: string;
 }
 
-function shouldNudgeReadiness({ privateUserMessageCount, recentMessages, latestUserMessage }: ReadinessSignalInput): boolean {
-  if (privateUserMessageCount < 5) {
+export function buildUserCorpus(recentMessages: ThreadMessageRow[], latestUserMessage: string): string {
+  return [...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content), latestUserMessage].join(' ').toLowerCase();
+}
+
+export const SELF_CLARIFICATION_PATTERNS = [
+  /\bwas ich (?:zuerst |vor allem )?brauche ist\b/i,
+  /\bmir ist vor allem wichtig\b/i,
+  /\bdie erste frage (?:fuer den gemeinsamen raum )?ist\b/i,
+  /\bfirst thing i need\b/i,
+  /\bwhat matters most to me\b/i,
+  /\blo que necesito es\b/i,
+  /\bce dont j'ai besoin\b/i,
+];
+
+export function hasSelfClarificationSignals(userCorpus: string): boolean {
+  return SELF_CLARIFICATION_PATTERNS.some((pattern) => pattern.test(userCorpus));
+}
+
+function shouldNudgeReadiness({ privateUserMessageCount, minPrivateMessages, recentMessages, latestUserMessage }: ReadinessSignalInput): boolean {
+  if (privateUserMessageCount < minPrivateMessages) {
     return false;
   }
 
-  const userCorpus = [...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content), latestUserMessage]
-    .join(' ')
-    .toLowerCase();
+  const userCorpus = buildUserCorpus(recentMessages, latestUserMessage);
 
   // Clarity/ownership indicators ("what I need", "what matters", "my boundary", etc.)
   const clarityPatterns = [
@@ -87,7 +107,7 @@ function shouldNudgeReadiness({ privateUserMessageCount, recentMessages, latestU
 // When betrayal, shame, intimacy, separation or deep ambivalence are present,
 // the person needs more time in PRIVATE_INTAKE before distillation begins.
 
-const DEEP_PROCESS_PATTERNS = [
+export const DEEP_PROCESS_PATTERNS = [
   // DE
   /\b(betrogen|betrug|fremdge(gangen|hen)|untreue)\b/i,
   /\b(schaem|scham|peinlich|schande)\b/i,
@@ -124,53 +144,108 @@ const DEEP_PROCESS_PATTERNS = [
   /\b(развод|расставани)\b/i,
 ];
 
-function hasDeepProcessSignals(userCorpus: string): boolean {
+export function hasDeepProcessSignals(userCorpus: string): boolean {
   return DEEP_PROCESS_PATTERNS.some((pattern) => pattern.test(userCorpus));
+}
+
+export const DEEP_HOLD_TOPICS = [
+  /\b(?:betrug|betrogen|verrat(?:en)?|untreu|fremdge(?:gangen|hen))\b/i,
+  /\b(?:scham|schaem|peinlich|blossgestellt|gedemuetigt)\b/i,
+  /\b(?:intimitaet|koerper|sexuell|sexleben|koerperlich)\b/i,
+  /\b(?:trennung|scheidung|ausziehen|getrennte wege)\b/i,
+  /\b(?:demuetigung|erniedrigung|blossstellen)\b/i,
+  /\b(?:betrayal|cheated?|affair|infidelity)\b/i,
+  /\b(?:shame|ashamed|humiliat)\b/i,
+  /\b(?:intimacy|sexual|body\s*image)\b/i,
+  /\b(?:separation|divorce|moving\s*out)\b/i,
+];
+
+function buildRecentUserMessages(recentMessages: ThreadMessageRow[], latestUserMessage: string): string[] {
+  const chronologicalUserMessages = [...recentMessages]
+    .reverse()
+    .filter((row) => row.sender_type === 'user')
+    .map((row) => row.content);
+
+  return [...chronologicalUserMessages, latestUserMessage].slice(-3);
 }
 
 interface SingleLanguagePromptInput {
   mode: MediationMode;
   language: SupportedLanguage;
+  relationshipType: RelationshipType;
+  intensityLevel: IntensityLevel;
   sharedMessageCount: number;
   lastModeWasDeescalate: boolean;
   privateUserMessageCount: number;
   recentMessages: ThreadMessageRow[];
   latestUserMessage: string;
+  bridgeOptions?: SharedBridgePromptOptions;
 }
 
 export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): { prompt: string; effectiveMode: MediationMode } {
-  const { mode, language, sharedMessageCount, lastModeWasDeescalate, privateUserMessageCount, recentMessages, latestUserMessage } = input;
+  const {
+    mode,
+    language,
+    relationshipType,
+    intensityLevel,
+    sharedMessageCount,
+    lastModeWasDeescalate,
+    privateUserMessageCount,
+    recentMessages,
+    latestUserMessage,
+    bridgeOptions,
+  } =
+    input;
+  const preset = RELATIONSHIP_PRESETS[relationshipType];
 
   if (mode === 'PRIVATE_INTAKE') {
-    return { prompt: buildPrivateIntakePrompt(language), effectiveMode: mode };
+    return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: mode };
   }
 
   if (mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY') {
-    if (privateUserMessageCount <= 2) {
-      return { prompt: buildPrivateIntakePrompt(language), effectiveMode: 'PRIVATE_INTAKE' };
+    if (privateUserMessageCount < preset.minPrivateMessages) {
+      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
     }
 
-    // Deep-Process-Hold: If betrayal, shame, intimacy, separation or deep ambivalence
-    // are present and we're still early in conversation, stay in intake mode longer.
-    if (privateUserMessageCount < 4) {
-      const userCorpus = [...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content), latestUserMessage]
-        .join(' ')
-        .toLowerCase();
-      if (hasDeepProcessSignals(userCorpus)) {
-        return { prompt: buildPrivateIntakePrompt(language), effectiveMode: 'PRIVATE_INTAKE' };
-      }
+    const userCorpus = buildUserCorpus(recentMessages, latestUserMessage);
+    const hasDeepProcess = hasDeepProcessSignals(userCorpus);
+    const hasSelfClarification = hasSelfClarificationSignals(userCorpus);
+    const hasDeepHoldTopic = DEEP_HOLD_TOPICS.some((pattern) => pattern.test(userCorpus));
+    const recentUserMessages = buildRecentUserMessages(recentMessages, latestUserMessage);
+    const hasStableWindow =
+      recentUserMessages.length >= 2 &&
+      recentUserMessages.slice(-2).every((message) => !ESCALATION_PATTERNS.some((pattern) => pattern.test(message)));
+
+    if (
+      hasDeepProcess &&
+      privateUserMessageCount < preset.deepProcessHoldThreshold &&
+      (!hasSelfClarification || (hasDeepHoldTopic && !hasStableWindow))
+    ) {
+      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
+    }
+
+    if (hasDeepProcess && hasDeepHoldTopic && (!hasSelfClarification || !hasStableWindow)) {
+      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
+    }
+
+    if (hasDeepProcess && !hasSelfClarification) {
+      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
     }
 
     const readinessNudge = shouldNudgeReadiness({
       privateUserMessageCount,
+      minPrivateMessages: preset.minPrivateMessages,
       recentMessages,
       latestUserMessage,
     });
-    return { prompt: buildPrivatePrepareSharedPrompt(language, privateUserMessageCount, readinessNudge), effectiveMode: mode };
+    return {
+      prompt: buildPrivatePrepareSharedPrompt(language, privateUserMessageCount, readinessNudge, preset.privateWordLimit),
+      effectiveMode: mode,
+    };
   }
 
   if (mode === 'SHARED_BRIDGE') {
-    return { prompt: buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate), effectiveMode: mode };
+    return { prompt: buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate, bridgeOptions), effectiveMode: mode };
   }
 
   return { prompt: buildDeescalateRewritePrompt(language), effectiveMode: mode };
@@ -182,10 +257,11 @@ interface BilingualPromptInput {
   languageOther: SupportedLanguage;
   sharedMessageCount: number;
   lastModeWasDeescalate: boolean;
+  bridgeOptions?: SharedBridgePromptOptions;
 }
 
 export function buildBilingualPrompts(input: BilingualPromptInput): { promptCurrent: string; promptOther: string } {
-  const { mode, languageCurrent, languageOther, sharedMessageCount, lastModeWasDeescalate } = input;
+  const { mode, languageCurrent, languageOther, sharedMessageCount, lastModeWasDeescalate, bridgeOptions } = input;
 
   if (mode === 'DEESCALATE_REWRITE') {
     return {
@@ -195,7 +271,7 @@ export function buildBilingualPrompts(input: BilingualPromptInput): { promptCurr
   }
 
   return {
-    promptCurrent: buildBilingualSharedBridgePrompt(languageCurrent, languageOther, sharedMessageCount, lastModeWasDeescalate),
-    promptOther: buildBilingualSharedBridgePrompt(languageOther, languageCurrent, sharedMessageCount, lastModeWasDeescalate),
+    promptCurrent: buildBilingualSharedBridgePrompt(languageCurrent, languageOther, sharedMessageCount, lastModeWasDeescalate, bridgeOptions),
+    promptOther: buildBilingualSharedBridgePrompt(languageOther, languageCurrent, sharedMessageCount, lastModeWasDeescalate, bridgeOptions),
   };
 }

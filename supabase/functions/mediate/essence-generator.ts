@@ -406,6 +406,7 @@ interface GfkEssencePayload {
   needs_b: string | null;
   common_ground: { lang_a: string; lang_b: string } | null;
   next_step: { lang_a: string; lang_b: string } | null;
+  safe_frame_reason?: string | null;
 }
 
 function parseGfkEssencePayload(raw: string): GfkEssencePayload | null {
@@ -441,6 +442,7 @@ export async function generateGfkEssenceCard(
     needs_a: string | null;
     needs_b: string | null;
     common_ground: string | null;
+    safe_frame_reason?: string | null;
   }>,
 ): Promise<void> {
   try {
@@ -464,6 +466,7 @@ export async function generateGfkEssenceCard(
         if (c.needs_a) parts.push(`Needs A: ${c.needs_a}`);
         if (c.needs_b) parts.push(`Needs B: ${c.needs_b}`);
         if (c.common_ground) parts.push(`Common Ground: ${c.common_ground}`);
+        if (c.safe_frame_reason) parts.push(`Safe Frame Reason: ${c.safe_frame_reason}`);
         return parts.join(' | ');
       });
       contextParts.push(`[PREVIOUS ESSENCES - DO NOT REPEAT]\n${prevLines.join('\n')}`);
@@ -492,6 +495,7 @@ export async function generateGfkEssenceCard(
         common_ground_person_b_lang: payload.common_ground?.lang_b ?? null,
         next_step_person_a_lang: payload.next_step?.lang_a ?? null,
         next_step_person_b_lang: payload.next_step?.lang_b ?? null,
+        safe_frame_reason: asNonEmptyString(payload.safe_frame_reason),
       })
       .select('id')
       .maybeSingle();
@@ -592,7 +596,7 @@ export async function triggerGfkEssenceGeneration(
     const { data: existingCards } = await adminClient
       .from('essence_cards')
       .select(
-        'observation_person_a_lang, feelings_person_a, feelings_person_b, needs_person_a, needs_person_b, common_ground_person_a_lang',
+        'observation_person_a_lang, feelings_person_a, feelings_person_b, needs_person_a, needs_person_b, common_ground_person_a_lang, safe_frame_reason',
       )
       .eq('room_id', roomId)
       .order('created_at', { ascending: false })
@@ -606,6 +610,7 @@ export async function triggerGfkEssenceGeneration(
         needs_person_a: string | null;
         needs_person_b: string | null;
         common_ground_person_a_lang: string | null;
+        safe_frame_reason: string | null;
       }>
     ).map((row) => ({
       observation: row.observation_person_a_lang,
@@ -614,6 +619,7 @@ export async function triggerGfkEssenceGeneration(
       needs_a: row.needs_person_a,
       needs_b: row.needs_person_b,
       common_ground: row.common_ground_person_a_lang,
+      safe_frame_reason: row.safe_frame_reason,
     }));
 
     // 6. Generate

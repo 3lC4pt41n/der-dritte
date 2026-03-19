@@ -13,7 +13,16 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 import { jsonResponse } from '../_shared/cors.ts';
 import { isThreadScopeCompatible, type RoomParticipantRole } from './threadAccess.ts';
-import type { MediationRequestBody, SupportedLanguage, ThreadAccessRow, EdgeSupabaseClient, RoomStatus } from './types.ts';
+import type {
+  MediationRequestBody,
+  SupportedLanguage,
+  ThreadAccessRow,
+  EdgeSupabaseClient,
+  RoomStatus,
+  RelationshipType,
+  TransitionMode,
+  IntensityAssessment,
+} from './types.ts';
 import { resolveLanguage, checkRateLimit } from './essence-generator.ts';
 import { ERROR_MESSAGES } from './prompts/shared.ts';
 
@@ -35,6 +44,9 @@ export interface ValidatedRequest {
   language: SupportedLanguage;
   participantRole: RoomParticipantRole;
   roomStatus: RoomStatus;
+  relationshipType: RelationshipType;
+  transitionMode: TransitionMode | null;
+  intensityAssessment: IntensityAssessment | null;
 }
 
 // ---- Auth ----
@@ -146,14 +158,24 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
   }
 
   // Room status
-  const { data: roomRecord, error: roomLookupError } = await ctx.adminClient.from('rooms').select('status').eq('id', room_id).single();
+  const { data: roomRecord, error: roomLookupError } = await ctx.adminClient
+    .from('rooms')
+    .select('status, relationship_type, transition_mode, intensity_assessment')
+    .eq('id', room_id)
+    .single();
 
   if (roomLookupError || !roomRecord) {
     console.error('Room status lookup failed:', roomLookupError);
     return jsonResponse(req, { error: ERROR_MESSAGES[language].noAccess }, 403);
   }
 
-  const roomStatus = (roomRecord as { status: RoomStatus }).status;
+  const typedRoomRecord = roomRecord as {
+    status: RoomStatus;
+    relationship_type?: RelationshipType | null;
+    transition_mode?: TransitionMode | null;
+    intensity_assessment?: IntensityAssessment | null;
+  };
+  const roomStatus = typedRoomRecord.status;
 
   // Scope vs status validation
   if (scope === 'shared' && roomStatus !== 'shared_active' && roomStatus !== 'active') {
@@ -184,6 +206,9 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     language,
     participantRole: participantAccess.role,
     roomStatus,
+    relationshipType: typedRoomRecord.relationship_type ?? 'partner',
+    transitionMode: typedRoomRecord.transition_mode ?? null,
+    intensityAssessment: typedRoomRecord.intensity_assessment ?? null,
   };
 }
 

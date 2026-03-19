@@ -9,6 +9,17 @@ export type ParticipantRole = 'participant_a' | 'participant_b';
 export type ThreadScope = 'private_a' | 'private_b' | 'shared';
 export type SenderType = 'user' | 'mediator';
 export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary';
+export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
+export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';
+export type TransitionMode = 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL';
+
+export interface IntensityAssessment {
+  level: IntensityLevel;
+  signals: string[];
+  deep_process_active: boolean;
+  asymmetry_detected: boolean;
+  escalation_trail_count: number;
+}
 
 // ---- Database Models ----
 
@@ -27,6 +38,9 @@ export interface Room {
   status: RoomStatus;
   title: string | null;
   invite_code: string;
+  relationship_type: RelationshipType;
+  transition_mode: TransitionMode | null;
+  intensity_assessment: IntensityAssessment | null;
   created_at: string;
   updated_at: string;
 }
@@ -89,6 +103,9 @@ export interface MediationResponse {
   escalation?: 'hotline_referral' | 'human_referral' | 'distress_pause';
   alert_delivery?: 'skipped' | 'sent' | 'failed';
   safety_incident_id?: string;
+  transition_mode?: TransitionMode;
+  intensity_assessment?: IntensityAssessment | null;
+  transfer_preview?: string | null;
 }
 
 // ---- Mediation Engine Types ----
@@ -121,6 +138,7 @@ export interface EssenceCard {
   my_needs: string | null;
   common_ground: string | null;
   next_step: string | null;
+  safe_frame_reason: string | null;
 }
 
 // ---- Room State View (readable partner state) ----
@@ -129,6 +147,9 @@ export interface RoomState {
   room_id: string;
   status: RoomStatus;
   invite_code: string;
+  relationship_type: RelationshipType;
+  transition_mode: TransitionMode | null;
+  intensity_assessment: IntensityAssessment | null;
   my_ready: boolean;
   my_role: ParticipantRole;
   partner_joined: boolean;

@@ -52,6 +52,7 @@ export default function GfkEssenceCard({ card }: GfkEssenceCardProps) {
       <Section icon="🌱" titleKey="gfkEssence.myNeed" content={card.my_needs} />
       <Section icon="🤝" titleKey="gfkEssence.commonGround" content={card.common_ground} />
       <Section icon="👣" titleKey="gfkEssence.nextStep" content={card.next_step} />
+      <Section icon="🛟" titleKey="gfkEssence.safeFrameReason" content={card.safe_frame_reason} />
     </View>
   );
 }

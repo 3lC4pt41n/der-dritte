@@ -156,6 +156,8 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   const partnerJoined = roomState?.partner_joined ?? false;
   const myReady = roomState?.my_ready ?? false;
   const partnerReady = roomState?.partner_ready ?? false;
+  const isReferralMode = roomState?.transition_mode === 'SAFE_FRAME_REFERRAL';
+  const isAsyncMode = roomState?.transition_mode === 'ASYNC_SHARED';
 
   useEffect(() => {
     const previous = previousPartnerJoinedRef.current;
@@ -266,7 +268,25 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.privateBanner')}</Text>
       </View>
-      {(roomStatus === 'waiting' || roomStatus === 'private_phase' || roomStatus === 'ready_phase') && (
+      {(isReferralMode || isAsyncMode) && (
+        <View style={styles.transitionBanner}>
+          <Text style={styles.transitionBannerTitle}>
+            {isReferralMode
+              ? t('chat.referralTitle', { defaultValue: 'Weiterverweis empfohlen' })
+              : t('chat.asyncTitle', { defaultValue: 'Versetzter gemeinsamer Raum' })}
+          </Text>
+          <Text style={styles.transitionBannerText}>
+            {isReferralMode
+              ? t('chat.referralDescription', {
+                  defaultValue: 'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der naechste Schritt ist ein sicherer menschlicher Rahmen.',
+                })
+              : t('chat.asyncDescription', {
+                  defaultValue: 'Wenn ihr beide so weit seid, oeffnet sich der gemeinsame Raum versetzt statt in Echtzeit.',
+                })}
+          </Text>
+        </View>
+      )}
+      {!isReferralMode && (roomStatus === 'waiting' || roomStatus === 'private_phase' || roomStatus === 'ready_phase') && (
         <ReadinessCard
           roomStatus={roomStatus}
           myReady={myReady}
@@ -389,6 +409,21 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   bannerText: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', fontWeight: '500', lineHeight: 18 },
+  transitionBanner: {
+    backgroundColor: colors.surfaceMuted,
+    marginHorizontal: 16,
+    marginTop: 10,
+    marginBottom: 8,
+    borderRadius: 12,
+    padding: 14,
+  },
+  transitionBannerTitle: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  transitionBannerText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
   readOnlyBanner: {
     backgroundColor: colors.errorLight,
     borderBottomWidth: 1,

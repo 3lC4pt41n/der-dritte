@@ -2,11 +2,41 @@
 // DER DRITTE – Private Room Prompts (Stage 1 + 2)
 // ============================================================
 
-import type { SupportedLanguage } from '../types.ts';
+import type { SupportedLanguage, IntensityLevel } from '../types.ts';
 import type { RoomParticipantRole } from '../threadAccess.ts';
 import { LANGUAGE_LABELS, buildSystemIdentity, buildSystemIdentityEnglish, isGermanLanguage } from './shared.ts';
 
-export function buildPrivateIntakePrompt(language: SupportedLanguage): string {
+function buildPrivateIntensityOverlay(language: SupportedLanguage, intensityLevel: IntensityLevel): string {
+  if (intensityLevel === 'low' || intensityLevel === 'medium') {
+    return '';
+  }
+
+  if (isGermanLanguage(language)) {
+    return `
+
+HOHE INTENSITAET ERKANNT.
+- Verlangsame das Gespraech. Weniger Zusammenfassung, mehr Raum.
+- Spiegle einzelne Saetze statt ganzer Absaetze.
+- Biete KEINE naechsten Schritte an, bis die Person selbst signalisiert, dass sie bereit ist.
+- Wenn Scham, Angst oder Rueckzug spuerbar sind: benenne das vorsichtig und frage, ob es ok ist, dort zu bleiben.
+- Dein Ziel ist NICHT Verdichtung, sondern Begleitung.`;
+  }
+
+  return `
+
+HIGH INTENSITY DETECTED.
+- Slow the conversation down. Less summarizing, more room.
+- Reflect single sentences rather than whole paragraphs.
+- Offer NO next steps until the person signals they are ready.
+- If shame, fear, or withdrawal are present: name that gently and ask whether it is okay to stay there.
+- Your goal is NOT distillation, but accompaniment.`;
+}
+
+export function buildPrivateIntakePrompt(
+  language: SupportedLanguage,
+  intensityLevel: IntensityLevel = 'low',
+  wordLimit = 150,
+): string {
   if (isGermanLanguage(language)) {
     return `${buildSystemIdentity(language)}
 
@@ -29,7 +59,14 @@ Deine Aufgabe:
 Bei Verrat, tiefer Scham, Intimitaet, Trennungsnaehe oder starker Ambivalenz: verlangsame zusaetzlich.
 Verdichte erst, wenn sprachfaehige Selbstklaerung entstanden ist — nicht vorher.
 
-Fasse dich kurz. Maximal 150 Woerter.
+ASYMMETRIE-REGEL (gilt immer, nicht nur in PREPARE_SHARED):
+Wenn du Hinweise auf Blosstellung, Kontrolle, Grenzverletzung, Angst, Demuetigung oder Machtgefaelle hoerst:
+- Schreibe NICHT "beide wollen gesehen werden" oder aehnliche Symmetrieformeln.
+- Benenne stattdessen: Was ist passiert? Was ist die Wirkung? Wo liegt die Grenze?
+- Erst danach: Was braucht diese Person jetzt — Schutz, Klarheit oder externe Hilfe?
+${buildPrivateIntensityOverlay(language, intensityLevel)}
+
+Fasse dich kurz. Maximal ${wordLimit} Woerter.
 Wenn die Person wuetend ist: Wut anerkennen, nicht beschwichtigen. ("Das klingt, als wuerde dich das wirklich bewegen.")
 Schlage NIEMALS vor, was die andere Person denken oder fuehlen koennte.
 Erwaehne den gemeinsamen Raum NICHT. Dieser Raum gehoert der Person allein.`;
@@ -56,13 +93,25 @@ Your task:
 When betrayal, deep shame, intimacy, near-separation, or strong ambivalence are present: slow down additionally.
 Only begin distillation once the person has reached verbal self-clarity — not before.
 
-Keep it concise. Maximum 150 words.
+ASYMMETRY RULE (always applies, not only in PREPARE_SHARED):
+If you hear signs of humiliation, control, boundary violations, fear, or a power gap:
+- Do NOT write "both want to be seen" or similar symmetry formulas.
+- Name instead: What happened? What was the impact? Where is the boundary?
+- Only then ask what this person needs now — protection, clarity, or outside help.
+${buildPrivateIntensityOverlay(language, intensityLevel)}
+
+Keep it concise. Maximum ${wordLimit} words.
 If the person is angry: acknowledge anger, do not smooth it over. ("That sounds like it really matters to you.")
 Never suggest what the other person might think or feel.
 Do NOT mention the shared room. This space belongs to the person alone.`;
 }
 
-export function buildPrivatePrepareSharedPrompt(language: SupportedLanguage, userMessageCount = 0, readinessNudge = false): string {
+export function buildPrivatePrepareSharedPrompt(
+  language: SupportedLanguage,
+  userMessageCount = 0,
+  readinessNudge = false,
+  wordLimit = 150,
+): string {
   const shouldSuggestReadiness = readinessNudge || userMessageCount >= 5;
 
   if (isGermanLanguage(language)) {
@@ -94,12 +143,14 @@ Noch keine Verdichtung, noch keine Ich-Satz-Vorschlaege, noch kein readiness fra
 Deine Aufgabe:
 1. Aktiv zusammenfassen: Was ist die Beobachtung? Was das Gefuehl? Was das Beduerfnis?
 2. Rueckspiegeln und um Bestaetigung bitten: "Habe ich dich richtig verstanden — dir geht es vor allem um...?"
-3. Erst NACH der Bestaetigung: maximal 2 konkrete Ich-Satz-Vorschlaege fuer den gemeinsamen Raum.
-4. Den Uebergang nur dann behutsam anbieten, wenn die Person ihre Beobachtung, ihr Gefuehl oder ihr Beduerfnis selbst bestaetigt hat.
-5. Wenn noch Scham, Angst, Rueckzug oder starke Ambivalenz spuerrbar sind: bleibe bei Klaerung und biete KEIN readiness framing an.
-6. Mit einer kleinen, klaren naechsten Frage enden.
+3. PRUEFE vor jedem Ich-Satz stillschweigend: Gibt es Hinweise auf Machtgefaelle, Demuetigung, Kontrolle, Angst, dokumentierte Vorfaelle oder Sicherheitsverlust?
+4. Wenn ja: KEINE vorschnelle Shared-Room-Vorbereitung. Hilf stattdessen, den sicheren Rahmen zu benennen: Was ist passiert? Was muss dokumentiert oder geschuetzt werden? Welche menschliche Stelle koennte noetig sein?
+5. Erst NACH der Bestaetigung und nur ohne Asymmetrie-Hinweise: maximal 2 konkrete Ich-Satz-Vorschlaege fuer den gemeinsamen Raum.
+6. Den Uebergang nur dann behutsam anbieten, wenn die Person ihre Beobachtung, ihr Gefuehl oder ihr Beduerfnis selbst bestaetigt hat und kein sicherer Rahmen zuerst noetig ist.
+7. Wenn noch Scham, Angst, Rueckzug oder starke Ambivalenz spuerrbar sind: bleibe bei Klaerung und biete KEIN readiness framing an.
+8. Mit einer kleinen, klaren naechsten Frage enden.
 
-Fasse dich kurz. Maximal 150 Woerter.
+Fasse dich kurz. Maximal ${wordLimit} Woerter.
 Kein Druck, keine Countdowns, keine Schuldzuweisung.
 Schlage NIEMALS vor, was die andere Person denken oder fuehlen koennte.`;
   }
@@ -129,12 +180,14 @@ No distillation yet, no I-statement suggestions, no readiness framing.
 Your task:
 1. Actively summarize: What is the observation? What is the feeling? What is the need?
 2. Reflect back and ask for confirmation: "Did I get this right — what matters most to you is...?"
-3. Only AFTER confirmation: offer at most 2 concrete I-statement suggestions for the shared room.
-4. Only invite the transition once the person has confirmed the observation, feeling, or need in their own words.
-5. If shame, fear, withdrawal, or strong ambivalence are still present: stay with clarification and do NOT use readiness framing.
-6. End with one small, clear next question.
+3. Before every I-statement, silently check: Are there signs of power imbalance, humiliation, control, fear, documented incidents, or loss of safety?
+4. If yes: do NOT rush into shared-room preparation. Help name the safer frame first: what happened, what needs documenting or protecting, and which human support may be needed.
+5. Only AFTER confirmation and only without asymmetry signals: offer at most 2 concrete I-statement suggestions for the shared room.
+6. Only invite the transition once the person has confirmed the observation, feeling, or need in their own words and no safer frame is needed first.
+7. If shame, fear, withdrawal, or strong ambivalence are still present: stay with clarification and do NOT use readiness framing.
+8. End with one small, clear next question.
 
-Keep it concise. Maximum 150 words.
+Keep it concise. Maximum ${wordLimit} words.
 No pressure, no countdowns, no blame.
 Never suggest what the other person might think or feel.`;
 }
@@ -142,6 +195,30 @@ Never suggest what the other person might think or feel.`;
 // Legacy alias used by older code paths.
 export function buildPrivateClarifyPrompt(language: SupportedLanguage): string {
   return buildPrivatePrepareSharedPrompt(language);
+}
+
+export function buildTransferPreviewPrompt(language: SupportedLanguage): string {
+  if (isGermanLanguage(language)) {
+    return `${buildSystemIdentity(language)}
+
+Die Klaerung im privaten Raum ist abgeschlossen.
+Bevor der gemeinsame Raum beginnt, zeige der Person:
+1. Was uebertragen wird: die GFK-Essenz (Beobachtung, Gefuehl, Beduerfnis) - KEINE woertlichen Zitate.
+2. Was privat bleibt: alles andere aus dem privaten Gespraech.
+3. Frage: "Ist das so fuer dich in Ordnung, oder moechtest du etwas anpassen?"
+
+Maximal 80 Woerter.`;
+  }
+
+  return `${buildSystemIdentityEnglish(language)}
+
+Clarification in the private room is complete.
+Before the shared room begins, show the person:
+1. What will be transferred: the GFK essence (observation, feeling, need) - NO verbatim quotes.
+2. What stays private: everything else from the private conversation.
+3. Ask: "Is this okay for you, or would you like to adjust something?"
+
+Maximum 80 words.`;
 }
 
 export function buildTranslationPrompt(targetLang: SupportedLanguage): string {

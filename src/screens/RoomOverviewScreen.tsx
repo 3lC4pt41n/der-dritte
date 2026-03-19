@@ -256,6 +256,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   const isPaused = room?.status === 'paused';
   const isClosed = room?.status === 'closed';
   const isSharedActive = room?.status === 'shared_active' || room?.status === 'active';
+  const isReferralMode = room?.transition_mode === 'SAFE_FRAME_REFERRAL';
+  const isAsyncMode = room?.transition_mode === 'ASYNC_SHARED';
 
   const latestEssences = useMemo(() => {
     const latestByKindAndScope = new Map<string, Essence>();
@@ -349,7 +351,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
           <Text style={styles.cardArrow}>{'\u2192'}</Text>
         </TouchableOpacity>
       )}
-      {isSharedActive && sharedThreadId && (
+      {isSharedActive && sharedThreadId && !isReferralMode && (
         <TouchableOpacity
           testID="roomoverview-open-shared-button"
           style={styles.card}
@@ -367,6 +369,36 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
       )}
     </View>
   );
+
+  const renderTransitionNotice = () => {
+    if (isReferralMode) {
+      return (
+        <View style={styles.transitionNotice}>
+          <Text style={styles.transitionTitle}>{t('roomOverview.referralTitle', { defaultValue: 'Weiterverweis empfohlen' })}</Text>
+          <Text style={styles.transitionText}>
+            {t('roomOverview.referralDescription', {
+              defaultValue: 'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
+            })}
+          </Text>
+        </View>
+      );
+    }
+
+    if (isAsyncMode) {
+      return (
+        <View style={styles.transitionNotice}>
+          <Text style={styles.transitionTitle}>{t('roomOverview.asyncTitle', { defaultValue: 'Versetzter gemeinsamer Raum' })}</Text>
+          <Text style={styles.transitionText}>
+            {t('roomOverview.asyncDescription', {
+              defaultValue: 'Der gemeinsame Raum oeffnet versetzt. Antworten muessen nicht in Echtzeit erfolgen.',
+            })}
+          </Text>
+        </View>
+      );
+    }
+
+    return null;
+  };
 
   // ---- Essences Section ----
   const renderEssences = () => {
@@ -428,10 +460,22 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               <Text style={styles.participantLabel}>{t('roomOverview.withParticipant', { name: getOtherParticipantName() })}</Text>
             </View>
           )}
-          <View style={styles.lifecycleBox}>
-            <Text style={styles.lifecycleTitle}>{isPaused ? t('roomOverview.pausedTitle') : t('roomOverview.closedTitle')}</Text>
+        <View style={styles.lifecycleBox}>
+            <Text style={styles.lifecycleTitle}>
+              {isPaused
+                ? t('roomOverview.pausedTitle')
+                : isReferralMode
+                  ? t('roomOverview.referralTitle', { defaultValue: 'Weiterverweis empfohlen' })
+                  : t('roomOverview.closedTitle')}
+            </Text>
             <Text style={styles.lifecycleDescription}>
-              {isPaused ? t('roomOverview.pausedDescription') : t('roomOverview.closedDescription')}
+              {isPaused
+                ? t('roomOverview.pausedDescription')
+                : isReferralMode
+                  ? t('roomOverview.referralDescription', {
+                      defaultValue: 'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
+                    })
+                  : t('roomOverview.closedDescription')}
             </Text>
           </View>
           <View style={styles.lifecycleActions}>
@@ -500,8 +544,10 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
         {/* Invite code: show when partner hasn't joined yet */}
         {!partnerJoined && renderInviteCode()}
 
+        {renderTransitionNotice()}
+
         {/* Readiness card: show during private_phase / ready_phase */}
-        {(room.status === 'waiting' || room.status === 'private_phase' || room.status === 'ready_phase') && (
+        {!isReferralMode && (room.status === 'waiting' || room.status === 'private_phase' || room.status === 'ready_phase') && (
           <ReadinessCard
             roomStatus={room.status}
             myReady={myReady}
@@ -591,6 +637,14 @@ const styles = StyleSheet.create({
   essenceHint: { fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   essenceCardWrap: { gap: 6 },
   essenceScopeLabel: { fontSize: 11, color: colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },
+  transitionNotice: {
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.sm,
+    padding: 16,
+    gap: 6,
+  },
+  transitionTitle: { fontSize: 16, fontWeight: '600', color: colors.textPrimary },
+  transitionText: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
   essenceErrorBox: {
     backgroundColor: colors.warningLight,
     borderRadius: radii.sm,
