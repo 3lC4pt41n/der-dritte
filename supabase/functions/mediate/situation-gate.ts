@@ -55,7 +55,7 @@ function buildTransitionDecision(
   assessment: IntensityAssessment,
 ): Pick<TransitionDecision, 'mode' | 'reason' | 'prompt_overrides'> {
   const preset = RELATIONSHIP_PRESETS[relationshipType];
-  const reasonParts = [relationshipType, assessment.level];
+  const reasonParts: string[] = [relationshipType, assessment.level];
 
   if (assessment.deep_process_active) reasonParts.push('deep_process');
   if (assessment.asymmetry_detected) reasonParts.push('asymmetry');
@@ -112,8 +112,8 @@ export function assessIntensity(
   recentMessages: TransitionGateMessage[],
   latestUserMessage: string,
 ): IntensityAssessment & { rawScore: number; weightedScore: number } {
-  const recentRows = recentMessages
-    .filter((message): message is ThreadMessageRow => typeof message.content === 'string' && message.sender_type !== undefined)
+  const recentRows: ThreadMessageRow[] = recentMessages
+    .filter((message) => typeof message.content === 'string' && typeof message.sender_type === 'string')
     .map((message) => ({
       sender_type: message.sender_type === 'mediator' ? 'mediator' : 'user',
       content: message.content,
