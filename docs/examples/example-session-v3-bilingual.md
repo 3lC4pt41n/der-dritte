@@ -301,7 +301,6 @@ Nachricht von Lisa (DE) →
 **Implementierung:**
 
 1. Neue Spalte `messages.target_user_id` (nullable):
-
    - `NULL` = sichtbar fuer beide (User-Nachrichten)
    - `user_id` = nur fuer diesen User sichtbar (Mediator-Antworten)
 
@@ -382,7 +381,6 @@ Mediator antwortet einmal, aber die App uebersetzt clientseitig via DeepL/Google
    Vorschlag: `profiles.language` Spalte, gesetzt beim Onboarding oder aus Device-Sprache.
 
 2. **Was sieht jeder User im Chat?**
-
    - Eigene Nachrichten: Original
    - Nachrichten des Partners: Original (unuebersetzt)
    - Mediator-Antworten: In eigener Sprache (via `target_user_id`)

@@ -27,8 +27,18 @@ function App() {
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
 
   useEffect(() => {
-    checkLanguage();
-    checkOnboarding();
+    let cancelled = false;
+
+    const loadBootstrapState = async () => {
+      const [storedLanguage, onboardingState] = await Promise.all([getStoredLanguage(), AsyncStorage.getItem(ONBOARDING_KEY)]);
+
+      if (!cancelled) {
+        setLanguageSelected(storedLanguage !== null);
+        setOnboardingDone(onboardingState === 'true');
+      }
+    };
+
+    void loadBootstrapState();
 
     // Init RevenueCat for current session (if any)
     const initCurrentSession = async () => {
@@ -69,18 +79,11 @@ function App() {
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
   }, []);
-
-  const checkLanguage = async () => {
-    const stored = await getStoredLanguage();
-    setLanguageSelected(stored !== null);
-  };
-
-  const checkOnboarding = async () => {
-    const done = await AsyncStorage.getItem(ONBOARDING_KEY);
-    setOnboardingDone(done === 'true');
-  };
 
   const completeOnboarding = async () => {
     await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
