@@ -60,379 +60,249 @@
         justify-content: space-between;
         height: 60px;
       }
-      .nav-logo {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        text-decoration: none;
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
         color: var(--text);
-        font-weight: 700;
-        font-size: 18px;
       }
-      .nav-logo-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 18px;
-        background: var(--accent);
+      .nav-menu {
         display: flex;
+        list-style: none;
+        gap: 2rem;
         align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        font-weight: 700;
-        color: #fff;
+        margin: 0;
       }
-      .nav-links {
-        display: flex;
-        gap: 24px;
-        align-items: center;
-      }
-      .nav-links a {
+      .nav-menu a {
+        color: var(--text);
         text-decoration: none;
-        color: var(--muted);
-        font-size: 14px;
-        font-weight: 500;
+        font-size: 0.95rem;
         transition: color 0.2s;
       }
-      .nav-links a:hover {
-        color: var(--text);
+      .nav-menu a:hover {
+        color: var(--accent);
       }
-      .nav-cta {
-        padding: 8px 20px !important;
-        border-radius: 8px !important;
-        background: var(--accent) !important;
-        color: #fff !important;
-        font-weight: 600 !important;
-        transition: background 0.2s !important;
-      }
-      .nav-cta:hover {
-        background: #5a7d60 !important;
-      }
-      .lang-picker {
+      .lang-switcher {
         position: relative;
-        display: inline-flex;
-        align-items: center;
       }
-      .lang-btn {
-        background: none;
+      #langBtn {
+        background: transparent;
         border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 4px 10px;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--muted);
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
         cursor: pointer;
-        transition: all 0.2s;
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        transition: border-color 0.2s;
       }
-      .lang-btn:hover {
+      #langBtn:hover {
         border-color: var(--accent);
-        color: var(--text);
       }
-      .lang-dropdown {
-        display: none;
+      #langDropdown {
         position: absolute;
         top: 100%;
         right: 0;
-        margin-top: 4px;
         background: var(--card-bg);
         border: 1px solid var(--border);
-        border-radius: 8px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-        min-width: 140px;
-        z-index: 200;
-        overflow: hidden;
+        border-radius: 4px;
+        min-width: 150px;
+        margin-top: 0.5rem;
+        display: none;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
       }
-      .lang-dropdown.open {
+      #langDropdown.open {
         display: block;
       }
       .lang-option {
         display: block;
-        width: 100%;
-        padding: 8px 14px;
-        border: none;
-        background: none;
-        text-align: left;
-        font-size: 13px;
+        padding: 0.75rem 1rem;
         color: var(--text);
+        text-decoration: none;
         cursor: pointer;
-        transition: background 0.15s;
+        transition: background 0.2s;
+        border: none;
+        width: 100%;
+        text-align: left;
+        background: transparent;
       }
       .lang-option:hover {
         background: var(--accent-light);
       }
       .lang-option.active {
+        background: var(--accent-light);
         color: var(--accent);
         font-weight: 600;
       }
       .hero {
-        padding: 140px 24px 80px;
+        padding: 100px 24px 80px;
         text-align: center;
-        max-width: 720px;
+      }
+      .hero-content {
+        max-width: 960px;
         margin: 0 auto;
       }
-      .hero-badge {
-        display: inline-block;
-        padding: 6px 16px;
-        border-radius: 20px;
-        background: var(--accent-light);
-        color: var(--accent);
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 24px;
-        letter-spacing: 0.3px;
-      }
       .hero h1 {
-        font-size: clamp(36px, 6vw, 56px);
-        font-weight: 700;
-        line-height: 1.15;
-        margin-bottom: 20px;
+        font-size: 3.5rem;
+        line-height: 1.2;
+        margin-bottom: 1.5rem;
         color: var(--text);
-        letter-spacing: -0.5px;
-      }
-      .hero h1 span {
-        color: var(--accent);
       }
       .hero p {
-        font-size: 18px;
+        font-size: 1.3rem;
         color: var(--muted);
-        max-width: 520px;
-        margin: 0 auto 40px;
+        margin-bottom: 2rem;
         line-height: 1.6;
       }
-      .hero-actions {
+      .hero-buttons {
         display: flex;
-        gap: 16px;
+        gap: 1rem;
         justify-content: center;
         flex-wrap: wrap;
       }
-      .btn-primary {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 16px 32px;
-        border-radius: 12px;
-        background: var(--accent);
-        color: #fff;
+      .btn {
+        display: inline-block;
+        padding: 0.75rem 2rem;
         text-decoration: none;
+        border-radius: 6px;
         font-weight: 600;
-        font-size: 16px;
-        transition:
-          background 0.2s,
-          transform 0.15s;
+        font-size: 1rem;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: white;
       }
       .btn-primary:hover {
-        background: #5a7d60;
-        transform: translateY(-1px);
+        opacity: 0.9;
+        transform: translateY(-2px);
       }
       .btn-secondary {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 16px 32px;
-        border-radius: 12px;
-        background: var(--card-bg);
-        color: var(--text);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 16px;
-        border: 1px solid var(--border);
-        transition: all 0.2s;
+        background: white;
+        color: var(--accent);
+        border-color: var(--accent);
       }
       .btn-secondary:hover {
-        border-color: var(--accent);
         background: var(--accent-light);
-        transform: translateY(-1px);
       }
-      .section {
+      section {
         padding: 80px 24px;
+      }
+      .section-inner {
         max-width: 960px;
         margin: 0 auto;
       }
-      .section-header {
+      section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 3rem;
         text-align: center;
-        margin-bottom: 56px;
-      }
-      .section-header h2 {
-        font-size: 32px;
-        font-weight: 700;
-        margin-bottom: 12px;
-      }
-      .section-header p {
-        font-size: 16px;
-        color: var(--muted);
-        max-width: 500px;
-        margin: 0 auto;
-      }
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 24px;
-      }
-      .step {
-        background: var(--card-bg);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 32px 24px;
-        text-align: center;
-        transition:
-          border-color 0.2s,
-          box-shadow 0.2s;
-      }
-      .step:hover {
-        border-color: var(--accent);
-        box-shadow: 0 4px 24px rgba(107, 143, 113, 0.08);
-      }
-      .step-number {
-        width: 48px;
-        height: 48px;
-        border-radius: 24px;
-        background: var(--accent-light);
-        color: var(--accent);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        font-weight: 700;
-        margin-bottom: 16px;
-      }
-      .step h3 {
-        font-size: 18px;
-        font-weight: 600;
-        margin-bottom: 8px;
-      }
-      .step p {
-        font-size: 14px;
-        color: var(--muted);
-        line-height: 1.6;
+        color: var(--text);
       }
       .features {
+        background: var(--card-bg);
+      }
+      .features-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 24px;
+        gap: 2rem;
       }
-      .feature {
-        background: var(--card-bg);
+      .feature-card {
+        padding: 2rem;
         border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 28px 24px;
-        transition: border-color 0.2s;
+        border-radius: 8px;
+        background: var(--card-bg);
+        transition: all 0.3s;
       }
-      .feature:hover {
+      .feature-card:hover {
         border-color: var(--accent);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
       }
-      .feature-icon {
-        font-size: 28px;
-        margin-bottom: 12px;
-        display: block;
+      .feature-card h3 {
+        font-size: 1.3rem;
+        color: var(--accent);
+        margin-bottom: 1rem;
       }
-      .feature h3 {
-        font-size: 17px;
-        font-weight: 600;
-        margin-bottom: 6px;
-      }
-      .feature p {
-        font-size: 14px;
+      .feature-card p {
         color: var(--muted);
         line-height: 1.6;
       }
-      .faq-section {
-        padding: 80px 24px;
-        max-width: 960px;
+      .cta-box {
+        background: var(--accent-light);
+        padding: 3rem;
+        border-radius: 8px;
+        text-align: center;
+        margin-top: 3rem;
+      }
+      .cta-box h3 {
+        font-size: 1.8rem;
+        color: var(--text);
+        margin-bottom: 1rem;
+      }
+      .cta-box p {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+      }
+      .faq {
+        background: var(--bg);
+      }
+      .faq-list {
+        max-width: 720px;
         margin: 0 auto;
       }
-      .faq-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 24px;
-      }
       .faq-item {
-        background: var(--card-bg);
+        margin-bottom: 1rem;
         border: 1px solid var(--border);
-        border-radius: 16px;
+        border-radius: 8px;
         overflow: hidden;
-        transition: border-color 0.2s;
-      }
-      .faq-item:hover {
-        border-color: var(--accent);
+        background: var(--card-bg);
       }
       .faq-question {
-        padding: 20px 24px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-weight: 600;
-        font-size: 15px;
-        user-select: none;
+        padding: 1.5rem;
         background: var(--card-bg);
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         border: none;
         width: 100%;
         text-align: left;
+        font-size: 1rem;
         transition: background 0.2s;
       }
       .faq-question:hover {
         background: var(--accent-light);
       }
-      .faq-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        margin-left: 12px;
-        flex-shrink: 0;
-        font-size: 18px;
+      .faq-question::after {
+        content: '▼';
+        font-size: 0.8rem;
         color: var(--accent);
-        transition: transform 0.3s ease;
+        transition: transform 0.3s;
+        margin-left: 1rem;
+        flex-shrink: 0;
       }
-      .faq-item.open .faq-toggle {
+      .faq-item.open .faq-question::after {
         transform: rotate(180deg);
       }
       .faq-answer {
-        display: none;
-        padding: 0 24px 20px;
-        font-size: 14px;
-        color: var(--muted);
-        line-height: 1.6;
-        border-top: 1px solid var(--border);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+        background: var(--accent-light);
+        padding: 0 1.5rem;
       }
       .faq-item.open .faq-answer {
-        display: block;
-      }
-      .cta-section {
-        padding: 80px 24px;
-        text-align: center;
-      }
-      .cta-card {
-        max-width: 600px;
-        margin: 0 auto;
-        background: var(--accent);
-        border-radius: 24px;
-        padding: 56px 40px;
-        color: #fff;
-      }
-      .cta-card h2 {
-        font-size: 28px;
-        font-weight: 700;
-        margin-bottom: 12px;
-      }
-      .cta-card p {
-        font-size: 16px;
-        opacity: 0.85;
-        margin-bottom: 32px;
-      }
-      .cta-card .btn-primary {
-        background: #fff;
-        color: var(--accent);
-      }
-      .cta-card .btn-primary:hover {
-        background: #f0f0ee;
+        max-height: 600px;
+        padding: 1.5rem;
       }
       footer {
-        padding: 40px 24px;
-        border-top: 1px solid var(--border);
+        background: var(--text);
+        color: white;
+        padding: 2rem 24px;
         text-align: center;
       }
       .footer-inner {
@@ -440,43 +310,44 @@
         margin: 0 auto;
       }
       .footer-links {
+        margin-top: 1rem;
         display: flex;
-        gap: 24px;
+        gap: 1.5rem;
         justify-content: center;
         flex-wrap: wrap;
-        margin-bottom: 16px;
       }
       .footer-links a {
-        color: var(--muted);
+        color: white;
         text-decoration: none;
-        font-size: 14px;
-        transition: color 0.2s;
+        transition: opacity 0.2s;
       }
       .footer-links a:hover {
-        color: var(--accent);
+        opacity: 0.8;
       }
-      .footer-copy {
-        font-size: 13px;
-        color: var(--border);
-      }
-      @media (max-width: 640px) {
-        .nav-links a:not(.nav-cta) {
-          display: none;
+      @media (max-width: 768px) {
+        nav {
+          padding: 0 12px;
         }
-        .lang-picker {
-          display: inline-flex !important;
+        .nav-menu {
+          gap: 1rem;
         }
-        .hero {
-          padding: 120px 20px 60px;
+        .hero h1 {
+          font-size: 2.2rem;
         }
-        .section {
-          padding: 60px 20px;
+        .hero p {
+          font-size: 1.1rem;
         }
-        .cta-card {
-          padding: 40px 24px;
+        .hero-buttons {
+          flex-direction: column;
         }
-        .faq-section {
-          padding: 60px 20px;
+        section {
+          padding: 50px 16px;
+        }
+        section h2 {
+          font-size: 2rem;
+        }
+        .features-grid {
+          grid-template-columns: 1fr;
         }
       }
     </style>
@@ -484,512 +355,390 @@
   <body>
     <nav>
       <div class="nav-inner">
-        <a href="/" class="nav-logo">
-          <div class="nav-logo-icon">3</div>
-          Der Dritte
-        </a>
-        <div class="nav-links">
-          <a href="#how-it-works" data-i18n="nav_how">So funktioniert&rsquo;s</a>
-          <a href="#features" data-i18n="nav_features">Features</a>
-          <a href="/guide/" data-i18n="nav_guide">Guide</a>
-          <div class="lang-picker">
-            <button class="lang-btn" id="langBtn" aria-label="Language">
-              <span id="langFlag">&#127465;&#127466;</span>
-              <span id="langCode">DE</span>
-              <span style="font-size: 10px">&#9662;</span>
-            </button>
-            <div class="lang-dropdown" id="langDropdown">
-              <button class="lang-option active" data-lang="de">&#127465;&#127466; Deutsch</button>
-              <button class="lang-option" data-lang="en">&#127468;&#127463; English</button>
-              <button class="lang-option" data-lang="es">&#127466;&#127480; Espa&ntilde;ol</button>
-              <button class="lang-option" data-lang="fr">&#127467;&#127479; Fran&ccedil;ais</button>
-              <button class="lang-option" data-lang="it">&#127470;&#127481; Italiano</button>
-              <button class="lang-option" data-lang="ru">&#127479;&#127482; &#x420;&#x443;&#x441;&#x441;&#x43A;&#x438;&#x439;</button>
+        <div class="logo">Der Dritte</div>
+        <ul class="nav-menu">
+          <li><a href="#" data-i18n="nav_how">Übersicht</a></li>
+          <li><a href="#" data-i18n="nav_features">Funktionen</a></li>
+          <li><a href="#" data-i18n="nav_guide">Anleitung</a></li>
+          <li><a href="#" data-i18n="nav_download">Download</a></li>
+          <li class="lang-switcher">
+            <button id="langBtn"><span id="langFlag">🇩🇪</span> <span id="langCode">DE</span></button>
+            <div id="langDropdown">
+              <button class="lang-option active" data-lang="de">🇩🇪 Deutsch</button>
+              <button class="lang-option" data-lang="en">🇬🇧 English</button>
+              <button class="lang-option" data-lang="es">🇪🇸 Español</button>
+              <button class="lang-option" data-lang="fr">🇫🇷 Français</button>
+              <button class="lang-option" data-lang="it">🇮🇹 Italiano</button>
+              <button class="lang-option" data-lang="ru">🇷🇺 Русский</button>
             </div>
-          </div>
-          <a href="#download" class="nav-cta" data-i18n="nav_download">App laden</a>
-        </div>
+          </li>
+        </ul>
       </div>
     </nav>
-    <section class="hero">
-      <div class="hero-badge" data-i18n="hero_badge">KI-Mediation &ndash; jetzt in der Beta</div>
-      <h1 data-i18n="hero_title">Wenn Reden schwer f&auml;llt, h&ouml;rt <span>Der Dritte</span> zu.</h1>
-      <p data-i18n="hero_sub">
-        Ein neutraler KI-Mediator, der beiden Seiten geduldig zuh&ouml;rt und euch hilft, wieder zueinander zu finden. Kein Richter, kein
-        Therapeut &ndash; ein gemeinsamer Freund.
-      </p>
-      <div class="hero-actions">
-        <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id6760568568" target="_blank">&#xF8FF;&ensp;App Store</a>
-        <a class="btn-secondary" href="https://play.google.com/store/apps/details?id=com.derdritte.app" target="_blank"
-          >&#x25B6;&ensp;Google Play</a
-        >
-      </div>
-    </section>
-    <section class="section" id="how-it-works">
-      <div class="section-header">
-        <h2 data-i18n="how_title">So funktioniert&rsquo;s</h2>
-        <p data-i18n="how_sub">Drei einfache Schritte zur besseren Verst&auml;ndigung</p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <div class="step-number">1</div>
-          <h3 data-i18n="step1_title">Raum erstellen</h3>
-          <p data-i18n="step1_desc">Erstelle einen Mediationsraum und teile den Einladungscode mit deinem Gegen&uuml;ber.</p>
-        </div>
-        <div class="step">
-          <div class="step-number">2</div>
-          <h3 data-i18n="step2_title">Privat erz&auml;hlen</h3>
-          <p data-i18n="step2_desc">Jeder erz&auml;hlt dem Dritten seine Sicht &ndash; privat, ohne Angst vor Bewertung.</p>
-        </div>
-        <div class="step">
-          <div class="step-number">3</div>
-          <h3 data-i18n="step3_title">Gemeinsam verstehen</h3>
-          <p data-i18n="step3_desc">Der Dritte fasst zusammen, findet Gemeinsamkeiten und baut Br&uuml;cken zwischen euch.</p>
+
+    <div class="hero">
+      <div class="hero-content">
+        <h1 data-i18n="hero_title">Der Dritte</h1>
+        <p data-i18n="hero_subtitle">Ein gemeinsamer digitaler Freund zur Verständigung</p>
+        <div class="hero-buttons">
+          <a href="#" class="btn btn-primary" data-i18n="nav_download">Download</a>
+          <a href="#" class="btn btn-secondary" data-i18n="nav_guide">Mehr erfahren</a>
         </div>
       </div>
-    </section>
-    <section class="section" id="features">
-      <div class="section-header">
-        <h2 data-i18n="feat_title">Was Der Dritte kann</h2>
-        <p data-i18n="feat_sub">Entwickelt f&uuml;r echte Konflikte &ndash; mit Empathie und Neutralit&auml;t</p>
-      </div>
-      <div class="features">
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F6E1;</span>
-          <h3 data-i18n="f1_title">Absolut neutral</h3>
-          <p data-i18n="f1_desc">Der Dritte ergreift nie Partei. Er h&ouml;rt beiden Seiten gleich aufmerksam zu.</p>
+    </div>
+
+    <section class="features">
+      <div class="section-inner">
+        <h2 data-i18n="nav_features">Funktionen</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3 data-i18n="feature_neutral">Neutral</h3>
+            <p data-i18n="feature_neutral_desc">Kein Richter, keine Parteinahme – ein echter Freund für beide Seiten</p>
+          </div>
+          <div class="feature-card">
+            <h3 data-i18n="feature_patient">Geduldig</h3>
+            <p data-i18n="feature_patient_desc">Nimmt sich Zeit für jede Perspektive und versteht nuancierte Positionen</p>
+          </div>
+          <div class="feature-card">
+            <h3 data-i18n="feature_available">Verfügbar</h3>
+            <p data-i18n="feature_available_desc">24/7 bereit, wenn Gespräche schwierig werden – ohne Vorwürfe</p>
+          </div>
         </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F512;</span>
-          <h3 data-i18n="f2_title">Private R&auml;ume</h3>
-          <p data-i18n="f2_desc">Dein privater Chat bleibt privat. Nur du und Der Dritte sehen, was du schreibst.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F30D;</span>
-          <h3 data-i18n="f3_title">6 Sprachen</h3>
-          <p data-i18n="f3_desc">Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch und Russisch.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F552;</span>
-          <h3 data-i18n="f4_title">Immer verf&uuml;gbar</h3>
-          <p data-i18n="f4_desc">Kein Termin n&ouml;tig, keine Wartezeit. Der Dritte ist da, wenn ihr ihn braucht.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F4A1;</span>
-          <h3 data-i18n="f5_title">Erkennt Bed&uuml;rfnisse</h3>
-          <p data-i18n="f5_desc">KI-gest&uuml;tzte Analyse erkennt die wahren Bed&uuml;rfnisse hinter den Worten.</p>
-        </div>
-        <div class="feature">
-          <span class="feature-icon" aria-hidden="true">&#x1F91D;</span>
-          <h3 data-i18n="f6_title">Br&uuml;cken bauen</h3>
-          <p data-i18n="f6_desc">Der gemeinsame Raum zeigt Gemeinsamkeiten und &ouml;ffnet den Weg zum Dialog.</p>
+        <div class="cta-box">
+          <h3 data-i18n="cta_title">Bereit zu verstehen?</h3>
+          <p data-i18n="cta_subtitle">Laden Sie Der Dritte herunter und entdecken Sie eine neue Art, Konflikte zu bewältigen.</p>
+          <a href="#" class="btn btn-primary" data-i18n="nav_download">Jetzt herunterladen</a>
         </div>
       </div>
     </section>
-    <section class="faq-section" id="faq">
-      <div class="section-header">
-        <h2 data-i18n="faq_title">H&auml;ufig gestellte Fragen</h2>
-        <p data-i18n="faq_sub">Alles, was du wissen musst</p>
-      </div>
-      <div class="faq-grid">
-        <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q1">
-            Kann die andere Person meinen privaten Chat lesen?
-            <span class="faq-toggle">+</span>
-          </button>
-          <div class="faq-answer" data-i18n="faq_a1">
-            Nein, dein privater Raum ist nur f&uuml;r dich und Der Dritte sichtbar. Dein Gegen&uuml;ber sieht deine privaten Nachrichten
-            niemals.
+
+    <section class="faq">
+      <div class="section-inner">
+        <h2 data-i18n="faq_title">Häufig gestellte Fragen</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-question" data-i18n="faq_q1">Was ist Der Dritte?</button>
+            <div class="faq-answer" data-i18n="faq_a1">
+              Der Dritte ist ein neutraler KI-Mediator, der keine Urteile fällt und keine Seite bevorzugt. Er unterstützt beide Partner,
+              sich gegenseitig besser zu verstehen.
+            </div>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q2">
-            Was sieht die andere Person genau?
-            <span class="faq-toggle">+</span>
-          </button>
-          <div class="faq-answer" data-i18n="faq_a2">
-            Im gemeinsamen Raum: deine Nachrichten in zusammengefasster Form. In deinen pers&ouml;nlichen Essensen: nur du.
+          <div class="faq-item">
+            <button class="faq-question" data-i18n="faq_q2">Wie funktioniert Der Dritte?</button>
+            <div class="faq-answer" data-i18n="faq_a2">
+              Beide Partner können ihre Perspektiven teilen. Der Dritte hört geduldig zu, fasst zusammen, stellt Fragen und hilft,
+              gemeinsame Verständigungspunkte zu finden.
+            </div>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q3">
-            Kann Der Dritte mich diagnostizieren?
-            <span class="faq-toggle">+</span>
-          </button>
-          <div class="faq-answer" data-i18n="faq_a3">
-            Nein. Der Dritte ist kein Therapeut. Begriffe wie &quot;narzißtisch&quot; oder &quot;bindungsangst&quot; sind explizit
-            blockiert.
+          <div class="faq-item">
+            <button class="faq-question" data-i18n="faq_q3">Ist meine Privatsphäre geschützt?</button>
+            <div class="faq-answer" data-i18n="faq_a3">
+              Ja, Ihre Gespräche sind verschlüsselt und privat. Der Dritte speichert keine persönlichen Daten und teilt nichts mit Dritten.
+            </div>
           </div>
-        </div>
-        <div class="faq-item">
-          <button class="faq-question" data-i18n="faq_q4">
-            Was passiert in einem Notfall?
-            <span class="faq-toggle">+</span>
-          </button>
-          <div class="faq-answer" data-i18n="faq_a4">
-            Der Dritte erkennt Notfallsignale und zeigt dir sofort Kontakte zu Krisentelefonen und Hilfshotlines in deinem Land.
+          <div class="faq-item">
+            <button class="faq-question" data-i18n="faq_q4">Kann Der Dritte Konflikte wirklich lösen?</button>
+            <div class="faq-answer" data-i18n="faq_a4">
+              Der Dritte ist kein Therapeut und kann keine Wunder bewirken. Aber er kann helfen, Kommunikationshürden abzubauen und
+              gegenseitiges Verständnis zu fördern – der erste Schritt zu echten Lösungen.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" data-i18n="faq_q5">Welche Sprachen werden unterstützt?</button>
+            <div class="faq-answer" data-i18n="faq_a5">
+              Der Dritte unterstützt Deutsch, Englisch, Spanisch, Französisch, Italienisch und Russisch. Weitere Sprachen sind in Planung.
+            </div>
           </div>
         </div>
       </div>
     </section>
-    <section class="cta-section" id="download">
-      <div class="cta-card">
-        <h2 data-i18n="cta_title">Bereit f&uuml;r bessere Gespr&auml;che?</h2>
-        <p data-i18n="cta_sub">Lade Der Dritte kostenlos herunter und starte deine erste Mediation.</p>
-        <div class="hero-actions">
-          <a class="btn-primary" href="https://apps.apple.com/app/der-dritte/id6760568568" target="_blank">&#xF8FF;&ensp;App Store</a>
-          <a
-            class="btn-secondary"
-            href="https://play.google.com/store/apps/details?id=com.derdritte.app"
-            target="_blank"
-            style="border-color: rgba(255, 255, 255, 0.3); color: #fff; background: transparent"
-            >&#x25B6;&ensp;Google Play</a
-          >
-        </div>
-      </div>
-    </section>
+
     <footer>
       <div class="footer-inner">
+        <p>&copy; 2024 Der Dritte. Alle Rechte vorbehalten.</p>
         <div class="footer-links">
-          <a href="/guide/" data-i18n="footer_guide">Guide</a>
-          <a href="/legal/privacy.html" data-i18n="footer_privacy">Datenschutz</a>
-          <a href="/legal/terms.html" data-i18n="footer_terms">AGB</a>
-          <a href="/legal/impressum.html" data-i18n="footer_imprint">Impressum</a>
-          <a href="mailto:timergenthaler@gmail.com" data-i18n="footer_contact">Kontakt</a>
+          <a href="#" data-i18n="footer_privacy">Datenschutz</a>
+          <a href="#" data-i18n="footer_terms">Nutzungsbedingungen</a>
+          <a href="#" data-i18n="footer_imprint">Impressum</a>
+          <a href="#" data-i18n="footer_guide">Anleitung</a>
+          <a href="#" data-i18n="footer_contact">Kontakt</a>
         </div>
-        <p class="footer-copy">&copy; 2026 Der Dritte &middot; Tim Mergenthaler, Berlin</p>
       </div>
     </footer>
+
     <script>
       (function () {
         var T = {
           de: {
-            flag: '\uD83C\uDDE9\uD83C\uDDEA',
-            code: 'DE',
-            nav_how: 'So funktioniert\u2019s',
-            nav_features: 'Features',
-            nav_guide: 'Guide',
-            nav_download: 'App laden',
-            hero_badge: 'KI-Mediation \u2013 jetzt in der Beta',
-            hero_title: 'Wenn Reden schwer f\u00e4llt, h\u00f6rt <span>Der Dritte</span> zu.',
-            hero_sub:
-              'Ein neutraler KI-Mediator, der beiden Seiten geduldig zuh\u00f6rt und euch hilft, wieder zueinander zu finden. Kein Richter, kein Therapeut \u2013 ein gemeinsamer Freund.',
-            how_title: 'So funktioniert\u2019s',
-            how_sub: 'Drei einfache Schritte zur besseren Verst\u00e4ndigung',
-            step1_title: 'Raum erstellen',
-            step1_desc: 'Erstelle einen Mediationsraum und teile den Einladungscode mit deinem Gegen\u00fcber.',
-            step2_title: 'Privat erz\u00e4hlen',
-            step2_desc: 'Jeder erz\u00e4hlt dem Dritten seine Sicht \u2013 privat, ohne Angst vor Bewertung.',
-            step3_title: 'Gemeinsam verstehen',
-            step3_desc: 'Der Dritte fasst zusammen, findet Gemeinsamkeiten und baut Br\u00fccken zwischen euch.',
-            feat_title: 'Was Der Dritte kann',
-            feat_sub: 'Entwickelt f\u00fcr echte Konflikte \u2013 mit Empathie und Neutralit\u00e4t',
-            f1_title: 'Absolut neutral',
-            f1_desc: 'Der Dritte ergreift nie Partei. Er h\u00f6rt beiden Seiten gleich aufmerksam zu.',
-            f2_title: 'Private R\u00e4ume',
-            f2_desc: 'Dein privater Chat bleibt privat. Nur du und Der Dritte sehen, was du schreibst.',
-            f3_title: '6 Sprachen',
-            f3_desc: 'Deutsch, Englisch, Spanisch, Franz\u00f6sisch, Italienisch und Russisch.',
-            f4_title: 'Immer verf\u00fcgbar',
-            f4_desc: 'Kein Termin n\u00f6tig, keine Wartezeit. Der Dritte ist da, wenn ihr ihn braucht.',
-            f5_title: 'Erkennt Bed\u00fcrfnisse',
-            f5_desc: 'KI-gest\u00fctzte Analyse erkennt die wahren Bed\u00fcrfnisse hinter den Worten.',
-            f6_title: 'Br\u00fccken bauen',
-            f6_desc: 'Der gemeinsame Raum zeigt Gemeinsamkeiten und \u00f6ffnet den Weg zum Dialog.',
-            faq_title: 'H\u00e4ufig gestellte Fragen',
-            faq_sub: 'Alles, was du wissen musst',
-            faq_q1: 'Kann die andere Person meinen privaten Chat lesen?',
-            faq_a1: 'Nein, dein privater Raum ist nur f\u00fcr dich und Der Dritte sichtbar. Dein Gegen\u00fcber sieht deine privaten Nachrichten niemals.',
-            faq_q2: 'Was sieht die andere Person genau?',
-            faq_a2: 'Im gemeinsamen Raum: deine Nachrichten in zusammengefasster Form. In deinen pers\u00f6nlichen Essensen: nur du.',
-            faq_q3: 'Kann Der Dritte mich diagnostizieren?',
-            faq_a3: 'Nein. Der Dritte ist kein Therapeut. Begriffe wie "narz\u00dftisch" oder "bindungsangst" sind explizit blockiert.',
-            faq_q4: 'Was passiert in einem Notfall?',
-            faq_a4: 'Der Dritte erkennt Notfallsignale und zeigt dir sofort Kontakte zu Krisentelefonen und Hilfshotlines in deinem Land.',
-            cta_title: 'Bereit f\u00fcr bessere Gespr\u00e4che?',
-            cta_sub: 'Lade Der Dritte kostenlos herunter und starte deine erste Mediation.',
-            footer_guide: 'Guide',
+            nav_how: 'Übersicht',
+            nav_features: 'Funktionen',
+            nav_guide: 'Anleitung',
+            nav_download: 'Download',
+            hero_title: 'Der Dritte',
+            hero_subtitle: 'Ein gemeinsamer digitaler Freund zur Verständigung',
+            feature_neutral: 'Neutral',
+            feature_neutral_desc: 'Kein Richter, keine Parteinahme – ein echter Freund für beide Seiten',
+            feature_patient: 'Geduldig',
+            feature_patient_desc: 'Nimmt sich Zeit für jede Perspektive und versteht nuancierte Positionen',
+            feature_available: 'Verfügbar',
+            feature_available_desc: '24/7 bereit, wenn Gespräche schwierig werden – ohne Vorwürfe',
+            cta_title: 'Bereit zu verstehen?',
+            cta_subtitle: 'Laden Sie Der Dritte herunter und entdecken Sie eine neue Art, Konflikte zu bewältigen.',
+            faq_title: 'Häufig gestellte Fragen',
+            faq_q1: 'Was ist Der Dritte?',
+            faq_a1:
+              'Der Dritte ist ein neutraler KI-Mediator, der keine Urteile fällt und keine Seite bevorzugt. Er unterstützt beide Partner, sich gegenseitig besser zu verstehen.',
+            faq_q2: 'Wie funktioniert Der Dritte?',
+            faq_a2:
+              'Beide Partner können ihre Perspektiven teilen. Der Dritte hört geduldig zu, fasst zusammen, stellt Fragen und hilft, gemeinsame Verständigungspunkte zu finden.',
+            faq_q3: 'Ist meine Privatsphäre geschützt?',
+            faq_a3:
+              'Ja, Ihre Gespräche sind verschlüsselt und privat. Der Dritte speichert keine persönlichen Daten und teilt nichts mit Dritten.',
+            faq_q4: 'Kann Der Dritte Konflikte wirklich lösen?',
+            faq_a4:
+              'Der Dritte ist kein Therapeut und kann keine Wunder bewirken. Aber er kann helfen, Kommunikationshürden abzubauen und gegenseitiges Verständnis zu fördern – der erste Schritt zu echten Lösungen.',
+            faq_q5: 'Welche Sprachen werden unterstützt?',
+            faq_a5:
+              'Der Dritte unterstützt Deutsch, Englisch, Spanisch, Französisch, Italienisch und Russisch. Weitere Sprachen sind in Planung.',
             footer_privacy: 'Datenschutz',
-            footer_terms: 'AGB',
+            footer_terms: 'Nutzungsbedingungen',
             footer_imprint: 'Impressum',
+            footer_guide: 'Anleitung',
             footer_contact: 'Kontakt',
           },
           en: {
-            flag: '\uD83C\uDDEC\uD83C\uDDE7',
-            code: 'EN',
-            nav_how: 'How it works',
+            nav_how: 'Overview',
             nav_features: 'Features',
             nav_guide: 'Guide',
-            nav_download: 'Get the app',
-            hero_badge: 'AI Mediation \u2013 now in Beta',
-            hero_title: 'When talking gets hard, <span>Der Dritte</span> listens.',
-            hero_sub:
-              'A neutral AI mediator that patiently listens to both sides and helps you find your way back to each other. Not a judge, not a therapist \u2013 a shared friend.',
-            how_title: 'How it works',
-            how_sub: 'Three simple steps to better understanding',
-            step1_title: 'Create a room',
-            step1_desc: 'Create a mediation room and share the invite code with the other person.',
-            step2_title: 'Share privately',
-            step2_desc: 'Each person tells Der Dritte their perspective \u2013 privately, without fear of judgment.',
-            step3_title: 'Understand together',
-            step3_desc: 'Der Dritte summarizes, finds common ground and builds bridges between you.',
-            feat_title: 'What Der Dritte can do',
-            feat_sub: 'Built for real conflicts \u2013 with empathy and neutrality',
-            f1_title: 'Completely neutral',
-            f1_desc: 'Der Dritte never takes sides. It listens to both perspectives with equal attention.',
-            f2_title: 'Private rooms',
-            f2_desc: 'Your private chat stays private. Only you and Der Dritte can see what you write.',
-            f3_title: '6 languages',
-            f3_desc: 'German, English, Spanish, French, Italian and Russian.',
-            f4_title: 'Always available',
-            f4_desc: 'No appointment needed, no waiting. Der Dritte is there when you need it.',
-            f5_title: 'Recognizes needs',
-            f5_desc: 'AI-powered analysis detects the real needs behind the words.',
-            f6_title: 'Building bridges',
-            f6_desc: 'The shared room reveals common ground and opens the path to dialogue.',
+            nav_download: 'Download',
+            hero_title: 'Der Dritte',
+            hero_subtitle: 'A shared digital friend for understanding',
+            feature_neutral: 'Neutral',
+            feature_neutral_desc: 'No judge, no taking sides – a true friend for both of you',
+            feature_patient: 'Patient',
+            feature_patient_desc: 'Takes time for every perspective and understands nuanced positions',
+            feature_available: 'Available',
+            feature_available_desc: 'Available 24/7 when conversations get difficult – without blame',
+            cta_title: 'Ready to understand?',
+            cta_subtitle: 'Download Der Dritte and discover a new way to manage conflicts.',
             faq_title: 'Frequently Asked Questions',
-            faq_sub: 'Everything you need to know',
-            faq_q1: 'Can the other person read my private chat?',
-            faq_a1: 'No, your private room is only visible to you and Der Dritte. The other person will never see your private messages.',
-            faq_q2: 'What exactly does the other person see?',
-            faq_a2: 'In the shared room: your messages in summarized form. In your personal essences: only you.',
-            faq_q3: 'Can Der Dritte diagnose me?',
-            faq_a3: 'No. Der Dritte is not a therapist. Terms like "narcissistic" or "attachment anxiety" are explicitly blocked.',
-            faq_q4: 'What happens in an emergency?',
-            faq_a4: 'Der Dritte recognizes emergency signals and immediately shows you crisis hotline contacts in your country.',
-            cta_title: 'Ready for better conversations?',
-            cta_sub: 'Download Der Dritte for free and start your first mediation.',
-            footer_guide: 'Guide',
+            faq_q1: 'What is Der Dritte?',
+            faq_a1:
+              'Der Dritte is a neutral AI mediator that makes no judgments and takes no sides. It supports both partners in understanding each other better.',
+            faq_q2: 'How does Der Dritte work?',
+            faq_a2:
+              'Both partners can share their perspectives. Der Dritte listens patiently, summarizes, asks questions, and helps find common ground.',
+            faq_q3: 'Is my privacy protected?',
+            faq_a3:
+              'Yes, your conversations are encrypted and private. Der Dritte stores no personal data and shares nothing with third parties.',
+            faq_q4: 'Can Der Dritte really solve conflicts?',
+            faq_a4:
+              "Der Dritte is not a therapist and can't work miracles. But it can help break down communication barriers and foster mutual understanding – the first step to real solutions.",
+            faq_q5: 'What languages are supported?',
+            faq_a5: 'Der Dritte supports German, English, Spanish, French, Italian, and Russian. More languages are planned.',
             footer_privacy: 'Privacy',
             footer_terms: 'Terms',
             footer_imprint: 'Imprint',
+            footer_guide: 'Guide',
             footer_contact: 'Contact',
           },
           es: {
-            flag: '\uD83C\uDDEA\uD83C\uDDF8',
-            code: 'ES',
-            nav_how: 'C\u00f3mo funciona',
-            nav_features: 'Funciones',
-            nav_guide: 'Gu\u00eda',
+            nav_how: 'Descripción',
+            nav_features: 'Características',
+            nav_guide: 'Guía',
             nav_download: 'Descargar',
-            hero_badge: 'Mediaci\u00f3n con IA \u2013 ahora en Beta',
-            hero_title: 'Cuando hablar es dif\u00edcil, <span>Der Dritte</span> escucha.',
-            hero_sub:
-              'Un mediador de IA neutral que escucha pacientemente a ambas partes y os ayuda a reencontraros. Ni juez, ni terapeuta \u2013 un amigo compartido.',
-            how_title: 'C\u00f3mo funciona',
-            how_sub: 'Tres pasos sencillos para entenderse mejor',
-            step1_title: 'Crear una sala',
-            step1_desc: 'Crea una sala de mediaci\u00f3n y comparte el c\u00f3digo de invitaci\u00f3n con la otra persona.',
-            step2_title: 'Contar en privado',
-            step2_desc: 'Cada uno cuenta su visi\u00f3n a Der Dritte \u2013 en privado, sin miedo a ser juzgado.',
-            step3_title: 'Comprender juntos',
-            step3_desc: 'Der Dritte resume, encuentra puntos en com\u00fan y tiende puentes entre vosotros.',
-            feat_title: 'Qu\u00e9 puede hacer Der Dritte',
-            feat_sub: 'Dise\u00f1ado para conflictos reales \u2013 con empat\u00eda y neutralidad',
-            f1_title: 'Totalmente neutral',
-            f1_desc: 'Der Dritte nunca toma partido. Escucha ambas partes con la misma atenci\u00f3n.',
-            f2_title: 'Salas privadas',
-            f2_desc: 'Tu chat privado sigue siendo privado. Solo t\u00fa y Der Dritte ven lo que escribes.',
-            f3_title: '6 idiomas',
-            f3_desc: 'Alem\u00e1n, ingl\u00e9s, espa\u00f1ol, franc\u00e9s, italiano y ruso.',
-            f4_title: 'Siempre disponible',
-            f4_desc: 'Sin citas, sin esperas. Der Dritte est\u00e1 ah\u00ed cuando lo necesit\u00e9is.',
-            f5_title: 'Reconoce necesidades',
-            f5_desc: 'El an\u00e1lisis con IA detecta las verdaderas necesidades detr\u00e1s de las palabras.',
-            f6_title: 'Tender puentes',
-            f6_desc: 'La sala compartida muestra lo que ten\u00e9is en com\u00fan y abre el camino al di\u00e1logo.',
+            hero_title: 'Der Dritte',
+            hero_subtitle: 'Un amigo digital compartido para entenderse',
+            feature_neutral: 'Neutral',
+            feature_neutral_desc: 'Sin juzgar, sin tomar partido – un verdadero amigo para ambos',
+            feature_patient: 'Paciente',
+            feature_patient_desc: 'Se toma tiempo para cada perspectiva y entiende posiciones matizadas',
+            feature_available: 'Disponible',
+            feature_available_desc: 'Disponible 24/7 cuando las conversaciones se ponen difíciles – sin culpas',
+            cta_title: '¿Listo para entender?',
+            cta_subtitle: 'Descarga Der Dritte y descubre una nueva forma de manejar conflictos.',
             faq_title: 'Preguntas frecuentes',
-            faq_sub: 'Todo lo que necesitas saber',
-            faq_q1: '\u00bfPuede la otra persona leer mi chat privado?',
-            faq_a1: 'No, tu sala privada solo es visible para ti y Der Dritte. La otra persona nunca ver\u00e1 tus mensajes privados.',
-            faq_q2: '\u00bfQu\u00e9 ve exactamente la otra persona?',
-            faq_a2: 'En la sala compartida: tus mensajes de forma resumida. En tus esencias personales: solo t\u00fa.',
-            faq_q3: '\u00bfPuede Der Dritte diagnosticarme?',
-            faq_a3: 'No. Der Dritte no es terapeuta. T\u00e9rminos como "narc\u00edsista" o "ansiedad de apego" est\u00e1n expl\u00edcitamente bloqueados.',
-            faq_q4: '\u00bfQu\u00e9 sucede en una emergencia?',
-            faq_a4: 'Der Dritte reconoce se\u00f1ales de emergencia y te muestra inmediatamente contactos de l\u00edneas de crisis en tu pa\u00eds.',
-            cta_title: '\u00bfListos para mejores conversaciones?',
-            cta_sub: 'Descarga Der Dritte gratis y empieza tu primera mediaci\u00f3n.',
-            footer_guide: 'Gu\u00eda',
+            faq_q1: '¿Qué es Der Dritte?',
+            faq_a1: 'Der Dritte es un mediador de IA neutral que no juzga y no toma partido. Apoya a ambos socios a entenderse mejor.',
+            faq_q2: '¿Cómo funciona Der Dritte?',
+            faq_a2:
+              'Ambos socios pueden compartir sus perspectivas. Der Dritte escucha pacientemente, resume, hace preguntas y ayuda a encontrar terreno común.',
+            faq_q3: '¿Está protegida mi privacidad?',
+            faq_a3:
+              'Sí, tus conversaciones están cifradas y son privadas. Der Dritte no almacena datos personales y no comparte nada con terceros.',
+            faq_q4: '¿Puede Der Dritte resolver realmente los conflictos?',
+            faq_a4:
+              'Der Dritte no es un terapeuta y no puede hacer milagros. Pero puede ayudar a romper barreras de comunicación y fomentar la comprensión mutua – el primer paso para soluciones reales.',
+            faq_q5: '¿Qué idiomas son compatibles?',
+            faq_a5: 'Der Dritte admite alemán, inglés, español, francés, italiano y ruso. Se están planeando más idiomas.',
             footer_privacy: 'Privacidad',
-            footer_terms: 'Condiciones',
-            footer_imprint: 'Aviso legal',
+            footer_terms: 'Términos',
+            footer_imprint: 'Pie de imprenta',
+            footer_guide: 'Guía',
             footer_contact: 'Contacto',
           },
           fr: {
-            flag: '\uD83C\uDDEB\uD83C\uDDF7',
-            code: 'FR',
-            nav_how: 'Comment \u00e7a marche',
-            nav_features: 'Fonctions',
+            nav_how: 'Aperçu',
+            nav_features: 'Fonctionnalités',
             nav_guide: 'Guide',
-            nav_download: 'T\u00e9l\u00e9charger',
-            hero_badge: 'M\u00e9diation IA \u2013 maintenant en B\u00eata',
-            hero_title: 'Quand parler devient difficile, <span>Der Dritte</span> \u00e9coute.',
-            hero_sub:
-              'Un m\u00e9diateur IA neutre qui \u00e9coute patiemment les deux c\u00f4t\u00e9s et vous aide \u00e0 vous retrouver. Ni juge, ni th\u00e9rapeute \u2013 un ami commun.',
-            how_title: 'Comment \u00e7a marche',
-            how_sub: 'Trois \u00e9tapes simples vers une meilleure compr\u00e9hension',
-            step1_title: 'Cr\u00e9er un espace',
-            step1_desc: 'Cr\u00e9ez un espace de m\u00e9diation et partagez le code d\u2019invitation avec l\u2019autre personne.',
-            step2_title: 'Raconter en priv\u00e9',
-            step2_desc: 'Chacun raconte sa version \u00e0 Der Dritte \u2013 en priv\u00e9, sans crainte d\u2019\u00eatre jug\u00e9.',
-            step3_title: 'Comprendre ensemble',
-            step3_desc: 'Der Dritte r\u00e9sume, trouve les points communs et construit des ponts entre vous.',
-            feat_title: 'Ce que Der Dritte peut faire',
-            feat_sub: 'Con\u00e7u pour les vrais conflits \u2013 avec empathie et neutralit\u00e9',
-            f1_title: 'Totalement neutre',
-            f1_desc: 'Der Dritte ne prend jamais parti. Il \u00e9coute les deux c\u00f4t\u00e9s avec la m\u00eame attention.',
-            f2_title: 'Espaces priv\u00e9s',
-            f2_desc: 'Votre conversation priv\u00e9e reste priv\u00e9e. Seuls vous et Der Dritte voient ce que vous \u00e9crivez.',
-            f3_title: '6 langues',
-            f3_desc: 'Allemand, anglais, espagnol, fran\u00e7ais, italien et russe.',
-            f4_title: 'Toujours disponible',
-            f4_desc: 'Pas de rendez-vous, pas d\u2019attente. Der Dritte est l\u00e0 quand vous en avez besoin.',
-            f5_title: 'Reconna\u00eet les besoins',
-            f5_desc: 'L\u2019analyse par IA d\u00e9tecte les vrais besoins derri\u00e8re les mots.',
-            f6_title: 'Construire des ponts',
-            f6_desc: 'L\u2019espace commun r\u00e9v\u00e8le vos points communs et ouvre la voie au dialogue.',
-            faq_title: 'Questions fr\u00e9quemment pos\u00e9es',
-            faq_sub: 'Tout ce que vous devez savoir',
-            faq_q1: 'L\u2019autre personne peut-elle lire mon chat priv\u00e9?',
-            faq_a1: 'Non, votre espace priv\u00e9 n\u2019est visible que pour vous et Der Dritte. L\u2019autre personne ne verra jamais vos messages priv\u00e9s.',
-            faq_q2: 'Qu\u2019est-ce que l\u2019autre personne voit exactement?',
-            faq_a2: 'Dans l\u2019espace partag\u00e9: vos messages sous forme r\u00e9sum\u00e9e. Dans vos essences personnelles: seulement vous.',
-            faq_q3: 'Der Dritte peut-il me diagnostiquer?',
-            faq_a3: 'Non. Der Dritte n\u2019est pas un th\u00e9rapeute. Des termes comme "narcissique" ou "anxi\u00e9t\u00e9 d\u2019attachement" sont explicitement bloqu\u00e9s.',
-            faq_q4: 'Que se passe-t-il en cas d\u2019urgence?',
-            faq_a4: 'Der Dritte reconn\u00e7oit les signaux d\u2019urgence et vous montre imm\u00e9diatement les contacts des lignes de crise de votre pays.',
-            cta_title: 'Pr\u00eats pour de meilleures conversations?',
-            cta_sub: 'T\u00e9l\u00e9chargez Der Dritte gratuitement et commencez votre premi\u00e8re m\u00e9diation.',
+            nav_download: 'Télécharger',
+            hero_title: 'Der Dritte',
+            hero_subtitle: 'Un ami numérique commun pour se comprendre',
+            feature_neutral: 'Neutre',
+            feature_neutral_desc: 'Pas de juge, pas de parti pris – un vrai ami pour vous deux',
+            feature_patient: 'Patient',
+            feature_patient_desc: 'Prend le temps pour chaque perspective et comprend les positions nuancées',
+            feature_available: 'Disponible',
+            feature_available_desc: 'Disponible 24/7 quand les conversations deviennent difficiles – sans culpabilité',
+            cta_title: 'Prêt à comprendre?',
+            cta_subtitle: 'Téléchargez Der Dritte et découvrez une nouvelle façon de gérer les conflits.',
+            faq_title: 'Questions fréquemment posées',
+            faq_q1: "Qu'est-ce que Der Dritte?",
+            faq_a1:
+              'Der Dritte est un médiateur IA neutre qui ne juge pas et ne prend pas parti. Il soutient les deux partenaires pour mieux se comprendre.',
+            faq_q2: 'Comment fonctionne Der Dritte?',
+            faq_a2:
+              "Les deux partenaires peuvent partager leurs perspectives. Der Dritte écoute patiemment, résume, pose des questions et aide à trouver un terrain d'entente.",
+            faq_q3: 'Ma vie privée est-elle protégée?',
+            faq_a3:
+              'Oui, vos conversations sont chiffrées et privées. Der Dritte ne stocke aucune donnée personnelle et ne partage rien avec des tiers.',
+            faq_q4: 'Der Dritte peut-il vraiment résoudre les conflits?',
+            faq_a4:
+              "Der Dritte n'est pas un thérapeute et ne peut pas faire de miracles. Mais il peut aider à briser les barrières de communication et favoriser la compréhension mutuelle – le premier pas vers des solutions réelles.",
+            faq_q5: 'Quelles langues sont prises en charge?',
+            faq_a5:
+              "Der Dritte prend en charge l'allemand, l'anglais, l'espagnol, le français, l'italien et le russe. D'autres langues sont prévues.",
+            footer_privacy: 'Confidentialité',
+            footer_terms: 'Conditions',
+            footer_imprint: 'Mentions légales',
             footer_guide: 'Guide',
-            footer_privacy: 'Confidentialit\u00e9',
-            footer_terms: 'CGU',
-            footer_imprint: 'Mentions l\u00e9gales',
             footer_contact: 'Contact',
           },
           it: {
-            flag: '\uD83C\uDDEE\uD83C\uDDF9',
-            code: 'IT',
-            nav_how: 'Come funziona',
-            nav_features: 'Funzioni',
+            nav_how: 'Panoramica',
+            nav_features: 'Caratteristiche',
             nav_guide: 'Guida',
-            nav_download: 'Scarica l\u2019app',
-            hero_badge: 'Mediazione IA \u2013 ora in Beta',
-            hero_title: 'Quando parlare \u00e8 difficile, <span>Der Dritte</span> ascolta.',
-            hero_sub:
-              'Un mediatore IA neutrale che ascolta pazientemente entrambe le parti e vi aiuta a ritrovarvi. N\u00e9 giudice, n\u00e9 terapeuta \u2013 un amico comune.',
-            how_title: 'Come funziona',
-            how_sub: 'Tre semplici passi verso una migliore comprensione',
-            step1_title: 'Crea una stanza',
-            step1_desc: 'Crea uno spazio di mediazione e condividi il codice di invito con l\u2019altra persona.',
-            step2_title: 'Racconta in privato',
-            step2_desc: 'Ognuno racconta il proprio punto di vista a Der Dritte \u2013 in privato, senza paura di essere giudicato.',
-            step3_title: 'Capire insieme',
-            step3_desc: 'Der Dritte riassume, trova punti in comune e costruisce ponti tra voi.',
-            feat_title: 'Cosa pu\u00f2 fare Der Dritte',
-            feat_sub: 'Progettato per conflitti reali \u2013 con empatia e neutralit\u00e0',
-            f1_title: 'Completamente neutrale',
-            f1_desc: 'Der Dritte non prende mai parte. Ascolta entrambi i lati con la stessa attenzione.',
-            f2_title: 'Stanze private',
-            f2_desc: 'La tua chat privata resta privata. Solo tu e Der Dritte vedete ci\u00f2 che scrivi.',
-            f3_title: '6 lingue',
-            f3_desc: 'Tedesco, inglese, spagnolo, francese, italiano e russo.',
-            f4_title: 'Sempre disponibile',
-            f4_desc: 'Nessun appuntamento, nessuna attesa. Der Dritte c\u2019\u00e8 quando ne avete bisogno.',
-            f5_title: 'Riconosce i bisogni',
-            f5_desc: 'L\u2019analisi IA rileva i veri bisogni dietro le parole.',
-            f6_title: 'Costruire ponti',
-            f6_desc: 'Lo spazio condiviso mostra i punti in comune e apre la strada al dialogo.',
+            nav_download: 'Scarica',
+            hero_title: 'Der Dritte',
+            hero_subtitle: 'Un amico digitale condiviso per capirsi',
+            feature_neutral: 'Neutrale',
+            feature_neutral_desc: 'Nessun giudice, nessun favoritismo – un vero amico per entrambi',
+            feature_patient: 'Paziente',
+            feature_patient_desc: 'Si prende tempo per ogni prospettiva e comprende le posizioni sfumate',
+            feature_available: 'Disponibile',
+            feature_available_desc: 'Disponibile 24/7 quando le conversazioni si fanno difficili – senza colpe',
+            cta_title: 'Pronto a capire?',
+            cta_subtitle: 'Scarica Der Dritte e scopri un nuovo modo di gestire i conflitti.',
             faq_title: 'Domande frequenti',
-            faq_sub: 'Tutto quello che devi sapere',
-            faq_q1: 'L\u2019altra persona pu\u00f2 leggere la mia chat privata?',
-            faq_a1: 'No, la tua stanza privata \u00e8 visibile solo a te e a Der Dritte. L\u2019altra persona non vedr\u00e0 mai i tuoi messaggi privati.',
-            faq_q2: 'Cosa vede esattamente l\u2019altra persona?',
-            faq_a2: 'Nella stanza condivisa: i tuoi messaggi in forma riassunta. Nelle tue essenze personali: solo tu.',
-            faq_q3: 'Pu\u00f2 Der Dritte diagnosticarmi?',
-            faq_a3: 'No. Der Dritte non \u00e8 un terapeuta. Termini come "narcisistico" o "ansia di attaccamento" sono esplicitamente bloccati.',
-            faq_q4: 'Cosa succede in un emergenza?',
-            faq_a4: 'Der Dritte riconosce i segnali di emergenza e ti mostra immediatamente i contatti delle linee di crisi del tuo paese.',
-            cta_title: 'Pronto per conversazioni migliori?',
-            cta_sub: 'Scarica Der Dritte gratuitamente e inizia la tua prima mediazione.',
-            footer_guide: 'Guida',
+            faq_q1: "Cos'è Der Dritte?",
+            faq_a1:
+              'Der Dritte è un mediatore IA neutrale che non giudica e non prende parte. Supporta entrambi i partner nel comprendersi meglio.',
+            faq_q2: 'Come funziona Der Dritte?',
+            faq_a2:
+              'Entrambi i partner possono condividere le loro prospettive. Der Dritte ascolta pazientemente, riassume, pone domande e aiuta a trovare punti in comune.',
+            faq_q3: 'La mia privacy è protetta?',
+            faq_a3:
+              'Sì, le tue conversazioni sono crittografate e private. Der Dritte non memorizza dati personali e non condivide nulla con terzi.',
+            faq_q4: 'Der Dritte può davvero risolvere i conflitti?',
+            faq_a4:
+              'Der Dritte non è un terapeuta e non può fare miracoli. Ma può aiutare a abbattere le barriere comunicative e promuovere la comprensione reciproca – il primo passo verso soluzioni reali.',
+            faq_q5: 'Quali lingue sono supportate?',
+            faq_a5: 'Der Dritte supporta tedesco, inglese, spagnolo, francese, italiano e russo. Altre lingue sono in programma.',
             footer_privacy: 'Privacy',
-            footer_terms: 'Termini',
-            footer_imprint: 'Note legali',
+            footer_terms: 'Condizioni',
+            footer_imprint: 'Colophon',
+            footer_guide: 'Guida',
             footer_contact: 'Contatto',
           },
           ru: {
-            flag: '\uD83C\uDDF7\uD83C\uDDFA',
-            code: 'RU',
-            nav_how: '\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442',
-            nav_features: '\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438',
-            nav_guide: '\u041F\u0440\u0438\u043D\u0446\u0438\u043F',
-            nav_download: '\u0421\u043A\u0430\u0447\u0430\u0442\u044C',
-            hero_badge:
-              '\u0418\u0418-\u043C\u0435\u0434\u0438\u0430\u0446\u0438\u044F \u2013 \u0441\u0435\u0439\u0447\u0430\u0441 \u0432 \u0411\u0435\u0442\u0435',
-            hero_title:
-              '\u041A\u043E\u0433\u0434\u0430 \u0433\u043E\u0432\u043E\u0440\u0438\u0442\u044C \u0441\u043B\u043E\u0436\u043D\u043E, <span>Der Dritte</span> \u0441\u043B\u0443\u0448\u0430\u0435\u0442.',
-            hero_sub:
-              '\u041D\u0435\u0439\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u0418\u0418-\u043C\u0435\u0434\u0438\u0430\u0442\u043E\u0440, \u043A\u043E\u0442\u043E\u0440\u044B\u0439 \u0442\u0435\u0440\u043F\u0435\u043B\u0438\u0432\u043E \u0441\u043B\u0443\u0448\u0430\u0435\u0442 \u043E\u0431\u0435 \u0441\u0442\u043E\u0440\u043E\u043D\u044B \u0438 \u043F\u043E\u043C\u043E\u0433\u0430\u0435\u0442 \u0432\u0430\u043C \u0441\u043D\u043E\u0432\u0430 \u043D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430. \u041D\u0435 \u0441\u0443\u0434\u044C\u044F, \u043D\u0435 \u0442\u0435\u0440\u0430\u043F\u0435\u0432\u0442 \u2013 \u043E\u0431\u0449\u0438\u0439 \u0434\u0440\u0443\u0433.',
-            how_title: '\u041A\u0430\u043A \u044D\u0442\u043E \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442',
-            how_sub:
-              '\u0422\u0440\u0438 \u043F\u0440\u043E\u0441\u0442\u044B\u0445 \u0448\u0430\u0433\u0430 \u043A \u043B\u0443\u0447\u0448\u0435\u043C\u0443 \u0432\u0437\u0430\u0438\u043C\u043E\u043F\u043E\u043D\u0438\u043C\u0430\u043D\u0438\u044E',
-            step1_title: '\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043A\u043E\u043C\u043D\u0430\u0442\u0443',
-            step1_desc:
-              '\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043A\u043E\u043C\u043D\u0430\u0442\u0443 \u043C\u0435\u0434\u0438\u0430\u0446\u0438\u0438 \u0438 \u043F\u043E\u0434\u0435\u043B\u0438\u0442\u0435\u0441\u044C \u043A\u043E\u0434\u043E\u043C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044F \u0441 \u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u0442\u043E\u0440\u043E\u043D\u043E\u0439.',
-            step2_title: '\u0420\u0430\u0441\u0441\u043A\u0430\u0437\u0430\u0442\u044C \u043B\u0438\u0447\u043D\u043E',
-            step2_desc:
-              '\u041A\u0430\u0436\u0434\u044B\u0439 \u0440\u0430\u0441\u0441\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 Der Dritte \u0441\u0432\u043E\u044E \u0442\u043E\u0447\u043A\u0443 \u0437\u0440\u0435\u043D\u0438\u044F \u2013 \u043B\u0438\u0447\u043D\u043E, \u0431\u0435\u0437 \u0441\u0442\u0440\u0430\u0445\u0430 \u043E\u0441\u0443\u0436\u0434\u0435\u043D\u0438\u044F.',
-            step3_title: '\u041F\u043E\u043D\u044F\u0442\u044C \u0432\u043C\u0435\u0441\u0442\u0435',
-            step3_desc:
-              'Der Dritte \u043F\u043E\u0434\u0432\u043E\u0434\u0438\u0442 \u0438\u0442\u043E\u0433\u0438, \u043D\u0430\u0445\u043E\u0434\u0438\u0442 \u043E\u0431\u0449\u0435\u0435 \u0438 \u0441\u0442\u0440\u043E\u0438\u0442 \u043C\u043E\u0441\u0442\u044B \u043C\u0435\u0436\u0434\u0443 \u0432\u0430\u043C\u0438.',
-            feat_title: '\u0427\u0442\u043E \u0443\u043C\u0435\u0435\u0442 Der Dritte',
-            feat_sub:
-              '\u0421\u043E\u0437\u0434\u0430\u043D \u0434\u043B\u044F \u0440\u0435\u0430\u043B\u044C\u043D\u044B\u0445 \u043A\u043E\u043D\u0444\u043B\u0438\u043A\u0442\u043E\u0432 \u2013 \u0441 \u044D\u043C\u043F\u0430\u0442\u0438\u0435\u0439 \u0438 \u043D\u0435\u0439\u0442\u0440\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C\u044E',
-            f1_title: '\u041F\u043E\u043B\u043D\u043E\u0441\u0442\u044C\u044E \u043D\u0435\u0439\u0442\u0440\u0430\u043B\u0435\u043D',
-            f1_desc:
-              'Der Dritte \u043D\u0438\u043A\u043E\u0433\u0434\u0430 \u043D\u0435 \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0435\u0442 \u0447\u044C\u044E-\u043B\u0438\u0431\u043E \u0441\u0442\u043E\u0440\u043E\u043D\u0443. \u041E\u043D \u0441\u043B\u0443\u0448\u0430\u0435\u0442 \u043E\u0431\u0435 \u0441\u0442\u043E\u0440\u043E\u043D\u044B \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u043E \u0432\u043D\u0438\u043C\u0430\u0442\u0435\u043B\u044C\u043D\u043E.',
-            f2_title: '\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u044B\u0435 \u043A\u043E\u043C\u043D\u0430\u0442\u044B',
-            f2_desc:
-              '\u0412\u0430\u0448 \u043B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442 \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u043B\u0438\u0447\u043D\u044B\u043C. \u0422\u043E\u043B\u044C\u043A\u043E \u0432\u044B \u0438 Der Dritte \u0432\u0438\u0434\u0438\u0442\u0435, \u0447\u0442\u043E \u0432\u044B \u043F\u0438\u0448\u0435\u0442\u0435.',
-            f3_title: '6 \u044F\u0437\u044B\u043A\u043E\u0432',
-            f3_desc:
-              '\u041D\u0435\u043C\u0435\u0446\u043A\u0438\u0439, \u0430\u043D\u0433\u043B\u0438\u0439\u0441\u043A\u0438\u0439, \u0438\u0441\u043F\u0430\u043D\u0441\u043A\u0438\u0439, \u0444\u0440\u0430\u043D\u0446\u0443\u0437\u0441\u043A\u0438\u0439, \u0438\u0442\u0430\u043B\u044C\u044F\u043D\u0441\u043A\u0438\u0439 \u0438 \u0440\u0443\u0441\u0441\u043A\u0438\u0439.',
-            f4_title: '\u0412\u0441\u0435\u0433\u0434\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D',
-            f4_desc:
-              '\u0411\u0435\u0437 \u0437\u0430\u043F\u0438\u0441\u0438, \u0431\u0435\u0437 \u043E\u0436\u0438\u0434\u0430\u043D\u0438\u044F. Der Dritte \u0440\u044F\u0434\u043E\u043C, \u043A\u043E\u0433\u0434\u0430 \u0432\u044B \u0432 \u043D\u0451\u043C \u043D\u0443\u0436\u0434\u0430\u0435\u0442\u0435\u0441\u044C.',
-            f5_title:
-              '\u0420\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u0451\u0442 \u043F\u043E\u0442\u0440\u0435\u0431\u043D\u043E\u0441\u0442\u0438',
-            f5_desc:
-              '\u0410\u043D\u0430\u043B\u0438\u0437 \u043D\u0430 \u043E\u0441\u043D\u043E\u0432\u0435 \u0418\u0418 \u0432\u044B\u044F\u0432\u043B\u044F\u0435\u0442 \u0438\u0441\u0442\u0438\u043D\u043D\u044B\u0435 \u043F\u043E\u0442\u0440\u0435\u0431\u043D\u043E\u0441\u0442\u0438 \u0437\u0430 \u0441\u043B\u043E\u0432\u0430\u043C\u0438.',
-            f6_title: '\u0421\u0442\u0440\u043E\u0438\u0442\u044C \u043C\u043E\u0441\u0442\u044B',
-            f6_desc:
-              '\u041E\u0431\u0449\u0435\u0435 \u043F\u0440\u043E\u0441\u0442\u0440\u0430\u043D\u0441\u0442\u0432\u043E \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043E\u0431\u0449\u0435\u0435 \u0438 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u043F\u0443\u0442\u044C \u043A \u0434\u0438\u0430\u043B\u043E\u0433\u0443.',
-            faq_title:
-              '\u0427\u0430\u0441\u0442\u043E \u0437\u0430\u0434\u0430\u0432\u0430\u0435\u043C\u044B\u0435 \u0432\u043E\u043F\u0440\u043E\u0441\u044B',
-            faq_sub:
-              '\u0412\u0441\u0451, \u0447\u0442\u043E \u0432\u0430\u043C \u043D\u0443\u0436\u043D\u043E \u0437\u043D\u0430\u0442\u044C',
-            faq_q1: '\u041C\u043E\u0436\u0435\u0442 \u043B\u0438 \u0434\u0440\u0443\u0433\u0430\u044F \u0441\u0442\u043E\u0440\u043E\u043D\u0430 \u0447\u0438\u0442\u0430\u0442\u044C \u043C\u043E\u0439 \u043F\u0440\u0438\u0432\u0430\u0442\u043D\u044B\u0439 \u0447\u0430\u0442?',
-            faq_a1: '\u041D\u0435\u0442, \u0432\u0430\u0448\u0430 \u043F\u0440\u0438\u0432\u0430\u0442\u043D\u0430\u044F \u043A\u043E\u043C\u043D\u0430\u0442\u0430 \u0432\u0438\u0434\u043D\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0430\u043C \u0438 Der Dritte. \u0414\u0440\u0443\u0433\u0430\u044F \u0441\u0442\u043E\u0440\u043E\u043D\u0430 \u043D\u0438\u043A\u043E\u0433\u0434\u0430 \u043D\u0435 \u0443\u0432\u0438\u0434\u0438\u0442 \u0432\u0430\u0448\u0438 \u043F\u0440\u0438\u0432\u0430\u0442\u043D\u044B\u0435 \u043C\u043D\u044B.',
-            faq_q2: '\u0427\u0442\u043E \u0442\u043E\u0447\u043D\u043E \u0432\u0438\u0434\u0438\u0442 \u0434\u0440\u0443\u0433\u0430\u044F \u0441\u0442\u043E\u0440\u043E\u043D\u0430?',
-            faq_a2: '\u0412 \u043E\u0431\u0449\u0435\u0439 \u043A\u043E\u043C\u043D\u0430\u0442\u0435: \u0432\u0430\u0448\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0432 \u043A\u0440\u0430\u0442\u043A\u043E\u043C \u0432\u0438\u0434\u0435. \u0412 \u0432\u0430\u0448\u0438\u0445 \u043B\u0438\u0447\u043D\u044B\u0445 \u044D\u0441\u0441\u0435\u043D\u0446\u0438\u044F\u0445: \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u044B.',
-            faq_q3: '\u041C\u043E\u0436\u0435\u0442 \u043B\u0438 Der Dritte \u043C\u043D\u0435 \u0434\u0438\u0430\u0433\u043D\u043E\u0441\u0442\u0438\u0446\u0438\u0440\u043E\u0432\u0430\u0442\u044C?',
-            faq_a3: '\u041D\u0435\u0442. Der Dritte \u043D\u0435 \u044F\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0442\u0435\u0440\u0430\u043F\u0435\u0432\u0442\u043E\u043C. \u0422\u0430\u043A\u0438\u0435 \u0442\u0435\u0440\u043C\u0438\u043D\u044B, \u043A\u0430\u043A "\u043D\u0430\u0440\u0446\u0438\u0441\u0441\u0438\u0437\u043C" \u0438\u043B\u0438 "\u0442\u0440\u0435\u0432\u043E\u0433\u0430 \u043F\u0440\u0438\u0441\u043D\u0435\u0440\u0436\u0435\u043D\u043D\u043E\u0441\u0442\u0438" \u044F\u0432\u043B\u044F\u044E\u0442\u0441\u044F \u044F\u0432\u043D\u043E \u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u043C\u0438.',
-            faq_q4: '\u0427\u0442\u043E \u043F\u0440\u043E\u0438\u0441\u0445\u043E\u0434\u0438\u0442 \u0432 \u044D\u043C\u0435\u0440\u0433\u0435\u043D\u0446\u0438\u0438?',
-            faq_a4: 'Der Dritte \u0440\u0430\u0441\u043F\u043E\u0437\u043D\u0430\u0451\u0442 \u0441\u0438\u0433\u043D\u0430\u043B\u044B \u044D\u043C\u0435\u0440\u0433\u0435\u043D\u0446\u0438\u0438 \u0438 \u0442\u0443\u0442 \u0436\u0435 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u0432\u0430\u043C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u043E\u0432 \u043A\u0440\u0438\u0437\u0438\u0441 \u0432 \u0432\u0430\u0448\u0435\u0439 \u0441\u0442\u0440\u0430\u043D\u0435.',
-            cta_title:
-              '\u0413\u043E\u0442\u043E\u0432\u044B \u043A \u043B\u0443\u0447\u0448\u0438\u043C \u0440\u0430\u0437\u0433\u043E\u0432\u043E\u0440\u0430\u043C?',
-            cta_sub:
-              '\u0421\u043A\u0430\u0447\u0430\u0439\u0442\u0435 Der Dritte \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E \u0438 \u043D\u0430\u0447\u043D\u0438\u0442\u0435 \u0441\u0432\u043E\u044E \u043F\u0435\u0440\u0432\u0443\u044E \u043C\u0435\u0434\u0438\u0430\u0446\u0438\u044E.',
-            footer_guide: '\u041F\u0440\u0438\u043D\u0446\u0438\u043F',
-            footer_privacy: '\u041A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u044C',
-            footer_terms: '\u0423\u0441\u043B\u043E\u0432\u0438\u044F',
-            footer_imprint: '\u0418\u043C\u043F\u0440\u0435\u0441\u0441\u0443\u043C',
-            footer_contact: '\u041A\u043E\u043D\u0442\u0430\u043A\u0442',
+            nav_how: 'Обзор',
+            nav_features: 'Возможности',
+            nav_guide: 'Примечание',
+            nav_download: 'Скачать',
+            hero_title: 'Der Dritte',
+            hero_subtitle: 'Общий цифровой друг для взаимопонимания',
+            feature_neutral: 'Нейтральный',
+            feature_neutral_desc: 'Без судей, без предвзятости – настоящий друг для обоих',
+            feature_patient: 'Терпеливый',
+            feature_patient_desc: 'Уделяет время каждой точке зрения и понимает нюансированные позиции',
+            feature_available: 'Доступный',
+            feature_available_desc: 'Доступен 24/7, когда разговоры становятся сложными – без обвинений',
+            cta_title: 'Готовы понять?',
+            cta_subtitle: 'Загрузите Der Dritte и откройте новый способ управления конфликтами.',
+            faq_title: 'Часто задаваемые вопросы',
+            faq_q1: 'Что такое Der Dritte?',
+            faq_a1:
+              'Der Dritte – это нейтральный медиатор на основе искусственного интеллекта, который не судит и не берёт чью-либо сторону. Он поддерживает обоих партнёров в лучшем понимании друг друга.',
+            faq_q2: 'Как работает Der Dritte?',
+            faq_a2:
+              'Оба партнера могут поделиться своими точками зрения. Der Dritte терпеливо слушает, подводит итоги, задаёт вопросы и помогает найти общий язык.',
+            faq_q3: 'Защищена ли моя приватность?',
+            faq_a3: 'Да, ваши разговоры зашифрованы и приватны. Der Dritte не хранит личные данные и ничего не делится с третьими лицами.',
+            faq_q4: 'Может ли Der Dritte действительно решить конфликты?',
+            faq_a4:
+              'Der Dritte не является терапевтом и не может творить чудеса. Но это может помочь разрушить коммуникационные барьеры и способствовать взаимопониманию – первый шаг к реальным решениям.',
+            faq_q5: 'Какие языки поддерживаются?',
+            faq_a5:
+              'Der Dritte поддерживает немецкий, английский, испанский, французский, итальянский и русский языки. Планируются дополнительные языки.',
+            footer_privacy: 'Приватность',
+            footer_terms: 'Условия',
+            footer_imprint: 'Выходные данные',
+            footer_guide: 'Примечание',
+            footer_contact: 'Контакт',
           },
-        };\n        var currentLang = 'de';\n        function detectLang() {\n          var s = localStorage.getItem('dd_lang');\n          if (s && T[s]) return s;\n          var b = (navigator.language || '').substring(0, 2).toLowerCase();\n          return T[b] ? b : 'de';\n        }\n        function applyLang(l) {\n          currentLang = l;\n          var s = T[l];\n          document.documentElement.lang = l;\n          document.querySelectorAll('[data-i18n]').forEach(function (el) {\n            var k = el.getAttribute('data-i18n');\n            if (s[k]) el.innerHTML = s[k];\n          });\n          document.getElementById('langFlag').textContent = s.flag;\n          document.getElementById('langCode').textContent = s.code;\n          document.querySelectorAll('.lang-option').forEach(function (o) {\n            o.classList.toggle('active', o.getAttribute('data-lang') === l);\n          });\n          localStorage.setItem('dd_lang', l);\n          var t = {\n            de: 'Der Dritte \u2013 Ein gemeinsamer digitaler Freund zur Verst\u00e4ndigung',\n            en: 'Der Dritte \u2013 A shared digital friend for understanding',\n            es: 'Der Dritte \u2013 Un amigo digital compartido para entenderse',\n            fr: 'Der Dritte \u2013 Un ami num\u00e9rique commun pour se comprendre',\n            it: 'Der Dritte \u2013 Un amico digitale condiviso per capirsi',\n            ru: 'Der Dritte \u2013 \u041e\u0431\u0449\u0438\u0439 \u0446\u0438\u0444\u0440\u043e\u0432\u043e\u0439 \u0434\u0440\u0443\u0433 \u0434\u043b\u044f \u0432\u0437\u0430\u0438\u043c\u043e\u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u044f',\n          };\n          document.title = t[l] || t.de;\n        }\n        document.getElementById('langBtn').addEventListener('click', function (e) {\n          e.stopPropagation();\n          document.getElementById('langDropdown').classList.toggle('open');\n        });\n        document.querySelectorAll('.lang-option').forEach(function (o) {\n          o.addEventListener('click', function () {\n            applyLang(this.getAttribute('data-lang'));\n            document.getElementById('langDropdown').classList.remove('open');\n          });\n        });\n        document.addEventListener('click', function () {\n          document.getElementById('langDropdown').classList.remove('open');\n        });\n        document.querySelectorAll('.faq-question').forEach(function (btn) {\n          btn.addEventListener('click', function () {\n            var item = this.closest('.faq-item');\n            item.classList.toggle('open');\n          });\n        });\n        applyLang(detectLang());\n      })();\n
+        };
+        var currentLang = 'de';
+        function detectLang() {
+          var s = localStorage.getItem('dd_lang');
+          if (s && T[s]) return s;
+          var b = (navigator.language || '').substring(0, 2).toLowerCase();
+          return T[b] ? b : 'de';
+        }
+        function applyLang(l) {
+          currentLang = l;
+          var s = T[l];
+          document.documentElement.lang = l;
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var k = el.getAttribute('data-i18n');
+            if (s[k]) el.innerHTML = s[k];
+          });
+          document.getElementById('langFlag').textContent = s.flag;
+          document.getElementById('langCode').textContent = s.code;
+          document.querySelectorAll('.lang-option').forEach(function (o) {
+            o.classList.toggle('active', o.getAttribute('data-lang') === l);
+          });
+          localStorage.setItem('dd_lang', l);
+          var t = {
+            de: 'Der Dritte – Ein gemeinsamer digitaler Freund zur Verständigung',
+            en: 'Der Dritte – A shared digital friend for understanding',
+            es: 'Der Dritte – Un amigo digital compartido para entenderse',
+            fr: 'Der Dritte – Un ami numérique commun pour se comprendre',
+            it: 'Der Dritte – Un amico digitale condiviso per capirsi',
+            ru: 'Der Dritte – Общий цифровой друг для взаимопонимания',
+          };
+          document.title = t[l] || t.de;
+        }
+        document.getElementById('langBtn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          document.getElementById('langDropdown').classList.toggle('open');
+        });
+        document.querySelectorAll('.lang-option').forEach(function (o) {
+          o.addEventListener('click', function () {
+            applyLang(this.getAttribute('data-lang'));
+            document.getElementById('langDropdown').classList.remove('open');
+          });
+        });
+        document.addEventListener('click', function () {
+          document.getElementById('langDropdown').classList.remove('open');
+        });
+        document.querySelectorAll('.faq-question').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var item = this.closest('.faq-item');
+            item.classList.toggle('open');
+          });
+        });
+        applyLang(detectLang());
+      })();
     </script>
-    \n
   </body>
-  \n
 </html>
