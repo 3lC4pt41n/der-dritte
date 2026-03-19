@@ -22,7 +22,9 @@ interface ReadinessSignalInput {
 }
 
 export function buildUserCorpus(recentMessages: ThreadMessageRow[], latestUserMessage: string): string {
-  return [...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content), latestUserMessage].join(' ').toLowerCase();
+  return [...recentMessages.filter((row) => row.sender_type === 'user').map((row) => row.content), latestUserMessage]
+    .join(' ')
+    .toLowerCase();
 }
 
 export const SELF_CLARIFICATION_PATTERNS = [
@@ -39,7 +41,12 @@ export function hasSelfClarificationSignals(userCorpus: string): boolean {
   return SELF_CLARIFICATION_PATTERNS.some((pattern) => pattern.test(userCorpus));
 }
 
-function shouldNudgeReadiness({ privateUserMessageCount, minPrivateMessages, recentMessages, latestUserMessage }: ReadinessSignalInput): boolean {
+function shouldNudgeReadiness({
+  privateUserMessageCount,
+  minPrivateMessages,
+  recentMessages,
+  latestUserMessage,
+}: ReadinessSignalInput): boolean {
   if (privateUserMessageCount < minPrivateMessages) {
     return false;
   }
@@ -194,8 +201,7 @@ export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): { p
     recentMessages,
     latestUserMessage,
     bridgeOptions,
-  } =
-    input;
+  } = input;
   const preset = RELATIONSHIP_PRESETS[relationshipType];
 
   if (mode === 'PRIVATE_INTAKE') {
@@ -271,7 +277,13 @@ export function buildBilingualPrompts(input: BilingualPromptInput): { promptCurr
   }
 
   return {
-    promptCurrent: buildBilingualSharedBridgePrompt(languageCurrent, languageOther, sharedMessageCount, lastModeWasDeescalate, bridgeOptions),
+    promptCurrent: buildBilingualSharedBridgePrompt(
+      languageCurrent,
+      languageOther,
+      sharedMessageCount,
+      lastModeWasDeescalate,
+      bridgeOptions,
+    ),
     promptOther: buildBilingualSharedBridgePrompt(languageOther, languageCurrent, sharedMessageCount, lastModeWasDeescalate, bridgeOptions),
   };
 }

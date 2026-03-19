@@ -278,7 +278,8 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
           <Text style={styles.transitionBannerText}>
             {isReferralMode
               ? t('chat.referralDescription', {
-                  defaultValue: 'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der naechste Schritt ist ein sicherer menschlicher Rahmen.',
+                  defaultValue:
+                    'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der naechste Schritt ist ein sicherer menschlicher Rahmen.',
                 })
               : t('chat.asyncDescription', {
                   defaultValue: 'Wenn ihr beide so weit seid, oeffnet sich der gemeinsame Raum versetzt statt in Echtzeit.',

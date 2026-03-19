@@ -59,8 +59,18 @@ interface BilingualMessagesParams {
 }
 
 export async function persistBilingualMediatorMessages(params: BilingualMessagesParams): Promise<void> {
-  const { adminClient, threadId, mode, currentUserId, otherUserId, currentLanguage, otherLanguage, currentMessage, otherMessage, hasConcreteStep } =
-    params;
+  const {
+    adminClient,
+    threadId,
+    mode,
+    currentUserId,
+    otherUserId,
+    currentLanguage,
+    otherLanguage,
+    currentMessage,
+    otherMessage,
+    hasConcreteStep,
+  } = params;
 
   const isParaphrase = mode === 'SHARED_BRIDGE';
 

@@ -231,7 +231,8 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
           <Text style={styles.asyncBannerTitle}>{t('chat.asyncTitle', { defaultValue: 'Versetzter gemeinsamer Raum' })}</Text>
           <Text style={styles.asyncBannerText}>
             {t('chat.asyncDescription', {
-              defaultValue: 'Die Antworten laufen hier versetzt. Nutzt den Raum eher wie einen sorgfaeltig gefuehrten Austausch als wie einen Live-Chat.',
+              defaultValue:
+                'Die Antworten laufen hier versetzt. Nutzt den Raum eher wie einen sorgfaeltig gefuehrten Austausch als wie einen Live-Chat.',
             })}
           </Text>
         </View>

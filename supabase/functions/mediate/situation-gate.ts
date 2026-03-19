@@ -2,7 +2,14 @@
 // DER DRITTE – Situation-based Transition Gate
 // ============================================================
 
-import type { RelationshipType, SafetyEscalation, ThreadMessageRow, TransitionDecision, IntensityAssessment, IntensityLevel } from './types.ts';
+import type {
+  RelationshipType,
+  SafetyEscalation,
+  ThreadMessageRow,
+  TransitionDecision,
+  IntensityAssessment,
+  IntensityLevel,
+} from './types.ts';
 import { countEscalationHits, checkEscalation } from './safety.ts';
 import { buildUserCorpus, hasDeepProcessSignals, hasSelfClarificationSignals } from './stage-routing.ts';
 import { INTENSITY_LEVEL_ORDER, RELATIONSHIP_PRESETS } from './relationship-presets.ts';
