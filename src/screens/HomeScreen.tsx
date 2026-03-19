@@ -66,7 +66,17 @@ const HomeScreen = () => {
     }, [loadRooms, refreshState]),
   );
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (room: RoomWithParticipants): string => {
+    const status = room.status || 'waiting';
+    const tm = room.transition_mode;
+
+    if ((status === 'shared_active' || status === 'active') && tm === 'ASYNC_SHARED') {
+      return colors.statusPaused; // yellow for async
+    }
+    if (tm === 'SAFE_FRAME_REFERRAL') {
+      return colors.statusClosed; // gray for referral
+    }
+
     switch (status) {
       case 'waiting':
         return colors.statusWaiting;
@@ -86,12 +96,27 @@ const HomeScreen = () => {
     }
   };
 
-  const getStatusLabel = (status: string): string => {
+  const getStatusLabel = (room: RoomWithParticipants): string => {
+    const status = room.status || 'waiting';
+    const tm = room.transition_mode;
+
+    // New states based on transition_mode
+    if (status === 'shared_active' || status === 'active') {
+      if (tm === 'LIVE_SHARED') return t('sessionList.statusLiveShared');
+      if (tm === 'ASYNC_SHARED') return t('sessionList.statusAsyncShared');
+      if (tm === 'SAFE_FRAME_REFERRAL') return t('sessionList.statusReferral');
+    }
+
+    if (status === 'closed' && tm === 'SAFE_FRAME_REFERRAL') {
+      return t('sessionList.statusReferral');
+    }
+
+    // Existing states
     switch (status) {
       case 'waiting':
         return t('home.statusWaiting');
       case 'private_phase':
-        return t('home.statusPrivatePhase');
+        return t('sessionList.statusClarifying');
       case 'ready_phase':
         return t('home.statusReadyPhase');
       case 'shared_active':
@@ -99,7 +124,7 @@ const HomeScreen = () => {
       case 'active':
         return t('home.statusActive');
       case 'paused':
-        return t('home.statusPaused');
+        return t('sessionList.statusPaused');
       case 'closed':
         return t('home.statusCompleted');
       default:
@@ -125,8 +150,8 @@ const HomeScreen = () => {
       item.participants?.find((participant) => participant.user_id !== currentUserId)?.profile?.display_name ||
       item.participants?.find((participant) => participant.profile?.display_name)?.profile?.display_name ||
       t('home.defaultParticipant');
-    const statusColor = getStatusColor(item.status || 'waiting');
-    const statusLabel = getStatusLabel(item.status || 'waiting');
+    const statusColor = getStatusColor(item);
+    const statusLabel = getStatusLabel(item);
 
     return (
       <TouchableOpacity

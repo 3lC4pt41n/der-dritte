@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   type ListRenderItem,
   ScrollView,
+  Linking,
 } from 'react-native';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -23,6 +24,10 @@ import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
 import { requestManualEssence } from '../services/mediation';
+import PauseScreen from '../components/PauseScreen';
+import AsyncMessageWrapper from '../components/AsyncMessageWrapper';
+import { getRoom, pauseRoom, resumeRoom } from '../lib/db/rooms';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
@@ -87,6 +92,8 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     readOnlyReason,
     isReadOnly,
     transitionMode,
+    intensityAssessment,
+    roomStatus,
     showSafetyBanner,
     latestSafetyMessageId,
     dismissSafetyBanner,
@@ -101,6 +108,13 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   const [manualEssenceLoading, setManualEssenceLoading] = useState(false);
   const flatListRef = useRef<FlatList<Message>>(null);
   const isAsyncShared = transitionMode === 'ASYNC_SHARED';
+  const isShielded = isAsyncShared && intensityAssessment?.shielded === true;
+  const isPaused = roomStatus === 'paused';
+  const [pauseLoading, setPauseLoading] = useState(false);
+  const [showDisclaimerDone, setShowDisclaimerDone] = useState(true); // default true to avoid flash; set false once we know it hasn't been shown
+  const [isInputDisabledByReferral, setIsInputDisabledByReferral] = useState(false);
+  const [exitReferralHint, setExitReferralHint] = useState<string | null>(null);
+  const [pausedSince, setPausedSince] = useState<string | null>(null);
 
   const visibleMessages = useMemo(() => {
     return messages.filter((messageItem) => {
@@ -129,6 +143,65 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       Alert.alert(t('common.error'), t('chat.loadError'));
     }
   }, [loadError, t]);
+
+  // Detect exit-referral: primarily via room status + transition_mode (set by backend),
+  // with metadata.escalation as secondary signal for immediate feedback before room update propagates.
+  useEffect(() => {
+    // Primary path: backend sets room to closed + SAFE_FRAME_REFERRAL
+    if (
+      (roomStatus === 'closed' && transitionMode === 'SAFE_FRAME_REFERRAL') ||
+      transitionMode === 'SAFE_FRAME_REFERRAL'
+    ) {
+      setIsInputDisabledByReferral(true);
+      setExitReferralHint(t('referral.exitReferralHint'));
+      return;
+    }
+
+    // Secondary path: catch the mediator message metadata before the room update arrives
+    if (messages.length === 0) return;
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg.sender_type !== 'mediator') return;
+    const metadata = lastMsg.metadata as Record<string, unknown> | null;
+    if (metadata?.escalation === 'human_referral' || metadata?.exit_gate === 'referral') {
+      setIsInputDisabledByReferral(true);
+      setExitReferralHint(t('referral.exitReferralHint'));
+    }
+  }, [messages, roomStatus, transitionMode, t]);
+
+  // Persistent live-shared disclaimer: shown once per room, then never again.
+  const disclaimerStorageKey = `@disclaimer_shown:${room_id}`;
+
+  useEffect(() => {
+    // On mount: check if disclaimer was already shown for this room
+    void AsyncStorage.getItem(disclaimerStorageKey).then((value) => {
+      setShowDisclaimerDone(value === 'true');
+    });
+  }, [disclaimerStorageKey]);
+
+  useEffect(() => {
+    if (showDisclaimerDone || transitionMode !== 'LIVE_SHARED' || isAsyncShared) return;
+    // Show for 8 seconds, then persist as done
+    const timer = setTimeout(() => {
+      setShowDisclaimerDone(true);
+      void AsyncStorage.setItem(disclaimerStorageKey, 'true');
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [showDisclaimerDone, transitionMode, isAsyncShared, disclaimerStorageKey]);
+
+  // Load pausedSince timestamp when room is paused
+  useEffect(() => {
+    if (!isPaused) {
+      setPausedSince(null);
+      return;
+    }
+    // room.updated_at reflects the last status change = pause moment
+    void getRoom(room_id).then((room) => {
+      setPausedSince(room.updated_at);
+    }).catch(() => {
+      // Fallback: use current time if room fetch fails
+      setPausedSince(new Date().toISOString());
+    });
+  }, [isPaused, room_id]);
 
   const getReadOnlyMessage = (): string => {
     switch (readOnlyReason) {
@@ -192,34 +265,87 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     }
   };
 
+  const handlePauseRoom = async () => {
+    Alert.alert(
+      t('async.pauseConfirmTitle'),
+      t('async.pauseConfirmBody'),
+      [
+        { text: t('async.pauseCancel'), style: 'cancel' },
+        {
+          text: t('async.pauseStart'),
+          onPress: async () => {
+            try {
+              setPauseLoading(true);
+              await pauseRoom(room_id);
+            } catch (error) {
+              Alert.alert(t('common.error'), String(error));
+            } finally {
+              setPauseLoading(false);
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const handleResumeRoom = async () => {
+    try {
+      setPauseLoading(true);
+      await resumeRoom(room_id);
+    } catch (error) {
+      Alert.alert(t('common.error'), String(error));
+    } finally {
+      setPauseLoading(false);
+    }
+  };
+
   const renderMessage: ListRenderItem<Message> = ({ item }) => {
     const isMediator = item.sender_type === 'mediator';
     const isUserOwn = item.sender_user_id === currentUserId;
     const showDeescalationHint = isBilingualDeescalationMessage(item);
     const showParaphraseHint = isParaphraseMessage(item);
 
-    if (isMediator) {
+    const wrapAsync = (node: React.ReactElement) => {
+      if (!isAsyncShared) return node;
       return (
+        <AsyncMessageWrapper createdAt={item.created_at} isMediator={isMediator}>
+          {node}
+        </AsyncMessageWrapper>
+      );
+    };
+
+    if (isMediator) {
+      return wrapAsync(
         <View style={styles.mediatorMessageRow}>
-          <View style={[styles.mediatorBubble, showParaphraseHint && styles.paraphraseBubble]}>
+          <View style={[styles.mediatorBubble, showParaphraseHint && styles.paraphraseBubble, isShielded && styles.shieldedMediatorBubble]}>
             <Text style={styles.mediatorSenderName}>Der Dritte</Text>
             {showParaphraseHint && <Text style={styles.paraphraseHint}>{t('chat.paraphraseHint')}</Text>}
             {showDeescalationHint && <Text style={styles.deescalationHint}>{t('chat.deescalatedHint')}</Text>}
             <Text style={styles.mediatorMessageText}>{item.content}</Text>
           </View>
-        </View>
+        </View>,
       );
     }
-    return (
+    return wrapAsync(
       <View style={[styles.messageRow, isUserOwn ? styles.userMessageRow : styles.otherMessageRow]}>
         <View style={styles.messageStack}>
           <View style={[styles.messageBubble, isUserOwn ? styles.userBubble : styles.otherBubble]}>
             <Text style={[styles.messageText, isUserOwn && styles.userMessageText]}>{item.content}</Text>
           </View>
         </View>
-      </View>
+      </View>,
     );
   };
+
+  if (isPaused && isAsyncShared) {
+    return (
+      <PauseScreen
+        pausedSince={pausedSince}
+        onResume={handleResumeRoom}
+        loading={pauseLoading}
+      />
+    );
+  }
 
   return (
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 30} style={styles.container}>
@@ -235,6 +361,16 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
                 'Die Antworten laufen hier versetzt. Nutzt den Raum eher wie einen sorgfaeltig gefuehrten Austausch als wie einen Live-Chat.',
             })}
           </Text>
+        </View>
+      )}
+      {!isAsyncShared && !showDisclaimerDone && transitionMode === 'LIVE_SHARED' && (
+        <View style={styles.disclaimerBanner}>
+          <Text style={styles.disclaimerText}>{t('shared.noLiteralQuotesDisclaimer')}</Text>
+        </View>
+      )}
+      {isShielded && (
+        <View style={styles.shieldedBanner}>
+          <Text style={styles.shieldedText}>{t('shielded.disclaimer')}</Text>
         </View>
       )}
       {isReadOnly && (
@@ -263,14 +399,21 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
             onLayout={scrollToBottom}
             onContentSizeChange={scrollToBottom}
             ListFooterComponent={
-              isMediatorTyping && !isAsyncShared ? (
-                <View style={styles.mediatorMessageRow}>
-                  <View style={[styles.mediatorBubble, styles.typingBubble]}>
-                    <Text style={styles.mediatorSenderName}>Der Dritte</Text>
-                    <Text style={styles.typingText}>{t('chat.mediatorTyping')}</Text>
+              <>
+                {isMediatorTyping && !isAsyncShared && (
+                  <View style={styles.mediatorMessageRow}>
+                    <View style={[styles.mediatorBubble, styles.typingBubble]}>
+                      <Text style={styles.mediatorSenderName}>Der Dritte</Text>
+                      <Text style={styles.typingText}>{t('chat.mediatorTyping')}</Text>
+                    </View>
                   </View>
-                </View>
-              ) : null
+                )}
+                {isAsyncShared && !isMediatorTyping && !isInputDisabledByReferral && (
+                  <View style={styles.asyncWaitingContainer}>
+                    <Text style={styles.asyncWaitingText}>{t('async.waitingForOther')}</Text>
+                  </View>
+                )}
+              </>
             }
           />
           {suggestions.length > 0 && (
@@ -304,6 +447,40 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
               </Text>
             </TouchableOpacity>
           </View>
+          {isAsyncShared && !isInputDisabledByReferral && (
+            <TouchableOpacity
+              style={styles.pauseButton}
+              onPress={handlePauseRoom}
+              disabled={pauseLoading}
+              accessibilityRole="button"
+              accessibilityLabel={t('async.pauseButton')}
+            >
+              <Text style={styles.pauseButtonText}>{t('async.pauseButton')}</Text>
+            </TouchableOpacity>
+          )}
+          {isInputDisabledByReferral && exitReferralHint && (
+            <View style={styles.exitReferralContainer}>
+              <Text style={styles.exitReferralText}>{exitReferralHint}</Text>
+              <View style={styles.exitReferralButtons}>
+                <TouchableOpacity
+                  style={styles.exitReferralButton}
+                  onPress={() => Linking.openURL('https://online-beratung.de')}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('referral.findCounselor')}
+                >
+                  <Text style={styles.exitReferralButtonText}>{t('referral.findCounselor')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.exitReferralButtonSecondary}
+                  onPress={handlePauseRoom}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('referral.continueLater')}
+                >
+                  <Text style={styles.exitReferralButtonSecondaryText}>{t('referral.continueLater')}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
           <View style={[styles.inputContainer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
             <TextInput
               testID="sharedchat-input"
@@ -313,14 +490,14 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
               value={messageText}
               onChangeText={setMessageText}
               multiline
-              editable={!sending && !isReadOnly}
+              editable={!sending && !isReadOnly && !isInputDisabledByReferral}
               accessibilityLabel={t('chat.placeholder')}
             />
             <TouchableOpacity
               testID="sharedchat-send-button"
-              style={[styles.sendButton, (sending || isReadOnly) && styles.sendButtonDisabled]}
+              style={[styles.sendButton, (sending || !messageText.trim() || isReadOnly || isInputDisabledByReferral) && styles.sendButtonDisabled]}
               onPress={handleSendMessage}
-              disabled={sending || !messageText.trim() || isReadOnly}
+              disabled={sending || !messageText.trim() || isReadOnly || isInputDisabledByReferral}
               accessibilityRole="button"
               accessibilityLabel={t('common.send')}
             >
@@ -499,4 +676,77 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: { opacity: 0.5 },
   sendButtonText: { color: colors.textInverse, fontSize: 14, fontWeight: '600' },
+  disclaimerBanner: {
+    backgroundColor: colors.surfaceWarm,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  disclaimerText: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', lineHeight: 18, fontStyle: 'italic' },
+  shieldedBanner: {
+    backgroundColor: colors.warningLight,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.warningBorder,
+  },
+  shieldedText: { fontSize: 13, color: colors.warning, textAlign: 'center', lineHeight: 18 },
+  pauseButton: {
+    alignSelf: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    marginBottom: 4,
+  },
+  pauseButtonText: { fontSize: 13, color: colors.textSecondary, fontWeight: '600' },
+  exitReferralContainer: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: colors.warningLight,
+    borderTopWidth: 1,
+    borderTopColor: colors.warningBorder,
+    gap: 10,
+  },
+  exitReferralText: { fontSize: 13, color: colors.warning, lineHeight: 18, textAlign: 'center' },
+  exitReferralButtons: { flexDirection: 'row', gap: 8 },
+  exitReferralButton: {
+    flex: 1,
+    backgroundColor: colors.brand,
+    borderRadius: 8,
+    paddingVertical: 10,
+    alignItems: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  exitReferralButtonText: { color: colors.textInverse, fontSize: 14, fontWeight: '600' },
+  exitReferralButtonSecondary: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.brand,
+    borderRadius: 8,
+    paddingVertical: 10,
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  exitReferralButtonSecondaryText: { color: colors.brand, fontSize: 14, fontWeight: '600' },
+  shieldedMediatorBubble: {
+    borderWidth: 1,
+    borderColor: colors.warningBorder,
+  },
+  asyncWaitingContainer: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  asyncWaitingText: {
+    fontSize: 13,
+    color: colors.textTertiary,
+    fontStyle: 'italic',
+  },
 });

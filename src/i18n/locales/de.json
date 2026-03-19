@@ -291,5 +291,63 @@
     "commonGround": "GEMEINSAMKEITEN",
     "nextStep": "N\u00c4CHSTER SCHRITT",
     "safeFrameReason": "SICHERER RAHMEN"
+  },
+  "relationshipPicker": {
+    "title": "Worum geht es?",
+    "work": "💼 Arbeit",
+    "friends": "👋 Freundschaft",
+    "partner": "❤️ Partnerschaft",
+    "family": "🏠 Familie"
+  },
+  "privateRoomStatus": {
+    "deepProcess": "🔒 Noch in Klärung — nimm dir Zeit.",
+    "prepareShared": "✨ Gleich bereit für den gemeinsamen Raum."
+  },
+  "transferPreview": {
+    "title": "Das wird geteilt:",
+    "observation": "📋 Beobachtung",
+    "feelingsNeeds": "💭 Gefühl & Bedürfnis",
+    "privateSection": "🔒 Das bleibt privat:",
+    "privateSectionBody": "Alles andere aus eurem privaten Gespräch.",
+    "adjustButton": "Anpassen",
+    "continueButton": "Weiter →",
+    "waitingForOther": "Warte auf die andere Seite..."
+  },
+  "async": {
+    "waitingForOther": "Die andere Seite hat noch nicht geantwortet.",
+    "mediatorThinking": "Der Dritte denkt nach...",
+    "pauseButton": "Pause einlegen",
+    "pauseConfirmTitle": "Pause einlegen?",
+    "pauseConfirmBody": "Ihr könnt jederzeit weitermachen.",
+    "pauseCancel": "Abbrechen",
+    "pauseStart": "Pause starten",
+    "pauseScreenTitle": "⏸️  Pause",
+    "pauseScreenBody": "Ihr habt eine Pause eingelegt.\nNehmt euch die Zeit, die ihr braucht.",
+    "pausedSince": "Pausiert seit: {{time}}",
+    "resumeButton": "Gespräch fortsetzen",
+    "timeAgo": "Vor {{time}}"
+  },
+  "shielded": {
+    "disclaimer": "Eure Aussagen werden vom Mediator gefiltert und in eigenen Worten wiedergegeben. Ihr hört die Wirkung, nicht den genauen Wortlaut."
+  },
+  "shared": {
+    "noLiteralQuotesDisclaimer": "Die andere Seite wird nicht wörtlich zitiert. Ihr hört den Kern, nicht den Wortlaut."
+  },
+  "referral": {
+    "screenTitle": "🤝 Menschliche Begleitung empfohlen",
+    "screenBody": "Der Mediator hat erkannt, dass euer Thema am besten mit professioneller Unterstützung weitergeht.",
+    "sessionStatus": "Abgeschlossen — Weiterverweis",
+    "backToOverview": "Zurück zur Übersicht",
+    "findCounselor": "Beratungsstelle finden",
+    "continueLater": "Später weitermachen",
+    "exitReferralHint": "Der Mediator hat professionelle Begleitung empfohlen. Ihr könnt die Beratungsstellen-Suche nutzen oder später weitermachen."
+  },
+  "sessionList": {
+    "statusClarifying": "In Klärung",
+    "statusLiveShared": "Gemeinsames Gespräch",
+    "statusAsyncShared": "Gemeinsames Gespräch (versetzt)",
+    "statusPaused": "Pausiert",
+    "statusCompleted": "Abgeschlossen",
+    "statusReferral": "Weiterverweis"
   }
 }
