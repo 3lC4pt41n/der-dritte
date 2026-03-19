@@ -143,7 +143,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   useEffect(() => {
     if (roomState?.transition_mode === 'SAFE_FRAME_REFERRAL' && messages.length > 0) {
       // The last mediator message is the referral message
-      const lastMediatorMessage = [...messages].reverse().find(m => m.sender_type === 'mediator');
+      const lastMediatorMessage = [...messages].reverse().find((m) => m.sender_type === 'mediator');
       if (lastMediatorMessage) {
         setReferralMessage(lastMediatorMessage.content);
       }

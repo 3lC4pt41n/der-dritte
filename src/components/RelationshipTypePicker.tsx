@@ -16,10 +16,14 @@ const RelationshipTypePicker: React.FC<Props> = ({ value, onChange }) => {
 
   const getLabel = (type: RelationshipType): string => {
     switch (type) {
-      case 'work': return t('relationshipPicker.work');
-      case 'friends': return t('relationshipPicker.friends');
-      case 'partner': return t('relationshipPicker.partner');
-      case 'family': return t('relationshipPicker.family');
+      case 'work':
+        return t('relationshipPicker.work');
+      case 'friends':
+        return t('relationshipPicker.friends');
+      case 'partner':
+        return t('relationshipPicker.partner');
+      case 'family':
+        return t('relationshipPicker.family');
     }
   };
 
@@ -38,9 +42,7 @@ const RelationshipTypePicker: React.FC<Props> = ({ value, onChange }) => {
               accessibilityLabel={getLabel(type)}
               accessibilityState={{ selected }}
             >
-              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                {getLabel(type)}
-              </Text>
+              <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{getLabel(type)}</Text>
             </TouchableOpacity>
           );
         })}

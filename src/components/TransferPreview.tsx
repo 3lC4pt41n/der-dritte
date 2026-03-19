@@ -47,9 +47,7 @@ const TransferPreview: React.FC<Props> = ({ essenceCard, visible, isAsync, onCon
 
               <View style={styles.divider} />
 
-              {isAsync && (
-                <Text style={styles.asyncHint}>{t('transferPreview.waitingForOther')}</Text>
-              )}
+              {isAsync && <Text style={styles.asyncHint}>{t('transferPreview.waitingForOther')}</Text>}
 
               <View style={styles.buttonRow}>
                 <TouchableOpacity

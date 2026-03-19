@@ -55,11 +55,7 @@ const AsyncMessageWrapper: React.FC<Props> = ({ createdAt, isMediator, children 
           <Text style={styles.thinkingText}>{t('async.mediatorThinking')}</Text>
         </View>
       )}
-      {showContent && (
-        <Animated.View style={{ opacity }}>
-          {children}
-        </Animated.View>
-      )}
+      {showContent && <Animated.View style={{ opacity }}>{children}</Animated.View>}
       <Text style={styles.timestamp}>{formatRelativeTime(createdAt)}</Text>
     </View>
   );

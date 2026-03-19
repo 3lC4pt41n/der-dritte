@@ -148,10 +148,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   // with metadata.escalation as secondary signal for immediate feedback before room update propagates.
   useEffect(() => {
     // Primary path: backend sets room to closed + SAFE_FRAME_REFERRAL
-    if (
-      (roomStatus === 'closed' && transitionMode === 'SAFE_FRAME_REFERRAL') ||
-      transitionMode === 'SAFE_FRAME_REFERRAL'
-    ) {
+    if ((roomStatus === 'closed' && transitionMode === 'SAFE_FRAME_REFERRAL') || transitionMode === 'SAFE_FRAME_REFERRAL') {
       setIsInputDisabledByReferral(true);
       setExitReferralHint(t('referral.exitReferralHint'));
       return;
@@ -195,12 +192,14 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       return;
     }
     // room.updated_at reflects the last status change = pause moment
-    void getRoom(room_id).then((room) => {
-      setPausedSince(room.updated_at);
-    }).catch(() => {
-      // Fallback: use current time if room fetch fails
-      setPausedSince(new Date().toISOString());
-    });
+    void getRoom(room_id)
+      .then((room) => {
+        setPausedSince(room.updated_at);
+      })
+      .catch(() => {
+        // Fallback: use current time if room fetch fails
+        setPausedSince(new Date().toISOString());
+      });
   }, [isPaused, room_id]);
 
   const getReadOnlyMessage = (): string => {
@@ -266,26 +265,22 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   };
 
   const handlePauseRoom = async () => {
-    Alert.alert(
-      t('async.pauseConfirmTitle'),
-      t('async.pauseConfirmBody'),
-      [
-        { text: t('async.pauseCancel'), style: 'cancel' },
-        {
-          text: t('async.pauseStart'),
-          onPress: async () => {
-            try {
-              setPauseLoading(true);
-              await pauseRoom(room_id);
-            } catch (error) {
-              Alert.alert(t('common.error'), String(error));
-            } finally {
-              setPauseLoading(false);
-            }
-          },
+    Alert.alert(t('async.pauseConfirmTitle'), t('async.pauseConfirmBody'), [
+      { text: t('async.pauseCancel'), style: 'cancel' },
+      {
+        text: t('async.pauseStart'),
+        onPress: async () => {
+          try {
+            setPauseLoading(true);
+            await pauseRoom(room_id);
+          } catch (error) {
+            Alert.alert(t('common.error'), String(error));
+          } finally {
+            setPauseLoading(false);
+          }
         },
-      ],
-    );
+      },
+    ]);
   };
 
   const handleResumeRoom = async () => {
@@ -338,13 +333,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   };
 
   if (isPaused && isAsyncShared) {
-    return (
-      <PauseScreen
-        pausedSince={pausedSince}
-        onResume={handleResumeRoom}
-        loading={pauseLoading}
-      />
-    );
+    return <PauseScreen pausedSince={pausedSince} onResume={handleResumeRoom} loading={pauseLoading} />;
   }
 
   return (
@@ -495,7 +484,10 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
             />
             <TouchableOpacity
               testID="sharedchat-send-button"
-              style={[styles.sendButton, (sending || !messageText.trim() || isReadOnly || isInputDisabledByReferral) && styles.sendButtonDisabled]}
+              style={[
+                styles.sendButton,
+                (sending || !messageText.trim() || isReadOnly || isInputDisabledByReferral) && styles.sendButtonDisabled,
+              ]}
               onPress={handleSendMessage}
               disabled={sending || !messageText.trim() || isReadOnly || isInputDisabledByReferral}
               accessibilityRole="button"
