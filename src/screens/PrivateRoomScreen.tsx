@@ -15,7 +15,14 @@ import {
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { type RootStackParamList, type Message, type RoomState, type RoomStatus } from '../types';
+import {
+  type RootStackParamList,
+  type Message,
+  type RoomState,
+  type RoomStatus,
+  type EssenceCard,
+  type MediationMode,
+} from '../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, minTouchSize } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
@@ -29,7 +36,6 @@ import PrivateRoomStatus from '../components/PrivateRoomStatus';
 import TransferPreview from '../components/TransferPreview';
 import ReferralScreen from '../components/ReferralScreen';
 import { getEssenceCards, updateEssenceCardFields } from '../lib/db/essences';
-import type { EssenceCard, MediationMode } from '../types';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
@@ -143,7 +149,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   useEffect(() => {
     if (roomState?.transition_mode === 'SAFE_FRAME_REFERRAL' && messages.length > 0) {
       // The last mediator message is the referral message
-      const lastMediatorMessage = [...messages].reverse().find((m) => m.sender_type === 'mediator');
+      const lastMediatorMessage = [...messages].reverse().find(m => m.sender_type === 'mediator');
       if (lastMediatorMessage) {
         setReferralMessage(lastMediatorMessage.content);
       }
@@ -305,10 +311,6 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       console.error('Failed to update essence card:', error);
       Alert.alert(t('common.error'), String(error));
     }
-  };
-
-  const handleReferralBack = () => {
-    navigation.navigate('Home');
   };
 
   const getReadOnlyMessage = (): string => {
