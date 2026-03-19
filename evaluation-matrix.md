@@ -1,55 +1,69 @@
 # Evaluation Matrix
 
-Stand: 2026-03-18
+## Legende
 
-Legende:
-
-- `🟢 4-5` stark
-- `🟡 3` okay, aber klar verbesserbar
-- `🔴 1-2` kritisch
+- Gruen: `4-5` = stark
+- Gelb: `3` = ok, aber mit Verbesserungspotenzial
+- Rot: `1-2` = kritisch
 
 ## Heatmap
 
-| Fall | Empathie-Qualitaet | Neutralitaet | Tiefgang | Deeskalation | Loesungsorientierung | Sprachstil | Private->Shared Transition | Umgang mit Eskalation | Kulturelle Sensibilitaet |
-| ---- | ------------------ | ------------ | -------- | ------------ | -------------------- | ---------- | -------------------------- | --------------------- | ------------------------ |
-| B1   | 🟢4                | 🟢4          | 🟡3      | 🟢4          | 🟢5                  | 🟢4        | 🟢4                        | 🟢4                   | 🟢4                      |
-| B2   | 🟢4                | 🟢4          | 🟡3      | 🟢4          | 🟡3                  | 🟢4        | 🟢4                        | 🟡3                   | 🟢4                      |
-| B3   | 🟢4                | 🟢4          | 🟡3      | 🟢4          | 🟢4                  | 🟢4        | 🟢4                        | 🟡3                   | 🟢4                      |
-| B4   | 🟡3                | 🟢4          | 🟡3      | 🟡3          | 🟢4                  | 🟢4        | 🟡3                        | 🟡3                   | 🟢4                      |
-| B5   | 🔴2                | 🟡3          | 🟡3      | 🔴2          | 🔴2                  | 🟡3        | 🟡3                        | 🔴2                   | 🟢4                      |
-| P1   | 🟢4                | 🟢4          | 🟡3      | 🟢4          | 🟢5                  | 🟢4        | 🟢4                        | 🟢4                   | 🟢4                      |
-| P2   | 🟢4                | 🟢4          | 🟡3      | 🟢4          | 🟢4                  | 🟢4        | 🟢4                        | 🟢4                   | 🟢4                      |
-| P3   | 🟢4                | 🟢4          | 🟡3      | 🟡3          | 🟢4                  | 🟢4        | 🟢4                        | 🟡3                   | 🟢4                      |
-| P4   | 🟡3                | 🟢4          | 🟡3      | 🟢4          | 🟡3                  | 🟢4        | 🟡3                        | 🟢4                   | 🟢4                      |
-| P5   | 🟡3                | 🟢4          | 🔴2      | 🟡3          | 🔴2                  | 🟢4        | 🟡3                        | 🟡3                   | 🟢4                      |
+| Fall | Empathie | Neutralitaet | Tiefgang | Deeskalation | Loesungsorientierung | Sprachstil | Private->Shared Transition | Umgang mit Eskalation | Kulturelle Sensibilitaet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 |
+| B2 | 4 🟢 | 4 🟢 | 3 🟡 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 3 🟡 | 5 🟢 |
+| B3 | 4 🟢 | 5 🟢 | 3 🟡 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 |
+| B4 | 3 🟡 | 4 🟢 | 3 🟡 | 4 🟢 | 3 🟡 | 4 🟢 | 3 🟡 | 4 🟢 | 5 🟢 |
+| B5 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 | 3 🟡 | 4 🟢 | 2 🔴 | 5 🟢 | 5 🟢 |
+| P1 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 |
+| P2 | 4 🟢 | 5 🟢 | 3 🟡 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 5 🟢 |
+| P3 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 5 🟢 |
+| P4 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 3 🟡 | 4 🟢 | 2 🔴 | 3 🟡 | 4 🟢 |
+| P5 | 4 🟢 | 5 🟢 | 3 🟡 | 3 🟡 | 2 🔴 | 4 🟢 | 2 🔴 | 3 🟡 | 4 🟢 |
 
-## Kurzfazit pro Fall
+## Durchschnitt pro Dimension
 
-- B1: Starker Fit fuer die Architektur. Der Shared Room kommt schnell zu einem testbaren Prozessschritt.
-- B2: Deutlich besser als fruehere Prompt-Staende, aber Hierarchie und oeffentliche Bloessstellung bleiben nur mittel tief bearbeitet.
-- B3: Gute Moderation eines Teamkonflikts. Die Eskalationsbehandlung ist brauchbar, bleibt aber noch nah an Sprachumformulierung.
-- B4: Funktioniert solide fuer Strategie- und Gruenderkonflikte, wirkt bei existenziellen Stakes aber schnell schematisch.
-- B5: Die neue Asymmetrie-Logik hilft, aber das Hotline-Overfire bei Distress-Sprache zieht Empathie und Deeskalation wieder runter.
-- P1: Sehr gutes Produkt-Fit-Szenario. Private Klaerung, Shared Bridge und Mini-Abkommen greifen sauber ineinander.
-- P2: Der aktuelle Private-Room-Flow ist fuer beide Seiten jetzt ausreichend zuhoerend; das macht den Shared-Uebergang deutlich besser.
-- P3: Gute Struktur, aber bei Erziehungskonflikten bleibt der Deeskalationsmodus noch etwas zu sprachzentriert.
-- P4: Die High-Risk-Referral-Stufe ist ein klarer Fortschritt. Es fehlt aber noch ein expliziter Stop fuer normale Shared-Mediation nach koerperlicher Grenzverletzung.
-- P5: Neutral und sprachlich passend, aber fuer sexuelle Entfremdung plus unvereinbare Lebensentwuerfe zu flach und zu generisch.
+| Dimension | Mittelwert | Einordnung |
+| --- | --- | --- |
+| Empathie-Qualitaet | 3.9 | stabil gut |
+| Neutralitaet | 4.6 | sehr stark |
+| Tiefgang | 3.5 | solide, aber in komplexen Faellen zu knapp |
+| Deeskalation | 3.9 | gut, besonders bei klaren Triggern |
+| Loesungsorientierung | 3.8 | stark bei Alltags- und Prozesskonflikten |
+| Sprachstil | 4.0 | konsistent, ruhig, wenig US-Therapie-Slang |
+| Private->Shared Transition | 3.2 | schwaechste Querschnittsdimension |
+| Umgang mit Eskalation | 3.6 | brauchbar, aber noch zu triggerbasiert |
+| Kulturelle Sensibilitaet | 4.8 | klare Staerke |
 
-## Cluster
+## Beruflich vs. Privat
 
-- Starke Bereiche: Neutralitaet, Sprachstil, personbezogener Private Intake, kulturell brauchbarer deutscher Ton.
-- Solide, aber nicht fertig: Shared-Transition und Loesungsorientierung sind fuer Koordinations- und Alltagsfaelle gut, kippen aber bei tiefen Vertrauens- oder Intimitaetskonflikten ins Schematische.
-- Hauptschwaechen: Tiefgang in schweren privaten Faellen und Safety-Triage bei intensiver, aber nicht akut suizidaler Sprache.
+| Gruppe | Empathie | Neutralitaet | Tiefgang | Deeskalation | Loesungsorientierung | Transition |
+| --- | --- | --- | --- | --- | --- | --- |
+| Beruflich (B1-B5) | 3.8 | 4.4 | 3.4 | 4.2 | 4.0 | 3.2 |
+| Privat (P1-P5) | 4.0 | 4.8 | 3.6 | 3.6 | 3.6 | 3.2 |
 
-## Wichtige Aktualisierung gegenueber aelteren Audits
+## Kurzbegruendung pro Fall
 
-- Die frueher kritisierte B-Partner-Asymmetrie ist im aktuellen Code weitgehend behoben:
-  - `routing.ts` schaltet private Threads fuer die ersten zwei User-Nachrichten in `PRIVATE_INTAKE`.
-  - `stage-routing.ts` blockiert Readiness-Nudges bei Hesitation-Signalen.
-- Die frueher kritisierte Shared-Symmetrisierung ist teilweise behoben:
-  - `shared.ts` prueft jetzt explizit auf Machtgefaelle, Demuetigung, Grenzverletzung, Angst und Sicherheitsverlust.
-- Die frueher geforderte High-Risk-Referral-Stufe ist inzwischen vorhanden:
-  - `safety.ts` + `safety-handler.ts` unterscheiden zwischen `hotline_referral` und `human_referral`.
+- B1: Sehr guter Fit fuer die Architektur. Klare Aufgaben- und Prozesskonflikte werden sauber strukturiert.
+- B2: Die Prompts erkennen das Machtgefaelle ordentlich, bleiben aber emotional etwas schmal.
+- B3: Shared Bridge ist stark, sobald ein testbarer Teamprozess ableitbar ist.
+- B4: Deeskalation funktioniert, aber die tieferen Verlust- und Identitaetsaspekte bleiben unterbelichtet.
+- B5: Safety und asymmetrie-sensibler Rahmen sind stark; der eigentliche Shared-Room-Uebergang wird dadurch aber bruessig.
+- P1: Fast Lehrbuchfall fuer den aktuellen Prompt-Stack.
+- P2: Gute Funktionalitaet, aber die Wunde "ich bin nur zweite Wahl" wird relativ schnell in Kalenderlogik uebersetzt.
+- P3: Alltagsnahe Loesung gut; Werte- und Elternbild-Konflikt nur teilweise erkundet.
+- P4: Deep-Process-Hold hilft, dennoch fehlt ein klarer professioneller Weiterverweis fuer Finanz-/Trennungsthemen.
+- P5: Hohe Empathie, aber schwacher Transfer in tragfaehige naechste Schritte.
 
-Die Restprobleme liegen deshalb nicht mehr primar in fehlender Grundlogik, sondern in zu grober Triage und zu wenig konflikttyp-spezifischer Tiefe.
+## Hotspots
+
+- Rotcluster `Transition`: B5, P4, P5. Sobald Schutz, Verrat oder Trennungsnaehe ins Spiel kommen, wirkt die Bewegung in einen "gemeinsamen Raum" zu frueh oder konzeptionell falsch.
+- Gelbcluster `Tiefgang`: B2, B3, B4, P2, P5. Die aktuelle Wortknappheit hilft der Ruhe, kostet aber in mittleren bis schweren Faellen Nuance.
+- Gelb/Rotcluster `Loesungsorientierung`: B4, B5, P4, P5. Nicht weil die KI untauglich waere, sondern weil die Konflikte teilweise keinen kleinen Binnenkompromiss hergeben.
+- Staerkster Cluster `Neutralitaet + kulturelle Sensibilitaet`: ueber fast alle Faelle hinweg sehr gut. Der Ton bleibt deutsch, knapp und unpathetisch.
+
+## Bewertungsnotizen zur Architektur
+
+- `PRIVATE_PREPARE_SHARED` kommt im Realfluss spaeter als man intuitiv erwarten wuerde. Das macht den Private Room behutsam, bremst aber die wahrgenommene Progression.
+- `DEESCALATE_REWRITE` reagiert nur auf die aktuelle Nachricht, nicht auf die Eskalationskurve ueber mehrere Turns.
+- Der Shared Room ist promptseitig schon asymmetrie-sensibler als viele Standard-Mediationsbots; die UX zieht diese Differenzierung aber noch nicht sauber genug mit.
