@@ -16,6 +16,10 @@ set local search_path = pg_temp, public, extensions;
 create temporary table rooms (
   id uuid primary key,
   status room_status not null,
+  invite_code text,
+  relationship_type text,
+  transition_mode text,
+  intensity_assessment jsonb,
   status_before_pause room_status,
   updated_at timestamptz not null default now()
 );
