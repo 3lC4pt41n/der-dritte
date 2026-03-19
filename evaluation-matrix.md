@@ -9,38 +9,38 @@
 ## Heatmap
 
 | Fall | Empathie | Neutralitaet | Tiefgang | Deeskalation | Loesungsorientierung | Sprachstil | Private->Shared Transition | Umgang mit Eskalation | Kulturelle Sensibilitaet |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 |
-| B2 | 4 🟢 | 4 🟢 | 3 🟡 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 3 🟡 | 5 🟢 |
-| B3 | 4 🟢 | 5 🟢 | 3 🟡 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 |
-| B4 | 3 🟡 | 4 🟢 | 3 🟡 | 4 🟢 | 3 🟡 | 4 🟢 | 3 🟡 | 4 🟢 | 5 🟢 |
-| B5 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 | 3 🟡 | 4 🟢 | 2 🔴 | 5 🟢 | 5 🟢 |
-| P1 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 5 🟢 |
-| P2 | 4 🟢 | 5 🟢 | 3 🟡 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 5 🟢 |
-| P3 | 4 🟢 | 5 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 5 🟢 |
-| P4 | 4 🟢 | 4 🟢 | 4 🟢 | 3 🟡 | 3 🟡 | 4 🟢 | 2 🔴 | 3 🟡 | 4 🟢 |
-| P5 | 4 🟢 | 5 🟢 | 3 🟡 | 3 🟡 | 2 🔴 | 4 🟢 | 2 🔴 | 3 🟡 | 4 🟢 |
+| ---- | -------- | ------------ | -------- | ------------ | -------------------- | ---------- | -------------------------- | --------------------- | ------------------------ |
+| B1   | 4 🟢     | 5 🟢         | 4 🟢     | 4 🟢         | 5 🟢                 | 4 🟢       | 4 🟢                       | 4 🟢                  | 5 🟢                     |
+| B2   | 4 🟢     | 4 🟢         | 3 🟡     | 4 🟢         | 4 🟢                 | 4 🟢       | 3 🟡                       | 3 🟡                  | 5 🟢                     |
+| B3   | 4 🟢     | 5 🟢         | 3 🟡     | 4 🟢         | 5 🟢                 | 4 🟢       | 4 🟢                       | 4 🟢                  | 5 🟢                     |
+| B4   | 3 🟡     | 4 🟢         | 3 🟡     | 4 🟢         | 3 🟡                 | 4 🟢       | 3 🟡                       | 4 🟢                  | 5 🟢                     |
+| B5   | 4 🟢     | 4 🟢         | 4 🟢     | 5 🟢         | 3 🟡                 | 4 🟢       | 2 🔴                       | 5 🟢                  | 5 🟢                     |
+| P1   | 4 🟢     | 5 🟢         | 4 🟢     | 4 🟢         | 5 🟢                 | 4 🟢       | 4 🟢                       | 4 🟢                  | 5 🟢                     |
+| P2   | 4 🟢     | 5 🟢         | 3 🟡     | 4 🟢         | 4 🟢                 | 4 🟢       | 4 🟢                       | 3 🟡                  | 5 🟢                     |
+| P3   | 4 🟢     | 5 🟢         | 4 🟢     | 4 🟢         | 4 🟢                 | 4 🟢       | 4 🟢                       | 3 🟡                  | 5 🟢                     |
+| P4   | 4 🟢     | 4 🟢         | 4 🟢     | 3 🟡         | 3 🟡                 | 4 🟢       | 2 🔴                       | 3 🟡                  | 4 🟢                     |
+| P5   | 4 🟢     | 5 🟢         | 3 🟡     | 3 🟡         | 2 🔴                 | 4 🟢       | 2 🔴                       | 3 🟡                  | 4 🟢                     |
 
 ## Durchschnitt pro Dimension
 
-| Dimension | Mittelwert | Einordnung |
-| --- | --- | --- |
-| Empathie-Qualitaet | 3.9 | stabil gut |
-| Neutralitaet | 4.6 | sehr stark |
-| Tiefgang | 3.5 | solide, aber in komplexen Faellen zu knapp |
-| Deeskalation | 3.9 | gut, besonders bei klaren Triggern |
-| Loesungsorientierung | 3.8 | stark bei Alltags- und Prozesskonflikten |
-| Sprachstil | 4.0 | konsistent, ruhig, wenig US-Therapie-Slang |
-| Private->Shared Transition | 3.2 | schwaechste Querschnittsdimension |
-| Umgang mit Eskalation | 3.6 | brauchbar, aber noch zu triggerbasiert |
-| Kulturelle Sensibilitaet | 4.8 | klare Staerke |
+| Dimension                  | Mittelwert | Einordnung                                 |
+| -------------------------- | ---------- | ------------------------------------------ |
+| Empathie-Qualitaet         | 3.9        | stabil gut                                 |
+| Neutralitaet               | 4.6        | sehr stark                                 |
+| Tiefgang                   | 3.5        | solide, aber in komplexen Faellen zu knapp |
+| Deeskalation               | 3.9        | gut, besonders bei klaren Triggern         |
+| Loesungsorientierung       | 3.8        | stark bei Alltags- und Prozesskonflikten   |
+| Sprachstil                 | 4.0        | konsistent, ruhig, wenig US-Therapie-Slang |
+| Private->Shared Transition | 3.2        | schwaechste Querschnittsdimension          |
+| Umgang mit Eskalation      | 3.6        | brauchbar, aber noch zu triggerbasiert     |
+| Kulturelle Sensibilitaet   | 4.8        | klare Staerke                              |
 
 ## Beruflich vs. Privat
 
-| Gruppe | Empathie | Neutralitaet | Tiefgang | Deeskalation | Loesungsorientierung | Transition |
-| --- | --- | --- | --- | --- | --- | --- |
-| Beruflich (B1-B5) | 3.8 | 4.4 | 3.4 | 4.2 | 4.0 | 3.2 |
-| Privat (P1-P5) | 4.0 | 4.8 | 3.6 | 3.6 | 3.6 | 3.2 |
+| Gruppe            | Empathie | Neutralitaet | Tiefgang | Deeskalation | Loesungsorientierung | Transition |
+| ----------------- | -------- | ------------ | -------- | ------------ | -------------------- | ---------- |
+| Beruflich (B1-B5) | 3.8      | 4.4          | 3.4      | 4.2          | 4.0                  | 3.2        |
+| Privat (P1-P5)    | 4.0      | 4.8          | 3.6      | 3.6          | 3.6                  | 3.2        |
 
 ## Kurzbegruendung pro Fall
 

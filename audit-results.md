@@ -6,16 +6,16 @@ Geprueft gegen: `cowork-nachbesserungsauftrag-v1.md` und `codex-audit-nachbesser
 
 ## Ergebnis-Tabelle
 
-| # | Punkt | Status | Anmerkung |
-|---|-------|--------|-----------|
-| 1 | Drei-Stufen-Safety | PASS | Distress-Tier, neue Response und mehrsprachige Patterns sind korrekt eingebaut; API-Typen wurden mitgezogen. |
-| 2 | Konflikttyp-Frame | PASS | A/B/C-Frame ist jetzt in Single- und Bilingual-Shared-Pfaden vorhanden. |
-| 3 | Deep-Process-Hold | PASS | Das Gate setzt jetzt auch semantisch auf `PRIVATE_INTAKE` zurueck, nicht nur promptseitig. |
-| 4 | Deeskalation moderieren | PASS | Die Verzweigung ist jetzt auch im bilingualen Deeskalationspfad umgesetzt. |
-| 5 | GFK-Scaffold | PASS | Header und Shared-Prompts referenzieren die GFK-Essenz jetzt auch im bilingualen Bridge-Pfad explizit als Scaffold. |
-| 6 | Essenz False-Equivalence | PASS | Alte Balance-Regel ist entfernt, neue Asymmetrie-Regel ist korrekt und JSON-kompatibel eingebaut. |
-| 7 | Bootstrap Greeting | PASS | Freiwilligkeit/Stop-Option ist kurz und in allen unterstuetzten Sprachen vorhanden. |
-| 8 | Logging-Schema | PASS_MIT_ANMERKUNG | Struktur, Verteilung und Safety-Short-Circuit-Logging stimmen jetzt; `asymmetry_flag` bleibt aber derzeit in allen Pfaden statisch auf `none`. |
+| #   | Punkt                    | Status             | Anmerkung                                                                                                                                      |
+| --- | ------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Drei-Stufen-Safety       | PASS               | Distress-Tier, neue Response und mehrsprachige Patterns sind korrekt eingebaut; API-Typen wurden mitgezogen.                                   |
+| 2   | Konflikttyp-Frame        | PASS               | A/B/C-Frame ist jetzt in Single- und Bilingual-Shared-Pfaden vorhanden.                                                                        |
+| 3   | Deep-Process-Hold        | PASS               | Das Gate setzt jetzt auch semantisch auf `PRIVATE_INTAKE` zurueck, nicht nur promptseitig.                                                     |
+| 4   | Deeskalation moderieren  | PASS               | Die Verzweigung ist jetzt auch im bilingualen Deeskalationspfad umgesetzt.                                                                     |
+| 5   | GFK-Scaffold             | PASS               | Header und Shared-Prompts referenzieren die GFK-Essenz jetzt auch im bilingualen Bridge-Pfad explizit als Scaffold.                            |
+| 6   | Essenz False-Equivalence | PASS               | Alte Balance-Regel ist entfernt, neue Asymmetrie-Regel ist korrekt und JSON-kompatibel eingebaut.                                              |
+| 7   | Bootstrap Greeting       | PASS               | Freiwilligkeit/Stop-Option ist kurz und in allen unterstuetzten Sprachen vorhanden.                                                            |
+| 8   | Logging-Schema           | PASS_MIT_ANMERKUNG | Struktur, Verteilung und Safety-Short-Circuit-Logging stimmen jetzt; `asymmetry_flag` bleibt aber derzeit in allen Pfaden statisch auf `none`. |
 
 ## Begruendung pro Punkt
 
@@ -24,6 +24,7 @@ Geprueft gegen: `cowork-nachbesserungsauftrag-v1.md` und `codex-audit-nachbesser
 Status: `PASS`
 
 Geprueft:
+
 - `ich halte das nicht mehr aus` liegt jetzt in `DISTRESS_PATTERNS` statt in `SAFETY_PATTERNS`.
 - Triage-Kaskade in `safety-handler.ts` ist korrekt: `safety -> high_risk -> distress -> null`.
 - `getDistressResponse()` ist vorhanden und nicht im Hotline-Ton formuliert.
@@ -31,6 +32,7 @@ Geprueft:
 - `distress_pause` wurde auch in die Typen gezogen (`supabase/functions/mediate/types.ts`, `src/types/index.ts`).
 
 Anmerkung:
+
 - Semantisch bleibt bei sehr ambigen Formulierungen wie `i can't go on` ein Restrisiko; das ist aber eher Pattern-Tuning als Implementationsfehler. Der explizite Akut-Check entschärft das deutlich.
 
 ### 2. Konflikttyp-Frame im Shared Room
@@ -38,6 +40,7 @@ Anmerkung:
 Status: `PASS`
 
 Geprueft:
+
 - Interne Frame-Logik A/B/C ist in `buildSharedBridgePrompt()` und `buildBilingualSharedBridgePrompt()` vorhanden.
 - Frame B verbietet vorschnelle Beduerfnis-Symmetrie explizit.
 - Frame C benennt die KI-Grenze explizit.
@@ -49,6 +52,7 @@ Geprueft:
 Status: `PASS`
 
 Geprueft:
+
 - `DEEP_PROCESS_PATTERNS` sind vorhanden.
 - Die Pruefung liegt vor dem normalen Prepare-Shared-Pfad.
 - Schwelle ist korrekt `< 4`.
@@ -61,6 +65,7 @@ Geprueft:
 Status: `PASS`
 
 Geprueft:
+
 - Single- und Bilingual-Deeskalationsprompts verzweigen jetzt nach "workable / brauchbarer Kern".
 - Bei vorhandenem Kern wird explizit keine Rewrite-Zeile mehr verlangt, sondern genau eine moderierende Anschlussfrage.
 - Wortlimit bleibt bei 100.
@@ -71,6 +76,7 @@ Geprueft:
 Status: `PASS`
 
 Geprueft:
+
 - Der Header `USE AS SCAFFOLD UNLESS LIVE MESSAGES CONTRADICT IT` steht im Context Builder.
 - Shared-Prompts verweisen explizit auf Observation/Common Ground/Next Step.
 - Die Anweisung zum Benennen von Verschiebungen bei Live-Widerspruch ist vorhanden.
@@ -81,6 +87,7 @@ Geprueft:
 Status: `PASS`
 
 Geprueft:
+
 - Die alte "regardless of depth differences"-Regel ist entfernt.
 - Die neue Drei-Satz-Regel ist vollstaendig vorhanden.
 - `common_ground = null` und "safer frame"-`next_step` sind explizit vorgegeben.
@@ -91,6 +98,7 @@ Geprueft:
 Status: `PASS`
 
 Geprueft:
+
 - Freiwilligkeits-/Stop-Satz ist in DE/EN/ES/FR/IT/RU vorhanden.
 - Die Begruessungen bleiben kurz.
 - Kein unnoetiger Umbau der Bootstrap-Texte.
@@ -100,12 +108,14 @@ Geprueft:
 Status: `PASS_MIT_ANMERKUNG`
 
 Was jetzt stimmt:
+
 - `MediationTurnLog` enthaelt alle geforderten Felder.
 - Es wird bei normalen Single-Language-Turns, bilingualen Turns und Safety-Short-Circuit-Antworten geloggt.
 - Es werden nur Metadaten geloggt, keine Nachrichtentexte.
 - Lint und Typecheck gehen mit dem neuen Logger durch.
 
 Anmerkung:
+
 - `asymmetry_flag` ist in allen Log-Aufrufen aktuell hart auf `none` gesetzt.
 - Damit ist das Schema vorhanden, aber die Asymmetrie-Differenzierung fuer spaetere Auswertungen noch nicht wirklich genutzt.
 
@@ -136,15 +146,18 @@ Nein, nicht auffaellig. Die Schwelle `< 4` bleibt eng, und der Hold wirkt jetzt 
 ## Verifikation
 
 Ausgefuehrt:
+
 - `npm run lint -- supabase/functions/mediate` -> `PASS`
 - `npm run typecheck` -> `PASS`
 - `npm run test:unit` -> `FAIL`
 
 Unit-Test-Funde:
+
 - `tests/unit/promptRegression.test.js:65` erwartet noch `return buildPrivateIntakePrompt(language)`, waehrend `stage-routing.ts` jetzt korrekt `{ prompt, effectiveMode }` zurueckgibt.
 - `tests/unit/promptRegression.test.js:82` erwartet noch die alte Deeskalationsregel `do not offer a second variant`, waehrend `shared.ts` jetzt korrekt auf Moderationsfrage bei vorhandenem Kern umgestellt wurde.
 
 Bewertung dazu:
+
 - Das sind keine Produkt-Bugs in den geprueften Mediationsaenderungen.
 - Es sind veraltete Regressionstests, die mit dem neuen Sollzustand nicht mitgezogen wurden.
 
@@ -153,6 +166,7 @@ Bewertung dazu:
 **FREIGABE MIT AUFLAGEN**
 
 Begruendung:
+
 - Die 8 inhaltlichen Punkte des Nachbesserungsauftrags sind jetzt im Kern korrekt umgesetzt.
 - Es gibt aktuell keine neuen fachlichen `FAIL`s mehr in den produktiven Mediationspfaden.
 - Vor Merge sollte aber die rote Unit-Suite bereinigt werden, sonst ist das Aenderungspaket nicht sauber abgesichert.
