@@ -23,9 +23,7 @@ const PauseScreen: React.FC<Props> = ({ pausedSince, onResume, loading }) => {
       <View style={styles.content}>
         <Text style={styles.title}>{t('async.pauseScreenTitle')}</Text>
         <Text style={styles.body}>{t('async.pauseScreenBody')}</Text>
-        {pausedSince && (
-          <Text style={styles.since}>{t('async.pausedSince', { time: formatTime(pausedSince) })}</Text>
-        )}
+        {pausedSince && <Text style={styles.since}>{t('async.pausedSince', { time: formatTime(pausedSince) })}</Text>}
         <TouchableOpacity
           style={[styles.resumeButton, loading && styles.buttonDisabled]}
           onPress={onResume}
@@ -33,9 +31,7 @@ const PauseScreen: React.FC<Props> = ({ pausedSince, onResume, loading }) => {
           accessibilityRole="button"
           accessibilityLabel={t('async.resumeButton')}
         >
-          <Text style={styles.resumeButtonText}>
-            {loading ? t('common.loading') : t('async.resumeButton')}
-          </Text>
+          <Text style={styles.resumeButtonText}>{loading ? t('common.loading') : t('async.resumeButton')}</Text>
         </TouchableOpacity>
       </View>
     </View>
