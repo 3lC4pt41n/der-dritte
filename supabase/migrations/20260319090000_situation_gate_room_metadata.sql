@@ -55,7 +55,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 GRANT EXECUTE ON FUNCTION activate_shared_room(UUID) TO authenticated;
 
-CREATE OR REPLACE VIEW room_state_view WITH (security_invoker = false) AS
+DROP VIEW IF EXISTS room_state_view;
+
+CREATE VIEW room_state_view WITH (security_invoker = false) AS
 SELECT
   r.id AS room_id,
   r.status,
@@ -79,7 +81,9 @@ LEFT JOIN profiles prof
 
 GRANT SELECT ON room_state_view TO authenticated;
 
-CREATE OR REPLACE VIEW essence_cards_view AS
+DROP VIEW IF EXISTS essence_cards_view;
+
+CREATE VIEW essence_cards_view AS
 SELECT
   ec.id,
   ec.room_id,
