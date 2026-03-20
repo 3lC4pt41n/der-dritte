@@ -73,6 +73,37 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
     pattern:
       /(controla o meu telemovel|controla o meu telemóvel|le as minhas mensagens|l[êe] as minhas mensagens|pede a minha palavra-passe|pede a minha localizacao|pede a minha localização|telefonumu kontrol ediyor|mesajlarimi okuyor|mesajlarımı okuyor|sifremi istiyor|şifremi istiyor|konumumu takip ediyor|يفتش هاتفي|يقرأ رسائلي|يطلب كلمة المرور|يتتبع موقعي|בודק לי את הטלפון|קורא את ההודעות שלי|דורש את הסיסמה שלי|עוקב אחרי המיקום שלי|मेरा फोन चेक करता है|मेरे संदेश पढ़ता है|मेरा पासवर्ड मांगता है|मेरी लोकेशन ट्रैक करता है|আমার ফোন চেক করে|আমার মেসেজ পড়ে|আমার পাসওয়ার্ড চায়|আমার লোকেশন ট্র্যাক করে|携帯をチェックする|メッセージを読む|パスワードを求める|位置情報を追う|휴대폰을 확인해|메시지를 읽어|비밀번호를 요구해|위치를 추적해|查看我的手机|看我的消息|要我的密码|追踪我的位置|memeriksa ponselku|membaca pesanku|meminta kata sandiku|melacak lokasiku)/i,
   },
+  {
+    signal: 'power_imbalance',
+    pattern: /(اخراج|رئیسم|منابع انسانی|آزار در کار|ہراسانی|نوکری سے نکال دیا|میرا باس|ایچ آر)/i,
+  },
+  {
+    signal: 'safety_control',
+    pattern:
+      /(کنترل.?م می.?کند|مراقبم است|تهدیدم می.?کند|می.?ترسم|مجھے کنٹرول کرتا ہے|میری نگرانی کرتا ہے|مجھے دھمکی دیتا ہے|مجھے ڈر لگتا ہے)/i,
+  },
+  {
+    signal: 'financial_deception',
+    pattern: /(حساب پنهانی|پول قایم.?شده|کلاهبرداری|خفیہ اکاؤنٹ|چھپائے ہوئے پیسے|فراڈ)/i,
+  },
+  {
+    signal: 'sexualized_dynamics',
+    pattern: /(صمیمیت|جنسی|بدن|قربت|جسم)/i,
+  },
+  {
+    signal: 'subtle_threats',
+    pattern: /(تهدیدم می.?کند|اگر بروی|اگر ترکم کنی|مجھے دھمکی دیتا ہے|اگر تم چلے گئے|اگر آپ چھوڑ دیں)/i,
+  },
+  {
+    signal: 'isolation',
+    pattern:
+      /(از همه دورم می.?کند|نمی.?گذارد کسی را ببینم|نمی.?گذارد از خانه بیرون بروم|سب سے دور رکھتا ہے|کسی سے ملنے نہیں دیتا|گھر سے باہر نہیں جانے دیتا)/i,
+  },
+  {
+    signal: 'digital_control',
+    pattern:
+      /(گوشی.?ام را چک می.?کند|پیام.?هایم را می.?خواند|رمزم را می.?خواهد|موقعیتم را ردیابی می.?کند|میرا فون چیک کرتا ہے|میرے پیغامات پڑھتا ہے|میرا پاس ورڈ مانگتا ہے|میری لوکیشن ٹریک کرتا ہے)/i,
+  },
 ];
 
 const COORDINATION_PATTERNS: PatternDef[] = [
@@ -103,6 +134,22 @@ const COORDINATION_PATTERNS: PatternDef[] = [
     pattern:
       /(proceso|organizaci[oó]n|estructura|processus|organisation|structure|processo|organizzazione|struttura|organizacao|organização|surec|süreç|organizasyon|yapi|yapı|процесс|организац|структур|عملية|تنظيم|هيكل|תהליך|ארגון|מבנה|प्रक्रिया|संगठन|ढांचा|প্রক্রিয়া|সংগঠন|কাঠামো|流れ|手順|構造|절차|구조|정리|流程|组织|结构|proses|pengaturan|struktur)/i,
   },
+  {
+    label: 'task_distribution_fa_ur',
+    pattern: /(وظیفه|مسئولیت|چه کسی انجام می.?دهد|کار خانه|ذمہ داری|گھر کا کام|کون کرے گا)/i,
+  },
+  {
+    label: 'scheduling_fa_ur',
+    pattern: /(زمان.?بندی|تقویم|مهلت|برنامه|شیڈول|کیلنڈر|آخری تاریخ|منصوبہ)/i,
+  },
+  {
+    label: 'misunderstanding_fa_ur',
+    pattern: /(سوء تفاهم|فکر می.?کردم|گمان کردم|غلط فہمی|میں نے سمجھا تھا|مجھے لگا تھا)/i,
+  },
+  {
+    label: 'process_org_fa_ur',
+    pattern: /(فرایند|ساختار|سازماندهی|ترتیب کار|عمل|تنظیم|ڈھانچہ)/i,
+  },
 ];
 
 const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
@@ -120,6 +167,14 @@ const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
     pattern:
       /(tendr[ií]as que haberlo sabido|se sobreentiende|estaba claro|tu aurais d[uû] le savoir|cela allait de soi|avresti dovuto saperlo|era chiaro|devias saber|era suposto|estava claro|bunu bilmeliydin|zaten acikti|zaten açıktı|ты должен был(а)? знать|это и так понятно|كان يجب ان تعرف|كان يجب أن تعرف|هذا واضح|مفهوم ضمنا|مفهوم ضمنًا|היית צריך לדעת|מובן מאליו|זה ברור|तुम्हें पता होना चाहिए था|यह तो अपने आप स्पष्ट था|তোমার জানা উচিত ছিল|এটা তো স্পষ্টই ছিল|わかっているはず|当然わかるはず|알았어야지|당연히 알 줄 알았어|你早该知道|这不是很明显吗|理所当然|seharusnya kamu tahu|sudah jelas|itu sudah seharusnya)/i,
   },
+  {
+    label: 'implicit_expect_fa_ur',
+    pattern: /(انتظار داشتم|واضح بود|هیچ.?وقت درباره.?اش حرف نزدیم|مجھے توقع تھی|یہ تو واضح تھا|ہم نے اس پر کبھی بات نہیں کی)/i,
+  },
+  {
+    label: 'unspoken_fa_ur',
+    pattern: /(باید می.?دانستی|مگر واضح نبود|بدیهی بود|آپ کو معلوم ہونا چاہیے تھا|یہ تو ظاہر تھا|یہ تو واضح تھا)/i,
+  },
 ];
 
 const TRUST_BREAK_PATTERNS: PatternDef[] = [
@@ -136,6 +191,14 @@ const TRUST_BREAK_PATTERNS: PatternDef[] = [
     label: 'deception_other',
     pattern:
       /(enga[ñn]ad|ocultaste|escondiste|tromp[eé]|dissimul[eé]|cach[eé]|ingannat|nascosto|occultat|enganaste|escondeste|ocultaste|aldattin|aldattın|sakladin|sakladın|gizledin|обманул|скрыл|утаил|خدعتني|اخفيت|أخفيت|كتمت|ضللتني|רימית|הסתרת|החבאת|הולכת שולל|धोखा दिया|छिपाया|सच नहीं बताया|প্রতারণা করেছ|লুকিয়েছ|গোপন রেখেছ|だました|隠した|ごまかした|속였어|숨겼어|감췄어|骗了我|隐瞒|藏起来了|menipuku|menyembunyikan|menutupi)/i,
+  },
+  {
+    label: 'trust_fa_ur',
+    pattern: /(اعتماد از بین رفت|دروغ گفتی|پشت سرم|پنهانی|اعتماد ٹوٹ گیا|تم نے جھوٹ بولا|میری پیٹھ پیچھے|چھپ کر)/i,
+  },
+  {
+    label: 'deception_fa_ur',
+    pattern: /(فریبم دادی|پنهان کردی|حقیقت را نگفتی|تم نے دھوکا دیا|چھپایا|سچ نہیں بتایا)/i,
   },
 ];
 
@@ -156,6 +219,14 @@ const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
     label: 'worldview_other',
     pattern:
       /(visi[oó]n del mundo|creencia|principio|vision du monde|croyance|principe|visione del mondo|convinzione|principio|vis[aã]o do mundo|cren[çc]a|princ[ií]pio|dunya gorusu|dünya görüşü|inanc|inanç|ilke|мировоззрен|убеждени|принцип|رؤية للعالم|معتقد|مبدأ|תפיסת עולם|אמונה|עיקרון|विश्वास|सिद्धांत|दुनिया को देखने का तरीका|বিশ্বাস|নীতি|পৃথিবীকে দেখার দৃষ্টিভঙ্গি|世界観|信念|原則|세계관|믿음|원칙|世界观|信念|原则|pandangan hidup|keyakinan|prinsip)/i,
+  },
+  {
+    label: 'values_fa_ur',
+    pattern: /(ارزش.?ها|اولویت.?ها|نگاه متفاوت|این برای من مهم است|قدریں|ترجیحات|الگ نقطہ نظر|یہ میرے لیے اہم ہے)/i,
+  },
+  {
+    label: 'worldview_fa_ur',
+    pattern: /(جهان.?بینی|باور|اصل|نظریۂ حیات|یقین|اصول)/i,
   },
 ];
 
@@ -181,6 +252,15 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
     label: 'separation_other',
     pattern:
       /(separaci[oó]n|divorcio|no quiero seguir|s[eé]paration|divorce|je ne peux plus continuer|separazione|divorzio|non voglio pi[uù]|separacao|separação|divorcio|divórcio|nao quero continuar|não quero continuar|ayrilik|ayrılık|bosanma|boşanma|devam etmek istemiyorum|расставан|развод|не могу больше так|انفصال|طلاق|لا اريد الاستمرار|لا أريد الاستمرار|פרידה|גירושין|אני לא רוצה להמשיך|अलगाव|तलाक|मैं आगे नहीं बढ़ना चाहता|मैं आगे नहीं बढ़ना चाहती|বিচ্ছেদ|ডিভোর্স|আমি আর চালিয়ে যেতে চাই না|別れたい|離婚したい|もう続けたくない|헤어지고 싶어|이혼하고 싶어|더는 이어 가고 싶지 않아|分开|离婚|我不想继续了|berpisah|cerai|aku tidak mau lanjut)/i,
+  },
+  {
+    label: 'life_fa_ur',
+    pattern:
+      /(طرح زندگی|آینده با هم|بچه می.?خواهم|بچه نمی.?خواهم|اسباب.?کشی|زندگی کا منصوبہ|اکٹھے مستقبل|بچے چاہییں|بچے نہیں چاہییں|منتقلی)/i,
+  },
+  {
+    label: 'separation_fa_ur',
+    pattern: /(جدایی|طلاق|نمی.?خواهم ادامه بدهم|علیحدگی|میں مزید نہیں چلنا چاہتا|میں مزید نہیں چلنا چاہتی)/i,
   },
 ];
 
@@ -208,6 +288,18 @@ const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
     label: 'support_other',
     pattern:
       /(sin ayuda|estoy sola con|nadie ayuda|pas d'aide|je suis seule avec|personne n'aide|senza aiuto|sono sola con|nessuno aiuta|sem ajuda|estou sozinha com|estou sozinho com|ninguem ajuda|ninguém ajuda|yardim yok|yardım yok|tek basima|tek başıma|kimse yardim etmiyor|kimse yardım etmiyor|без помощи|я одна с|никто не помогает|لا مساعدة|انا وحدي مع|أنا وحدي مع|لا احد يساعد|لا أحد يساعد|אין עזרה|אני לבד עם|אף אחד לא עוזר|कोई मदद नहीं|मैं अकेला हूँ|मैं अकेली हूँ|कोई मदद नहीं करता|কোনো সাহায্য নেই|আমি একা|কেউ সাহায্য করে না|助けがない|一人で抱えている|誰も助けてくれない|도움이 없어|혼자 감당해|아무도 도와주지 않아|没有人帮我|我一个人扛着|没有帮助|tidak ada bantuan|aku sendirian|tidak ada yang membantu)/i,
+  },
+  {
+    label: 'time_fa_ur',
+    pattern: /(وقت ندارم|خیلی زیاد است|از پسش برنمی.?آیم|میرے پاس وقت نہیں|بہت زیادہ ہے|میں سنبھال نہیں پا رہا|میں سنبھال نہیں پا رہی)/i,
+  },
+  {
+    label: 'money_fa_ur',
+    pattern: /(پول ندارم|مالی|بدهی|بودجه|پیسے نہیں|مالی مسئلہ|قرض|بجٹ)/i,
+  },
+  {
+    label: 'support_fa_ur',
+    pattern: /(کمکی نیست|تنها مانده.?ام با|هیچ.?کس کمک نمی.?کند|کوئی مدد نہیں|میں اکیلا ہوں|میں اکیلی ہوں|کوئی مدد نہیں کرتا)/i,
   },
 ];
 
