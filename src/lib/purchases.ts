@@ -3,12 +3,11 @@
 //
 // Handles in-app purchases and subscriptions via RevenueCat.
 // Products:
-//   - tokens_starter:  50 messages  ($2.99)
-//   - tokens_standard: 150 messages ($6.99)
-//   - tokens_pro:      500 messages ($17.99)
-//   - sub_basis:       100 msg/mo   ($4.99)
-//   - sub_plus:        300 msg/mo   ($9.99)
-//   - sub_premium:     unlimited    ($19.99)
+//   - messages_starter:   30 messages
+//   - messages_standard: 150 messages
+//   - messages_intensiv: 500 messages
+//   - sub_basis:        150 msg/mo
+//   - sub_premium:      unlimited
 // ============================================================
 
 import Purchases, { type PurchasesOffering, type PurchasesPackage, type CustomerInfo, LOG_LEVEL } from 'react-native-purchases';
@@ -16,6 +15,7 @@ import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import { getErrorMessage } from './errors';
 import { Sentry } from './sentry';
+import { computeTotalBalance, type CreditWallet } from './wallet';
 
 // ---- Constants ----
 
@@ -25,18 +25,59 @@ const REVENUECAT_API_KEY =
     : process.env.EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY || process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || '';
 
 export const ENTITLEMENT_ID = 'mediation_access';
+export const UNLIMITED_ENTITLEMENT_ID = 'unlimited';
 
 export const TOKEN_PACKAGES: Record<string, number> = {
-  tokens_starter: 50,
-  tokens_standard: 150,
-  tokens_pro: 500,
+  messages_starter: 30,
+  messages_standard: 150,
+  messages_intensiv: 500,
 };
 
 export const SUB_TOKEN_LIMITS: Record<string, number> = {
-  sub_basis: 100,
-  sub_plus: 300,
+  sub_basis: 150,
   sub_premium: -1, // unlimited
 };
+
+interface CreditWalletRow {
+  balance?: number | null;
+  subscription_balance?: number | null;
+  purchased_balance?: number | null;
+  has_unlimited_access?: boolean | null;
+}
+
+const EMPTY_WALLET: CreditWallet & { balance: number } = {
+  balance: 0,
+  subscriptionBalance: 0,
+  purchasedBalance: 0,
+  hasUnlimitedAccess: false,
+};
+
+function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === '42703' || `${error.message ?? ''}`.toLowerCase().includes('column');
+}
+
+function normalizeWalletRow(row: CreditWalletRow | null): CreditWallet & { balance: number } {
+  if (!row) {
+    return { ...EMPTY_WALLET };
+  }
+
+  const subscriptionBalance = Number.isFinite(row.subscription_balance) ? Number(row.subscription_balance) : 0;
+  const purchasedBalance = Number.isFinite(row.purchased_balance)
+    ? Number(row.purchased_balance)
+    : Number.isFinite(row.balance)
+      ? Number(row.balance)
+      : 0;
+  const computedBalance = computeTotalBalance({ subscriptionBalance, purchasedBalance });
+  const balance = Number.isFinite(row.balance) ? Number(row.balance) : computedBalance;
+
+  return {
+    balance,
+    subscriptionBalance,
+    purchasedBalance,
+    hasUnlimitedAccess: row.has_unlimited_access === true,
+  };
+}
 
 // ---- Initialization ----
 
@@ -190,43 +231,73 @@ export async function getCustomerInfo(): Promise<CustomerInfo | null> {
   }
 }
 
+export function hasUnlimitedEntitlement(customerInfo: CustomerInfo): boolean {
+  return customerInfo.entitlements.active[UNLIMITED_ENTITLEMENT_ID] !== undefined;
+}
+
 export function hasActiveSubscription(customerInfo: CustomerInfo): boolean {
-  return customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
+  return customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined || hasUnlimitedEntitlement(customerInfo);
 }
 
 export function getActiveSubscriptionId(customerInfo: CustomerInfo): string | null {
-  const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
+  const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID] ?? customerInfo.entitlements.active[UNLIMITED_ENTITLEMENT_ID];
   if (!entitlement) return null;
   return entitlement.productIdentifier;
 }
 
 // ---- Token Management (Supabase) ----
 
-export async function getTokenBalance(): Promise<number> {
+export async function getCreditWallet(): Promise<CreditWallet & { balance: number }> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return 0;
+  if (!user) return { ...EMPTY_WALLET };
 
-  const { data, error } = await supabase.from('user_tokens').select('balance').eq('user_id', user.id).single();
+  const { data, error } = await supabase
+    .from('user_tokens')
+    .select('balance, subscription_balance, purchased_balance, has_unlimited_access')
+    .eq('user_id', user.id)
+    .maybeSingle();
 
-  if (error || !data) return 0;
-  return data.balance;
+  if (error && !isMissingColumnError(error)) {
+    return { ...EMPTY_WALLET };
+  }
+
+  if (!error) {
+    return normalizeWalletRow(data as CreditWalletRow | null);
+  }
+
+  // Legacy fallback while environments are still migrating.
+  const { data: legacyData, error: legacyError } = await supabase.from('user_tokens').select('balance').eq('user_id', user.id).maybeSingle();
+  if (legacyError) {
+    return { ...EMPTY_WALLET };
+  }
+
+  return normalizeWalletRow(legacyData as CreditWalletRow | null);
+}
+
+export async function getTokenBalance(): Promise<number> {
+  const wallet = await getCreditWallet();
+  return wallet.balance;
 }
 
 // addTokens removed – token minting is now server-side only (webhook)
 
-export async function consumeToken(): Promise<boolean> {
+export async function consumeMessageCredit(): Promise<boolean> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return false;
 
-  const { data, error } = await supabase.rpc('consume_token', {
+  const { data, error } = await supabase.rpc('consume_message_credit', {
     p_user_id: user.id,
   });
 
   return !error && data === true;
+}
+
+export async function consumeToken(): Promise<boolean> {
+  return consumeMessageCredit();
 }
 
 // ---- Access Check ----
@@ -236,38 +307,47 @@ export async function canSendMessage(): Promise<{
   reason?: 'no_tokens' | 'no_subscription';
   tokensLeft?: number;
 }> {
+  const wallet = await getCreditWallet();
+
   // If RevenueCat is not initialized (e.g. Expo Go, missing API key),
   // skip subscription check but still allow sending via Supabase token balance.
   if (!(await ensureInitializedForCurrentUser())) {
-    const balance = await getTokenBalance();
-    if (balance > 0) {
-      return { allowed: true, tokensLeft: balance };
+    if (wallet.hasUnlimitedAccess) {
+      return { allowed: true };
+    }
+    if (wallet.balance > 0) {
+      return { allowed: true, tokensLeft: wallet.balance };
     }
     return { allowed: false, reason: 'no_tokens', tokensLeft: 0 };
   }
 
   // 1. Check subscription
   const customerInfo = await getCustomerInfo();
+  if (wallet.hasUnlimitedAccess) {
+    return { allowed: true };
+  }
   if (customerInfo && hasActiveSubscription(customerInfo)) {
+    if (hasUnlimitedEntitlement(customerInfo)) {
+      return { allowed: true };
+    }
+
     const subId = getActiveSubscriptionId(customerInfo);
     if (subId && SUB_TOKEN_LIMITS[subId] === -1) {
       // Premium unlimited
       return { allowed: true };
     }
 
-    // For basis/plus subs, tokens are refilled monthly by webhook
+    // For capped subscriptions, credits are refilled monthly by webhook
     // Check monthly token balance
-    const balance = await getTokenBalance();
-    if (balance > 0) {
-      return { allowed: true, tokensLeft: balance };
+    if (wallet.balance > 0) {
+      return { allowed: true, tokensLeft: wallet.balance };
     }
     return { allowed: false, reason: 'no_tokens', tokensLeft: 0 };
   }
 
   // 2. Check one-time token balance
-  const balance = await getTokenBalance();
-  if (balance > 0) {
-    return { allowed: true, tokensLeft: balance };
+  if (wallet.balance > 0) {
+    return { allowed: true, tokensLeft: wallet.balance };
   }
 
   return { allowed: false, reason: 'no_tokens', tokensLeft: 0 };

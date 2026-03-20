@@ -1,0 +1,65 @@
+import { jsonResponse } from '../_shared/cors.ts';
+import type { EdgeSupabaseClient, SupportedLanguage } from './types.ts';
+
+const NO_CREDITS_MESSAGES: Record<SupportedLanguage, string> = {
+  de: 'Du hast kein Nachrichtenguthaben mehr.',
+  en: 'You have no message credits left.',
+  es: 'No te quedan mensajes.',
+  fr: "Tu n'as plus de credits de message.",
+  it: 'Non hai piu crediti messaggio.',
+  ru: 'У тебя не осталось сообщений.',
+};
+
+function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === '42703' || `${error.message ?? ''}`.toLowerCase().includes('column');
+}
+
+export async function hasUnlimitedAccess(userClient: EdgeSupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await userClient.from('user_tokens').select('has_unlimited_access').eq('user_id', userId).maybeSingle();
+
+  if (error) {
+    if (isMissingColumnError(error)) {
+      return false;
+    }
+    throw error;
+  }
+
+  return (data as { has_unlimited_access?: boolean | null } | null)?.has_unlimited_access === true;
+}
+
+interface EnsureMediationCreditParams {
+  req: Request;
+  userClient: EdgeSupabaseClient;
+  userId: string;
+  language: SupportedLanguage;
+}
+
+export async function ensureMediationCredit(params: EnsureMediationCreditParams): Promise<Response | null> {
+  const { req, userClient, userId, language } = params;
+
+  if (await hasUnlimitedAccess(userClient, userId)) {
+    return null;
+  }
+
+  const { data, error } = await userClient.rpc('consume_message_credit', {
+    p_user_id: userId,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  if (data === true) {
+    return null;
+  }
+
+  return jsonResponse(
+    req,
+    {
+      error: NO_CREDITS_MESSAGES[language],
+      code: 'no_tokens',
+    },
+    402,
+  );
+}

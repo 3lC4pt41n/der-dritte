@@ -16,7 +16,7 @@ import {
   purchasePackage,
   restorePurchases,
   canSendMessage,
-  consumeToken,
+  consumeMessageCredit,
   SUB_TOKEN_LIMITS,
 } from '../lib/purchases';
 
@@ -130,7 +130,7 @@ export function usePurchases(): PurchaseState {
   // Consume a token
   const useToken = useCallback(async () => {
     if (isUnlimited) return true;
-    const success = await consumeToken();
+    const success = await consumeMessageCredit();
     if (success) {
       setTokenBalance((prev) => Math.max(0, prev - 1));
     }

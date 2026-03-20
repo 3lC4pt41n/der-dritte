@@ -3,6 +3,18 @@ import { getRequiredAccessToken, supabase } from '../lib/supabase';
 
 export type MediationScope = 'private' | 'shared';
 
+export class MediationHttpStatusError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = status === 402 ? 'MediationNoCreditsError' : 'MediationHttpStatusError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 interface RequestManualEssenceParams {
   roomId: string;
   threadId: string;
@@ -39,6 +51,27 @@ async function parseMediationError(error: unknown, response: Response | undefine
   if (error instanceof FunctionsHttpError) {
     const httpResponse = (error.context as Response | undefined) ?? response;
     const errorBody = httpResponse ? await httpResponse.text().catch(() => '') : '';
+    let bodyCode: string | undefined;
+    let bodyMessage = '';
+
+    if (errorBody) {
+      try {
+        const parsed = JSON.parse(errorBody) as { error?: unknown; code?: unknown };
+        if (typeof parsed.error === 'string') {
+          bodyMessage = parsed.error;
+        }
+        if (typeof parsed.code === 'string') {
+          bodyCode = parsed.code;
+        }
+      } catch {
+        bodyMessage = '';
+      }
+    }
+
+    if (httpResponse?.status === 402) {
+      return new MediationHttpStatusError(bodyMessage || fallbackMessage, 402, bodyCode ?? 'no_tokens');
+    }
+
     const suffix = errorBody ? `: ${errorBody.slice(0, 200)}` : '';
     const statusSuffix = httpResponse ? ` (HTTP ${httpResponse.status})` : '';
     return new Error(`${fallbackMessage}${statusSuffix}${suffix}`);

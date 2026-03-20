@@ -11,8 +11,6 @@ function createHarness(overrides = {}) {
     getAccessToken: 0,
     mediate: 0,
     parseSuggestedRewrites: 0,
-    consumeToken: 0,
-    tokenWarnings: 0,
     setSending: [],
     callOrder: [],
   };
@@ -85,13 +83,6 @@ function createHarness(overrides = {}) {
         return [];
       }
       return rewrites.slice(0, 2);
-    },
-    consumeToken: async () => {
-      calls.consumeToken += 1;
-      return true;
-    },
-    onTokenConsumeWarning: () => {
-      calls.tokenWarnings += 1;
     },
     ...overrides.dependencies,
   };
@@ -207,7 +198,6 @@ test('returns sent with shared rewrites and updates optimistic message', async (
   assert.equal(harness.state.messages[0].id, 'msg-1');
   assert.equal(harness.state.mediatorTyping, true);
   assert.equal(harness.calls.parseSuggestedRewrites, 1);
-  assert.equal(harness.calls.consumeToken, 1);
   assert.deepEqual(harness.calls.callOrder.slice(0, 5), [
     'canSendMessage',
     'resolveUserId',
@@ -314,12 +304,14 @@ test('uses existing currentUserId without calling resolveUserId', async () => {
   assert.equal(harness.state.currentUserId, 'user-existing');
 });
 
-test('emits warning callback when token consumption fails after mediation', async () => {
+test('maps a post-persist no-credit mediation error to no_tokens', async () => {
   const harness = createHarness({
     dependencies: {
-      consumeToken: async () => {
-        harness.calls.consumeToken += 1;
-        return false;
+      mediate: async () => {
+        const error = new Error('No message credits left');
+        error.name = 'MediationNoCreditsError';
+        error.code = 'no_tokens';
+        throw error;
       },
     },
   });
@@ -330,7 +322,9 @@ test('emits warning callback when token consumption fails after mediation', asyn
     mutations: harness.mutations,
   });
 
-  assert.equal(result.status, 'sent');
-  assert.equal(harness.calls.consumeToken, 1);
-  assert.equal(harness.calls.tokenWarnings, 1);
+  assert.deepEqual(result, { status: 'no_tokens' });
+  assert.equal(harness.state.messageText, '');
+  assert.equal(harness.state.messages.length, 1);
+  assert.equal(harness.state.messages[0].id, 'msg-1');
+  assert.equal(harness.state.mediatorTyping, false);
 });
