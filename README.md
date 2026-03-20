@@ -79,7 +79,7 @@ flowchart TD
 
 - Client: Expo SDK 55, React 19, React Native 0.83, React Navigation 7, i18next.
 - Backend: Supabase Auth, Postgres, Realtime, RLS, RPCs, Security-Definer Views und Edge Functions.
-- Mediation: OpenAI-kompatibler Chat-Completions-Endpoint mit 30s Timeout, Retry auf Timeout/5xx und Output-Guardrails.
+- Mediation: OpenAI-kompatibler Responses-API-Endpoint mit 30s Timeout, Retry auf Timeout/5xx und Output-Guardrails.
 - Monetarisierung: RevenueCat fuer Token-Pakete, Abo-Status und Paywall.
 - Beobachtbarkeit: Sentry im Client und als lightweight HTTP sender in Edge Functions; PostHog via HTTP API ohne Client-SDK.
 
@@ -266,16 +266,17 @@ Hinweise:
 
 ### Supabase Secrets / Edge-Function-Konfiguration
 
-| Secret                              | Pflicht   | Zweck                                        |
-| ----------------------------------- | --------- | -------------------------------------------- |
-| `LLM_API_KEY`                       | ja        | API Key fuer den OpenAI-kompatiblen Endpoint |
-| `LLM_API_URL`                       | empfohlen | Default ist OpenAI Chat Completions          |
-| `LLM_MODEL`                         | empfohlen | Modellname fuer `callLLM()`                  |
-| `CORS_ALLOWED_ORIGINS`              | empfohlen | Allowlist fuer Edge Functions                |
-| `SENTRY_DSN`                        | optional  | Edge-Function Sentry                         |
-| `SAFETY_ALERT_WEBHOOK_URL`          | optional  | Ops-/Slack-Webhook fuer Safety Alerts        |
-| `SAFETY_ALERT_WEBHOOK_BEARER_TOKEN` | optional  | Bearer Token fuer den Webhook                |
-| `SAFETY_ALERT_TIMEOUT_MS`           | optional  | Timeout fuer Alert Delivery                  |
+| Secret                              | Pflicht   | Zweck                                             |
+| ----------------------------------- | --------- | ------------------------------------------------- |
+| `LLM_API_KEY`                       | ja        | API Key fuer den OpenAI-kompatiblen Endpoint      |
+| `LLM_API_URL`                       | empfohlen | Default ist `https://api.openai.com/v1/responses` |
+| `LLM_MODEL`                         | empfohlen | Empfohlen: `gpt-5.4-2026-03-05`                   |
+| `LLM_REASONING_EFFORT`              | optional  | Empfohlen: `medium` fuer GPT-5.4                  |
+| `CORS_ALLOWED_ORIGINS`              | empfohlen | Allowlist fuer Edge Functions                     |
+| `SENTRY_DSN`                        | optional  | Edge-Function Sentry                              |
+| `SAFETY_ALERT_WEBHOOK_URL`          | optional  | Ops-/Slack-Webhook fuer Safety Alerts             |
+| `SAFETY_ALERT_WEBHOOK_BEARER_TOKEN` | optional  | Bearer Token fuer den Webhook                     |
+| `SAFETY_ALERT_TIMEOUT_MS`           | optional  | Timeout fuer Alert Delivery                       |
 
 Optional fuer den Auth-Mail-Hook:
 

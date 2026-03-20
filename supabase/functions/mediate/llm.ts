@@ -7,6 +7,27 @@ import type { SupportedLanguage } from './types.ts';
 
 const LLM_TIMEOUT_MS = 30_000;
 const LLM_MAX_RETRIES = 2;
+const DEFAULT_OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses';
+const DEFAULT_OPENAI_MODEL = 'gpt-5.4-2026-03-05';
+const DEFAULT_REASONING_EFFORT = 'medium';
+
+type ReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh';
+type ConversationRole = 'user' | 'assistant';
+
+interface ResponsesApiOutputTextContent {
+  type?: string;
+  text?: string;
+}
+
+interface ResponsesApiOutputItem {
+  type?: string;
+  content?: ResponsesApiOutputTextContent[];
+}
+
+interface ResponsesApiResponse {
+  output_text?: string | null;
+  output?: ResponsesApiOutputItem[];
+}
 
 function summarizeApiUrl(apiUrl: string): string {
   try {
@@ -24,15 +45,65 @@ function truncateForLogs(value: string, maxLength = 600): string {
   return `${value.slice(0, maxLength)}…`;
 }
 
+function normalizeReasoningEffort(value: string | null): ReasoningEffort {
+  const normalized = (value ?? '').trim().toLowerCase();
+
+  switch (normalized) {
+    case 'none':
+    case 'low':
+    case 'medium':
+    case 'high':
+    case 'xhigh':
+      return normalized as ReasoningEffort;
+    default:
+      return DEFAULT_REASONING_EFFORT;
+  }
+}
+
+function normalizeConversationRole(role: string): ConversationRole {
+  return role === 'assistant' ? 'assistant' : 'user';
+}
+
+function buildResponsesInput(messages: { role: string; content: string }[]) {
+  return messages.map((message) => ({
+    role: normalizeConversationRole(message.role),
+    content: [{ type: 'input_text', text: message.content }],
+  }));
+}
+
+function extractResponseText(data: ResponsesApiResponse): string | null {
+  if (typeof data.output_text === 'string' && data.output_text.trim().length > 0) {
+    return data.output_text.trim();
+  }
+
+  const contentParts =
+    data.output
+      ?.flatMap((item) => item.content ?? [])
+      .filter((contentItem) => contentItem.type === 'output_text' && typeof contentItem.text === 'string')
+      .map((contentItem) => contentItem.text!.trim())
+      .filter((text) => text.length > 0) ?? [];
+
+  if (contentParts.length === 0) {
+    return null;
+  }
+
+  return contentParts.join('\n\n');
+}
+
 export async function callLLM(
   system: string,
   messages: { role: string; content: string }[],
   temperature = 0.4,
   maxTokens = 500,
 ): Promise<string> {
-  const apiUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
+  // GPT-5.4 in the Responses API rejects temperature, so prompting and reasoning effort
+  // are the primary control surfaces here.
+  void temperature;
+
+  const apiUrl = Deno.env.get('LLM_API_URL') || DEFAULT_OPENAI_RESPONSES_URL;
   const apiKey = Deno.env.get('LLM_API_KEY');
-  const model = Deno.env.get('LLM_MODEL') || 'gpt-4o';
+  const model = Deno.env.get('LLM_MODEL') || DEFAULT_OPENAI_MODEL;
+  const reasoningEffort = normalizeReasoningEffort(Deno.env.get('LLM_REASONING_EFFORT'));
 
   if (!apiKey) {
     throw new Error('LLM_API_KEY is not configured. Set it via: supabase secrets set LLM_API_KEY="sk-..."');
@@ -40,9 +111,10 @@ export async function callLLM(
 
   const payload = JSON.stringify({
     model,
-    messages: [{ role: 'system', content: system }, ...messages],
-    temperature,
-    max_tokens: maxTokens,
+    instructions: system,
+    input: buildResponsesInput(messages),
+    reasoning: { effort: reasoningEffort },
+    max_output_tokens: maxTokens,
   });
 
   let lastError: Error | null = null;
@@ -88,9 +160,9 @@ export async function callLLM(
         continue;
       }
 
-      const data = await res.json();
-      const content = data?.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || content.trim().length === 0) {
+      const data = (await res.json()) as ResponsesApiResponse;
+      const content = extractResponseText(data);
+      if (!content) {
         const responseBody = truncateForLogs(JSON.stringify(data));
         const err = new Error(`LLM API returned unexpected response shape: ${responseBody}`);
         captureException(err, {

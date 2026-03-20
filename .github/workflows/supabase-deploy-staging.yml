@@ -58,10 +58,6 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_STAGING_DB_PASSWORD }}
       LLM_API_KEY_STAGING: ${{ secrets.LLM_API_KEY_STAGING }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-      LLM_API_URL_STAGING: ${{ secrets.LLM_API_URL_STAGING }}
-      LLM_API_URL: ${{ secrets.LLM_API_URL }}
-      LLM_MODEL_STAGING: ${{ secrets.LLM_MODEL_STAGING }}
-      LLM_MODEL: ${{ secrets.LLM_MODEL }}
       CORS_ALLOWED_ORIGINS_STAGING: ${{ secrets.CORS_ALLOWED_ORIGINS_STAGING }}
       CORS_ALLOWED_ORIGINS: ${{ secrets.CORS_ALLOWED_ORIGINS }}
       SAFETY_ALERT_WEBHOOK_URL_STAGING: ${{ secrets.SAFETY_ALERT_WEBHOOK_URL_STAGING }}
@@ -135,8 +131,6 @@ jobs:
           }
 
           llm_api_key="$(choose "${LLM_API_KEY_STAGING:-}" "${LLM_API_KEY:-}")"
-          llm_api_url="$(choose "${LLM_API_URL_STAGING:-}" "${LLM_API_URL:-}")"
-          llm_model="$(choose "${LLM_MODEL_STAGING:-}" "${LLM_MODEL:-}")"
           cors_allowed_origins="$(choose "${CORS_ALLOWED_ORIGINS_STAGING:-}" "${CORS_ALLOWED_ORIGINS:-}")"
           safety_alert_webhook_url="$(choose "${SAFETY_ALERT_WEBHOOK_URL_STAGING:-}" "${SAFETY_ALERT_WEBHOOK_URL:-}")"
           safety_alert_webhook_bearer_token="$(choose "${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN_STAGING:-}" "${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN:-}")"
@@ -144,8 +138,9 @@ jobs:
 
           supabase secrets set \
             LLM_API_KEY="${llm_api_key}" \
-            LLM_API_URL="${llm_api_url}" \
-            LLM_MODEL="${llm_model}" \
+            LLM_API_URL="https://api.openai.com/v1/responses" \
+            LLM_MODEL="gpt-5.4-2026-03-05" \
+            LLM_REASONING_EFFORT="medium" \
             CORS_ALLOWED_ORIGINS="${cors_allowed_origins}" \
             SAFETY_ALERT_WEBHOOK_URL="${safety_alert_webhook_url}" \
             SAFETY_ALERT_WEBHOOK_BEARER_TOKEN="${safety_alert_webhook_bearer_token}" \
