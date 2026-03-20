@@ -4,7 +4,7 @@
 // Subjects from emails/README.md, body text from email templates.
 // ============================================================
 
-export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he';
+export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn';
 export type EmailActionType = 'signup' | 'recovery' | 'magiclink' | 'email_change' | 'invite';
 
 /** Map Supabase email_action_type to our template name */
@@ -18,7 +18,7 @@ export const ACTION_TO_TEMPLATE: Record<EmailActionType, string> = {
 
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'de';
 
-export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr', 'ar', 'he'];
+export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr', 'ar', 'he', 'hi', 'bn'];
 
 interface EmailContent {
   subject: string;
@@ -707,6 +707,154 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       footerLegal: 'מידע משפטי',
       footerPrivacy: 'פרטיות',
       footerTerms: 'תנאים',
+    },
+  },
+  hi: {
+    signup: {
+      subject: 'Der Dritte में आपका स्वागत है',
+      heading: 'अच्छा लगा कि आप यहाँ हैं।',
+      preheader: 'अपना ईमेल पुष्टि करें और अपनी पहली mediation शुरू करें।',
+      bodyLines: [
+        'आपने पहला कदम उठाया है, और अक्सर वही सबसे कठिन होता है।',
+        'Der Dritte आपका तटस्थ साथी है जब बातचीत कठिन हो जाती है। न कोई जज, न कोई therapist - बल्कि एक धैर्यवान दोस्त जो दोनों पक्षों को सुनता है।',
+        'शुरू करने के लिए अपना ईमेल पता पुष्टि करें:',
+      ],
+      ctaLabel: 'ईमेल पुष्टि करें',
+      fallbackText: 'यदि बटन काम न करे, तो इस लिंक को अपने ब्राउज़र में कॉपी करें:',
+      footerIgnore: 'यदि आपने Der Dritte के लिए साइन अप नहीं किया है, तो आप इस ईमेल को नज़रअंदाज़ कर सकते हैं।',
+      footerTagline: 'Der Dritte &middot; समझ के लिए एक साझा मित्र।',
+      footerLegal: 'कानूनी सूचना',
+      footerPrivacy: 'गोपनीयता',
+      footerTerms: 'शर्तें',
+    },
+    recovery: {
+      subject: 'पासवर्ड रीसेट करें',
+      heading: 'पासवर्ड रीसेट करें',
+      preheader: 'Der Dritte के लिए अपना पासवर्ड रीसेट करें।',
+      bodyLines: ['आपने पासवर्ड रीसेट का अनुरोध किया है।', 'नया पासवर्ड चुनने के लिए नीचे दिए गए बटन पर क्लिक करें:'],
+      ctaLabel: 'पासवर्ड रीसेट करें',
+      fallbackText: 'यदि बटन काम न करे, तो इस लिंक को अपने ब्राउज़र में कॉपी करें:',
+      footerIgnore: 'यदि आपने पासवर्ड रीसेट का अनुरोध नहीं किया है, तो आप इस ईमेल को नज़रअंदाज़ कर सकते हैं।',
+      footerTagline: 'Der Dritte &middot; समझ के लिए एक साझा मित्र।',
+      footerLegal: 'कानूनी सूचना',
+      footerPrivacy: 'गोपनीयता',
+      footerTerms: 'शर्तें',
+    },
+    magiclink: {
+      subject: 'आपका साइन-इन लिंक',
+      heading: 'आपका साइन-इन लिंक',
+      preheader: 'एक क्लिक में Der Dritte में साइन इन करें।',
+      bodyLines: ['Der Dritte में साइन इन करने के लिए बटन पर क्लिक करें:'],
+      ctaLabel: 'साइन इन करें',
+      fallbackText: 'यदि बटन काम न करे, तो इस लिंक को अपने ब्राउज़र में कॉपी करें:',
+      footerIgnore: 'यदि आपने यह लिंक नहीं मांगा है, तो आप इस ईमेल को नज़रअंदाज़ कर सकते हैं।',
+      footerTagline: 'Der Dritte &middot; समझ के लिए एक साझा मित्र।',
+      footerLegal: 'कानूनी सूचना',
+      footerPrivacy: 'गोपनीयता',
+      footerTerms: 'शर्तें',
+    },
+    email_change: {
+      subject: 'अपना नया ईमेल पुष्टि करें',
+      heading: 'अपना नया ईमेल पुष्टि करें',
+      preheader: 'Der Dritte के लिए अपना नया ईमेल पता पुष्टि करें।',
+      bodyLines: ['आपने अपना ईमेल पता बदल दिया है।', 'नया ईमेल पता पुष्टि करने के लिए बटन पर क्लिक करें:'],
+      ctaLabel: 'ईमेल पुष्टि करें',
+      fallbackText: 'यदि बटन काम न करे, तो इस लिंक को अपने ब्राउज़र में कॉपी करें:',
+      footerIgnore: 'यदि आपने अपना ईमेल नहीं बदला है, तो कृपया हमसे संपर्क करें।',
+      footerTagline: 'Der Dritte &middot; समझ के लिए एक साझा मित्र।',
+      footerLegal: 'कानूनी सूचना',
+      footerPrivacy: 'गोपनीयता',
+      footerTerms: 'शर्तें',
+    },
+    invite: {
+      subject: 'आपको Der Dritte के लिए आमंत्रित किया गया है',
+      heading: 'आपको आमंत्रित किया गया है।',
+      preheader: 'कोई व्यक्ति आपसे Der Dritte के माध्यम से बात करना चाहता है।',
+      bodyLines: [
+        'आपको Der Dritte उपयोग करने के लिए आमंत्रित किया गया है - कठिन बातचीत के लिए एक तटस्थ साथी।',
+        'आमंत्रण स्वीकार करने के लिए बटन पर क्लिक करें:',
+      ],
+      ctaLabel: 'आमंत्रण स्वीकार करें',
+      fallbackText: 'यदि बटन काम न करे, तो इस लिंक को अपने ब्राउज़र में कॉपी करें:',
+      footerIgnore: 'यदि आपको इस आमंत्रण की उम्मीद नहीं थी, तो आप इस ईमेल को नज़रअंदाज़ कर सकते हैं।',
+      footerTagline: 'Der Dritte &middot; समझ के लिए एक साझा मित्र।',
+      footerLegal: 'कानूनी सूचना',
+      footerPrivacy: 'गोपनीयता',
+      footerTerms: 'शर्तें',
+    },
+  },
+  bn: {
+    signup: {
+      subject: 'Der Dritte-এ স্বাগতম',
+      heading: 'আপনি এখানে আছেন, ভালো লাগছে।',
+      preheader: 'আপনার ইমেইল নিশ্চিত করুন এবং প্রথম mediation শুরু করুন।',
+      bodyLines: [
+        'আপনি প্রথম পদক্ষেপ নিয়েছেন, আর সেটাই অনেক সময় সবচেয়ে কঠিন হয়।',
+        'Der Dritte হলো আপনার নিরপেক্ষ সঙ্গী, যখন কথোপকথন কঠিন হয়ে যায়। বিচারক নয়, therapist নয় - বরং এক ধৈর্যশীল বন্ধু, যে দুই পক্ষের কথাই শোনে।',
+        'শুরু করতে আপনার ইমেইল ঠিকানাটি নিশ্চিত করুন:',
+      ],
+      ctaLabel: 'ইমেইল নিশ্চিত করুন',
+      fallbackText: 'বোতামটি কাজ না করলে এই লিংকটি আপনার ব্রাউজারে কপি করুন:',
+      footerIgnore: 'আপনি যদি Der Dritte-এ সাইন আপ না করে থাকেন, তাহলে এই ইমেইলটি উপেক্ষা করতে পারেন।',
+      footerTagline: 'Der Dritte &middot; বোঝাপড়ার জন্য এক যৌথ বন্ধু।',
+      footerLegal: 'আইনি তথ্য',
+      footerPrivacy: 'গোপনীয়তা',
+      footerTerms: 'শর্তাবলি',
+    },
+    recovery: {
+      subject: 'পাসওয়ার্ড রিসেট করুন',
+      heading: 'পাসওয়ার্ড রিসেট করুন',
+      preheader: 'Der Dritte-এর জন্য আপনার পাসওয়ার্ড রিসেট করুন।',
+      bodyLines: ['আপনি পাসওয়ার্ড রিসেটের অনুরোধ করেছেন।', 'নতুন পাসওয়ার্ড বেছে নিতে নিচের বোতামে ক্লিক করুন:'],
+      ctaLabel: 'পাসওয়ার্ড রিসেট করুন',
+      fallbackText: 'বোতামটি কাজ না করলে এই লিংকটি আপনার ব্রাউজারে কপি করুন:',
+      footerIgnore: 'আপনি যদি পাসওয়ার্ড রিসেটের অনুরোধ না করে থাকেন, তাহলে এই ইমেইলটি উপেক্ষা করতে পারেন।',
+      footerTagline: 'Der Dritte &middot; বোঝাপড়ার জন্য এক যৌথ বন্ধু।',
+      footerLegal: 'আইনি তথ্য',
+      footerPrivacy: 'গোপনীয়তা',
+      footerTerms: 'শর্তাবলি',
+    },
+    magiclink: {
+      subject: 'আপনার সাইন-ইন লিংক',
+      heading: 'আপনার সাইন-ইন লিংক',
+      preheader: 'এক ক্লিকে Der Dritte-এ সাইন ইন করুন।',
+      bodyLines: ['Der Dritte-এ সাইন ইন করতে বোতামে ক্লিক করুন:'],
+      ctaLabel: 'সাইন ইন করুন',
+      fallbackText: 'বোতামটি কাজ না করলে এই লিংকটি আপনার ব্রাউজারে কপি করুন:',
+      footerIgnore: 'আপনি যদি এই লিংকটি না চেয়ে থাকেন, তাহলে এই ইমেইলটি উপেক্ষা করতে পারেন।',
+      footerTagline: 'Der Dritte &middot; বোঝাপড়ার জন্য এক যৌথ বন্ধু।',
+      footerLegal: 'আইনি তথ্য',
+      footerPrivacy: 'গোপনীয়তা',
+      footerTerms: 'শর্তাবলি',
+    },
+    email_change: {
+      subject: 'আপনার নতুন ইমেইল নিশ্চিত করুন',
+      heading: 'আপনার নতুন ইমেইল নিশ্চিত করুন',
+      preheader: 'Der Dritte-এর জন্য আপনার নতুন ইমেইল ঠিকানা নিশ্চিত করুন।',
+      bodyLines: ['আপনি আপনার ইমেইল ঠিকানা পরিবর্তন করেছেন।', 'নতুন ইমেইল ঠিকানাটি নিশ্চিত করতে বোতামে ক্লিক করুন:'],
+      ctaLabel: 'ইমেইল নিশ্চিত করুন',
+      fallbackText: 'বোতামটি কাজ না করলে এই লিংকটি আপনার ব্রাউজারে কপি করুন:',
+      footerIgnore: 'আপনি যদি আপনার ইমেইল পরিবর্তন না করে থাকেন, তাহলে অনুগ্রহ করে আমাদের সঙ্গে যোগাযোগ করুন।',
+      footerTagline: 'Der Dritte &middot; বোঝাপড়ার জন্য এক যৌথ বন্ধু।',
+      footerLegal: 'আইনি তথ্য',
+      footerPrivacy: 'গোপনীয়তা',
+      footerTerms: 'শর্তাবলি',
+    },
+    invite: {
+      subject: 'আপনাকে Der Dritte-এ আমন্ত্রণ জানানো হয়েছে',
+      heading: 'আপনাকে আমন্ত্রণ জানানো হয়েছে।',
+      preheader: 'কেউ আপনার সঙ্গে Der Dritte-এর মাধ্যমে কথা বলতে চান।',
+      bodyLines: [
+        'আপনাকে Der Dritte ব্যবহার করার জন্য আমন্ত্রণ জানানো হয়েছে - কঠিন কথোপকথনের জন্য এক নিরপেক্ষ সঙ্গী।',
+        'আমন্ত্রণটি গ্রহণ করতে বোতামে ক্লিক করুন:',
+      ],
+      ctaLabel: 'আমন্ত্রণ গ্রহণ করুন',
+      fallbackText: 'বোতামটি কাজ না করলে এই লিংকটি আপনার ব্রাউজারে কপি করুন:',
+      footerIgnore: 'আপনি যদি এই আমন্ত্রণের আশা না করে থাকেন, তাহলে এই ইমেইলটি উপেক্ষা করতে পারেন।',
+      footerTagline: 'Der Dritte &middot; বোঝাপড়ার জন্য এক যৌথ বন্ধু।',
+      footerLegal: 'আইনি তথ্য',
+      footerPrivacy: 'গোপনীয়তা',
+      footerTerms: 'শর্তাবলি',
     },
   },
   ru: {

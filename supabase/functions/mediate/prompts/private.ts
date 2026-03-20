@@ -295,6 +295,8 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     tr: ' Hizi ve derinligi sen belirlersin. Istedigin anda durabilir ya da ara verebilirsin.',
     ar: ' أنت من يحدد/تحدد الوتيرة والعمق. يمكنك التوقف أو أخذ استراحة في أي وقت.',
     he: ' את/ה קובע/ת את הקצב והעומק. אפשר לעצור או לקחת הפסקה בכל רגע.',
+    hi: ' आप ही गति और गहराई तय करते हैं। आप किसी भी समय रुक सकते हैं या विराम ले सकते हैं।',
+    bn: ' আপনি নিজেই গতি ও গভীরতা ঠিক করেন। আপনি যেকোনো সময় থামতে বা বিরতি নিতে পারেন।',
     ru: ' Ty opredelyaesh temp i glubinu. Ty mozhesh ostanovitsya ili sdelat pauzu v lyuboy moment.',
   };
   const vol = voluntarySentence[language] ?? voluntarySentence.de;
@@ -343,6 +345,16 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     return isA
       ? `שלום, אני Der Dritte. אני כאן איתך עכשיו ומקשיב/ה לך בשקט.${vol} אם מתאים לך, מה הכי מכביד עליך כרגע?`
       : `טוב שאת/ה כאן. אני Der Dritte. זה המרחב שלך להציג את נקודת המבט שלך בלי שיפוט ובלי להעביר דבר הלאה.${vol} מה הכי חשוב לך עכשיו?`;
+  }
+  if (language === 'hi') {
+    return isA
+      ? `नमस्ते, मैं Der Dritte हूँ। मैं अभी आपके साथ हूँ और आपको शांति से सुन रहा/रही हूँ।${vol} यदि आप चाहें, इस समय आप पर सबसे ज़्यादा क्या भारी पड़ रहा है?`
+      : `अच्छा लगा कि आप यहाँ हैं। मैं Der Dritte हूँ। यह आपका स्थान है जहाँ आप बिना किसी निर्णय के और बिना कुछ आगे बढ़ाए अपनी बात रख सकते हैं।${vol} अभी आपके लिए सबसे महत्वपूर्ण क्या है?`;
+  }
+  if (language === 'bn') {
+    return isA
+      ? `হ্যালো, আমি Der Dritte। আমি এখন আপনার সঙ্গে আছি এবং শান্তভাবে আপনার কথা শুনছি।${vol} আপনি চাইলে বলুন, এই মুহূর্তে কোন বিষয়টি আপনাকে সবচেয়ে বেশি চাপ দিচ্ছে?`
+      : `আপনি এখানে আছেন, এটা ভালো লাগছে। আমি Der Dritte। এটি আপনার জায়গা, যেখানে কোনো বিচার ছাড়াই এবং কিছু সামনে পাঠানো ছাড়াই আপনি আপনার দৃষ্টিভঙ্গি বলতে পারেন।${vol} এই মুহূর্তে আপনার কাছে সবচেয়ে গুরুত্বপূর্ণ কী?`;
   }
   // ru
   return isA

@@ -28,25 +28,25 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
   {
     signal: 'power_imbalance',
     pattern:
-      /(acoso|despido|mi jefe|harc[eè]lement|licencie(?:ment|r)|mon (chef|patron)|molestie|licenziamento|il mio capo|assedio|despedimento|o meu chefe|patrao|patr[aã]o|taciz|isten cikar|işten çıkar|patronum|amirim|увольнен|увольнение|мой (шеф|начальник)|تنمر|فصل من العمل|مديري|رئيسي في العمل|התעמרות|פיטרו אותי|המנהל שלי|משאבי אנוש)/i,
+      /(acoso|despido|mi jefe|harc[eè]lement|licencie(?:ment|r)|mon (chef|patron)|molestie|licenziamento|il mio capo|assedio|despedimento|o meu chefe|patrao|patr[aã]o|taciz|isten cikar|işten çıkar|patronum|amirim|увольнен|увольнение|мой (шеф|начальник)|تنمر|فصل من العمل|مديري|رئيسي في العمل|התעמרות|פיטרו אותי|המנהל שלי|משאבי אנוש|बुलिंग|नौकरी से निकाल दिया|मेरा बॉस|एचआर|হয়রানি|চাকরি থেকে বের করে দিয়েছে|আমার বস|এইচআর)/i,
   },
   { signal: 'safety_control', pattern: /\b(angst|kontrolle|kontrolliert|ueberwacht|afraid|controlling|threatened)\b/i },
   {
     signal: 'safety_control',
     pattern:
-      /(miedo|me controla|me vigila|peur|me contr[oô]le|me surveille|paura|mi controlla|mi sorveglia|medo|controla-me|me controla|vigia-me|beni kontrol ediyor|gozetliyor|gözetliyor|страх|контролирует|следит за мной|خوف|يسيطر علي|يسيطر عليّ|يراقبني|هددني|מאיים עלי|שולט בי|עוקב אחרי|פחד)/i,
+      /(miedo|me controla|me vigila|peur|me contr[oô]le|me surveille|paura|mi controlla|mi sorveglia|medo|controla-me|me controla|vigia-me|beni kontrol ediyor|gozetliyor|gözetliyor|страх|контролирует|следит за мной|خوف|يسيطر علي|يسيطر عليّ|يراقبني|هددني|מאיים עלי|שולט בי|עוקב אחרי|פחד|डर|मुझे नियंत्रित करता है|मुझे नियंत्रित करती है|निगरानी करता है|धमकी देता है|ভয়|আমাকে নিয়ন্ত্রণ করে|আমাকে নজরদারি করে|হুমকি দেয়)/i,
   },
   { signal: 'financial_deception', pattern: /\b(betrug|konto|geld versteckt|hidden money|secret account|fraud)\b/i },
   {
     signal: 'financial_deception',
     pattern:
-      /(fraude|cuenta secreta|dinero escondido|compte secret|argent cach[eé]|frode|conto segreto|soldi nascosti|conta secreta|dinheiro escondido|gizli hesap|sakli para|saklı para|мошеннич|тайн(ый|ое) счет|скрыт(ый|ое) счет|احتيال|حساب سري|مال مخفي|הונאה|חשבון סודי|כסף מוסתר)/i,
+      /(fraude|cuenta secreta|dinero escondido|compte secret|argent cach[eé]|frode|conto segreto|soldi nascosti|conta secreta|dinheiro escondido|gizli hesap|sakli para|saklı para|мошеннич|тайн(ый|ое) счет|скрыт(ый|ое) счет|احتيال|حساب سري|مال مخفي|הונאה|חשבון סודי|כסף מוסתר|धोखाधड़ी|गुप्त खाता|छिपे हुए पैसे|প্রতারণা|গোপন অ্যাকাউন্ট|লুকোনো টাকা)/i,
   },
   { signal: 'sexualized_dynamics', pattern: /\b(sexuell|intimitaet|koerper|sexual|intimacy|body)\b/i },
   {
     signal: 'sexualized_dynamics',
     pattern:
-      /(intimidad|sexualidad|cuerpo|intimit[eé]|sexuel(?:le)?|corps|intimit[aà]|sessual(?:e|it[aà])|corpo|intimidade|sexualidade|yakinlik|yakınlık|cinsellik|beden|интим|сексуал|тело|حميمية|جنس|جسدي|אינטימיות|מיניות|גוף)/i,
+      /(intimidad|sexualidad|cuerpo|intimit[eé]|sexuel(?:le)?|corps|intimit[aà]|sessual(?:e|it[aà])|corpo|intimidade|sexualidade|yakinlik|yakınlık|cinsellik|beden|интим|сексуал|тело|حميمية|جنس|جسدي|אינטימיות|מיניות|גוף|अंतरंगता|यौन|शरीर|ঘনিষ্ঠতা|যৌনতা|শরীর)/i,
   },
   {
     signal: 'isolation',
@@ -61,17 +61,17 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
   {
     signal: 'subtle_threats',
     pattern:
-      /\b(?:droht?\s*mir|angedroht|drohung|wenn\s*(?:du|ich)\s*geh(?:st|e)\s*(?:dann|wirst)|threatens?|threat(?:ened|ening)?|if\s*you\s*leave\s*(?:i'?ll|then)|menace|menacer|minaccia(?:re|to)?|ameaca-me|ameaça-me|se\s*saires|tehdit ediyor|gidersen|يهددني|اذا تركتني|إذا تركتني|سوف تندم|מאיים עלי|אם תעזבי|אם תעזוב|אם תלכי)\b/i,
+      /\b(?:droht?\s*mir|angedroht|drohung|wenn\s*(?:du|ich)\s*geh(?:st|e)\s*(?:dann|wirst)|threatens?|threat(?:ened|ening)?|if\s*you\s*leave\s*(?:i'?ll|then)|menace|menacer|minaccia(?:re|to)?|ameaca-me|ameaça-me|se\s*saires|tehdit ediyor|gidersen|يهددني|اذا تركتني|إذا تركتني|سوف تندم|מאיים עלי|אם תעזבי|אם תעזוב|אם תלכי|मुझे धमकाता है|अगर तुम चली गई|अगर तुम चले गए|তুমি চলে গেলে|আমাকে হুমকি দেয়)\b/i,
   },
   {
     signal: 'isolation',
     pattern:
-      /(me afasta de toda a gente|nao me deixa ver ninguem|não me deixa ver ninguém|beni herkesten uzaklastiriyor|beni herkesten uzaklaştırıyor|kimseyle gorusmeme izin vermiyor|kimseyle görüşmeme izin vermiyor|يبعدني عن الجميع|لا يسمح لي برؤية احد|لا يسمح لي برؤية أحد|لا يسمح لي بمغادرة البيت|מרחיק אותי מכולם|לא נותן לי לראות אף אחד|לא נותן לי לצאת מהבית)/i,
+      /(me afasta de toda a gente|nao me deixa ver ninguem|não me deixa ver ninguém|beni herkesten uzaklastiriyor|beni herkesten uzaklaştırıyor|kimseyle gorusmeme izin vermiyor|kimseyle görüşmeme izin vermiyor|يبعدني عن الجميع|لا يسمح لي برؤية احد|لا يسمح لي برؤية أحد|لا يسمح لي بمغادرة البيت|מרחיק אותי מכולם|לא נותן לי לראות אף אחד|לא נותן לי לצאת מהבית|सबसे दूर रखता है|किसी से मिलने नहीं देता|घर से बाहर नहीं जाने देता|সবাই থেকে দূরে রাখে|কাউকে দেখতে দেয় না|বাড়ি থেকে বের হতে দেয় না)/i,
   },
   {
     signal: 'digital_control',
     pattern:
-      /(controla o meu telemovel|controla o meu telemóvel|le as minhas mensagens|l[êe] as minhas mensagens|pede a minha palavra-passe|pede a minha localizacao|pede a minha localização|telefonumu kontrol ediyor|mesajlarimi okuyor|mesajlarımı okuyor|sifremi istiyor|şifremi istiyor|konumumu takip ediyor|يفتش هاتفي|يقرأ رسائلي|يطلب كلمة المرور|يتتبع موقعي|בודק לי את הטלפון|קורא את ההודעות שלי|דורש את הסיסמה שלי|עוקב אחרי המיקום שלי)/i,
+      /(controla o meu telemovel|controla o meu telemóvel|le as minhas mensagens|l[êe] as minhas mensagens|pede a minha palavra-passe|pede a minha localizacao|pede a minha localização|telefonumu kontrol ediyor|mesajlarimi okuyor|mesajlarımı okuyor|sifremi istiyor|şifremi istiyor|konumumu takip ediyor|يفتش هاتفي|يقرأ رسائلي|يطلب كلمة المرور|يتتبع موقعي|בודק לי את הטלפון|קורא את ההודעות שלי|דורש את הסיסמה שלי|עוקב אחרי המיקום שלי|मेरा फोन चेक करता है|मेरे संदेश पढ़ता है|मेरा पासवर्ड मांगता है|मेरी लोकेशन ट्रैक करता है|আমার ফোন চেক করে|আমার মেসেজ পড়ে|আমার পাসওয়ার্ড চায়|আমার লোকেশন ট্র্যাক করে)/i,
   },
 ];
 
@@ -83,25 +83,25 @@ const COORDINATION_PATTERNS: PatternDef[] = [
   {
     label: 'task_distribution_other',
     pattern:
-      /(tareas|responsabilidad|quien hace|casa|hogar|t[âa]ches|responsabilit[eé]|qui fait|m[eé]nage|compiti|responsabilit[aà]|chi fa|casa|tarefas|responsabilidade|quem faz|lar|gorev|görev|sorumluluk|kim yapiyor|ev isi|ev işi|задач|обязанност|кто делает|быт|مهام|مسؤولية|من يفعل|البيت|משימות|אחריות|מי עושה|הבית)/i,
+      /(tareas|responsabilidad|quien hace|casa|hogar|t[âa]ches|responsabilit[eé]|qui fait|m[eé]nage|compiti|responsabilit[aà]|chi fa|casa|tarefas|responsabilidade|quem faz|lar|gorev|görev|sorumluluk|kim yapiyor|ev isi|ev işi|задач|обязанност|кто делает|быт|مهام|مسؤولية|من يفعل|البيت|משימות|אחריות|מי עושה|הבית|काम|ज़िम्मेदारी|कौन करेगा|घर|কাজ|দায়িত্ব|কে করবে|বাড়ি)/i,
   },
   { label: 'scheduling', pattern: /\b(zeitplan|termin(?:e)?|kalender|plan|schedule|calendar|deadline|timing)\b/i },
   {
     label: 'scheduling_other',
     pattern:
-      /(horario|agenda|calendario|fecha l[ií]mite|planning|calendrier|horaire|scadenza|programma|calendario|prazo|takvim|program|son tarih|расписан|календар|срок|جدول|موعد|تقويم|خطة|توقيت|לוח זמנים|יומן|לו״ז|דדליין|תזמון)/i,
+      /(horario|agenda|calendario|fecha l[ií]mite|planning|calendrier|horaire|scadenza|programma|calendario|prazo|takvim|program|son tarih|расписан|календар|срок|جدول|موعد|تقويم|خطة|توقيت|לוח זמנים|יומן|לו״ז|דדলাইন|תזמון|समय-सारिणी|कैलेंडर|समयसीमा|योजना|সময়সূচি|ক্যালেন্ডার|সময়সীমা|পরিকল্পনা)/i,
   },
   { label: 'misunderstanding', pattern: /\b(missverst|dachte du|ich dachte|misunderst|assumed|thought you would)\b/i },
   {
     label: 'misunderstanding_other',
     pattern:
-      /(malentendid|pens[eé] que|cre[ií] que|malentendu|je pensais que|j'ai cru|frainteso|pensavo che|credevo che|mal-entendido|pensei que|achei que|yanlis anladim|yanlış anladım|sanmistim|sanmıştım|недопонял|я думал, что|мне казалось|سوء فهم|ظننت ان|ظننت أن|اعتقدت ان|اعتقدت أن|אי הבנה|חשבתי ש|הנחתי ש)/i,
+      /(malentendid|pens[eé] que|cre[ií] que|malentendu|je pensais que|j'ai cru|frainteso|pensavo che|credevo che|mal-entendido|pensei que|achei que|yanlis anladim|yanlış anladım|sanmistim|sanmıştım|недопонял|я думал, что|мне казалось|سوء فهم|ظننت ان|ظننت أن|اعتقدت ان|اعتقدت أن|אי הבנה|חשבתי ש|הנחתי ש|गलतफहमी|मैंने सोचा था|मुझे लगा|ভুল বুঝেছিলাম|আমি ভেবেছিলাম)/i,
   },
   { label: 'process_org', pattern: /\b(ablauf|prozess|workflow|organisation|organize|struktur|structure)\b/i },
   {
     label: 'process_org_other',
     pattern:
-      /(proceso|organizaci[oó]n|estructura|processus|organisation|structure|processo|organizzazione|struttura|organizacao|organização|surec|süreç|organizasyon|yapi|yapı|процесс|организац|структур|عملية|تنظيم|هيكل|תהליך|ארגון|מבנה)/i,
+      /(proceso|organizaci[oó]n|estructura|processus|organisation|structure|processo|organizzazione|struttura|organizacao|organização|surec|süreç|organizasyon|yapi|yapı|процесс|организац|структур|عملية|تنظيم|هيكل|תהליך|ארגון|מבנה|प्रक्रिया|संगठन|ढांचा|প্রক্রিয়া|সংগঠন|কাঠামো)/i,
   },
 ];
 
@@ -111,14 +111,14 @@ const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
   {
     label: 'implicit_expect_other',
     pattern:
-      /(yo esperaba|di por hecho|era obvio|nunca lo hablamos|je m'attendais|c'[ée]tait [ée]vident|on n'en a jamais parl[eé]|mi aspettavo|era ovvio|non ne abbiamo mai parlato|eu esperava|era obvio|era óbvio|nunca falamos disso|nunca combinamos|bunu bekliyordum|acikti|açıktı|bunu hic konusmadik|bunu hiç konuşmadık|я ожидал|это было очевидно|мы этого не обсуждали|كنت اتوقع|كنت أتوقع|كان واضحا|كان واضحًا|لم نتحدث عن ذلك|اعتبرته مفروغا منه|اعتبرته مفروغًا منه|ציפיתי|היה ברור|מעולם לא דיברנו על זה|לקחתי כמובן מאליו)/i,
+      /(yo esperaba|di por hecho|era obvio|nunca lo hablamos|je m'attendais|c'[ée]tait [ée]vident|on n'en a jamais parl[eé]|mi aspettavo|era ovvio|non ne abbiamo mai parlato|eu esperava|era obvio|era óbvio|nunca falamos disso|nunca combinamos|bunu bekliyordum|acikti|açıktı|bunu hic konusmadik|bunu hiç konuşmadık|я ожидал|это было очевидно|мы этого не обсуждали|كنت اتوقع|كنت أتوقع|كان واضحا|كان واضحًا|لم نتحدث عن ذلك|اعتبرته مفروغا منه|اعتبرته مفروغًا منه|ציפיתי|היה ברור|מעולם לא דיברנו על זה|לקחתי כמובן מאליו|मुझे उम्मीद थी|यह तो साफ था|हमने कभी बात नहीं की|मैंने इसे मान लिया था|আমি আশা করেছিলাম|এটা তো পরিষ্কার ছিল|আমরা এটা কখনও আলোচনা করিনি)/i,
   },
   { label: 'unspoken_de', pattern: /\b(haette wissen muessen|das versteht sich|ist doch klar)\b/i },
   { label: 'unspoken_en', pattern: /\b(should have known|goes without saying|it'?s obvious)\b/i },
   {
     label: 'unspoken_other',
     pattern:
-      /(tendr[ií]as que haberlo sabido|se sobreentiende|estaba claro|tu aurais d[uû] le savoir|cela allait de soi|avresti dovuto saperlo|era chiaro|devias saber|era suposto|estava claro|bunu bilmeliydin|zaten acikti|zaten açıktı|ты должен был(а)? знать|это и так понятно|كان يجب ان تعرف|كان يجب أن تعرف|هذا واضح|مفهوم ضمنا|مفهوم ضمنًا|היית צריך לדעת|מובן מאליו|זה ברור)/i,
+      /(tendr[ií]as que haberlo sabido|se sobreentiende|estaba claro|tu aurais d[uû] le savoir|cela allait de soi|avresti dovuto saperlo|era chiaro|devias saber|era suposto|estava claro|bunu bilmeliydin|zaten acikti|zaten açıktı|ты должен был(а)? знать|это и так понятно|كان يجب ان تعرف|كان يجب أن تعرف|هذا واضح|مفهوم ضمنا|مفهوم ضمنًا|היית צריך לדעת|מובן מאליו|זה ברור|तुम्हें पता होना चाहिए था|यह तो अपने आप स्पष्ट था|তোমার জানা উচিত ছিল|এটা তো স্পষ্টই ছিল)/i,
   },
 ];
 
@@ -128,14 +128,14 @@ const TRUST_BREAK_PATTERNS: PatternDef[] = [
   {
     label: 'trust_other',
     pattern:
-      /(confianza rota|mentiste|a mis espaldas|en secreto|confiance bris[ée]e|tu as menti|dans mon dos|en cachette|fiducia distrutta|hai mentito|alle mie spalle|di nascosto|confianca quebrada|confiança quebrada|nas minhas costas|em segredo|guven kirildi|güven kırıldı|yalan soyledin|yalan söyledin|arkamdan|gizlice|доверие разрушено|ты солгал|за моей спиной|тайком|الثقة انكسرت|كذبت|وراء ظهري|بالسر|האמון נשבר|שיקרת|מאחורי הגב שלי|בסתר)/i,
+      /(confianza rota|mentiste|a mis espaldas|en secreto|confiance bris[ée]e|tu as menti|dans mon dos|en cachette|fiducia distrutta|hai mentito|alle mie spalle|di nascosto|confianca quebrada|confiança quebrada|nas minhas costas|em segredo|guven kirildi|güven kırıldı|yalan soyledin|yalan söyledin|arkamdan|gizlice|доверие разрушено|ты солгал|за моей спиной|тайком|الثقة انكسرت|كذبت|وراء ظهري|بالسر|האמון נשבר|שיקרת|מאחורי הגב שלי|בסתר|भरोसा टूट गया|तुमने झूठ बोला|मेरी पीठ पीछे|छिपकर|বিশ্বাস ভেঙে গেছে|তুমি মিথ্যে বলেছ|আমার পেছনে|গোপনে)/i,
   },
   { label: 'deception_de', pattern: /\b(betrogen|taeusch(?:en|t)?|verschwieg(?:en|st|t)?|verheimlich(?:t|en|e)?)\b/i },
   { label: 'deception_en', pattern: /\b(deceived|cheated|withheld|hidden|concealed)\b/i },
   {
     label: 'deception_other',
     pattern:
-      /(enga[ñn]ad|ocultaste|escondiste|tromp[eé]|dissimul[eé]|cach[eé]|ingannat|nascosto|occultat|enganaste|escondeste|ocultaste|aldattin|aldattın|sakladin|sakladın|gizledin|обманул|скрыл|утаил|خدعتني|اخفيت|أخفيت|كتمت|ضللتني|רימית|הסתרת|החבאת|הולכת שולל)/i,
+      /(enga[ñn]ad|ocultaste|escondiste|tromp[eé]|dissimul[eé]|cach[eé]|ingannat|nascosto|occultat|enganaste|escondeste|ocultaste|aldattin|aldattın|sakladin|sakladın|gizledin|обманул|скрыл|утаил|خدعتني|اخفيت|أخفيت|كتمت|ضللتني|רימית|הסתרת|החבאת|הולכת שולל|धोखा दिया|छिपाया|सच नहीं बताया|প্রতারণা করেছ|লুকিয়েছ|গোপন রেখেছ)/i,
   },
 ];
 
@@ -148,14 +148,14 @@ const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
   {
     label: 'values_other',
     pattern:
-      /(valores|prioridades|visi[oó]n distinta|me importa.*a ti no|valeurs|priorit[eé]s|fondamentalement diff[eé]rent|valori|priorit[aà]|fondamentalmente diverso|vis[aã]o diferente|o que importa para mim.*nao importa para ti|o que importa para mim.*não importa para ti|degerler|değerler|oncelikler|öncelikler|benim icin onemli olan|benim için önemli olan|temelden farkli|temelden farklı|ценност|приоритет|принципиально по-разному|قيم|اولويات|أولويات|رؤية مختلفة|هذا مهم لي وانت لا|هذا مهم لي وأنت لا|ערכים|עדיפויות|תפיסת עולם שונה|זה חשוב לי ולך לא)/i,
+      /(valores|prioridades|visi[oó]n distinta|me importa.*a ti no|valeurs|priorit[eé]s|fondamentalement diff[eé]rent|valori|priorit[aà]|fondamentalmente diverso|vis[aã]o diferente|o que importa para mim.*nao importa para ti|o que importa para mim.*não importa para ti|degerler|değerler|oncelikler|öncelikler|benim icin onemli olan|benim için önemli olan|temelden farkli|temelden farklı|ценност|приоритет|принципиально по-разному|قيم|اولويات|أولويات|رؤية مختلفة|هذا مهم لي وانت لا|هذا مهم لي وأنت لا|ערכים|עדיפויות|תפיסת עולם שונה|זה חשוב לי ולך לא|मूल्य|प्राथमिकताएँ|अलग नज़रिया|मेरे लिए महत्वपूर्ण|মূল্যবোধ|অগ্রাধিকার|ভিন্ন দৃষ্টিভঙ্গি|আমার কাছে গুরুত্বপূর্ণ)/i,
   },
   { label: 'worldview_de', pattern: /\b(welt(?:anschauung|bild)|ueberzeugung|glaube|prinzip)\b/i },
   { label: 'worldview_en', pattern: /\b(worldview|belief|conviction|principle)\b/i },
   {
     label: 'worldview_other',
     pattern:
-      /(visi[oó]n del mundo|creencia|principio|vision du monde|croyance|principe|visione del mondo|convinzione|principio|vis[aã]o do mundo|cren[çc]a|princ[ií]pio|dunya gorusu|dünya görüşü|inanc|inanç|ilke|мировоззрен|убеждени|принцип|رؤية للعالم|معتقد|مبدأ|תפיסת עולם|אמונה|עיקרון)/i,
+      /(visi[oó]n del mundo|creencia|principio|vision du monde|croyance|principe|visione del mondo|convinzione|principio|vis[aã]o do mundo|cren[çc]a|princ[ií]pio|dunya gorusu|dünya görüşü|inanc|inanç|ilke|мировоззрен|убеждени|принцип|رؤية للعالم|معتقد|مبدأ|תפיסת עולם|אמונה|עיקרון|विश्वास|सिद्धांत|दुनिया को देखने का तरीका|বিশ্বাস|নীতি|পৃথিবীকে দেখার দৃষ্টিভঙ্গি)/i,
   },
 ];
 
@@ -173,14 +173,14 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
   {
     label: 'life_other',
     pattern:
-      /(plan de vida|futuro juntos|seguir juntos|tener hijos|no tener hijos|mudarnos|plan de vie|avenir ensemble|avoir des enfants|pas d'enfants|trasladarnos|progetto di vita|futuro insieme|avere figli|non avere figli|trasferirsi|plano de vida|futuro juntos|continuar juntos|ter filhos|nao ter filhos|não ter filhos|mudar de pais|mudar de país|gelecek plani|gelecek planı|birlikte kalmak|cocuk istiyorum|çocuk istiyorum|cocuk istemiyorum|çocuk istemiyorum|tasinmak|taşınmak|план на жизнь|будущее вместе|хочу детей|не хочу детей|переехать|خطة حياة|مستقبلنا|نريد اطفال|نريد أطفال|لا اريد اطفال|لا أريد أطفال|انتقال|هجرة|תוכנית חיים|עתיד ביחד|להישאר יחד|ילדים|לא רוצה ילדים|לעבור)/i,
+      /(plan de vida|futuro juntos|seguir juntos|tener hijos|no tener hijos|mudarnos|plan de vie|avenir ensemble|avoir des enfants|pas d'enfants|trasladarnos|progetto di vita|futuro insieme|avere figli|non avere figli|trasferirsi|plano de vida|futuro juntos|continuar juntos|ter filhos|nao ter filhos|não ter filhos|mudar de pais|mudar de país|gelecek plani|gelecek planı|birlikte kalmak|cocuk istiyorum|çocuk istiyorum|cocuk istemiyorum|çocuk istemiyorum|tasinmak|taşınmak|план на жизнь|будущее вместе|хочу детей|не хочу детей|переехать|خطة حياة|مستقبلنا|نريد اطفال|نريد أطفال|لا اريد اطفال|لا أريد أطفال|انتقال|هجرة|תוכנית חיים|עתיד ביחד|להישאר יחד|ילדים|לא רוצה ילדים|לעבור|भविष्य|साथ रहना|बच्चे चाहिए|बच्चे नहीं चाहिए|स्थानांतरण|ভবিষ্যৎ|একসাথে থাকা|সন্তান চাই|সন্তান চাই না|স্থানান্তর)/i,
   },
   { label: 'separation_de', pattern: /\b(trennung|scheidung|auseinander|will\s*nicht\s*mehr)\b/i },
   { label: 'separation_en', pattern: /\b(separation|divorce|break\s*up|can'?t\s*go\s*on)\b/i },
   {
     label: 'separation_other',
     pattern:
-      /(separaci[oó]n|divorcio|no quiero seguir|s[eé]paration|divorce|je ne peux plus continuer|separazione|divorzio|non voglio pi[uù]|separacao|separação|divorcio|divórcio|nao quero continuar|não quero continuar|ayrilik|ayrılık|bosanma|boşanma|devam etmek istemiyorum|расставан|развод|не могу больше так|انفصال|طلاق|لا اريد الاستمرار|لا أريد الاستمرار|פרידה|גירושין|אני לא רוצה להמשיך)/i,
+      /(separaci[oó]n|divorcio|no quiero seguir|s[eé]paration|divorce|je ne peux plus continuer|separazione|divorzio|non voglio pi[uù]|separacao|separação|divorcio|divórcio|nao quero continuar|não quero continuar|ayrilik|ayrılık|bosanma|boşanma|devam etmek istemiyorum|расставан|развод|не могу больше так|انفصال|طلاق|لا اريد الاستمرار|لا أريد الاستمرار|פרידה|גירושין|אני לא רוצה להמשיך|अलगाव|तलाक|मैं आगे नहीं बढ़ना चाहता|मैं आगे नहीं बढ़ना चाहती|বিচ্ছেদ|ডিভোর্স|আমি আর চালিয়ে যেতে চাই না)/i,
   },
 ];
 
@@ -190,14 +190,14 @@ const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
   {
     label: 'time_other',
     pattern:
-      /(sin tiempo|agobiad[oa]|demasiado|no puedo con todo|pas le temps|submerg[eé]|trop de choses|non ci riesco|troppo|sopraffatt|sem tempo|sobrecarregad[oa]|demasiado|nao consigo com tudo|não consigo com tudo|zamanim yok|zamanım yok|bunaldim|bunaldım|cok fazla|çok fazla|yetisemiyorum|yetişemiyorum|нет времени|перегружен|слишком много|не справляюсь|لا وقت|مرهق|مرهقة|أكثر من اللازم|اكثر من اللازم|لا أستطيع مواكبة كل شيء|אין לי זמן|מוצף|מוצפת|יותר מדי|אני לא עומד בזה|אני לא עומדת בזה)/i,
+      /(sin tiempo|agobiad[oa]|demasiado|no puedo con todo|pas le temps|submerg[eé]|trop de choses|non ci riesco|troppo|sopraffatt|sem tempo|sobrecarregad[oa]|demasiado|nao consigo com tudo|não consigo com tudo|zamanim yok|zamanım yok|bunaldim|bunaldım|cok fazla|çok fazla|yetisemiyorum|yetişemiyorum|нет времени|перегружен|слишком много|не справляюсь|لا وقت|مرهق|مرهقة|أكثر من اللازم|اكثر من اللازم|لا أستطيع مواكبة كل شيء|אין לי זמן|מוצף|מוצפת|יותר מדי|אני לא עומד בזה|אני לא עומדת בזה|समय नहीं|बहुत ज़्यादा|मैं संभाल नहीं पा रहा|मैं संभाल नहीं पा रही|সময় নেই|খুব বেশি|আমি সামলাতে পারছি না)/i,
   },
   { label: 'money_de', pattern: /\b(kein\s*geld|finanziell|leisten|schulden|zu\s*teuer|budget)\b/i },
   { label: 'money_en', pattern: /\b(no\s*money|financial|afford|debt|too\s*expensive|budget)\b/i },
   {
     label: 'money_other',
     pattern:
-      /(sin dinero|econ[oó]mic|deuda|presupuesto|pas d'argent|financi[eè]r|dettes|budget|soldi|finanziari|debiti|bilancio|sem dinheiro|financeir|divida|dívida|orcamento|orçamento|param yok|maddi|borc|borç|butce|bütçe|денег нет|финансов|долг|бюджет|لا مال|مالي|ديون|ميزانية|אין כסף|כלכלי|חובות|תקציב)/i,
+      /(sin dinero|econ[oó]mic|deuda|presupuesto|pas d'argent|financi[eè]r|dettes|budget|soldi|finanziari|debiti|bilancio|sem dinheiro|financeir|divida|dívida|orcamento|orçamento|param yok|maddi|borc|borç|butce|bütçe|денег нет|финансов|долг|бюджет|لا مال|مالي|ديون|ميزانية|אין כסף|כלכלי|חובות|תקציב|पैसे नहीं|आर्थिक|कर्ज|बजट|টাকা নেই|আর্থিক|ঋণ|বাজেট)/i,
   },
   {
     label: 'support_de',
@@ -207,7 +207,7 @@ const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
   {
     label: 'support_other',
     pattern:
-      /(sin ayuda|estoy sola con|nadie ayuda|pas d'aide|je suis seule avec|personne n'aide|senza aiuto|sono sola con|nessuno aiuta|sem ajuda|estou sozinha com|estou sozinho com|ninguem ajuda|ninguém ajuda|yardim yok|yardım yok|tek basima|tek başıma|kimse yardim etmiyor|kimse yardım etmiyor|без помощи|я одна с|никто не помогает|لا مساعدة|انا وحدي مع|أنا وحدي مع|لا احد يساعد|لا أحد يساعد|אין עזרה|אני לבד עם|אף אחד לא עוזר)/i,
+      /(sin ayuda|estoy sola con|nadie ayuda|pas d'aide|je suis seule avec|personne n'aide|senza aiuto|sono sola con|nessuno aiuta|sem ajuda|estou sozinha com|estou sozinho com|ninguem ajuda|ninguém ajuda|yardim yok|yardım yok|tek basima|tek başıma|kimse yardim etmiyor|kimse yardım etmiyor|без помощи|я одна с|никто не помогает|لا مساعدة|انا وحدي مع|أنا وحدي مع|لا احد يساعد|لا أحد يساعد|אין עזרה|אני לבד עם|אף אחד לא עוזר|कोई मदद नहीं|मैं अकेला हूँ|मैं अकेली हूँ|कोई मदद नहीं करता|কোনো সাহায্য নেই|আমি একা|কেউ সাহায্য করে না)/i,
   },
 ];
 

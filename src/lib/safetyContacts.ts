@@ -1,4 +1,4 @@
-export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he';
+export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn';
 
 export interface SafetyResource {
   label: string;
@@ -153,6 +153,34 @@ const SAFETY_CONTACTS: Record<SafetyLanguage, SafetyContactSet> = {
       availability: '24/7',
     },
   },
+  hi: {
+    crisis: {
+      label: 'टेली-मानस',
+      displayNumber: '14416',
+      dialNumber: '14416',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'महिला हेल्पलाइन',
+      displayNumber: '181',
+      dialNumber: '181',
+      availability: '24/7',
+    },
+  },
+  bn: {
+    crisis: {
+      label: 'বাংলাদেশ পুলিশ জরুরি সেবা',
+      displayNumber: '999',
+      dialNumber: '999',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'নারী ও শিশু নির্যাতন প্রতিরোধ হেল্পলাইন',
+      displayNumber: '109',
+      dialNumber: '109',
+      availability: '24/7',
+    },
+  },
 };
 
 export function normalizeSafetyLanguage(value: string | null | undefined): SafetyLanguage {
@@ -168,6 +196,8 @@ export function normalizeSafetyLanguage(value: string | null | undefined): Safet
   if (normalized === 'ar') return 'ar';
   if (normalized === 'he') return 'he';
   if (normalized === 'iw') return 'he';
+  if (normalized === 'hi') return 'hi';
+  if (normalized === 'bn') return 'bn';
   return 'de';
 }
 
