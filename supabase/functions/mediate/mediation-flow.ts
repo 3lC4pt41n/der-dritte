@@ -379,7 +379,6 @@ interface RunSingleLanguageFlowParams {
   context: ConversationContextResult;
   relationshipType: RelationshipType;
   roomTransitionMode: TransitionMode | null;
-  roomIntensityAssessment: IntensityAssessment | null;
   roomIntensityTrail: IntensityTrail | null;
   diagnosticDelivered: boolean;
 }
@@ -403,7 +402,6 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     context,
     relationshipType,
     roomTransitionMode,
-    roomIntensityAssessment,
     roomIntensityTrail,
     diagnosticDelivered,
   } = params;
@@ -641,7 +639,6 @@ interface RunBilingualFlowParams {
   context: ConversationContextResult;
   relationshipType: RelationshipType;
   roomTransitionMode: TransitionMode | null;
-  roomIntensityAssessment: IntensityAssessment | null;
   roomIntensityTrail: IntensityTrail | null;
 }
 
