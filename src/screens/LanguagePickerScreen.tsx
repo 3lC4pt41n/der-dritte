@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage, storeLanguage } from '../i18n';
 import { syncProfileLanguage } from '../lib/supabase';
@@ -20,7 +20,7 @@ const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.title}>{t('common.derDritte')}</Text>
           <Text style={styles.subtitle}>{t('languagePicker.title')}</Text>
@@ -45,7 +45,7 @@ const LanguagePickerScreen: React.FC<Props> = ({ onLanguageSelected }) => {
             ),
           )}
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -55,10 +55,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FAFAF8',
   },
-  content: {
+  scrollView: {
     flex: 1,
-    padding: 24,
-    justifyContent: 'center',
+  },
+  content: {
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 40,
   },
   header: {
     alignItems: 'center',
