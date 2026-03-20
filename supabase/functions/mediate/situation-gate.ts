@@ -176,7 +176,7 @@ const COORDINATION_PATTERNS: PatternDef[] = [
   {
     label: 'task_distribution_other',
     pattern:
-      /(tareas|responsabilidad|quien hace|casa|hogar|t[âa]ches|responsabilit[eé]|qui fait|m[eé]nage|compiti|responsabilit[aà]|chi fa|casa|tarefas|responsabilidade|quem faz|lar|gorev|görev|sorumluluk|kim yapiyor|ev isi|ev işi|задач|обязанност|кто делает|быт|مهام|مسؤولية|من يفعل|البيت|משימות|אחריות|מי עושה|הבית|काम|ज़िम्मेदारी|कौन करेगा|घर|কাজ|দায়িত্ব|কে করবে|বাড়ি|家事|役割分担|誰がやる|집안일|역할|누가 해|任务|责任|谁来做|家务|tugas|tanggung jawab|siapa yang melakukan|pekerjaan rumah)/i,
+      /(?<![\p{L}])(?:tareas|responsabilidad|quien hace|casa|hogar|t[âa]ches|responsabilit[eé]|qui fait|m[eé]nage|compiti|responsabilit[aà]|chi fa|casa|tarefas|responsabilidade|quem faz|lar|gorev|görev|sorumluluk|kim yapiyor|ev isi|ev işi|задач|обязанност|кто делает|быт|مهام|مسؤولية|من يفعل|البيت|משימות|אחריות|מי עושה|הבית|काम|ज़िम्मेदारी|कौन करेगा|घर|কাজ|দায়িত্ব|কে করবে|বাড়ি|家事|役割分担|誰がやる|집안일|역할|누가 해|任务|责任|谁来做|家务|tugas|tanggung jawab|siapa yang melakukan|pekerjaan rumah)(?![\p{L}])/iu,
   },
   { label: 'scheduling', pattern: /\b(zeitplan|termin(?:e)?|kalender|plan|schedule|calendar|deadline|timing)\b/i },
   {
@@ -230,11 +230,11 @@ const COORDINATION_PATTERNS: PatternDef[] = [
   },
   {
     label: 'task_distribution_pl_uk',
-    pattern: /(zadania|obowiazki|obowiązki|kto zrobi|dom|побут|завдання|обов.?язки|хто зробить|хто що робить)/i,
+    pattern: /(?<![\p{L}])(?:zadania|obowiazki|obowiązki|kto zrobi|dom|побут|завдання|обов.?язки|хто зробить|хто що робить)(?![\p{L}])/iu,
   },
   {
     label: 'scheduling_pl_uk',
-    pattern: /(harmonogram|kalendarz|termin|deadline|розклад|календар|дедлайн|термін)/i,
+    pattern: /(?<![\p{L}])(?:harmonogram|kalendarz|termin|deadline|розклад|календар|дедлайн|термін)(?![\p{L}])/iu,
   },
   {
     label: 'misunderstanding_pl_uk',
@@ -473,7 +473,7 @@ const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
   },
   {
     label: 'money_nl_da',
-    pattern: /(geen geld|financieel|schuld|budget|ingen penge|økonomi|gæld|budget)/i,
+    pattern: /(?<![\p{L}])(?:geen geld|financieel|schuld|budget|ingen penge|økonomi|gæld)(?![\p{L}])/iu,
   },
   {
     label: 'support_nl_da',
