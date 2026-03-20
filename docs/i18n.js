@@ -1,4 +1,4 @@
-var T={
+globalThis.T={
     de:{
     flag:'🇩🇪',code:'DE',
     nav_how:"So funktioniert’s",nav_role:'Die Rolle',nav_ethics:'Haltung',nav_faq:'FAQ',
