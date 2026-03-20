@@ -38,7 +38,9 @@
     "forgotPassword": "Lupa kata sandi?",
     "resetEnterEmail": "Masukkan alamat emailmu terlebih dahulu.",
     "resetSentTitle": "Email terkirim",
-    "resetSentMessage": "Kami sudah mengirimkan tautan reset kata sandi. Silakan periksa kotak masukmu."
+    "resetSentMessage": "Kami sudah mengirimkan tautan reset kata sandi. Silakan periksa kotak masukmu.",
+    "signupSentTitle": "Hampir selesai!",
+    "signupSentMessage": "Kami telah mengirimkan email konfirmasi. Silakan periksa kotak masuk (dan folder spam) dan klik tautan untuk mengaktifkan akunmu."
   },
   "home": {
     "title": "Der Dritte",
