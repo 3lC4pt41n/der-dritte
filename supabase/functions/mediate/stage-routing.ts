@@ -64,6 +64,10 @@ export const SELF_CLARIFICATION_PATTERNS = [
   /지금 가장 필요한 건|내게 가장 중요한 건|먼저 필요한 건/i,
   /对我来说最重要的是|我最需要的是|首先我需要的是/i,
   /yang paling aku butuhkan|yang paling penting bagiku|hal pertama yang kubutuhkan/i,
+  /wat ik het meest nodig heb|voor mij is het belangrijkste|het eerste wat ik nodig heb/i,
+  /det jeg har mest brug for|det vigtigste for mig er|det første jeg har brug for/i,
+  /najbardziej potrzebuje|najbardziej potrzebuję|najwazniejsze dla mnie jest|najważniejsze dla mnie jest|pierwsza rzecz ktorej potrzebuje|pierwsza rzecz której potrzebuję/i,
+  /найбільше мені потрібно|для мене найважливіше|перше що мені потрібно/i,
   /بیشتر از همه به این نیاز دارم|برای من مهم.?ترین چیز این است|اولین چیزی که لازم دارم/i,
   /مجھے سب سے زیادہ یہ چاہیے|میرے لیے سب سے اہم یہ ہے|پہلی چیز جو مجھے چاہیے/i,
 ];
@@ -141,6 +145,10 @@ function shouldNudgeReadiness({
     /내 경계|내 한계/i,
     /我需要|对我很重要|我想要|我的界限|我的需求/i,
     /aku butuh|yang penting bagiku|aku ingin|batasanku|kebutuhanku/i,
+    /ik heb nodig|voor mij is belangrijk|ik wil|mijn grens|mijn behoefte/i,
+    /jeg har brug for|det er vigtigt for mig|jeg vil|min grænse|mit behov/i,
+    /potrzebuje|potrzebuję|to dla mnie wazne|to dla mnie ważne|chce|chcę|moja granica|moja potrzeba/i,
+    /мені потрібно|для мене важливо|я хочу|моя межа|моя потреба/i,
     /من نیاز دارم|برای من مهم است|من می.?خواهم|مرز من|نیاز من/i,
     /مجھے ضرورت ہے|میرے لیے اہم ہے|میں چاہتا ہوں|میں چاہتی ہوں|میری حد|میری ضرورت/i,
   ];
@@ -175,6 +183,10 @@ function shouldNudgeReadiness({
     /你总是|你从来都不/i,
     /aku benci kamu|diam|tutup mulut/i,
     /kamu selalu|kamu nggak pernah|kamu tidak pernah/i,
+    /jij bent altijd|jij doet nooit|ik haat je|hou je mond|sukkel|idioot/i,
+    /du er altid|du gør aldrig|jeg hader dig|hold kæft|idiot/i,
+    /ty zawsze|ty nigdy|nienawidze cie|nienawidzę cię|zamknij sie|zamknij się|idiota/i,
+    /ти завжди|ти ніколи|я тебе ненавиджу|замовкни|ідіот/i,
     /ازت متنفرم|خفه شو|ساکت شو/i,
     /تو همیشه|تو هیچ.?وقت/i,
     /مجھے تم سے نفرت ہے|چپ رہو|خاموش ہو جاؤ/i,
@@ -231,6 +243,10 @@ function shouldNudgeReadiness({
     /我害怕|我觉得羞愧/i,
     /aku tidak tahu|aku nggak bisa sekarang|aku tidak bisa sekarang/i,
     /aku takut|aku malu/i,
+    /ik weet het niet|ik kan nu niet|ik ben bang|ik schaam me/i,
+    /jeg ved det ikke|jeg kan ikke lige nu|jeg er bange|jeg skammer mig/i,
+    /nie wiem|nie moge teraz|nie mogę teraz|boje sie|boję się|wstydze sie|wstydzę się/i,
+    /я не знаю|я зараз не можу|мені страшно|мені соромно/i,
     /نمی.?دانم|الان نمی.?توانم/i,
     /می.?ترسم|خجالت می.?کشم/i,
     /مجھے نہیں معلوم|میں ابھی نہیں کر سکتا|میں ابھی نہیں کر سکتی/i,
@@ -355,6 +371,34 @@ export const DEEP_PROCESS_PATTERNS = [
   /(berpisah|perceraian|cerai)/i,
   /(bimbang|ragu|tidak yakin)/i,
 
+  // NL
+  /(bedrog|vreemdgegaan|ontrouw|verraad)/i,
+  /(schaamte|vernedering|beschaamd)/i,
+  /(intimiteit|lichamelijk|seksueel)/i,
+  /(scheiding|uit elkaar|breuk)/i,
+  /(twijfel|ambivalent|ik weet niet of)/i,
+
+  // DA
+  /(utroskab|svigt|bedrag|forradt)/i,
+  /(skam|ydmygelse|flov)/i,
+  /(intimitet|kropslig|seksuel)/i,
+  /(skilsmisse|brud|gå fra hinanden)/i,
+  /(ambivalent|i tvivl|jeg ved ikke om)/i,
+
+  // PL
+  /(zdrada|niewiernosc|niewierność|oszustwo)/i,
+  /(wstyd|upokorzenie|zawstydzenie)/i,
+  /(intymnosc|intymność|seksualn|cialo|ciało)/i,
+  /(rozstanie|rozwod|rozwód)/i,
+  /(mam watpliwosci|mam wątpliwości|nie wiem czy)/i,
+
+  // UK
+  /(зрада|невірність|обман)/i,
+  /(сором|приниження)/i,
+  /(інтимн|сексуальн|тіло)/i,
+  /(розрив|розлучення)/i,
+  /(вагаюся|не знаю чи|не впевнений чи|не впевнена чи)/i,
+
   // FA
   /(خیانت|رابطه پنهانی|بی.?وفایی)/i,
   /(شرم|تحقیر|خجالت)/i,
@@ -458,6 +502,16 @@ export const DEEP_HOLD_TOPICS = [
   /(?:malu|terhina|dipermalukan)/i,
   /(?:intim|seksual|tubuh)/i,
   /(?:berpisah|perceraian|cerai|pindah rumah)/i,
+  // PL
+  /(?:zdrada|niewiernosc|niewierność|romans)/i,
+  /(?:wstyd|upokorzenie|zawstydzenie)/i,
+  /(?:intymnosc|intymność|seksualn|cialo|ciało)/i,
+  /(?:rozstanie|rozwod|rozwód|wyprowadzka)/i,
+  // UK
+  /(?:зрада|невірність|роман)/i,
+  /(?:сором|приниження)/i,
+  /(?:інтимн|сексуальн|тіло)/i,
+  /(?:розрив|розлучення|виїхати з дому)/i,
   // FA
   /(?:خیانت|بی.?وفایی|رابطه پنهانی)/i,
   /(?:شرم|تحقیر|خجالت)/i,

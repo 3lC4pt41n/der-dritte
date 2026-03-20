@@ -16,7 +16,11 @@ export type SafetyLanguage =
   | 'zh'
   | 'id'
   | 'fa'
-  | 'ur';
+  | 'ur'
+  | 'nl'
+  | 'da'
+  | 'pl'
+  | 'uk';
 
 export interface SafetyResource {
   label: string;
@@ -283,6 +287,62 @@ const SAFETY_CONTACTS: Record<SafetyLanguage, SafetyContactSet> = {
       availability: '24/7',
     },
   },
+  nl: {
+    crisis: {
+      label: '113 Zelfmoordpreventie',
+      displayNumber: '0800-0113',
+      dialNumber: '08000113',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Veilig Thuis',
+      displayNumber: '0800-2000',
+      dialNumber: '08002000',
+      availability: '24/7',
+    },
+  },
+  da: {
+    crisis: {
+      label: 'Livslinien',
+      displayNumber: '70 201 201',
+      dialNumber: '70201201',
+      availability: '11:00-05:00',
+    },
+    violence: {
+      label: 'Lev Uden Vold',
+      displayNumber: '1888',
+      dialNumber: '1888',
+      availability: '24/7',
+    },
+  },
+  pl: {
+    crisis: {
+      label: 'Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym',
+      displayNumber: '800 70 2222',
+      dialNumber: '800702222',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Niebieska Linia',
+      displayNumber: '800 120 002',
+      dialNumber: '800120002',
+      availability: '24/7',
+    },
+  },
+  uk: {
+    crisis: {
+      label: 'Лінія психологічної допомоги',
+      displayNumber: '0 800 100 102',
+      dialNumber: '0800100102',
+      availability: '10:00-20:00',
+    },
+    violence: {
+      label: 'Гаряча лінія 15-47',
+      displayNumber: '1547',
+      dialNumber: '1547',
+      availability: '24/7',
+    },
+  },
 };
 
 export function normalizeSafetyLanguage(value: string | null | undefined): SafetyLanguage {
@@ -307,6 +367,10 @@ export function normalizeSafetyLanguage(value: string | null | undefined): Safet
   if (normalized === 'in') return 'id';
   if (normalized === 'fa') return 'fa';
   if (normalized === 'ur') return 'ur';
+  if (normalized === 'nl') return 'nl';
+  if (normalized === 'da') return 'da';
+  if (normalized === 'pl') return 'pl';
+  if (normalized === 'uk') return 'uk';
   return 'de';
 }
 

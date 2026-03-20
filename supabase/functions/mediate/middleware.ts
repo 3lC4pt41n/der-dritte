@@ -254,6 +254,10 @@ function getRateLimitMessage(language: SupportedLanguage): string {
     id: 'Saat ini kamu mengirim terlalu cepat. Tolong jeda sebentar lalu coba lagi.',
     fa: 'الان داری خیلی سریع پیام می‌فرستی. لطفاً یک مکث کوتاه کن و کمی بعد دوباره تلاش کن.',
     ur: 'آپ اس وقت بہت تیزی سے پیغامات بھیج رہے ہیں۔ براہِ کرم تھوڑا سا وقفہ لیں اور پھر دوبارہ کوشش کریں۔',
+    nl: 'Je verstuurt nu erg snel berichten. Neem even een korte pauze en probeer het zo opnieuw.',
+    da: 'Du sender meget hurtigt lige nu. Tag en kort pause, og prøv igen om et øjeblik.',
+    pl: 'Wysylasz teraz wiadomosci bardzo szybko. Zrob krotka przerwe i sprobuj ponownie za chwile.',
+    uk: 'Зараз ти надсилаєш повідомлення дуже швидко. Зроби коротку паузу і спробуй ще раз за мить.',
   };
   return messages[language];
 }

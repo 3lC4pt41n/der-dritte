@@ -108,6 +108,10 @@ const SUPPORTED_LANGUAGE_CODES = [
   'id',
   'fa',
   'ur',
+  'nl',
+  'da',
+  'pl',
+  'uk',
 ] as const;
 type SupportedLanguageCode = (typeof SUPPORTED_LANGUAGE_CODES)[number];
 

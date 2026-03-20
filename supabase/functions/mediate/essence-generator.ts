@@ -319,6 +319,10 @@ export function normalizeLanguage(rawLanguage: string | null | undefined): Suppo
   if (normalized === 'in') return 'id';
   if (normalized === 'fa') return 'fa';
   if (normalized === 'ur') return 'ur';
+  if (normalized === 'nl') return 'nl';
+  if (normalized === 'da') return 'da';
+  if (normalized === 'pl') return 'pl';
+  if (normalized === 'uk') return 'uk';
   return 'de';
 }
 

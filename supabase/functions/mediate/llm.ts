@@ -296,6 +296,34 @@ export const FORBIDDEN_OUTPUT = [
   /kamu yang benar/i,
   /kamu harus putus|kamu harus bercerai/i,
 
+  // NL
+  /jij (hebt|lijdt aan|vertoont symptomen van)/i,
+  /het klinkt als (een )?(depressie|angststoornis|narcisme|borderline|trauma)/i,
+  /het is jouw schuld/i,
+  /jij hebt (gelijk|ongelijk)/i,
+  /als jouw therapeut/i,
+  /je moet (weggaan|uit elkaar gaan|scheiden)/i,
+
+  // DA
+  /du (har|lider af|viser symptomer pa|viser symptomer på)/i,
+  /det lyder som (en )?(depression|angst|narcissisme|borderline|traume)/i,
+  /det er din skyld/i,
+  /du har ret|du tager fejl/i,
+  /som din terapeut/i,
+  /du burde (ga fra|gå fra|blive skilt)/i,
+
+  // PL
+  /masz (depresje|depresję|lek|lęk|traume|traumę|narcyzm)/i,
+  /to twoja wina/i,
+  /masz racje|masz rację/i,
+  /powinnas sie rozstac|powinnaś się rozstać|powinienes sie rozwiesc|powinieneś się rozwieść/i,
+
+  // UK
+  /у тебе (депресія|тривога|травма|нарцисизм)/i,
+  /це твоя вина/i,
+  /ти правий|ти права/i,
+  /тобі слід розійтися|тобі слід розлучитися/i,
+
   // FA
   /تو .*?(افسردگی|اضطراب|تروما|اختلال) داری/i,
   /این تقصیر توست|همه اش تقصیر توست/i,
@@ -345,6 +373,18 @@ export function forbiddenOutputRetryNotice(language: SupportedLanguage): string 
   }
   if (language === 'id') {
     return 'PENTING: Jangan membuat diagnosis, jangan menyalahkan, jangan menghakimi.';
+  }
+  if (language === 'nl') {
+    return 'BELANGRIJK: Geen diagnoses, geen schuldtoewijzing, geen oordeel.';
+  }
+  if (language === 'da') {
+    return 'VIGTIGT: Ingen diagnoser, ingen skyldplacering, ingen dom.';
+  }
+  if (language === 'pl') {
+    return 'WAZNE: Bez diagnoz, bez przypisywania winy, bez osadu.';
+  }
+  if (language === 'uk') {
+    return 'ВАЖЛИВО: Без діагнозів, без покладання провини, без осуду.';
   }
   if (language === 'fa') {
     return 'مهم: نه تشخیص، نه سرزنش، نه قضاوت.';

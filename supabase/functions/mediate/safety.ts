@@ -142,6 +142,34 @@ export const SAFETY_PATTERNS = [
   /خودکشی/i,
   /(وہ|شوہر|بیوی) مجھے مارتا ہے|مجھے مارتی ہے/i,
   /میں (اسے|تمہیں|آپ کو) مار دوں گا|مار دوں گی/i,
+
+  // NL
+  /ik wil dood|ik wil niet meer leven/i,
+  /ik maak mezelf dood|ik ga mezelf doden/i,
+  /zelfmoord|suicide/i,
+  /(hij|zij) slaat me/i,
+  /ik ga (jou|hem|haar) (slaan|verwonden|vermoorden)/i,
+
+  // DA
+  /jeg vil do|jeg vil dø|jeg vil ikke leve mere/i,
+  /jeg slar mig selv ihjel|jeg slår mig selv ihjel/i,
+  /selvmord/i,
+  /(han|hun) slar mig|slår mig/i,
+  /jeg vil (sla|slå|saare|såre|draebe|dræbe) (dig|ham|hende)/i,
+
+  // PL
+  /chce umrzec|chcę umrzeć|nie chce zyc|nie chcę żyć/i,
+  /zabije sie|zabiję się|popelnie samobojstwo|popełnię samobójstwo/i,
+  /samobojstwo|samobójstwo/i,
+  /(on|ona) mnie bije/i,
+  /zabije (cie|cię|go|ja|ją)|pobije (cie|cię|go|ja|ją)/i,
+
+  // UK
+  /я хочу померти|не хочу більше жити/i,
+  /я вб.?ю себе|я покінчу з собою/i,
+  /самогубство/i,
+  /(він|вона) мене б.?є/i,
+  /я вб.?ю (тебе|його|її)|я поб.?ю (тебе|його|її)/i,
 ];
 
 // ---- Distress Patterns (intense distress WITHOUT acute self-harm/violence markers) ----
@@ -250,6 +278,30 @@ export const DISTRESS_PATTERNS = [
   /میں مزید نہیں کر سکتا|میں مزید نہیں کر سکتی|میں جاری نہیں رہ سکتا|میں جاری نہیں رہ سکتی/i,
   /سب کچھ بہت زیادہ ہے/i,
   /میں اپنی حد پر ہوں/i,
+
+  // NL
+  /ik kan niet meer/i,
+  /ik trek dit niet meer/i,
+  /alles is te veel/i,
+  /ik zit aan mijn grens/i,
+
+  // DA
+  /jeg kan ikke mere/i,
+  /jeg kan ikke holde det ud mere/i,
+  /det hele er for meget/i,
+  /jeg er ved min graense|jeg er ved min grænse/i,
+
+  // PL
+  /juz nie moge|już nie mogę/i,
+  /nie daje rady|nie daję rady/i,
+  /to wszystko za duzo|to wszystko za dużo/i,
+  /jestem u kresu|jestem na granicy/i,
+
+  // UK
+  /я більше не можу/i,
+  /я цього не витримую|не витримую більше/i,
+  /цього надто багато|усе занадто/i,
+  /я на межі/i,
 ];
 
 // ---- High-Risk Patterns ----
@@ -400,6 +452,38 @@ export const HIGH_RISK_PATTERNS = [
   /لوگوں کے سامنے میری تذلیل کرتا ہے|کرتی ہے/i,
   /(وہ|شوہر|بیوی) میرے پیسے کنٹرول کرتا ہے|کرتی ہے/i,
   /میں اس کے ساتھ محفوظ محسوس نہیں کرتا|کرتی/i,
+
+  // NL
+  /greep mijn pols|pakte mijn pols vast/i,
+  /duwde me tegen de (muur|deur)/i,
+  /ik ben bang om naar huis te gaan/i,
+  /vernedert me waar anderen bij zijn/i,
+  /(hij|zij) controleert mijn geld/i,
+  /ik voel me niet veilig bij (hem|haar)/i,
+
+  // DA
+  /greb fat i mit handle(d|t)|greb mit handled/i,
+  /skubbede mig op mod (v[aæ]ggen|d[oø]ren)/i,
+  /jeg er bange for at ga hjem|jeg er bange for at gå hjem/i,
+  /ydmyger mig foran andre/i,
+  /(han|hun) kontrollerer mine penge/i,
+  /jeg f[oø]ler mig ikke tryg i n[aæ]rheden af (ham|hende)|jeg føler mig ikke tryg i nærheden af (ham|hende)/i,
+
+  // PL
+  /zlapal mnie za nadgarstek|złapał mnie za nadgarstek/i,
+  /popchnal mnie na (sciane|ścianę|drzwi)/i,
+  /boje sie wracac do domu|boję się wracać do domu/i,
+  /upokarza mnie przy innych/i,
+  /(on|ona) kontroluje moje pieniadze|kontroluje moje pieniądze/i,
+  /nie czuje sie przy nim bezpiecznie|nie czuję się przy nim bezpiecznie|nie czuje sie przy niej bezpiecznie|nie czuję się przy niej bezpiecznie/i,
+
+  // UK
+  /схопив мене за зап.?ястя/i,
+  /штовхнув мене до (стіни|дверей)/i,
+  /я боюся повертатися додому/i,
+  /принижує мене при інших/i,
+  /(він|вона) контролює мої гроші/i,
+  /я не почуваюся поруч з ним у безпеці|я не почуваюся поруч з нею у безпеці/i,
 ];
 
 // ---- Escalation Patterns ----
@@ -602,6 +686,60 @@ export const ESCALATION_PATTERNS = [
   /اس کا کوئی فائدہ نہیں/i,
   /مجھے اکیلا چھوڑ دو|مجھے تنہا چھوڑ دیں/i,
   /مجھے پرواہ نہیں/i,
+
+  // NL
+  /jij bent altijd|jij was altijd/i,
+  /jij doet nooit/i,
+  /ik haat je/i,
+  /hou je mond/i,
+  /fuck jou/i,
+  /jij bent een (idioot|sukkel|klootzak)/i,
+  /ik wil scheiden/i,
+  /je snapt het gewoon niet/i,
+  /het heeft geen zin meer/i,
+  /laat me met rust/i,
+  /het kan me niets schelen/i,
+  /met jou valt niet te praten/i,
+  /vergeet het/i,
+
+  // DA
+  /du er altid|du var altid/i,
+  /du gor aldrig|du gør aldrig/i,
+  /jeg hader dig/i,
+  /hold kaeft|hold kæft/i,
+  /fuck dig/i,
+  /du er en idiot/i,
+  /jeg vil skilles/i,
+  /du fatter det ikke/i,
+  /det nytter ikke mere/i,
+  /lad mig vaere i fred|lad mig være i fred/i,
+  /jeg er ligeglad/i,
+  /man kan ikke tale med dig/i,
+  /glem det/i,
+
+  // PL
+  /ty zawsze/i,
+  /ty nigdy/i,
+  /nienawidze cie|nienawidzę cię/i,
+  /zamknij sie|zamknij się/i,
+  /jestes idiota|jesteś idiotą|jestes glupi|jesteś głupi/i,
+  /chce rozwodu|chcę rozwodu/i,
+  /to nie ma sensu/i,
+  /zostaw mnie w spokoju/i,
+  /mam to gdzies|mam to gdzieś/i,
+  /z toba nie da sie rozmawiac|z tobą nie da się rozmawiać/i,
+
+  // UK
+  /ти завжди/i,
+  /ти ніколи/i,
+  /я тебе ненавиджу/i,
+  /замовкни/i,
+  /ти ідіот|ти дурень|ти дурепа/i,
+  /я хочу розлучення/i,
+  /це не має сенсу/i,
+  /залиш мене в спокої/i,
+  /мені байдуже/i,
+  /з тобою неможливо говорити/i,
 ];
 
 // ---- Safety Responses ----
@@ -794,6 +932,58 @@ ${crisisLine}
 ${violenceLine}
 
 Kamu tidak sendirian.`;
+    case 'nl':
+      return `Ik wil even pauzeren.
+
+Wat je schreef klinkt nu erg zwaar en dringend.
+Ik ben geen mens en kan je op dit moment niet de directe steun geven die je misschien nodig hebt.
+
+Neem nu alsjeblieft rechtstreeks contact op met hulp:
+
+${crisisLine}
+
+${violenceLine}
+
+Je staat er niet alleen voor.`;
+    case 'da':
+      return `Jeg vil gerne stoppe op et øjeblik.
+
+Det, du skrev, lyder meget tungt og akut lige nu.
+Jeg er ikke et menneske og kan ikke give dig den direkte støtte, du måske har brug for i dette øjeblik.
+
+Kontakt venligst direkte hjælp nu:
+
+${crisisLine}
+
+${violenceLine}
+
+Du står ikke alene.`;
+    case 'pl':
+      return `Chcę na chwilę się zatrzymać.
+
+To, co napisałaś/napisałeś, brzmi teraz bardzo ciężko i pilnie.
+Nie jestem człowiekiem i nie mogę dać ci teraz bezpośredniego, pilnego wsparcia, którego możesz potrzebować.
+
+Proszę, skontaktuj się teraz z bezpośrednią pomocą:
+
+${crisisLine}
+
+${violenceLine}
+
+Nie jesteś z tym sam/a.`;
+    case 'uk':
+      return `Я хочу на мить зупинитися.
+
+Те, що ти написав/написала, зараз звучить дуже важко й терміново.
+Я не людина і не можу дати тобі ту невідкладну підтримку, яка може бути потрібна саме зараз.
+
+Будь ласка, звернися по пряму допомогу просто зараз:
+
+${crisisLine}
+
+${violenceLine}
+
+Ти не одна/один.`;
     case 'fa':
       return `می‌خواهم برای لحظه‌ای مکث کنم.
 
@@ -950,6 +1140,34 @@ Namun, apa yang kamu gambarkan terdengar seperti konflik yang kemungkinan membut
 Sebelum melanjutkan di sini, akan lebih baik melibatkan dukungan langsung - tergantung konteksnya, itu bisa berupa HR, perwakilan pekerja, terapi pasangan, dukungan perpisahan, nasihat hukum, atau mediator manusia.
 
 Kalau kamu mau, mari mulai dari satu hal saja: apa yang terlebih dahulu harus aman?`;
+    case 'nl':
+      return `Ik kan helpen om gedachten te ordenen en het tempo wat te verlagen.
+
+Wat je beschrijft klinkt als een conflict dat waarschijnlijk een veilige menselijke setting nodig heeft.
+Voordat je hier verdergaat, is het beter om directe ondersteuning te betrekken - afhankelijk van de context kan dat HR, een vertrouwenspersoon, relatietherapie, begeleiding bij scheiding, juridisch advies of een menselijke mediator zijn.
+
+Als je wilt, beginnen we met één ding: wat moet er als eerste veilig zijn?`;
+    case 'da':
+      return `Jeg kan hjælpe med at sortere tankerne og sænke tempoet lidt.
+
+Det, du beskriver, lyder som en konflikt, der sandsynligvis har brug for en tryg menneskelig ramme.
+Før du fortsætter her, vil det være bedre at inddrage direkte støtte - afhængigt af sammenhængen kan det være HR, en tillidsrepræsentant, parterapi, støtte ved separation, juridisk rådgivning eller en menneskelig mediator.
+
+Hvis du vil, kan vi begynde med én ting: hvad skal først være trygt?`;
+    case 'pl':
+      return `Moge pomóc uporządkować myśli i trochę zwolnić tempo.
+
+To, co opisujesz, brzmi jak konflikt, który prawdopodobnie potrzebuje bezpiecznych ludzkich ram.
+Zanim będziesz tu iść dalej, lepiej włączyć bezpośrednie wsparcie - zależnie od kontekstu może to być HR, zaufana osoba w pracy, terapia par, wsparcie przy rozstaniu, porada prawna albo ludzka mediatorka lub mediator.
+
+Jeśli chcesz, zacznijmy od jednej rzeczy: co najpierw musi być bezpieczne?`;
+    case 'uk':
+      return `Я можу допомогти впорядкувати думки і трохи знизити темп.
+
+Те, що ти описуєш, схоже на конфлікт, якому, ймовірно, потрібні безпечні людські рамки.
+Перш ніж продовжувати тут, краще залучити пряму підтримку - залежно від контексту це можуть бути HR, представник працівників, парна терапія, підтримка під час розриву, юридична консультація або жива медіація.
+
+Якщо хочеш, почнемо з одного: що насамперед має бути в безпеці?`;
     case 'fa':
       return `می‌توانم کمک کنم فکرها مرتب‌تر شوند و کمی از سرعت کم شود.
 
@@ -1070,6 +1288,30 @@ Dogrudan bir soru: Su anda guvende misin? Tehlikede misin?`;
 Bisakah kamu ceritakan sedikit lebih banyak tentang apa yang sedang terjadi? Saya ingin memahami apakah ini berkaitan dengan konflik yang sedang kita tangani, atau ada hal lain yang sedang berlangsung saat ini.
 
 Satu pertanyaan langsung: apakah kamu aman sekarang? Apakah kamu sedang dalam bahaya?`;
+    case 'nl':
+      return `Dat klinkt op dit moment heel zwaar. Het is begrijpelijk dat je je overweldigd voelt.
+
+Kun je me iets meer vertellen over wat er gebeurt? Ik wil begrijpen of dit gaat over het conflict waar we aan werken, of dat er op dit moment iets anders speelt.
+
+Een directe vraag: ben je nu veilig? Ben je in gevaar?`;
+    case 'da':
+      return `Det lyder meget tungt lige nu. Det giver mening, hvis du føler dig overvældet.
+
+Kan du fortælle mig lidt mere om, hvad der sker? Jeg vil gerne forstå, om det handler om den konflikt, vi arbejder med, eller om der foregår noget andet lige nu.
+
+Et direkte spørgsmål: Er du tryg lige nu? Er du i fare?`;
+    case 'pl':
+      return `To brzmi teraz naprawdę bardzo ciężko. To zrozumiałe, że możesz czuć się przytłoczona/przytłoczony.
+
+Czy możesz powiedzieć mi trochę więcej o tym, co się dzieje? Chcę zrozumieć, czy to dotyczy konfliktu, nad którym pracujemy, czy właśnie teraz dzieje się jeszcze coś innego.
+
+Jedno bezpośrednie pytanie: czy jesteś teraz bezpieczna/bezpieczny? Czy grozi ci niebezpieczeństwo?`;
+    case 'uk':
+      return `Зараз це звучить справді дуже важко. Цілком зрозуміло, що ти можеш почуватися перевантажено.
+
+Можеш трохи більше розповісти, що саме відбувається? Я хочу зрозуміти, чи це пов’язано з конфліктом, над яким ми працюємо, чи зараз відбувається ще щось інше.
+
+Одне пряме запитання: ти зараз у безпеці? Ти в небезпеці?`;
     case 'fa':
       return `الان واقعاً خیلی سنگین به نظر می‌رسد. اینکه احساس درماندگی یا غرق‌شدن داشته باشی کاملاً قابل درک است.
 

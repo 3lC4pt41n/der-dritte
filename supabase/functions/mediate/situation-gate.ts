@@ -104,6 +104,68 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
     pattern:
       /(گوشی.?ام را چک می.?کند|پیام.?هایم را می.?خواند|رمزم را می.?خواهد|موقعیتم را ردیابی می.?کند|میرا فون چیک کرتا ہے|میرے پیغامات پڑھتا ہے|میرا پاس ورڈ مانگتا ہے|میری لوکیشن ٹریک کرتا ہے)/i,
   },
+  {
+    signal: 'power_imbalance',
+    pattern: /(pesten op werk|ontslag|mijn baas|mobning på arbejdet|fyret|min chef)/i,
+  },
+  {
+    signal: 'safety_control',
+    pattern: /(ik ben bang|controleert me|houdt me in de gaten|bedreigt me|jeg er bange|kontrollerer mig|overvåger mig|truer mig)/i,
+  },
+  {
+    signal: 'financial_deception',
+    pattern: /(verborgen geld|geheime rekening|fraude|skjulte penge|hemmelig konto|bedrageri)/i,
+  },
+  {
+    signal: 'sexualized_dynamics',
+    pattern: /(intimiteit|seksueel|lichaam|intimitet|seksuel|krop)/i,
+  },
+  {
+    signal: 'subtle_threats',
+    pattern: /(als je weggaat|je zult spijt krijgen|ik gør alvor|hvis du går|du vil fortryde det)/i,
+  },
+  {
+    signal: 'isolation',
+    pattern:
+      /(houdt me weg van iedereen|laat me niemand zien|laat me niet naar buiten|holder mig væk fra alle|lader mig ikke se nogen|lader mig ikke gå ud)/i,
+  },
+  {
+    signal: 'digital_control',
+    pattern:
+      /(checkt mijn telefoon|leest mijn berichten|wil mijn wachtwoord|volgt mijn locatie|tjekker min telefon|læser mine beskeder|kræver min kode|sporer min placering)/i,
+  },
+  {
+    signal: 'power_imbalance',
+    pattern:
+      /(mobbing|zwolnili mnie|zwolnienie|moj szef|mój szef|kadry|кадри|звільнили мене|звільнення|мій начальник|мій керівник|цькування на роботі)/i,
+  },
+  {
+    signal: 'safety_control',
+    pattern:
+      /(boje sie|boję się|kontroluje mnie|sledzi mnie|śledzi mnie|grozi mi|мені страшно|контролює мене|стежить за мною|погрожує мені)/i,
+  },
+  {
+    signal: 'financial_deception',
+    pattern: /(oszustwo|tajne konto|ukryte pieniadze|ukryte pieniądze|шахрайство|таємний рахунок|приховані гроші)/i,
+  },
+  {
+    signal: 'sexualized_dynamics',
+    pattern: /(intymnosc|intymność|seksualn|cialo|ciało|інтимн|сексуальн|тіло)/i,
+  },
+  {
+    signal: 'subtle_threats',
+    pattern: /(grozi mi|jesli odejde|jeśli odejdę|pozalujesz|pożałujesz|погрожує мені|якщо підеш|якщо підеш від мене|пошкодуєш)/i,
+  },
+  {
+    signal: 'isolation',
+    pattern:
+      /(izoluje mnie od wszystkich|nie pozwala mi widywac nikogo|nie pozwala mi wychodzic|nie pozwala mi wychodzić|ізолює мене від усіх|не дає мені ні з ким бачитися|не випускає мене з дому)/i,
+  },
+  {
+    signal: 'digital_control',
+    pattern:
+      /(sprawdza moj telefon|sprawdza mój telefon|czyta moje wiadomosci|czyta moje wiadomości|zada hasla|żąda hasła|sledzi moja lokalizacje|śledzi moją lokalizację|перевіряє мій телефон|читає мої повідомлення|вимагає мій пароль|стежить за моєю локацією)/i,
+  },
 ];
 
 const COORDINATION_PATTERNS: PatternDef[] = [
@@ -150,6 +212,38 @@ const COORDINATION_PATTERNS: PatternDef[] = [
     label: 'process_org_fa_ur',
     pattern: /(فرایند|ساختار|سازماندهی|ترتیب کار|عمل|تنظیم|ڈھانچہ)/i,
   },
+  {
+    label: 'task_distribution_nl_da',
+    pattern: /(taken|verantwoordelijkheid|wie doet|huishouden|opgaver|ansvar|hvem gør|husarbejde)/i,
+  },
+  {
+    label: 'scheduling_nl_da',
+    pattern: /(planning|agenda|kalender|deadline|tidsplan)/i,
+  },
+  {
+    label: 'misunderstanding_nl_da',
+    pattern: /(misverstand|ik dacht dat|aangenomen dat|misforståelse|jeg troede at|jeg antog at)/i,
+  },
+  {
+    label: 'process_org_nl_da',
+    pattern: /(proces|organisatie|structuur|organisering|struktur)/i,
+  },
+  {
+    label: 'task_distribution_pl_uk',
+    pattern: /(zadania|obowiazki|obowiązki|kto zrobi|dom|побут|завдання|обов.?язки|хто зробить|хто що робить)/i,
+  },
+  {
+    label: 'scheduling_pl_uk',
+    pattern: /(harmonogram|kalendarz|termin|deadline|розклад|календар|дедлайн|термін)/i,
+  },
+  {
+    label: 'misunderstanding_pl_uk',
+    pattern: /(nieporozumienie|myslalem ze|myślałem że|myslalam ze|myślałam że|непорозуміння|я думав що|я думала що|мені здавалося)/i,
+  },
+  {
+    label: 'process_org_pl_uk',
+    pattern: /(proces|organizacja|struktura|процес|організація|структура)/i,
+  },
 ];
 
 const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
@@ -175,6 +269,26 @@ const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
     label: 'unspoken_fa_ur',
     pattern: /(باید می.?دانستی|مگر واضح نبود|بدیهی بود|آپ کو معلوم ہونا چاہیے تھا|یہ تو ظاہر تھا|یہ تو واضح تھا)/i,
   },
+  {
+    label: 'implicit_expect_nl_da',
+    pattern:
+      /(ik verwachtte|het was vanzelfsprekend|we hebben het nooit besproken|jeg forventede|det var oplagt|vi har aldrig talt om det)/i,
+  },
+  {
+    label: 'unspoken_nl_da',
+    pattern:
+      /(je had het moeten weten|het spreekt voor zich|dat is toch duidelijk|du burde have vidst det|det siger sig selv|det er da klart)/i,
+  },
+  {
+    label: 'implicit_expect_pl_uk',
+    pattern:
+      /(spodziewalem sie|spodziewałem się|to bylo oczywiste|to było oczywiste|nigdy o tym nie rozmawialismy|nigdy o tym nie rozmawialiśmy|я очікував|я очікувала|це було очевидно|ми ніколи цього не обговорювали)/i,
+  },
+  {
+    label: 'unspoken_pl_uk',
+    pattern:
+      /(powinienes byl wiedziec|powinieneś był wiedzieć|to przeciez jasne|to przecież jasne|ти мав це знати|ти мала це знати|це ж очевидно)/i,
+  },
 ];
 
 const TRUST_BREAK_PATTERNS: PatternDef[] = [
@@ -199,6 +313,23 @@ const TRUST_BREAK_PATTERNS: PatternDef[] = [
   {
     label: 'deception_fa_ur',
     pattern: /(فریبم دادی|پنهان کردی|حقیقت را نگفتی|تم نے دھوکا دیا|چھپایا|سچ نہیں بتایا)/i,
+  },
+  {
+    label: 'trust_nl_da',
+    pattern: /(vertrouwen is weg|je loog|achter mijn rug|stiekem|tilliden er brudt|du løj|bag min ryg|i hemmelighed)/i,
+  },
+  {
+    label: 'deception_nl_da',
+    pattern: /(bedrogen|verborgen|verzwegen|snydt|skjult|fortiet)/i,
+  },
+  {
+    label: 'trust_pl_uk',
+    pattern:
+      /(zaufanie sie skonczylo|zaufanie się skończyło|sklamales|skłamałeś|sklamalas|skłamałaś|za moimi plecami|po kryjomu|довіра зруйнована|ти збрехав|ти збрехала|за моєю спиною|таємно)/i,
+  },
+  {
+    label: 'deception_pl_uk',
+    pattern: /(oszukales|oszukałeś|oszukalas|oszukałaś|ukryles|ukryłeś|ukrylas|ukryłaś|обманув|обманула|приховав|приховала)/i,
   },
 ];
 
@@ -227,6 +358,24 @@ const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
   {
     label: 'worldview_fa_ur',
     pattern: /(جهان.?بینی|باور|اصل|نظریۂ حیات|یقین|اصول)/i,
+  },
+  {
+    label: 'values_nl_da',
+    pattern:
+      /(waarden|prioriteiten|ander wereldbeeld|dit is belangrijk voor mij|værdier|prioriteter|forskelligt syn|det er vigtigt for mig)/i,
+  },
+  {
+    label: 'worldview_nl_da',
+    pattern: /(wereldbeeld|overtuiging|principe|verdenssyn|overbevisning|princip)/i,
+  },
+  {
+    label: 'values_pl_uk',
+    pattern:
+      /(wartosci|wartości|priorytety|inne spojrzenie|to dla mnie wazne|to dla mnie ważne|цінності|пріоритети|інший погляд|для мене це важливо)/i,
+  },
+  {
+    label: 'worldview_pl_uk',
+    pattern: /(swiatopoglad|światopogląd|przekonanie|zasada|світогляд|переконання|принцип)/i,
   },
 ];
 
@@ -261,6 +410,23 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
   {
     label: 'separation_fa_ur',
     pattern: /(جدایی|طلاق|نمی.?خواهم ادامه بدهم|علیحدگی|میں مزید نہیں چلنا چاہتا|میں مزید نہیں چلنا چاہتی)/i,
+  },
+  {
+    label: 'life_nl_da',
+    pattern: /(toekomst samen|kinderen|geen kinderen|verhuizen|uit elkaar|livsplan|fremtid sammen|børn|ingen børn|flytte|gå hver til sit)/i,
+  },
+  {
+    label: 'separation_nl_da',
+    pattern: /(scheiding|uit elkaar gaan|ik wil niet verder|skilsmisse|slå op|jeg vil ikke fortsætte)/i,
+  },
+  {
+    label: 'life_pl_uk',
+    pattern:
+      /(plan na zycie|plan na życie|przyszlosc razem|przyszłość razem|chce dzieci|chcę dzieci|nie chce dzieci|nie chcę dzieci|przeprowadzka|життєвий план|майбутнє разом|хочу дітей|не хочу дітей|переїзд)/i,
+  },
+  {
+    label: 'separation_pl_uk',
+    pattern: /(rozstanie|rozwod|rozwód|nie chce dalej|nie chcę dalej|розрив|розлучення|я не хочу далі|я не хочу так продовжувати)/i,
   },
 ];
 
@@ -300,6 +466,31 @@ const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
   {
     label: 'support_fa_ur',
     pattern: /(کمکی نیست|تنها مانده.?ام با|هیچ.?کس کمک نمی.?کند|کوئی مدد نہیں|میں اکیلا ہوں|میں اکیلی ہوں|کوئی مدد نہیں کرتا)/i,
+  },
+  {
+    label: 'time_nl_da',
+    pattern: /(geen tijd|overbelast|te veel|ik red het niet|ingen tid|overvældet|for meget|jeg kan ikke få det til at hænge sammen)/i,
+  },
+  {
+    label: 'money_nl_da',
+    pattern: /(geen geld|financieel|schuld|budget|ingen penge|økonomi|gæld|budget)/i,
+  },
+  {
+    label: 'support_nl_da',
+    pattern: /(geen hulp|ik sta er alleen voor|niemand helpt|ingen hjælp|jeg står alene med det|ingen hjælper)/i,
+  },
+  {
+    label: 'time_pl_uk',
+    pattern:
+      /(nie mam czasu|jestem przeciazony|jestem przeciążony|za duzo|za dużo|nie wyrabiam|не маю часу|я перевантажений|я перевантажена|занадто багато|не справляюся)/i,
+  },
+  {
+    label: 'money_pl_uk',
+    pattern: /(nie mam pieniedzy|nie mam pieniędzy|finansow|dlugi|długi|budzet|budżet|немає грошей|фінансово|борги|бюджет)/i,
+  },
+  {
+    label: 'support_pl_uk',
+    pattern: /(nie mam pomocy|jestem z tym sam|nikt nie pomaga|немає допомоги|я з цим сам|я з цим сама|ніхто не допомагає)/i,
   },
 ];
 
