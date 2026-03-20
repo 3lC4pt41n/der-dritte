@@ -310,6 +310,8 @@ export function normalizeLanguage(rawLanguage: string | null | undefined): Suppo
   if (normalized === 'ar') return 'ar';
   if (normalized === 'he') return 'he';
   if (normalized === 'iw') return 'he';
+  if (normalized === 'hi') return 'hi';
+  if (normalized === 'bn') return 'bn';
   return 'de';
 }
 
