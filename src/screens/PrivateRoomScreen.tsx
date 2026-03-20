@@ -367,12 +367,8 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       </View>
       {(isReferralMode || isAsyncMode) && (
         <View style={styles.transitionBanner}>
-          <Text style={styles.transitionBannerTitle}>
-            {isReferralMode ? t('chat.referralTitle') : t('chat.asyncTitle')}
-          </Text>
-          <Text style={styles.transitionBannerText}>
-            {isReferralMode ? t('chat.referralDescription') : t('chat.asyncDescription')}
-          </Text>
+          <Text style={styles.transitionBannerTitle}>{isReferralMode ? t('chat.referralTitle') : t('chat.asyncTitle')}</Text>
+          <Text style={styles.transitionBannerText}>{isReferralMode ? t('chat.referralDescription') : t('chat.asyncDescription')}</Text>
         </View>
       )}
       {!isReferralMode && (roomStatus === 'waiting' || roomStatus === 'private_phase' || roomStatus === 'ready_phase') && (
