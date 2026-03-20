@@ -38,6 +38,47 @@ export const SUB_TOKEN_LIMITS: Record<string, number> = {
   sub_premium: -1, // unlimited
 };
 
+/**
+ * Resolve a canonical product key from a store-specific product identifier.
+ *
+ * Store identifiers vary by platform and may include extra suffixes:
+ *   Android: "sub_basis_monthly:basis-monthly", "sub_basis_monthly", "messages_starter"
+ *   iOS:     "com.derdritte.sub.basis.monthly", "com.derdritte.messages.starter"
+ *
+ * This function normalises them to the canonical keys used in TOKEN_PACKAGES
+ * and SUB_TOKEN_LIMITS (e.g. "messages_starter", "sub_basis").
+ */
+export function resolveCanonicalProductId(storeId: string): string {
+  // Direct match first (covers Android consumables like "messages_starter")
+  if (TOKEN_PACKAGES[storeId] !== undefined) return storeId;
+  if (SUB_TOKEN_LIMITS[storeId] !== undefined) return storeId;
+
+  // Strip Google Play base-plan suffix ("sub_basis_monthly:basis-monthly" → "sub_basis_monthly")
+  const colonIdx = storeId.indexOf(':');
+  const stripped = colonIdx > 0 ? storeId.slice(0, colonIdx) : storeId;
+
+  // Android subscriptions: "sub_basis_monthly" → "sub_basis"
+  const withoutMonthly = stripped.replace(/_monthly$/, '');
+  if (SUB_TOKEN_LIMITS[withoutMonthly] !== undefined) return withoutMonthly;
+  if (TOKEN_PACKAGES[withoutMonthly] !== undefined) return withoutMonthly;
+
+  // iOS reverse-domain: "com.derdritte.sub.basis.monthly" or "com.derdritte.messages.starter"
+  const parts = stripped.split('.');
+  if (parts.length >= 4 && parts[0] === 'com' && parts[1] === 'derdritte') {
+    // e.g. ["com","derdritte","sub","basis","monthly"] → "sub_basis"
+    // e.g. ["com","derdritte","messages","starter"]    → "messages_starter"
+    const relevant = parts.slice(2); // ["sub","basis","monthly"] or ["messages","starter"]
+    // Remove trailing "monthly" for subscriptions
+    if (relevant[relevant.length - 1] === 'monthly') relevant.pop();
+    const candidate = relevant.join('_'); // "sub_basis" or "messages_starter"
+    if (SUB_TOKEN_LIMITS[candidate] !== undefined) return candidate;
+    if (TOKEN_PACKAGES[candidate] !== undefined) return candidate;
+  }
+
+  // Fallback: return as-is
+  return storeId;
+}
+
 interface CreditWalletRow {
   balance?: number | null;
   subscription_balance?: number | null;
@@ -336,7 +377,7 @@ export async function canSendMessage(): Promise<{
     }
 
     const subId = getActiveSubscriptionId(customerInfo);
-    if (subId && SUB_TOKEN_LIMITS[subId] === -1) {
+    if (subId && SUB_TOKEN_LIMITS[resolveCanonicalProductId(subId)] === -1) {
       // Premium unlimited
       return { allowed: true };
     }

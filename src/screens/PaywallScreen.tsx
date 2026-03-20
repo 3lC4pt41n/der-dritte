@@ -14,7 +14,7 @@ import { type PurchasesPackage } from 'react-native-purchases';
 import { colors, minTouchSize } from '../theme';
 
 import { usePurchases } from '../hooks/usePurchases';
-import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS } from '../lib/purchases';
+import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS, resolveCanonicalProductId } from '../lib/purchases';
 import { track } from '../lib/analytics';
 import type { RootStackParamList } from '../types';
 
@@ -79,10 +79,10 @@ const PaywallScreen = () => {
 
   if (offering?.availablePackages) {
     for (const pkg of offering.availablePackages) {
-      const productId = pkg.product.identifier;
-      if (TOKEN_PACKAGES[productId]) {
+      const canonicalId = resolveCanonicalProductId(pkg.product.identifier);
+      if (TOKEN_PACKAGES[canonicalId]) {
         tokenPackages.push(pkg);
-      } else if (SUB_TOKEN_LIMITS[productId] !== undefined) {
+      } else if (SUB_TOKEN_LIMITS[canonicalId] !== undefined) {
         subscriptionPackages.push(pkg);
       }
     }
@@ -175,10 +175,10 @@ const PaywallScreen = () => {
             <Text style={styles.sectionTitle}>{t('paywall.subscriptions')}</Text>
             <Text style={styles.sectionSubtitle}>{t('paywall.subscriptionsHint')}</Text>
             {subscriptionPackages.map((pkg) => {
-              const productId = pkg.product.identifier;
-              const tokenLimit = SUB_TOKEN_LIMITS[productId];
-              const isActive = activeSubId === productId;
-              const isPopular = productId === 'sub_basis';
+              const canonicalId = resolveCanonicalProductId(pkg.product.identifier);
+              const tokenLimit = SUB_TOKEN_LIMITS[canonicalId];
+              const isActive = activeSubId ? resolveCanonicalProductId(activeSubId) === canonicalId : false;
+              const isPopular = canonicalId === 'sub_basis';
 
               return (
                 <TouchableOpacity
@@ -217,8 +217,8 @@ const PaywallScreen = () => {
             <Text style={styles.sectionSubtitle}>{t('paywall.tokenPackagesHint')}</Text>
             <View style={styles.tokenRow}>
               {tokenPackages.map((pkg) => {
-                const productId = pkg.product.identifier;
-                const tokenCount = TOKEN_PACKAGES[productId] || 0;
+                const canonicalId = resolveCanonicalProductId(pkg.product.identifier);
+                const tokenCount = TOKEN_PACKAGES[canonicalId] || 0;
 
                 const sizeLabel = tokenCount <= 50 ? 'S' : tokenCount <= 150 ? 'M' : 'L';
                 return (

@@ -18,6 +18,7 @@ import {
   canSendMessage,
   consumeMessageCredit,
   SUB_TOKEN_LIMITS,
+  resolveCanonicalProductId,
 } from '../lib/purchases';
 
 export interface PurchaseState {
@@ -55,7 +56,7 @@ export function usePurchases(): PurchaseState {
   // Derived state
   const isSubscribed = customerInfo ? hasActiveSubscription(customerInfo) : false;
   const activeSubId = customerInfo ? getActiveSubscriptionId(customerInfo) : null;
-  const isUnlimited = isSubscribed && activeSubId ? SUB_TOKEN_LIMITS[activeSubId] === -1 : false;
+  const isUnlimited = isSubscribed && activeSubId ? SUB_TOKEN_LIMITS[resolveCanonicalProductId(activeSubId)] === -1 : false;
 
   // Load offerings
   const loadOfferings = useCallback(async () => {
