@@ -75,7 +75,8 @@
   >
     <!-- Preheader (hidden preview text) -->
     <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all">
-      One click, you're in – no password needed. &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+      Sign in to Der Dritte with one click.
+      &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
     </div>
 
     <!-- Outer wrapper -->
@@ -137,19 +138,17 @@
                           font-weight: 600;
                           color: #2d2d2d;
                           line-height: 32px;
+                          text-align: left;
                           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                         "
                       >
-                        Your magic link.
+                        Your sign-in link
                       </h1>
 
                       <!-- Body -->
 
-                      <p style="margin: 0 0 16px; color: #2d2d2d; font-size: 16px; line-height: 26px">
-                        You requested a sign-in link – here it is.
-                      </p>
-                      <p style="margin: 0 0 32px; color: #5a5a5a; font-size: 15px; line-height: 24px">
-                        Just click the button and you'll be signed in instantly. This link is valid for 10 minutes.
+                      <p style="margin: 0 0 32px; color: #2d2d2d; font-size: 16px; line-height: 26px; text-align: left">
+                        Click the button to sign in to Der Dritte:
                       </p>
 
                       <!-- CTA Button -->
@@ -175,7 +174,7 @@
                                     "
                                   >
                                     <!--[if mso]><i style="mso-font-width: -100%; mso-text-raise: 24pt">&nbsp;</i><![endif]-->
-                                    <span style="mso-text-raise: 12pt">Sign in now</span>
+                                    <span style="mso-text-raise: 12pt">Sign in</span>
                                     <!--[if mso]><i style="mso-font-width: -100%">&nbsp;</i><![endif]-->
                                   </a>
                                 </td>
@@ -196,7 +195,7 @@
                           word-break: break-all;
                         "
                       >
-                        If the button doesn't work, copy this link into your browser:<br />
+                        If the button doesn’t work, copy this link into your browser:<br />
                         <a href="{{ .ConfirmationURL }}" style="color: #8b8b8b">{{ .ConfirmationURL }}</a>
                       </p>
                     </td>
@@ -209,7 +208,7 @@
             <tr>
               <td style="padding: 24px 16px 0">
                 <p style="margin: 0 0 16px; color: #b8b5b0; font-size: 13px; line-height: 20px; text-align: center">
-                  If you didn't request a sign-in link, you can safely ignore this email.
+                  If you didn’t request this link, you can safely ignore this email.
                 </p>
               </td>
             </tr>

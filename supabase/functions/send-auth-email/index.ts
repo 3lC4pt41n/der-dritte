@@ -104,7 +104,7 @@ function parseActionType(raw: string): EmailActionType | null {
 function buildConfirmationUrl(payload: AuthHookPayload): string {
   const base = SUPABASE_URL || payload.email_data.site_url;
   const params = new URLSearchParams({
-    token: payload.email_data.token_hash,
+    token_hash: payload.email_data.token_hash,
     type: payload.email_data.email_action_type,
   });
   if (payload.email_data.redirect_to) {
