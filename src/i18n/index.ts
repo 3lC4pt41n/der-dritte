@@ -17,6 +17,8 @@ import hi from './locales/hi.json';
 import bn from './locales/bn.json';
 import ja from './locales/ja.json';
 import ko from './locales/ko.json';
+import zh from './locales/zh.json';
+import id from './locales/id.json';
 
 export const SUPPORTED_LANGUAGES = {
   de: { label: 'Deutsch', flag: '🇩🇪' },
@@ -33,6 +35,8 @@ export const SUPPORTED_LANGUAGES = {
   bn: { label: 'বাংলা', flag: '🇧🇩' },
   ja: { label: '日本語', flag: '🇯🇵' },
   ko: { label: '한국어', flag: '🇰🇷' },
+  zh: { label: '中文', flag: '🇨🇳' },
+  id: { label: 'Bahasa Indonesia', flag: '🇮🇩' },
 } as const;
 
 export type SupportedLanguage = keyof typeof SUPPORTED_LANGUAGES;
@@ -64,6 +68,9 @@ export function normalizeLanguage(language?: string | null): SupportedLanguage {
   const candidate = language?.toLowerCase().split('-')[0];
   if (candidate === 'iw') {
     return 'he';
+  }
+  if (candidate === 'in') {
+    return 'id';
   }
   if (candidate && candidate in SUPPORTED_LANGUAGES) {
     return candidate as SupportedLanguage;
@@ -99,6 +106,8 @@ const resources = {
   bn: { translation: bn },
   ja: { translation: ja },
   ko: { translation: ko },
+  zh: { translation: zh },
+  id: { translation: id },
 };
 
 i18n.use(initReactI18next).init({
@@ -129,6 +138,8 @@ export const DATE_LOCALES: Record<SupportedLanguage, string> = {
   bn: 'bn-BD',
   ja: 'ja-JP',
   ko: 'ko-KR',
+  zh: 'zh-CN',
+  id: 'id-ID',
 };
 
 export function isRTLLanguage(language?: string | null): boolean {

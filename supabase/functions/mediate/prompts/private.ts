@@ -299,6 +299,8 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     bn: ' আপনি নিজেই গতি ও গভীরতা ঠিক করেন। আপনি যেকোনো সময় থামতে বা বিরতি নিতে পারেন।',
     ja: ' ペースと深さはあなたが決めます。いつでも止まったり、休憩したりできます。',
     ko: ' 속도와 깊이는 당신이 정합니다. 언제든 멈추거나 잠시 쉬어도 됩니다.',
+    zh: ' 节奏和深度由你来决定。你随时都可以停下或暂停。',
+    id: ' Ritme dan kedalaman ditentukan olehmu. Kamu bisa berhenti atau jeda kapan saja.',
     ru: ' Ty opredelyaesh temp i glubinu. Ty mozhesh ostanovitsya ili sdelat pauzu v lyuboy moment.',
   };
   const vol = voluntarySentence[language] ?? voluntarySentence.de;
@@ -367,6 +369,16 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     return isA
       ? `안녕하세요, 저는 Der Dritte입니다. 지금은 당신 곁에 있으면서 차분히 이야기를 듣고 있습니다.${vol} 괜찮다면, 지금 가장 크게 마음을 짓누르는 것이 무엇인지 말해 주세요.`
       : `여기 와 주셔서 좋습니다. 저는 Der Dritte입니다. 이곳은 판단 없이, 그리고 어떤 것도 그대로 전달되지 않은 채 당신의 관점을 말할 수 있는 공간입니다.${vol} 지금 당신에게 가장 중요한 것은 무엇인가요?`;
+  }
+  if (language === 'zh') {
+    return isA
+      ? `你好，我是 Der Dritte。此刻我会安静地陪着你，认真听你说。${vol} 如果你愿意，现在最压在你心上的是什么？`
+      : `很高兴你来到这里。我是 Der Dritte。这里是你表达自己视角的空间，没有评判，也不会把内容原样传出去。${vol} 现在对你来说最重要的是什么？`;
+  }
+  if (language === 'id') {
+    return isA
+      ? `Halo, saya Der Dritte. Saya di sini bersamamu dan mendengarkan dengan tenang.${vol} Kalau kamu mau, apa yang paling membebanimu saat ini?`
+      : `Senang kamu ada di sini. Saya Der Dritte. Ini ruangmu untuk menunjukkan sudut pandangmu tanpa penilaian dan tanpa meneruskan apa pun mentah-mentah.${vol} Apa yang paling penting bagimu saat ini?`;
   }
   // ru
   return isA

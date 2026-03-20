@@ -62,6 +62,8 @@ export const SELF_CLARIFICATION_PATTERNS = [
   /আমার এখন সবচেয়ে দরকার|আমার কাছে সবচেয়ে গুরুত্বপূর্ণ|প্রথম যে জিনিসটা আমার দরকার/i,
   /いちばん必要なのは|私にとって大事なのは|最初に必要なのは/i,
   /지금 가장 필요한 건|내게 가장 중요한 건|먼저 필요한 건/i,
+  /对我来说最重要的是|我最需要的是|首先我需要的是/i,
+  /yang paling aku butuhkan|yang paling penting bagiku|hal pertama yang kubutuhkan/i,
 ];
 
 export function hasSelfClarificationSignals(userCorpus: string): boolean {
@@ -135,6 +137,8 @@ function shouldNudgeReadiness({
     /필요해요|필요합니다|중요한 건/i,
     /원해요|원합니다/i,
     /내 경계|내 한계/i,
+    /我需要|对我很重要|我想要|我的界限|我的需求/i,
+    /aku butuh|yang penting bagiku|aku ingin|batasanku|kebutuhanku/i,
   ];
 
   // Strong escalation signals where nudging transition would feel premature.
@@ -163,6 +167,10 @@ function shouldNudgeReadiness({
     /あなたはいつも/i,
     /너무 싫어|닥쳐/i,
     /너는 맨날|당신은 맨날/i,
+    /我恨你|闭嘴/i,
+    /你总是|你从来都不/i,
+    /aku benci kamu|diam|tutup mulut/i,
+    /kamu selalu|kamu nggak pernah|kamu tidak pernah/i,
   ];
 
   // Hesitation signals where a readiness nudge would skip over shame, fear, or ambivalence.
@@ -211,6 +219,10 @@ function shouldNudgeReadiness({
     /怖い|恥ずかしい/i,
     /잘 모르겠어|지금은 못 하겠어/i,
     /무서워|창피해/i,
+    /我不知道|我现在做不到/i,
+    /我害怕|我觉得羞愧/i,
+    /aku tidak tahu|aku nggak bisa sekarang|aku tidak bisa sekarang/i,
+    /aku takut|aku malu/i,
   ];
 
   const clarityHits = clarityPatterns.reduce((acc, pattern) => acc + (pattern.test(userCorpus) ? 1 : 0), 0);
@@ -317,6 +329,20 @@ export const DEEP_PROCESS_PATTERNS = [
   /(이별|이혼|별거)/i,
   /(망설여져|확신이 없어)/i,
 
+  // ZH
+  /(背叛|出轨|不忠)/i,
+  /(羞耻|羞辱|丢脸)/i,
+  /(亲密|身体|性)/i,
+  /(分开|离婚|分居)/i,
+  /(犹豫|拿不准|不确定)/i,
+
+  // ID
+  /(pengkhianatan|selingkuh|tidak setia)/i,
+  /(malu|terhina|dipermalukan)/i,
+  /(intim|fisik|seksual)/i,
+  /(berpisah|perceraian|cerai)/i,
+  /(bimbang|ragu|tidak yakin)/i,
+
   // RU
   /(измен|предательств|неверност)/i,
   /(стыд|позор)/i,
@@ -396,6 +422,16 @@ export const DEEP_HOLD_TOPICS = [
   /(?:수치심|모욕|창피)/i,
   /(?:친밀감|성적|몸)/i,
   /(?:이별|이혼|집을 나가다)/i,
+  // ZH
+  /(?:背叛|出轨|不忠)/i,
+  /(?:羞耻|羞辱|难堪|丢脸)/i,
+  /(?:亲密|性|身体)/i,
+  /(?:分开|离婚|搬出去|分居)/i,
+  // ID
+  /(?:pengkhianatan|selingkuh|tidak setia)/i,
+  /(?:malu|terhina|dipermalukan)/i,
+  /(?:intim|seksual|tubuh)/i,
+  /(?:berpisah|perceraian|cerai|pindah rumah)/i,
   // RU
   /(?:предательство|измен[аы]|неверность|роман)/i,
   /(?:стыд|унижение|стыдно)/i,

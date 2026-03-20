@@ -1,4 +1,4 @@
-export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn' | 'ja' | 'ko';
+export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn' | 'ja' | 'ko' | 'zh' | 'id';
 
 export interface SafetyResource {
   label: string;
@@ -209,6 +209,34 @@ const SAFETY_CONTACTS: Record<SafetyLanguage, SafetyContactSet> = {
       availability: '24시간',
     },
   },
+  zh: {
+    crisis: {
+      label: '心理援助热线',
+      displayNumber: '12356',
+      dialNumber: '12356',
+      availability: '24小时',
+    },
+    violence: {
+      label: '12338妇女维权公益服务热线',
+      displayNumber: '12338',
+      dialNumber: '12338',
+      availability: '热线服务',
+    },
+  },
+  id: {
+    crisis: {
+      label: 'SEJIWA / Kesehatan Jiwa',
+      displayNumber: '119 ext. 8',
+      dialNumber: '119',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'SAPA 129',
+      displayNumber: '129 / WhatsApp 08111-129-129',
+      dialNumber: '129',
+      availability: 'Layanan bantuan',
+    },
+  },
 };
 
 export function normalizeSafetyLanguage(value: string | null | undefined): SafetyLanguage {
@@ -224,10 +252,13 @@ export function normalizeSafetyLanguage(value: string | null | undefined): Safet
   if (normalized === 'ar') return 'ar';
   if (normalized === 'he') return 'he';
   if (normalized === 'iw') return 'he';
+  if (normalized === 'zh') return 'zh';
   if (normalized === 'hi') return 'hi';
   if (normalized === 'bn') return 'bn';
   if (normalized === 'ja') return 'ja';
   if (normalized === 'ko') return 'ko';
+  if (normalized === 'id') return 'id';
+  if (normalized === 'in') return 'id';
   return 'de';
 }
 

@@ -89,7 +89,7 @@ export async function getAuthenticatedFunctionHeaders(): Promise<Record<string, 
   };
 }
 
-const SUPPORTED_LANGUAGE_CODES = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr', 'ar', 'he', 'hi', 'bn', 'ja', 'ko'] as const;
+const SUPPORTED_LANGUAGE_CODES = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr', 'ar', 'he', 'hi', 'bn', 'ja', 'ko', 'zh', 'id'] as const;
 type SupportedLanguageCode = (typeof SUPPORTED_LANGUAGE_CODES)[number];
 
 function isSupportedLanguageCode(language: string | undefined): language is SupportedLanguageCode {
@@ -98,13 +98,13 @@ function isSupportedLanguageCode(language: string | undefined): language is Supp
 
 export function resolveSupportedLanguage(preferredLanguage?: string): SupportedLanguageCode {
   const candidate = preferredLanguage?.toLowerCase().split('-')[0];
-  const normalizedCandidate = candidate === 'iw' ? 'he' : candidate;
+  const normalizedCandidate = candidate === 'iw' ? 'he' : candidate === 'in' ? 'id' : candidate;
   if (isSupportedLanguageCode(normalizedCandidate)) {
     return normalizedCandidate;
   }
 
   const localeLanguage = getLocales()[0]?.languageCode?.toLowerCase();
-  const normalizedLocaleLanguage = localeLanguage === 'iw' ? 'he' : localeLanguage;
+  const normalizedLocaleLanguage = localeLanguage === 'iw' ? 'he' : localeLanguage === 'in' ? 'id' : localeLanguage;
   if (isSupportedLanguageCode(normalizedLocaleLanguage)) {
     return normalizedLocaleLanguage;
   }
