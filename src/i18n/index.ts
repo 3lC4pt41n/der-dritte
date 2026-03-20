@@ -19,6 +19,8 @@ import ja from './locales/ja.json';
 import ko from './locales/ko.json';
 import zh from './locales/zh.json';
 import id from './locales/id.json';
+import fa from './locales/fa.json';
+import ur from './locales/ur.json';
 
 export const SUPPORTED_LANGUAGES = {
   de: { label: 'Deutsch', flag: '🇩🇪' },
@@ -37,12 +39,14 @@ export const SUPPORTED_LANGUAGES = {
   ko: { label: '한국어', flag: '🇰🇷' },
   zh: { label: '中文', flag: '🇨🇳' },
   id: { label: 'Bahasa Indonesia', flag: '🇮🇩' },
+  fa: { label: 'فارسی', flag: '🇮🇷' },
+  ur: { label: 'اردو', flag: '🇵🇰' },
 } as const;
 
 export type SupportedLanguage = keyof typeof SUPPORTED_LANGUAGES;
 
 const LANGUAGE_STORAGE_KEY = '@der_dritte_language';
-export const RTL_LANGUAGES = ['ar', 'he'] as const;
+export const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur'] as const;
 
 export async function getStoredLanguage(): Promise<SupportedLanguage | null> {
   try {
@@ -108,6 +112,8 @@ const resources = {
   ko: { translation: ko },
   zh: { translation: zh },
   id: { translation: id },
+  fa: { translation: fa },
+  ur: { translation: ur },
 };
 
 i18n.use(initReactI18next).init({
@@ -140,6 +146,8 @@ export const DATE_LOCALES: Record<SupportedLanguage, string> = {
   ko: 'ko-KR',
   zh: 'zh-CN',
   id: 'id-ID',
+  fa: 'fa-IR',
+  ur: 'ur-PK',
 };
 
 export function isRTLLanguage(language?: string | null): boolean {

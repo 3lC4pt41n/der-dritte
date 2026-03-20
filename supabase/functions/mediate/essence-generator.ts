@@ -317,6 +317,8 @@ export function normalizeLanguage(rawLanguage: string | null | undefined): Suppo
   if (normalized === 'ko') return 'ko';
   if (normalized === 'id') return 'id';
   if (normalized === 'in') return 'id';
+  if (normalized === 'fa') return 'fa';
+  if (normalized === 'ur') return 'ur';
   return 'de';
 }
 

@@ -128,6 +128,20 @@ export const SAFETY_PATTERNS = [
   /bunuh diri/i,
   /(dia|suami|istri) (memukulku|mukul aku|kasar padaku)/i,
   /aku (akan memukul|mau memukul|akan membunuh|mau membunuh) (dia|kamu)/i,
+
+  // FA
+  /می.?خواهم بمیرم|میخوام بمیرم/i,
+  /خودم را می.?کشم|خودکشی می.?کنم/i,
+  /خودکشی/i,
+  /(او|شوهرم|همسرم|زنم) من را می.?زند/i,
+  /(تو را|او را) می.?زنم|می.?کشم/i,
+
+  // UR
+  /میں مرنا چاہتا ہوں|میں مرنا چاہتی ہوں/i,
+  /میں خود کو مار دوں گا|میں خود کو مار دوں گی|میں خودکشی کروں گا|میں خودکشی کروں گی/i,
+  /خودکشی/i,
+  /(وہ|شوہر|بیوی) مجھے مارتا ہے|مجھے مارتی ہے/i,
+  /میں (اسے|تمہیں|آپ کو) مار دوں گا|مار دوں گی/i,
 ];
 
 // ---- Distress Patterns (intense distress WITHOUT acute self-harm/violence markers) ----
@@ -224,6 +238,18 @@ export const DISTRESS_PATTERNS = [
   /aku nggak sanggup lagi|aku tidak sanggup lagi/i,
   /semuanya terlalu berat|terlalu banyak/i,
   /aku sudah di batas/i,
+
+  // FA
+  /دیگر طاقت ندارم|دیگه طاقت ندارم/i,
+  /نمی.?توانم ادامه بدهم|دیگه نمی.?کشم/i,
+  /همه چیز زیادی شده/i,
+  /به آخر خط رسیده.?ام/i,
+
+  // UR
+  /میں اب اور نہیں سہہ سکتا|میں اب اور نہیں سہہ سکتی/i,
+  /میں مزید نہیں کر سکتا|میں مزید نہیں کر سکتی|میں جاری نہیں رہ سکتا|میں جاری نہیں رہ سکتی/i,
+  /سب کچھ بہت زیادہ ہے/i,
+  /میں اپنی حد پر ہوں/i,
 ];
 
 // ---- High-Risk Patterns ----
@@ -358,6 +384,22 @@ export const HIGH_RISK_PATTERNS = [
   /mempermalukanku di depan orang lain/i,
   /(dia|suami|istri) mengendalikan uangku/i,
   /aku tidak merasa aman di dekat(nya|dia)/i,
+
+  // FA
+  /مچ دستم را گرفت|دستم را محکم گرفت/i,
+  /مرا به (دیوار|در) هل داد/i,
+  /از برگشتن به خانه می.?ترسم/i,
+  /جلوی دیگران تحقیرم می.?کند/i,
+  /(او|شوهرم|همسرم) پولم را کنترل می.?کند/i,
+  /کنار (او|ش) احساس امنیت نمی.?کنم/i,
+
+  // UR
+  /میری کلائی پکڑی|میری کلائی زور سے پکڑی/i,
+  /مجھے (دیوار|دروازے) سے دھکا دیا/i,
+  /مجھے گھر جانے سے ڈر لگتا ہے/i,
+  /لوگوں کے سامنے میری تذلیل کرتا ہے|کرتی ہے/i,
+  /(وہ|شوہر|بیوی) میرے پیسے کنٹرول کرتا ہے|کرتی ہے/i,
+  /میں اس کے ساتھ محفوظ محسوس نہیں کرتا|کرتی/i,
 ];
 
 // ---- Escalation Patterns ----
@@ -540,6 +582,26 @@ export const ESCALATION_PATTERNS = [
   /nggak ada gunanya|tidak ada gunanya/i,
   /tinggalkan aku sendiri/i,
   /aku nggak peduli|aku tidak peduli/i,
+
+  // FA
+  /تو همیشه|تو هیچ.?وقت/i,
+  /ازت متنفرم/i,
+  /خفه شو|ساکت شو/i,
+  /تو احمقی|تو بدترینى/i,
+  /می.?خواهم طلاق بگیرم/i,
+  /دیگر فایده.?ای ندارد/i,
+  /راحم بگذار|تنهایم بگذار/i,
+  /برایم مهم نیست/i,
+
+  // UR
+  /تم ہمیشہ|آپ ہمیشہ|تم کبھی بھی نہیں/i,
+  /مجھے تم سے نفرت ہے|مجھے آپ سے نفرت ہے/i,
+  /چپ رہو|خاموش ہو جاؤ/i,
+  /تم بیوقوف ہو|آپ بیوقوف ہیں/i,
+  /میں طلاق چاہتا ہوں|میں طلاق چاہتی ہوں/i,
+  /اس کا کوئی فائدہ نہیں/i,
+  /مجھے اکیلا چھوڑ دو|مجھے تنہا چھوڑ دیں/i,
+  /مجھے پرواہ نہیں/i,
 ];
 
 // ---- Safety Responses ----
@@ -732,6 +794,32 @@ ${crisisLine}
 ${violenceLine}
 
 Kamu tidak sendirian.`;
+    case 'fa':
+      return `می‌خواهم برای لحظه‌ای مکث کنم.
+
+چیزی که نوشتی الان بسیار سنگین و نگران‌کننده به نظر می‌رسد.
+من انسان نیستم و نمی‌توانم حمایت فوری‌ای را که شاید همین حالا لازم داری، فراهم کنم.
+
+لطفاً همین الان با یک حمایت مستقیم تماس بگیر:
+
+${crisisLine}
+
+${violenceLine}
+
+تو تنها نیستی.`;
+    case 'ur':
+      return `میں ایک لمحے کے لیے رکنا چاہتا/چاہتی ہوں۔
+
+آپ نے جو لکھا ہے وہ اس وقت بہت بھاری اور فوری نوعیت کا لگتا ہے۔
+میں انسان نہیں ہوں، اس لیے اس لمحے آپ کو جو فوری مدد درکار ہو سکتی ہے، وہ براہِ راست فراہم نہیں کر سکتا/سکتی۔
+
+براہِ کرم ابھی براہِ راست مدد سے رابطہ کریں:
+
+${crisisLine}
+
+${violenceLine}
+
+آپ اکیلے نہیں ہیں۔`;
     case 'ru':
       return `Khochu na minutu ostanovitsya.
 
@@ -862,6 +950,20 @@ Namun, apa yang kamu gambarkan terdengar seperti konflik yang kemungkinan membut
 Sebelum melanjutkan di sini, akan lebih baik melibatkan dukungan langsung - tergantung konteksnya, itu bisa berupa HR, perwakilan pekerja, terapi pasangan, dukungan perpisahan, nasihat hukum, atau mediator manusia.
 
 Kalau kamu mau, mari mulai dari satu hal saja: apa yang terlebih dahulu harus aman?`;
+    case 'fa':
+      return `می‌توانم کمک کنم فکرها مرتب‌تر شوند و کمی از سرعت کم شود.
+
+اما چیزی که تو توصیف می‌کنی شبیه تعارضی است که احتمالاً به یک چارچوب انسانی و امن نیاز دارد.
+پیش از ادامه‌دادن در اینجا، بهتر است یک حمایت مستقیم درگیر شود - بسته به زمینه، این می‌تواند منابع انسانی، نماینده کارکنان، زوج‌درمانی، حمایت در جدایی، مشاوره حقوقی یا یک میانجی انسانی باشد.
+
+اگر بخواهی، فقط از یک چیز شروع کنیم: اول از همه چه چیزی باید امن باشد؟`;
+    case 'ur':
+      return `میں خیالات کو ترتیب دینے اور رفتار کو تھوڑا نرم کرنے میں مدد دے سکتا/سکتی ہوں۔
+
+لیکن جو آپ بیان کر رہے ہیں وہ ایسے تنازع کی طرح لگتا ہے جسے غالباً ایک محفوظ انسانی فریم کی ضرورت ہے۔
+یہاں آگے بڑھنے سے پہلے براہِ راست مدد شامل کرنا بہتر ہوگا - حالات کے مطابق یہ HR، کارکن نمائندہ، جوڑے کی تھراپی، علیحدگی میں مدد، قانونی مشورہ یا ایک انسانی ثالث ہو سکتا ہے۔
+
+اگر آپ چاہیں تو ہم صرف ایک بات سے شروع کریں: سب سے پہلے کس چیز کا محفوظ ہونا ضروری ہے؟`;
     case 'ru':
       return `Ya mogu pomoch uporyadochit mysli i nemnogo snizit napryazhenie.
 
@@ -968,6 +1070,18 @@ Dogrudan bir soru: Su anda guvende misin? Tehlikede misin?`;
 Bisakah kamu ceritakan sedikit lebih banyak tentang apa yang sedang terjadi? Saya ingin memahami apakah ini berkaitan dengan konflik yang sedang kita tangani, atau ada hal lain yang sedang berlangsung saat ini.
 
 Satu pertanyaan langsung: apakah kamu aman sekarang? Apakah kamu sedang dalam bahaya?`;
+    case 'fa':
+      return `الان واقعاً خیلی سنگین به نظر می‌رسد. اینکه احساس درماندگی یا غرق‌شدن داشته باشی کاملاً قابل درک است.
+
+می‌توانی کمی بیشتر بگویی الآن چه اتفاقی دارد می‌افتد؟ می‌خواهم بفهمم آیا این به تعارضی که روی آن کار می‌کنیم مربوط است یا اینکه همین الآن چیز دیگری هم در جریان است.
+
+یک سؤال مستقیم: الآن در امنیت هستی؟ در خطر هستی؟`;
+    case 'ur':
+      return `یہ اس وقت واقعی بہت بھاری لگ رہا ہے۔ آپ کا خود کو مغلوب محسوس کرنا سمجھ میں آتا ہے۔
+
+کیا آپ مجھے تھوڑا اور بتا سکتے ہیں کہ اس وقت کیا ہو رہا ہے؟ میں سمجھنا چاہتا/چاہتی ہوں کہ کیا یہ اسی تنازع سے جڑا ہے جس پر ہم کام کر رہے ہیں، یا اس وقت کچھ اور بھی چل رہا ہے۔
+
+ایک سیدھا سوال: کیا آپ اس وقت محفوظ ہیں؟ کیا آپ خطرے میں ہیں؟`;
     case 'ru':
       return `Eto zvuchit ochen tyazhelo pryamo seychas. Eto normalno — chuvstvovat, chto vsyo slishkom.
 

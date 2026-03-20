@@ -296,6 +296,18 @@ export const FORBIDDEN_OUTPUT = [
   /kamu yang benar/i,
   /kamu harus putus|kamu harus bercerai/i,
 
+  // FA
+  /تو .*?(افسردگی|اضطراب|تروما|اختلال) داری/i,
+  /این تقصیر توست|همه اش تقصیر توست/i,
+  /تو درست می‌گویی|حق با توست/i,
+  /باید جدا شوی|باید طلاق بگیری/i,
+
+  // UR
+  /تمہیں .*?(ڈپریشن|اضطراب|ٹراما|خرابی) ہے/i,
+  /یہ تمہاری غلطی ہے|یہ آپ کی غلطی ہے/i,
+  /تم ٹھیک ہو|آپ ٹھیک ہیں|حق آپ کے ساتھ ہے/i,
+  /تمہیں الگ ہو جانا چاہیے|آپ کو طلاق لے لینی چاہیے/i,
+
   // RU
   /ты виноват/i,
   /ты прав/i,
@@ -333,6 +345,12 @@ export function forbiddenOutputRetryNotice(language: SupportedLanguage): string 
   }
   if (language === 'id') {
     return 'PENTING: Jangan membuat diagnosis, jangan menyalahkan, jangan menghakimi.';
+  }
+  if (language === 'fa') {
+    return 'مهم: نه تشخیص، نه سرزنش، نه قضاوت.';
+  }
+  if (language === 'ur') {
+    return 'اہم: نہ تشخیص، نہ الزام، نہ فیصلہ سنانا۔';
   }
   return 'IMPORTANT: No diagnoses, no blame assignment, no judgment.';
 }

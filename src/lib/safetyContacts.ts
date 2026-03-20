@@ -1,4 +1,4 @@
-export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn' | 'ja' | 'ko' | 'zh' | 'id';
+export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn' | 'ja' | 'ko' | 'zh' | 'id' | 'fa' | 'ur';
 
 export interface SafetyResource {
   label: string;
@@ -237,6 +237,34 @@ const SAFETY_CONTACTS: Record<SafetyLanguage, SafetyContactSet> = {
       availability: 'Layanan bantuan',
     },
   },
+  fa: {
+    crisis: {
+      label: 'صدای مشاور بهزیستی',
+      displayNumber: '1480',
+      dialNumber: '1480',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'اورژانس اجتماعی',
+      displayNumber: '123',
+      dialNumber: '123',
+      availability: '24/7',
+    },
+  },
+  ur: {
+    crisis: {
+      label: 'Rescue 1122',
+      displayNumber: '1122',
+      dialNumber: '1122',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'PCSW Women Helpline',
+      displayNumber: '1043',
+      dialNumber: '1043',
+      availability: '24/7',
+    },
+  },
 };
 
 export function normalizeSafetyLanguage(value: string | null | undefined): SafetyLanguage {
@@ -259,6 +287,8 @@ export function normalizeSafetyLanguage(value: string | null | undefined): Safet
   if (normalized === 'ko') return 'ko';
   if (normalized === 'id') return 'id';
   if (normalized === 'in') return 'id';
+  if (normalized === 'fa') return 'fa';
+  if (normalized === 'ur') return 'ur';
   return 'de';
 }
 
