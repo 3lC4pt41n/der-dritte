@@ -1,4 +1,22 @@
-export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn' | 'ja' | 'ko' | 'zh' | 'id' | 'fa' | 'ur';
+export type SafetyLanguage =
+  | 'de'
+  | 'en'
+  | 'es'
+  | 'fr'
+  | 'it'
+  | 'ru'
+  | 'pt'
+  | 'tr'
+  | 'ar'
+  | 'he'
+  | 'hi'
+  | 'bn'
+  | 'ja'
+  | 'ko'
+  | 'zh'
+  | 'id'
+  | 'fa'
+  | 'ur';
 
 export interface SafetyResource {
   label: string;
