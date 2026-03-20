@@ -13,6 +13,7 @@ import { selectMediationMode } from './routing.ts';
 import { buildConversationContext } from './context-builder.ts';
 import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenceAction } from './actions.ts';
 import { handleSafetyIfNeeded } from './safety-handler.ts';
+import { ensureMediationCredit } from './billing.ts';
 import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
 
 serve(async (req: Request) => {
@@ -153,6 +154,14 @@ serve(async (req: Request) => {
       mode,
       language,
     });
+
+    const creditResponse = await ensureMediationCredit({
+      req,
+      userClient: authCtx.userClient,
+      userId: user.id,
+      language,
+    });
+    if (creditResponse) return creditResponse;
 
     if (!context.bilingual || !context.currentParticipant || !context.otherParticipant) {
       const singleLanguageResponse = await runSingleLanguageFlow({

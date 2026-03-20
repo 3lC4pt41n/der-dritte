@@ -36,8 +36,6 @@ interface SendMessageFlowDependencies {
     accessToken: string | null;
   }) => Promise<unknown>;
   parseSuggestedRewrites: (payload: unknown) => string[];
-  consumeToken: () => Promise<boolean>;
-  onTokenConsumeWarning?: () => void;
 }
 
 interface SendMessageFlowMutations {
@@ -54,6 +52,15 @@ interface ExecuteSendMessageFlowArgs {
   context: SendMessageFlowContext;
   dependencies: SendMessageFlowDependencies;
   mutations: SendMessageFlowMutations;
+}
+
+function isNoCreditsError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  const maybeCode = (error as Error & { code?: unknown }).code;
+  return error.name === 'MediationNoCreditsError' || maybeCode === 'no_tokens';
 }
 
 export async function executeSendMessageFlow({
@@ -125,14 +132,13 @@ export async function executeSendMessageFlow({
 
     const suggestedRewrites = context.scope === 'shared' ? dependencies.parseSuggestedRewrites(mediationPayload) : [];
 
-    const consumed = await dependencies.consumeToken();
-    if (!consumed) {
-      dependencies.onTokenConsumeWarning?.();
-    }
-
     return { status: 'sent', suggestedRewrites };
   } catch (error) {
     mutations.setMediatorTyping(false);
+
+    if (isNoCreditsError(error)) {
+      return { status: 'no_tokens' };
+    }
 
     if (!messagePersisted) {
       if (optimisticMessageId) {
