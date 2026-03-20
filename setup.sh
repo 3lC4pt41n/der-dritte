@@ -88,12 +88,14 @@ echo ""
 echo "--- Schritt 6: API-Keys konfigurieren ---"
 read -p "OpenAI API Key: " -s LLM_API_KEY
 echo ""
-read -p "LLM Model [gpt-4o]: " LLM_MODEL
-LLM_MODEL=${LLM_MODEL:-gpt-4o}
+read -p "LLM Model [gpt-5.4-2026-03-05]: " LLM_MODEL
+LLM_MODEL=${LLM_MODEL:-gpt-5.4-2026-03-05}
+read -p "Reasoning effort [medium]: " LLM_REASONING_EFFORT
+LLM_REASONING_EFFORT=${LLM_REASONING_EFFORT:-medium}
 
 read -p "Sentry DSN (fuer Edge Functions, leer lassen zum Ueberspringen): " SENTRY_DSN
 
-SENTRY_SECRETS="LLM_API_KEY=$LLM_API_KEY LLM_API_URL=https://api.openai.com/v1/chat/completions LLM_MODEL=$LLM_MODEL"
+SENTRY_SECRETS="LLM_API_KEY=$LLM_API_KEY LLM_API_URL=https://api.openai.com/v1/responses LLM_MODEL=$LLM_MODEL LLM_REASONING_EFFORT=$LLM_REASONING_EFFORT"
 if [ -n "$SENTRY_DSN" ]; then
     SENTRY_SECRETS="$SENTRY_SECRETS SENTRY_DSN=$SENTRY_DSN"
 fi
@@ -154,8 +156,9 @@ echo "  SUPABASE_ACCESS_TOKEN  (von supabase.com/dashboard/account/tokens)"
 echo "  SUPABASE_PROJECT_ID    ${PROJECT_ID}"
 echo "  SUPABASE_DB_PASSWORD   (dein DB-Passwort)"
 echo "  LLM_API_KEY            (dein OpenAI Key)"
-echo "  LLM_API_URL            https://api.openai.com/v1/chat/completions"
+echo "  LLM_API_URL            https://api.openai.com/v1/responses"
 echo "  LLM_MODEL              ${LLM_MODEL}"
+echo "  LLM_REASONING_EFFORT   ${LLM_REASONING_EFFORT}"
 echo "  SENTRY_AUTH_TOKEN      (von sentry.io/settings/auth-tokens/)"
 echo "  SENTRY_DSN             (fuer Edge Functions)"
 echo "  EXPO_PUBLIC_SENTRY_DSN (fuer Client-App, als EAS Secret)"
