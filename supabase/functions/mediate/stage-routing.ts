@@ -52,6 +52,12 @@ export const SELF_CLARIFICATION_PATTERNS = [
   /benim icin en onemli sey|benim için en önemli şey/i,
   /(первое|главное),? что мне нужно/i,
   /для меня важнее всего/i,
+  /اول شيء احتاجه|أول شيء أحتاجه/i,
+  /اكثر ما احتاجه|أكثر ما أحتاجه/i,
+  /الاهم بالنسبة لي|الأهم بالنسبة لي/i,
+  /מה שאני הכי צריך|מה שאני הכי צריכה/i,
+  /הדבר הראשון שאני צריך|הדבר הראשון שאני צריכה/i,
+  /הדבר הכי חשוב לי/i,
 ];
 
 export function hasSelfClarificationSignals(userCorpus: string): boolean {
@@ -103,6 +109,14 @@ function shouldNudgeReadiness({
     /\bмне нужно\b/,
     /\bя хочу\b/,
     /\bмоя граница\b/,
+    /احتاج|أحتاج/i,
+    /يهمني/i,
+    /اريد|أريد/i,
+    /حدودي|احتياجي/i,
+    /אני צריך|אני צריכה/i,
+    /חשוב לי/i,
+    /אני רוצה/i,
+    /הגבול שלי|הצורך שלי/i,
   ];
 
   // Strong escalation signals where nudging transition would feel premature.
@@ -115,6 +129,12 @@ function shouldNudgeReadiness({
     /\buseless\b/,
     /\bstupid\b/,
     /\bненавижу\b/,
+    /انت دائما|أنت دائمًا/i,
+    /اكرهك|أكرهك/i,
+    /اصمت/i,
+    /אתה תמיד|את תמיד/i,
+    /אני שונא אותך|אני שונאת אותך/i,
+    /תשתוק/i,
   ];
 
   // Hesitation signals where a readiness nudge would skip over shame, fear, or ambivalence.
@@ -143,6 +163,14 @@ function shouldNudgeReadiness({
     /utaniyorum|utanıyorum/i,
     /\bя не знаю\b/,
     /\bмне страшно\b/,
+    /لا اعرف|لا أعرف/i,
+    /لا استطيع الآن|لا أستطيع الآن/i,
+    /خائف|خايفة/i,
+    /اشعر بالخجل|أشعر بالخجل/i,
+    /אני לא יודע|אני לא יודעת/i,
+    /אני לא יכול עכשיו|אני לא יכולה עכשיו/i,
+    /אני מפחד|אני מפחדת/i,
+    /אני מתבייש|אני מתביישת/i,
   ];
 
   const clarityHits = clarityPatterns.reduce((acc, pattern) => acc + (pattern.test(userCorpus) ? 1 : 0), 0);
@@ -207,6 +235,20 @@ export const DEEP_PROCESS_PATTERNS = [
   /(ayrilik|ayrılık|bosanma|boşanma)/i,
   /(kararsiz|kararsız|bilmiyorum)/i,
 
+  // AR
+  /(خيانة|خنتني|غدر|خدع)/i,
+  /(خجل|عار|مهانة|إذلال)/i,
+  /(حميمية|قرب|جسدي|جنسي)/i,
+  /(انفصال|طلاق)/i,
+  /(متردد|محتار|لست متاكدا|لست متأكدًا|لا اعرف هل|لا أعرف هل)/i,
+
+  // HE
+  /(בגידה|בגדת בי|נבגדתי)/i,
+  /(בושה|מושפל|מושפלת|השפלה)/i,
+  /(אינטימיות|קרבה|מיניות|גוף)/i,
+  /(פרידה|גירושין)/i,
+  /(אמביוולנטי|אמביוולנטית|קרוע|קרועה|לא בטוח אם|לא בטוחה אם)/i,
+
   // RU
   /(измен|предательств|неверност)/i,
   /(стыд|позор)/i,
@@ -256,6 +298,16 @@ export const DEEP_HOLD_TOPICS = [
   /(?:utanc|utanç|asagilanma|aşağılanma)/i,
   /(?:yakinlik|yakınlık|cinsellik|beden)/i,
   /(?:ayrilik|ayrılık|bosanma|boşanma|evden ayrilmak|evden ayrılmak)/i,
+  // AR
+  /(?:خيانة|غدر|خنتني)/i,
+  /(?:خجل|مهانة|إذلال)/i,
+  /(?:حميمية|جسد|جسدي|جنسي)/i,
+  /(?:انفصال|طلاق|مغادرة البيت)/i,
+  // HE
+  /(?:בגידה|נבגדתי|בגדת בי)/i,
+  /(?:בושה|השפלה|מושפל|מושפלת)/i,
+  /(?:אינטימיות|מיניות|גוף)/i,
+  /(?:פרידה|גירושין|לעזוב את הבית)/i,
   // RU
   /(?:предательство|измен[аы]|неверность|роман)/i,
   /(?:стыд|унижение|стыдно)/i,

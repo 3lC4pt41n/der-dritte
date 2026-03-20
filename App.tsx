@@ -8,7 +8,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
-import i18n, { getStoredLanguage } from './src/i18n';
+import i18n, { getLayoutDirection, getStoredLanguage } from './src/i18n';
 import { initPurchases, resetPurchasesUser } from './src/lib/purchases';
 import { supabase, syncProfileLanguage } from './src/lib/supabase';
 import AppNavigator from './src/navigation/AppNavigator';
@@ -27,6 +27,7 @@ function App() {
   const { t } = useTranslation();
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
+  const layoutDirection = getLayoutDirection(i18n.resolvedLanguage ?? i18n.language);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,10 +109,12 @@ function App() {
     return (
       <>
         <StatusBar style="dark" />
-        <View style={styles.loadingContainer}>
-          <Text style={styles.loadingTitle}>{t('common.derDritte')}</Text>
-          <ActivityIndicator size="large" color="#6B8F71" />
-          <Text style={styles.loadingText}>{t('common.loading')}</Text>
+        <View style={[styles.appShell, { direction: layoutDirection }]}>
+          <View style={styles.loadingContainer}>
+            <Text style={styles.loadingTitle}>{t('common.derDritte')}</Text>
+            <ActivityIndicator size="large" color="#6B8F71" />
+            <Text style={styles.loadingText}>{t('common.loading')}</Text>
+          </View>
         </View>
       </>
     );
@@ -121,7 +124,9 @@ function App() {
     return (
       <>
         <StatusBar style="dark" />
-        <LanguagePickerScreen onLanguageSelected={() => setLanguageSelected(true)} />
+        <View style={[styles.appShell, { direction: layoutDirection }]}>
+          <LanguagePickerScreen onLanguageSelected={() => setLanguageSelected(true)} />
+        </View>
       </>
     );
   }
@@ -130,7 +135,9 @@ function App() {
     return (
       <>
         <StatusBar style="dark" />
-        <OnboardingScreen onComplete={completeOnboarding} />
+        <View style={[styles.appShell, { direction: layoutDirection }]}>
+          <OnboardingScreen onComplete={completeOnboarding} />
+        </View>
       </>
     );
   }
@@ -138,7 +145,9 @@ function App() {
   return (
     <>
       <StatusBar style="dark" />
-      <AppNavigator />
+      <View style={[styles.appShell, { direction: layoutDirection }]}>
+        <AppNavigator />
+      </View>
     </>
   );
 }
@@ -164,5 +173,8 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 14,
     color: '#8B8B8B',
+  },
+  appShell: {
+    flex: 1,
   },
 });

@@ -4,7 +4,7 @@
 // Subjects from emails/README.md, body text from email templates.
 // ============================================================
 
-export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr';
+export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he';
 export type EmailActionType = 'signup' | 'recovery' | 'magiclink' | 'email_change' | 'invite';
 
 /** Map Supabase email_action_type to our template name */
@@ -18,7 +18,7 @@ export const ACTION_TO_TEMPLATE: Record<EmailActionType, string> = {
 
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'de';
 
-export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr'];
+export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr', 'ar', 'he'];
 
 interface EmailContent {
   subject: string;
@@ -540,7 +540,7 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
     email_change: {
       subject: 'Yeni e-postani dogrula',
       heading: 'Yeni e-postani dogrula',
-      preheader: "Der Dritte icin yeni e-posta adresini dogrula.",
+      preheader: 'Der Dritte icin yeni e-posta adresini dogrula.',
       bodyLines: ['E-posta adresini degistirdin.', 'Yeni e-posta adresini butona tiklayarak dogrula:'],
       ctaLabel: 'E-postayi dogrula',
       fallbackText: 'Buton calismazsa bu baglantiyi tarayicina kopyala:',
@@ -565,6 +565,148 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       footerLegal: 'Yasal bildirim',
       footerPrivacy: 'Gizlilik',
       footerTerms: 'Kosullar',
+    },
+  },
+  ar: {
+    signup: {
+      subject: 'مرحبًا بك في Der Dritte',
+      heading: 'يسعدنا أنك هنا.',
+      preheader: 'أكد بريدك الإلكتروني وابدأ أول وساطة لك.',
+      bodyLines: [
+        'لقد اتخذت الخطوة الأولى، وغالبًا ما تكون الأصعب.',
+        'Der Dritte هو رفيقك المحايد عندما تصبح المحادثات صعبة. ليس قاضيًا ولا معالجًا، بل صديق صبور يصغي إلى الطرفين.',
+        'أكد عنوان بريدك الإلكتروني للبدء:',
+      ],
+      ctaLabel: 'تأكيد البريد الإلكتروني',
+      fallbackText: 'إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:',
+      footerIgnore: 'إذا لم تسجل في Der Dritte، يمكنك تجاهل هذه الرسالة.',
+      footerTagline: 'Der Dritte &middot; صديق مشترك من أجل التفاهم.',
+      footerLegal: 'البيانات القانونية',
+      footerPrivacy: 'الخصوصية',
+      footerTerms: 'الشروط',
+    },
+    recovery: {
+      subject: 'إعادة تعيين كلمة المرور',
+      heading: 'إعادة تعيين كلمة المرور',
+      preheader: 'أعد تعيين كلمة المرور الخاصة بك في Der Dritte.',
+      bodyLines: ['لقد طلبت إعادة تعيين كلمة المرور.', 'انقر على الزر أدناه لاختيار كلمة مرور جديدة:'],
+      ctaLabel: 'إعادة تعيين كلمة المرور',
+      fallbackText: 'إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:',
+      footerIgnore: 'إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة.',
+      footerTagline: 'Der Dritte &middot; صديق مشترك من أجل التفاهم.',
+      footerLegal: 'البيانات القانونية',
+      footerPrivacy: 'الخصوصية',
+      footerTerms: 'الشروط',
+    },
+    magiclink: {
+      subject: 'رابط تسجيل الدخول الخاص بك',
+      heading: 'رابط تسجيل الدخول الخاص بك',
+      preheader: 'سجّل الدخول إلى Der Dritte بنقرة واحدة.',
+      bodyLines: ['انقر على الزر لتسجيل الدخول إلى Der Dritte:'],
+      ctaLabel: 'تسجيل الدخول',
+      fallbackText: 'إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:',
+      footerIgnore: 'إذا لم تطلب هذا الرابط، يمكنك تجاهل هذه الرسالة.',
+      footerTagline: 'Der Dritte &middot; صديق مشترك من أجل التفاهم.',
+      footerLegal: 'البيانات القانونية',
+      footerPrivacy: 'الخصوصية',
+      footerTerms: 'الشروط',
+    },
+    email_change: {
+      subject: 'أكد بريدك الإلكتروني الجديد',
+      heading: 'أكد بريدك الإلكتروني الجديد',
+      preheader: 'أكد عنوان بريدك الإلكتروني الجديد لـ Der Dritte.',
+      bodyLines: ['لقد غيّرت عنوان بريدك الإلكتروني.', 'أكد عنوان بريدك الإلكتروني الجديد بالنقر على الزر:'],
+      ctaLabel: 'تأكيد البريد الإلكتروني',
+      fallbackText: 'إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:',
+      footerIgnore: 'إذا لم تغيّر بريدك الإلكتروني، يرجى التواصل معنا.',
+      footerTagline: 'Der Dritte &middot; صديق مشترك من أجل التفاهم.',
+      footerLegal: 'البيانات القانونية',
+      footerPrivacy: 'الخصوصية',
+      footerTerms: 'الشروط',
+    },
+    invite: {
+      subject: 'لقد تمت دعوتك إلى Der Dritte',
+      heading: 'تمت دعوتك.',
+      preheader: 'هناك من يريد التحدث معك عبر Der Dritte.',
+      bodyLines: ['تمت دعوتك لاستخدام Der Dritte، وهو رفيق محايد للمحادثات الصعبة.', 'انقر على الزر لقبول الدعوة:'],
+      ctaLabel: 'قبول الدعوة',
+      fallbackText: 'إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:',
+      footerIgnore: 'إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل هذه الرسالة.',
+      footerTagline: 'Der Dritte &middot; صديق مشترك من أجل التفاهم.',
+      footerLegal: 'البيانات القانونية',
+      footerPrivacy: 'الخصوصية',
+      footerTerms: 'الشروط',
+    },
+  },
+  he: {
+    signup: {
+      subject: 'ברוך או ברוכה הבאה ל-Der Dritte',
+      heading: 'טוב שהגעת.',
+      preheader: 'אשר או אשרי את האימייל והתחל או התחילי את הגישור הראשון שלך.',
+      bodyLines: [
+        'עשית את הצעד הראשון, ולעיתים זה החלק הכי קשה.',
+        'Der Dritte הוא מלווה ניטרלי כשהשיחות נעשות קשות. לא שופט ולא מטפל, אלא חבר סבלני שמקשיב לשני הצדדים.',
+        'אשר או אשרי את כתובת האימייל כדי להתחיל:',
+      ],
+      ctaLabel: 'אישור אימייל',
+      fallbackText: 'אם הכפתור לא עובד, אפשר להעתיק את הקישור הזה לדפדפן:',
+      footerIgnore: 'אם לא נרשמת ל-Der Dritte, אפשר להתעלם מההודעה הזו.',
+      footerTagline: 'Der Dritte &middot; חבר משותף למען הבנה.',
+      footerLegal: 'מידע משפטי',
+      footerPrivacy: 'פרטיות',
+      footerTerms: 'תנאים',
+    },
+    recovery: {
+      subject: 'איפוס סיסמה',
+      heading: 'איפוס סיסמה',
+      preheader: 'אפס או אפסי את הסיסמה שלך ב-Der Dritte.',
+      bodyLines: ['ביקשת לאפס את הסיסמה.', 'לחץ או לחצי על הכפתור כדי לבחור סיסמה חדשה:'],
+      ctaLabel: 'איפוס סיסמה',
+      fallbackText: 'אם הכפתור לא עובד, אפשר להעתיק את הקישור הזה לדפדפן:',
+      footerIgnore: 'אם לא ביקשת איפוס סיסמה, אפשר להתעלם מההודעה הזו.',
+      footerTagline: 'Der Dritte &middot; חבר משותף למען הבנה.',
+      footerLegal: 'מידע משפטי',
+      footerPrivacy: 'פרטיות',
+      footerTerms: 'תנאים',
+    },
+    magiclink: {
+      subject: 'קישור הכניסה שלך',
+      heading: 'קישור הכניסה שלך',
+      preheader: 'היכנס או היכנסי ל-Der Dritte בלחיצה אחת.',
+      bodyLines: ['לחץ או לחצי על הכפתור כדי להיכנס ל-Der Dritte:'],
+      ctaLabel: 'כניסה',
+      fallbackText: 'אם הכפתור לא עובד, אפשר להעתיק את הקישור הזה לדפדפן:',
+      footerIgnore: 'אם לא ביקשת את הקישור הזה, אפשר להתעלם מההודעה הזו.',
+      footerTagline: 'Der Dritte &middot; חבר משותף למען הבנה.',
+      footerLegal: 'מידע משפטי',
+      footerPrivacy: 'פרטיות',
+      footerTerms: 'תנאים',
+    },
+    email_change: {
+      subject: 'אשר או אשרי את האימייל החדש שלך',
+      heading: 'אשר או אשרי את האימייל החדש שלך',
+      preheader: 'אשר או אשרי את כתובת האימייל החדשה שלך עבור Der Dritte.',
+      bodyLines: ['שינית את כתובת האימייל שלך.', 'אשר או אשרי את הכתובת החדשה בלחיצה על הכפתור:'],
+      ctaLabel: 'אישור אימייל',
+      fallbackText: 'אם הכפתור לא עובד, אפשר להעתיק את הקישור הזה לדפדפן:',
+      footerIgnore: 'אם לא שינית את האימייל שלך, כדאי ליצור איתנו קשר.',
+      footerTagline: 'Der Dritte &middot; חבר משותף למען הבנה.',
+      footerLegal: 'מידע משפטי',
+      footerPrivacy: 'פרטיות',
+      footerTerms: 'תנאים',
+    },
+    invite: {
+      subject: 'הוזמנת ל-Der Dritte',
+      heading: 'קיבלת הזמנה.',
+      preheader: 'מישהו רוצה לדבר איתך דרך Der Dritte.',
+      bodyLines: ['הוזמנת להשתמש ב-Der Dritte, מלווה ניטרלי לשיחות קשות.', 'לחץ או לחצי על הכפתור כדי לקבל את ההזמנה:'],
+      ctaLabel: 'קבלת הזמנה',
+      fallbackText: 'אם הכפתור לא עובד, אפשר להעתיק את הקישור הזה לדפדפן:',
+      footerIgnore: 'אם לא ציפית להזמנה הזו, אפשר להתעלם מההודעה הזו.',
+      footerTagline: 'Der Dritte &middot; חבר משותף למען הבנה.',
+      footerLegal: 'מידע משפטי',
+      footerPrivacy: 'פרטיות',
+      footerTerms: 'תנאים',
     },
   },
   ru: {
@@ -671,13 +813,15 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
 
 /** Resolve language, falling back to 'de' if unsupported. */
 export function resolveLanguage(lang: string | undefined | null): SupportedLanguage {
-  if (lang && SUPPORTED_LANGUAGES.includes(lang as SupportedLanguage)) {
-    return lang as SupportedLanguage;
+  const normalized = lang === 'iw' ? 'he' : lang;
+  if (normalized && SUPPORTED_LANGUAGES.includes(normalized as SupportedLanguage)) {
+    return normalized as SupportedLanguage;
   }
   // Try 2-letter prefix (e.g. "de-AT" → "de")
-  const prefix = lang?.slice(0, 2);
-  if (prefix && SUPPORTED_LANGUAGES.includes(prefix as SupportedLanguage)) {
-    return prefix as SupportedLanguage;
+  const prefix = normalized?.slice(0, 2);
+  const normalizedPrefix = prefix === 'iw' ? 'he' : prefix;
+  if (normalizedPrefix && SUPPORTED_LANGUAGES.includes(normalizedPrefix as SupportedLanguage)) {
+    return normalizedPrefix as SupportedLanguage;
   }
   return DEFAULT_LANGUAGE;
 }
