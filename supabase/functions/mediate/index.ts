@@ -48,7 +48,6 @@ serve(async (req: Request) => {
       participantRole,
       relationshipType,
       transitionMode,
-      intensityAssessment,
       intensityTrail,
       diagnosticDelivered,
     } = validated;
@@ -168,7 +167,6 @@ serve(async (req: Request) => {
         context,
         relationshipType,
         roomTransitionMode: transitionMode,
-        roomIntensityAssessment: intensityAssessment,
         roomIntensityTrail: intensityTrail,
         diagnosticDelivered,
       });
@@ -185,7 +183,6 @@ serve(async (req: Request) => {
       context,
       relationshipType,
       roomTransitionMode: transitionMode,
-      roomIntensityAssessment: intensityAssessment,
       roomIntensityTrail: intensityTrail,
     });
 
