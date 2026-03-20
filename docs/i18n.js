@@ -79,7 +79,7 @@ globalThis.T = {
       'Im versetzten Modus antwortet ihr nicht gleichzeitig, sondern nacheinander. Das gibt euch mehr Zeit zum Nachdenken. Der Dritte fasst zwischen den Nachrichten zusammen und benennt, welcher Punkt als nächstes dran ist. Er wählt diesen Modus automatisch, wenn die Situation es erfordert.',
     faq_q8: 'Welche Sprachen werden unterstützt?',
     faq_a8:
-      'Deutsch, Englisch, Spanisch, Französisch, Italienisch, Russisch, Portugiesisch, Türkisch, Arabisch, Hebräisch, Hindi und Bengalisch. Jede Person kann in ihrer eigenen Sprache schreiben — Der Dritte vermittelt zwischen den Sprachen.',
+      'Deutsch, Englisch, Spanisch, Französisch, Italienisch, Russisch, Portugiesisch, Türkisch, Arabisch, Hebräisch, Hindi, Bengalisch, Japanisch und Koreanisch. Jede Person kann in ihrer eigenen Sprache schreiben — Der Dritte vermittelt zwischen den Sprachen.',
     diag_title: '🔍 Diagnostische Einschätzung',
     diag_desc:
       'Bevor der gemeinsame Raum beginnt, ordnet Der Dritte den Konflikt ein: Was liegt vor? Was ist lösbar? Was braucht professionelle Begleitung? Keine Diagnose — eine ehrliche strukturelle Einschätzung.',
@@ -172,7 +172,7 @@ globalThis.T = {
       'In asynchronous mode, you don’t reply simultaneously but take turns. This gives you more time to think. Der Dritte summarizes between messages and identifies which point is next. He chooses this mode automatically when the situation requires it.',
     faq_q8: 'Which languages are supported?',
     faq_a8:
-      'German, English, Spanish, French, Italian, Russian, Portuguese, Turkish, Arabic, Hebrew, Hindi, and Bengali. Each person can write in their own language — Der Dritte mediates between languages.',
+      'German, English, Spanish, French, Italian, Russian, Portuguese, Turkish, Arabic, Hebrew, Hindi, Bengali, Japanese, and Korean. Each person can write in their own language — Der Dritte mediates between languages.',
     diag_title: '🔍 Diagnostic Assessment',
     diag_desc:
       'Before the shared room begins, Der Dritte classifies the conflict: What is happening? What can be resolved? What needs professional support? Not a diagnosis — an honest structural assessment.',
@@ -265,7 +265,7 @@ globalThis.T = {
       'En el modo diferido no respondéis simultáneamente, sino por turnos. Esto os da más tiempo para pensar. Der Dritte resume entre los mensajes y señala qué punto viene a continuación. Elige este modo automáticamente cuando la situación lo requiere.',
     faq_q8: '¿Qué idiomas son compatibles?',
     faq_a8:
-      'Alemán, inglés, español, francés, italiano, ruso, portugués, turco, árabe, hebreo, hindi y bengalí. Cada persona puede escribir en su propio idioma — Der Dritte media entre los idiomas.',
+      'Alemán, inglés, español, francés, italiano, ruso, portugués, turco, árabe, hebreo, hindi, bengalí, japonés y coreano. Cada persona puede escribir en su propio idioma — Der Dritte media entre los idiomas.',
     diag_title: '🔍 Valoración diagnóstica',
     diag_desc:
       'Antes de que comience el espacio compartido, Der Dritte clasifica el conflicto: ¿Qué ocurre? ¿Qué es resoluble? ¿Qué necesita acompañamiento profesional? No es un diagnóstico — es una valoración estructural honesta.',
@@ -358,7 +358,7 @@ globalThis.T = {
       'En mode différé, vous ne répondez pas simultanément mais à tour de rôle. Cela vous donne plus de temps pour réfléchir. Der Dritte résume entre les messages et identifie quel point vient ensuite. Il choisit ce mode automatiquement quand la situation l’exige.',
     faq_q8: 'Quelles langues sont prises en charge ?',
     faq_a8:
-      'Allemand, anglais, espagnol, français, italien, russe, portugais, turc, arabe, hébreu, hindi et bengali. Chaque personne peut écrire dans sa propre langue — Der Dritte fait le lien entre les langues.',
+      'Allemand, anglais, espagnol, français, italien, russe, portugais, turc, arabe, hébreu, hindi, bengali, japonais et coréen. Chaque personne peut écrire dans sa propre langue — Der Dritte fait le lien entre les langues.',
     diag_title: '🔍 Évaluation diagnostique',
     diag_desc:
       'Avant que l’espace commun ne commence, Der Dritte classe le conflit : que se passe-t-il ? Qu’est-ce qui est résolvable ? Qu’est-ce qui nécessite un accompagnement professionnel ? Pas un diagnostic — une évaluation structurelle honnête.',
@@ -451,7 +451,7 @@ globalThis.T = {
       'In modalità differita non rispondete contemporaneamente, ma a turno. Questo vi dà più tempo per riflettere. Der Dritte riassume tra i messaggi e identifica quale punto viene dopo. Sceglie questa modalità automaticamente quando la situazione lo richiede.',
     faq_q8: 'Quali lingue sono supportate?',
     faq_a8:
-      'Tedesco, inglese, spagnolo, francese, italiano, russo, portoghese, turco, arabo, ebraico, hindi e bengali. Ogni persona può scrivere nella propria lingua — Der Dritte media tra le lingue.',
+      'Tedesco, inglese, spagnolo, francese, italiano, russo, portoghese, turco, arabo, ebraico, hindi, bengali, giapponese e coreano. Ogni persona può scrivere nella propria lingua — Der Dritte media tra le lingue.',
     diag_title: '🔍 Valutazione diagnostica',
     diag_desc:
       'Prima che lo spazio condiviso inizi, Der Dritte classifica il conflitto: cosa sta succedendo? Cosa è risolvibile? Cosa necessita di accompagnamento professionale? Non una diagnosi — una valutazione strutturale onesta.',
@@ -544,7 +544,7 @@ globalThis.T = {
       'В асинхронном режиме вы отвечаете не одновременно, а по очереди. Это даёт больше времени на размышление. Der Dritte резюмирует между сообщениями и указывает, какой пункт следующий. Он выбирает этот режим автоматически, когда ситуация этого требует.',
     faq_q8: 'Какие языки поддерживаются?',
     faq_a8:
-      'Немецкий, английский, испанский, французский, итальянский, русский, португальский, турецкий, арабский, иврит, хинди и бенгальский. Каждый может писать на своём языке — Der Dritte посредничает между языками.',
+      'Немецкий, английский, испанский, французский, итальянский, русский, португальский, турецкий, арабский, иврит, хинди, бенгальский, японский и корейский. Каждый может писать на своём языке — Der Dritte посредничает между языками.',
     diag_title: '🔍 Диагностическая оценка',
     diag_desc:
       'Перед началом общего пространства Der Dritte классифицирует конфликт: что происходит? Что решаемо? Что требует профессиональной поддержки? Не диагноз — честная структурная оценка.',
@@ -637,7 +637,7 @@ globalThis.T = {
       'No modo assíncrono, vocês não respondem ao mesmo tempo, mas em turnos. Isso dá mais tempo para pensar. Der Dritte resume entre as mensagens e identifica qual ponto vem a seguir. Ele escolhe esse modo automaticamente quando a situação exige.',
     faq_q8: 'Quais idiomas são suportados?',
     faq_a8:
-      'Alemão, inglês, espanhol, francês, italiano, russo, português, turco, árabe, hebraico, hindi e bengali. Cada pessoa pode escrever em seu próprio idioma — Der Dritte faz a mediação entre os idiomas.',
+      'Alemão, inglês, espanhol, francês, italiano, russo, português, turco, árabe, hebraico, hindi, bengali, japonês e coreano. Cada pessoa pode escrever em seu próprio idioma — Der Dritte faz a mediação entre os idiomas.',
     diag_title: '🔍 Avaliação diagnóstica',
     diag_desc:
       'Antes de o espaço compartilhado começar, Der Dritte classifica o conflito: o que está acontecendo? O que pode ser resolvido? O que precisa de apoio profissional? Não é um diagnóstico — é uma avaliação estrutural honesta.',
@@ -730,7 +730,7 @@ globalThis.T = {
       'Asenkron modda aynı anda değil, sırayla yanıt verirsiniz. Bu size düşünmek için daha fazla zaman tanır. Der Dritte mesajlar arasında özetler ve sıradaki noktayı belirler. Durum gerektirdiğinde bu modu otomatik olarak seçer.',
     faq_q8: 'Hangi diller destekleniyor?',
     faq_a8:
-      'Almanca, İngilizce, İspanyolca, Fransızca, İtalyanca, Rusça, Portekizce, Türkçe, Arapça, İbranice, Hintçe ve Bengalce. Herkes kendi dilinde yazabilir — Der Dritte diller arasında aracılık eder.',
+      'Almanca, İngilizce, İspanyolca, Fransızca, İtalyanca, Rusça, Portekizce, Türkçe, Arapça, İbranice, Hintçe, Bengalce, Japonca ve Korece. Herkes kendi dilinde yazabilir — Der Dritte diller arasında aracılık eder.',
     diag_title: '🔍 Tanısal değerlendirme',
     diag_desc:
       'Ortak alan başlamadan önce Der Dritte çatışmayı sınıflandırır: Ne oluyor? Ne çözülebilir? Nerede profesyonel destek gerekiyor? Bu bir teşhis değil — dürüst bir yapısal değerlendirmedir.',
@@ -823,7 +823,7 @@ globalThis.T = {
       'في الوضع غير المتزامن لا تردان في الوقت نفسه، بل بالتناوب. يمنحكما ذلك وقتًا أكبر للتفكير. يلخص Der Dritte بين الرسائل ويحدد ما النقطة التالية. ويختار هذا الوضع تلقائيًا عندما تتطلب الحالة ذلك.',
     faq_q8: 'ما اللغات المدعومة؟',
     faq_a8:
-      'الألمانية، والإنجليزية، والإسبانية، والفرنسية، والإيطالية، والروسية، والبرتغالية، والتركية، والعربية، والعبرية، والهندية، والبنغالية. يمكن لكل شخص أن يكتب بلغته الخاصة — و Der Dritte يتوسط بين اللغات.',
+      'الألمانية، والإنجليزية، والإسبانية، والفرنسية، والإيطالية، والروسية، والبرتغالية، والتركية، والعربية، والعبرية، والهندية، والبنغالية، واليابانية، والكورية. يمكن لكل شخص أن يكتب بلغته الخاصة — و Der Dritte يتوسط بين اللغات.',
     diag_title: '🔍 تقييم تشخيصي',
     diag_desc:
       'قبل أن تبدأ المساحة المشتركة، يصنف Der Dritte النزاع: ما الذي يحدث؟ ما الذي يمكن حله؟ وما الذي يحتاج إلى دعم مهني؟ ليس تشخيصًا — بل تقييم بنيوي صادق.',
@@ -915,7 +915,7 @@ globalThis.T = {
       'במצב אסינכרוני לא מגיבים בו זמנית אלא בתורות. זה נותן יותר זמן לחשוב. Der Dritte מסכם בין ההודעות ומציין מה הנקודה הבאה. הוא בוחר במצב הזה אוטומטית כשהמצב דורש זאת.',
     faq_q8: 'אילו שפות נתמכות?',
     faq_a8:
-      'גרמנית, אנגלית, ספרדית, צרפתית, איטלקית, רוסית, פורטוגזית, טורקית, ערבית, עברית, הינדית ובנגלית. כל אחד ואחת יכולים לכתוב בשפה שלהם — ו-Der Dritte מגשר בין השפות.',
+      'גרמנית, אנגלית, ספרדית, צרפתית, איטלקית, רוסית, פורטוגזית, טורקית, ערבית, עברית, הינדית, בנגלית, יפנית וקוריאנית. כל אחד ואחת יכולים לכתוב בשפה שלהם — ו-Der Dritte מגשר בין השפות.',
     diag_title: '🔍 הערכה אבחונית',
     diag_desc:
       'לפני שהמרחב המשותף מתחיל, Der Dritte מסווג את הקונפליקט: מה קורה כאן? מה אפשר לפתור? מה דורש תמיכה מקצועית? זו לא אבחנה — אלא הערכה מבנית כנה.',
@@ -1008,7 +1008,7 @@ globalThis.T = {
       'असमकालिक मोड में आप एक साथ जवाब नहीं देते, बल्कि बारी-बारी से. इससे सोचने के लिए ज़्यादा समय मिलता है. Der Dritte संदेशों के बीच सार प्रस्तुत करता है और बताता है कि अगला मुद्दा क्या है. स्थिति की ज़रूरत होने पर वह यह मोड अपने-आप चुनता है.',
     faq_q8: 'कौन-सी भाषाएँ समर्थित हैं?',
     faq_a8:
-      'जर्मन, अंग्रेज़ी, स्पेनिश, फ़्रेंच, इतालवी, रूसी, पुर्तगाली, तुर्की, अरबी, हिब्रू, हिंदी और बांग्ला. हर व्यक्ति अपनी भाषा में लिख सकता है — Der Dritte भाषाओं के बीच पुल बनाता है.',
+      'जर्मन, अंग्रेज़ी, स्पेनिश, फ़्रेंच, इतालवी, रूसी, पुर्तगाली, तुर्की, अरबी, हिब्रू, हिंदी, बांग्ला, जापानी और कोरियाई. हर व्यक्ति अपनी भाषा में लिख सकता है — Der Dritte भाषाओं के बीच पुल बनाता है.',
     diag_title: '🔍 संरचनात्मक आकलन',
     diag_desc:
       'साझा कमरा शुरू होने से पहले Der Dritte संघर्ष को वर्गीकृत करता है: यहाँ क्या हो रहा है? क्या हल किया जा सकता है? किसे पेशेवर सहयोग की ज़रूरत है? कोई निदान नहीं — बल्कि एक ईमानदार संरचनात्मक आकलन.',
@@ -1101,7 +1101,7 @@ globalThis.T = {
       'অসময়িক মোডে আপনারা একসঙ্গে জবাব দেন না, বরং পালা করে দেন। এতে ভাবার জন্য বেশি সময় পাওয়া যায়। Der Dritte বার্তাগুলোর মধ্যে সারাংশ দেয় এবং পরের গুরুত্বপূর্ণ পয়েন্টটি চিহ্নিত করে। পরিস্থিতি প্রয়োজন হলে সে এই মোড স্বয়ংক্রিয়ভাবে বেছে নেয়।',
     faq_q8: 'কোন ভাষাগুলো সমর্থিত?',
     faq_a8:
-      'জার্মান, ইংরেজি, স্প্যানিশ, ফরাসি, ইতালীয়, রুশ, পর্তুগিজ, তুর্কি, আরবি, হিব্রু, হিন্দি এবং বাংলা। প্রত্যেকে নিজের ভাষায় লিখতে পারেন — Der Dritte ভাষার মধ্যে সেতু তৈরি করে।',
+      'জার্মান, ইংরেজি, স্প্যানিশ, ফরাসি, ইতালীয়, রুশ, পর্তুগিজ, তুর্কি, আরবি, হিব্রু, হিন্দি, বাংলা, জাপানি এবং কোরিয়ান। প্রত্যেকে নিজের ভাষায় লিখতে পারেন — Der Dritte ভাষার মধ্যে সেতু তৈরি করে।',
     diag_title: '🔍 কাঠামোগত মূল্যায়ন',
     diag_desc:
       'যৌথ রুম শুরু হওয়ার আগে Der Dritte সংঘাতটিকে শ্রেণিবদ্ধ করে: এখানে কী হচ্ছে? কী সমাধান করা যেতে পারে? কোথায় পেশাদার সহায়তা দরকার? এটি কোনো নির্ণয় নয় — বরং একটি সৎ কাঠামোগত মূল্যায়ন।',
@@ -1113,5 +1113,189 @@ globalThis.T = {
     footer_terms: 'শর্তাবলি',
     footer_imprint: 'আইনি নোটিস',
     footer_contact: 'যোগাযোগ',
+  },
+  ja: {
+    flag: '🇯🇵',
+    code: 'JA',
+    nav_how: '仕組み',
+    nav_role: 'AIの役割',
+    nav_ethics: '姿勢',
+    nav_faq: 'FAQ',
+    hero_subtitle: '人と人の理解のための共有デジタルフレンド',
+    hero_tagline: '中立 · 思いやり · 非評価',
+    hero_btn_how: '仕組みを見る',
+    hero_btn_faq: '詳しく見る',
+    how_title: '仕組み',
+    how_subtitle: '3つの部屋。1人の伴走者。',
+    room1_title: 'プライベートルーム',
+    room1_desc:
+      'あなたとDer Dritteだけの空間です。ここでは率直でいてかまいません。言い方を整える必要はありません。Der Dritteは考えを映し返し、言葉にするのを助け、パターンを見つけます。ここでの内容がそのまま相手に渡ることはありません。',
+    room1_motto: '対話の前に、まず明確さ。',
+    room2_title: '共有ルーム',
+    room2_desc:
+      'ここでは二人が同席し、Der Dritteが進行します。双方のエッセンスを持ち寄り、非難ではなくニーズを言葉にし、落ち着いたトーンを保ちます。リアルタイムでも非同期でも、その強度に合わせて進みます。',
+    room2_motto: '反応の前に、まず理解。',
+    room3_title: 'エッセンス',
+    room3_desc: 'Der Dritteが裏側で作る要約です。ニーズ、共通点、次の一歩。共有前に編集できるプレビューもあります。会話の赤い糸です。',
+    room3_motto: '会話の赤い糸。',
+    role_title: 'AIの役割',
+    role_subtitle: '解釈の権威ではない。関係を守るための共鳴空間。',
+    cap1_title: '翻訳',
+    cap1_desc: '「これは何を意味しているのだろう？」',
+    cap2_title: '要約',
+    cap2_desc: '「二人の共通点はどこだろう？」',
+    cap3_title: '緩和',
+    cap3_desc: '「攻撃を抜くと、どう聞こえるだろう？」',
+    cap4_title: '整理',
+    cap4_desc: '「今の本当のテーマは何だろう？」',
+    cap5_title: '見立てる',
+    cap5_desc: '「これはコミュニケーションの問題ではなく、構造の問題です。」',
+    cap6_title: '言語の橋渡し',
+    cap6_desc: '「それぞれが自分の言語で話し、Der Dritteが橋をかけます。」',
+    ethics_title: '姿勢と倫理',
+    ethics_subtitle: '関係の作者であり続けるのは人間です。',
+    ethics_not_title: 'しないこと',
+    ethics_does_title: '向き合うもの',
+    ethics_n1: '裁く',
+    ethics_n2: 'ラベルを貼る',
+    ethics_n3: '評価する',
+    ethics_n4: '操作する',
+    ethics_d1: 'ゆっくり進むこと',
+    ethics_d2: '明確さ',
+    ethics_d3: '言葉',
+    ethics_d4: '尊厳',
+    ethics_d5: '限界を認識する',
+    ethics_d6: '適切な支援につなぐ',
+    ethics_crisis: '暴力、自殺念慮、力の非対称など、その力を超える状況では、Der Dritteはそれを率直に伝え、専門的支援へつなぎます。',
+    ethics_closing: '人が再び自分たちでこの場を支えられるまで、Der Dritteが場を保ちます。',
+    faq_title: 'よくある質問',
+    faq_q1: 'Der Dritteとは何ですか？',
+    faq_a1:
+      '共有のデジタルフレンドです。セラピストでも、助言者でも、裁く人でもなく、静かで中立な伴走者として、耳を傾け、映し返し、言葉にならないものに言葉を見つけます。カップル、友人、きょうだい、同僚など、互いを理解しにくくなっているあらゆる二人のためにあります。',
+    faq_q2: 'どのように機能しますか？',
+    faq_a2:
+      'まず一人ひとりがプライベートルームでDer Dritteと一対一で話します。率直に、フィルターなしで。次にDer Dritteが構造的な見立てを行います。どの種類の衝突なのか、現実的に何が解けるのか。その後、共有ルームをリアルタイムまたは非同期で進行します。強度に応じて変わります。',
+    faq_q3: 'プライベートルームで書いた内容を相手が読むことはできますか？',
+    faq_a3:
+      'いいえ。プライベートルームはあなたとDer Dritteにしか見えません。相手にも相手だけのプライベートルームがあり、あなたも読むことはできません。共有ルームではDer Dritteがエッセンスを持ち込みますが、言葉をそのまま引用することはありません。',
+    faq_q4: 'Der Dritteは私を診断できますか？',
+    faq_a4:
+      'いいえ。Der Dritteは心理的診断を行いません。「ナルシシスト」や「トキシック」のようなラベルは明確にブロックされています。Der Dritteが行うのは、衝突の種類を構造的に見立てることです。たとえば調整、信頼、価値観、人生設計のどれが中心かを見極め、その枠組みで何が可能かを誠実に伝えます。',
+    faq_q5: '危機のときはどうなりますか？',
+    faq_a5:
+      '急性の危機を示す内容が書かれた場合、Der Dritteはすぐに立ち止まり、言語に合わせた支援先の連絡先を表示します。専門的な伴走がより適切なパターンも認識し、そのことも率直に伝えます。',
+    faq_q6: '構造的な見立てとは何ですか？',
+    faq_a6:
+      '共有ルームが始まる前に、Der Dritteはプライベートのやり取りから何を見て取ったかを言葉にします。どの種類の衝突なのか、何が可能で何が難しいのか、次にどの枠組みが妥当か。これにより、共有ルームに現実的な期待を持って入れます。',
+    faq_q7: '「非同期モード」とは何ですか？',
+    faq_a7:
+      '非同期モードでは、同時に返答するのではなく、順番に返答します。考える時間が増えます。Der Dritteはメッセージの間で要約し、次に扱う点を示します。状況に応じて自動でこのモードを選びます。',
+    faq_q8: '対応している言語は？',
+    faq_a8:
+      'ドイツ語、英語、スペイン語、フランス語、イタリア語、ロシア語、ポルトガル語、トルコ語、アラビア語、ヘブライ語、ヒンディー語、ベンガル語、日本語、韓国語です。各人が自分の言語で書けて、Der Dritteが言語のあいだを橋渡しします。',
+    diag_title: '🔍 構造的な見立て',
+    diag_desc:
+      '共有ルームが始まる前に、Der Dritteが衝突を分類します。何が起きているのか。何が解けるのか。どこに専門的支援が必要か。これは診断ではなく、誠実な構造的見立てです。',
+    store_apple: 'App Store',
+    store_google: 'Google Play',
+    cta_title: '少し違う会話を始めてみますか？',
+    cta_subtitle: '静かに。思いやりをもって。完璧ではなくても、役に立つ。',
+    footer_privacy: 'プライバシー',
+    footer_terms: '利用規約',
+    footer_imprint: '法的情報',
+    footer_contact: 'お問い合わせ',
+  },
+  ko: {
+    flag: '🇰🇷',
+    code: 'KO',
+    nav_how: '이용 방식',
+    nav_role: 'AI의 역할',
+    nav_ethics: '태도',
+    nav_faq: 'FAQ',
+    hero_subtitle: '사람 사이의 이해를 위한 공동의 디지털 친구',
+    hero_tagline: '중립 · 따뜻함 · 비판하지 않음',
+    hero_btn_how: '이용 방식 보기',
+    hero_btn_faq: '더 알아보기',
+    how_title: '이용 방식',
+    how_subtitle: '세 개의 방. 한 명의 동반자.',
+    room1_title: '개인 방',
+    room1_desc:
+      '오직 당신과 Der Dritte만 있는 공간입니다. 여기서는 표현을 다듬지 않아도 솔직해질 수 있습니다. Der Dritte는 생각을 비춰 주고, 말로 정리하도록 돕고, 반복되는 패턴을 알아봅니다. 여기의 내용이 가공 없이 상대에게 전달되지는 않습니다.',
+    room1_motto: '대화보다 먼저, 선명함.',
+    room2_title: '공유 방',
+    room2_desc:
+      '여기서는 두 사람이 함께 있고, Der Dritte가 진행합니다. 양쪽의 핵심을 가져오고, 비난 대신 필요를 말하게 하며, 톤을 차분하게 유지합니다. 실시간이든 비동기든, 강도에 맞춰 조절됩니다.',
+    room2_motto: '반응보다 먼저, 이해.',
+    room3_title: '핵심 요약',
+    room3_desc:
+      'Der Dritte가 뒤에서 만드는 요약입니다. 필요, 공통점, 다음 단계. 공유 전에 수정할 수 있는 미리보기도 있습니다. 대화의 실마리를 붙잡아 줍니다.',
+    room3_motto: '대화의 실마리.',
+    role_title: 'AI의 역할',
+    role_subtitle: '해석의 권위를 갖지 않습니다. 관계를 보호하는 공명 공간입니다.',
+    cap1_title: '번역',
+    cap1_desc: '「이 말은 무엇을 뜻할까?」',
+    cap2_title: '요약',
+    cap2_desc: '「두 사람의 공통점은 어디에 있을까?」',
+    cap3_title: '완화',
+    cap3_desc: '「공격을 덜어내면 어떻게 들릴까?」',
+    cap4_title: '구조화',
+    cap4_desc: '「지금 진짜 주제는 무엇일까?」',
+    cap5_title: '분류',
+    cap5_desc: '「이건 소통의 문제가 아니라 구조의 문제입니다。」',
+    cap6_title: '언어의 다리 놓기',
+    cap6_desc: '「각자는 자신의 언어로 말하고, Der Dritte가 그 사이를 잇습니다。」',
+    ethics_title: '태도와 윤리',
+    ethics_subtitle: '관계의 저자는 결국 사람 자신입니다.',
+    ethics_not_title: '하지 않는 일',
+    ethics_does_title: '다루는 것',
+    ethics_n1: '판단하기',
+    ethics_n2: '낙인찍기',
+    ethics_n3: '평가하기',
+    ethics_n4: '조종하기',
+    ethics_d1: '천천히 가기',
+    ethics_d2: '명료함',
+    ethics_d3: '언어',
+    ethics_d4: '존엄',
+    ethics_d5: '한계 알아보기',
+    ethics_d6: '적절한 지원으로 연결하기',
+    ethics_crisis:
+      '폭력, 자살 위험, 권력 비대칭처럼 역량을 넘어서는 상황에서는 Der Dritte가 그 사실을 분명히 말하고 전문적 도움으로 연결합니다.',
+    ethics_closing: '사람들이 다시 스스로 이 공간을 지탱할 수 있을 때까지, Der Dritte가 그 공간을 지켜 줍니다.',
+    faq_title: '자주 묻는 질문',
+    faq_q1: 'Der Dritte는 무엇인가요?',
+    faq_a1:
+      '공동의 디지털 친구입니다. 치료사도, 조언자도, 판정자도 아니라, 차분하고 중립적인 동반자로서 듣고, 비춰 주고, 말이 잘 나오지 않을 때 표현을 찾도록 돕습니다. 커플, 친구, 형제자매, 동료 등 서로를 이해하기 어려워진 모든 두 사람을 위한 공간입니다.',
+    faq_q2: '어떻게 작동하나요?',
+    faq_a2:
+      '각 사람은 먼저 개인 방에서 Der Dritte와 일대일로 솔직하게, 가감 없이 이야기합니다. 그다음 Der Dritte가 구조적 판단을 제시합니다. 어떤 유형의 갈등인지, 현실적으로 무엇을 풀 수 있는지. 이후에는 실시간 또는 비동기 방식으로 공유 방을 진행하며, 강도에 맞춰 조절합니다.',
+    faq_q3: '내가 개인 방에 쓴 내용을 상대가 읽을 수 있나요?',
+    faq_a3:
+      '아니요. 개인 방은 당신과 Der Dritte에게만 보입니다. 상대에게도 별도의 개인 방이 있으며, 당신 역시 그것을 읽을 수 없습니다. 공유 방에서는 Der Dritte가 핵심만 가져오고, 당신의 말을 그대로 인용하지는 않습니다.',
+    faq_q4: 'Der Dritte가 저를 진단할 수 있나요?',
+    faq_a4:
+      '아니요. Der Dritte는 심리적 진단을 하지 않습니다. “나르시시스트”나 “유독한 사람” 같은 표현은 명시적으로 차단됩니다. Der Dritte가 하는 일은 갈등의 유형을 구조적으로 분류하는 것입니다. 예를 들어 조율, 신뢰, 가치관, 삶의 설계 중 무엇이 핵심인지 보고, 그 틀 안에서 무엇이 가능한지 솔직하게 말합니다.',
+    faq_q5: '위기 상황에서는 어떻게 되나요?',
+    faq_a5:
+      '급성 위기를 시사하는 내용이 쓰이면 Der Dritte는 즉시 멈추고, 현재 언어에 맞는 지원 연락처를 보여 줍니다. 또한 전문적인 동행이 더 적절한 패턴도 알아보고, 그 사실을 분명히 말합니다.',
+    faq_q6: '구조적 판단이란 무엇인가요?',
+    faq_a6:
+      '공유 방이 열리기 전에 Der Dritte는 개인 대화에서 무엇을 파악했는지 정리합니다. 어떤 유형의 갈등인지, 무엇이 가능하고 무엇이 어려운지, 다음에 어떤 틀이 적절한지. 그래서 두 사람이 보다 현실적인 기대를 가지고 공유 방에 들어갈 수 있습니다.',
+    faq_q7: '“비동기 모드”란 무엇인가요?',
+    faq_a7:
+      '비동기 모드에서는 동시에 답하지 않고 번갈아 답합니다. 생각할 시간이 더 생깁니다. Der Dritte는 메시지 사이에서 요약하고, 다음에 다룰 지점을 짚습니다. 상황이 필요하면 이 모드를 자동으로 선택합니다.',
+    faq_q8: '어떤 언어를 지원하나요?',
+    faq_a8:
+      '독일어, 영어, 스페인어, 프랑스어, 이탈리아어, 러시아어, 포르투갈어, 터키어, 아랍어, 히브리어, 힌디어, 벵골어, 일본어, 한국어를 지원합니다. 각 사람은 자신의 언어로 쓸 수 있고, Der Dritte가 언어 사이를 이어 줍니다.',
+    diag_title: '🔍 구조적 판단',
+    diag_desc:
+      '공유 방이 시작되기 전에 Der Dritte가 갈등을 분류합니다. 지금 무엇이 일어나고 있는지, 무엇을 풀 수 있는지, 어디에 전문적 도움이 필요한지. 이것은 진단이 아니라 솔직한 구조적 판단입니다.',
+    store_apple: 'App Store',
+    store_google: 'Google Play',
+    cta_title: '조금 다른 대화를 시작해 볼까요?',
+    cta_subtitle: '조용하게. 따뜻하게. 완벽하지 않아도, 도움이 되게.',
+    footer_privacy: '개인정보',
+    footer_terms: '이용약관',
+    footer_imprint: '법적 고지',
+    footer_contact: '문의',
   },
 };
