@@ -4,6 +4,7 @@
     "send": "Send",
     "sending": "...",
     "back": "Back",
+    "ok": "OK",
     "logout": "Log out",
     "loading": "Loading...",
     "derDritte": "Der Dritte",
@@ -53,7 +54,8 @@
     "statusCompleted": "Completed",
     "statusUnknown": "Unknown",
     "defaultRoomTitle": "Mediation room",
-    "defaultParticipant": "Participant"
+    "defaultParticipant": "Participant",
+    "roomCardHint": "Tap to open the room"
   },
   "roomSetup": {
     "title": "Create new room",
@@ -117,7 +119,11 @@
     "resumeRoom": "Resume room",
     "pausing": "Pausing...",
     "resuming": "Resuming...",
-    "viewAllEssences": "View all essences"
+    "viewAllEssences": "View all essences",
+    "referralTitle": "Professional support recommended",
+    "referralDescription": "The shared room will not open for this situation. Der Dritte recommends a safe human setting.",
+    "asyncTitle": "Asynchronous shared room",
+    "asyncDescription": "The shared room opens asynchronously. Responses do not need to happen in real time."
   },
   "chat": {
     "placeholder": "Your message...",
@@ -128,6 +134,8 @@
     "suggestions": "Suggestions for rephrasing:",
     "mediatorTyping": "Der Dritte is writing...",
     "whatDidTheySay": "What did they say?",
+    "privateInputLabel": "Only you can see this",
+    "transparencyHint": "Der Dritte moderates: each of you sees your own messages and the mediator's replies. The other person's raw messages are not shown directly.",
     "translating": "Translating...",
     "translation": "Translation",
     "paraphraseHint": "The other person means:",
@@ -140,6 +148,10 @@
     "translatedMessage": "Translated",
     "showOriginal": "Show original",
     "otherParticipantMessage": "Message from the other participant",
+    "referralTitle": "Professional support recommended",
+    "referralDescription": "The shared room will not open for this situation. The next step is a safe human setting.",
+    "asyncTitle": "Asynchronous shared room",
+    "asyncDescription": "Once you are both ready, the shared room will open asynchronously instead of in real time.",
     "manualEssenceCta": "Suggest essence",
     "manualEssenceLoading": "Generating essence...",
     "manualEssenceTitle": "Essence requested",
@@ -164,7 +176,8 @@
     "understood": "Understood",
     "callError": "Phone calling is not available on this device.",
     "hotlineNumber": "988",
-    "violenceNumber": "18007997233"
+    "violenceNumber": "18007997233",
+    "needHelp": "Need help?"
   },
   "paywall": {
     "title": "Message Packages",
@@ -174,9 +187,9 @@
     "subscriptionActive": "Subscription active: {{plan}}",
     "tokensRemaining": "{{count}} messages remaining",
     "subscriptions": "Subscriptions",
-    "subscriptionsHint": "Cancel anytime. Messages are refilled monthly.",
+    "subscriptionsHint": "Cancel monthly. Your allowance renews every month.",
     "tokenPackages": "One-time packages",
-    "tokenPackagesHint": "Buy once, no subscription needed.",
+    "tokenPackagesHint": "Buy once. No expiry.",
     "messages": "Messages",
     "messagesPerMonth": "{{count}} messages / month",
     "unlimitedMessages": "Unlimited messages",
@@ -312,6 +325,9 @@
   "async": {
     "waitingForOther": "The other side hasn't responded yet.",
     "mediatorThinking": "Der Dritte is reflecting...",
+    "lessThanMinute": "< 1 min",
+    "minutesShort": "{{count}} min",
+    "hoursShort": "{{count}}h",
     "pauseButton": "Take a break",
     "pauseConfirmTitle": "Take a break?",
     "pauseConfirmBody": "You can continue anytime.",

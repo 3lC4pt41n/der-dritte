@@ -28,6 +28,7 @@ import PauseScreen from '../components/PauseScreen';
 import AsyncMessageWrapper from '../components/AsyncMessageWrapper';
 import { getRoom, pauseRoom, resumeRoom } from '../lib/db/rooms';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getCurrentLanguage } from '../i18n';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
@@ -75,10 +76,12 @@ function isParaphraseMessage(message: Message): boolean {
 }
 
 const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const { room_id, thread_id } = route.params;
+  const currentLanguage = getCurrentLanguage();
+  const mediatorName = t('common.derDritte');
 
   const {
     messages,
@@ -252,7 +255,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
         roomId: room_id,
         threadId: thread_id,
         scope: 'shared',
-        language: i18n.language,
+        language: currentLanguage,
       });
 
       Alert.alert(t('chat.manualEssenceTitle'), t('chat.manualEssenceQueued'));
@@ -313,7 +316,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       return wrapAsync(
         <View style={styles.mediatorMessageRow}>
           <View style={[styles.mediatorBubble, showParaphraseHint && styles.paraphraseBubble, isShielded && styles.shieldedMediatorBubble]}>
-            <Text style={styles.mediatorSenderName}>Der Dritte</Text>
+            <Text style={styles.mediatorSenderName}>{mediatorName}</Text>
             {showParaphraseHint && <Text style={styles.paraphraseHint}>{t('chat.paraphraseHint')}</Text>}
             {showDeescalationHint && <Text style={styles.deescalationHint}>{t('chat.deescalatedHint')}</Text>}
             <Text style={styles.mediatorMessageText}>{item.content}</Text>
@@ -343,13 +346,8 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       </View>
       {isAsyncShared && (
         <View style={styles.asyncBanner}>
-          <Text style={styles.asyncBannerTitle}>{t('chat.asyncTitle', { defaultValue: 'Versetzter gemeinsamer Raum' })}</Text>
-          <Text style={styles.asyncBannerText}>
-            {t('chat.asyncDescription', {
-              defaultValue:
-                'Die Antworten laufen hier versetzt. Nutzt den Raum eher wie einen sorgfaeltig gefuehrten Austausch als wie einen Live-Chat.',
-            })}
-          </Text>
+          <Text style={styles.asyncBannerTitle}>{t('chat.asyncTitle')}</Text>
+          <Text style={styles.asyncBannerText}>{t('chat.asyncDescription')}</Text>
         </View>
       )}
       {!isAsyncShared && !showDisclaimerDone && transitionMode === 'LIVE_SHARED' && (
@@ -392,7 +390,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
                 {isMediatorTyping && !isAsyncShared && (
                   <View style={styles.mediatorMessageRow}>
                     <View style={[styles.mediatorBubble, styles.typingBubble]}>
-                      <Text style={styles.mediatorSenderName}>Der Dritte</Text>
+                      <Text style={styles.mediatorSenderName}>{mediatorName}</Text>
                       <Text style={styles.typingText}>{t('chat.mediatorTyping')}</Text>
                     </View>
                   </View>

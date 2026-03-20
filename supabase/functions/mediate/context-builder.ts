@@ -104,7 +104,8 @@ export async function buildConversationContext(params: BuildConversationContextP
 
     if (gfkCards?.length) {
       const latestCard = gfkCards[0] as Record<string, string | null>;
-      const langSuffix = bilingual ? 'person_a_lang' : essenceLanguage === 'de' ? 'person_a_lang' : 'person_b_lang';
+      const bilingualLangSuffix = currentParticipant?.role === 'participant_b' ? 'person_b_lang' : 'person_a_lang';
+      const langSuffix = bilingual ? bilingualLangSuffix : essenceLanguage === 'de' ? 'person_a_lang' : 'person_b_lang';
       const observation = latestCard[`observation_${langSuffix}`] ?? latestCard.observation_person_a_lang;
       const commonGround = latestCard[`common_ground_${langSuffix}`] ?? latestCard.common_ground_person_a_lang;
       const nextStep = latestCard[`next_step_${langSuffix}`] ?? latestCard.next_step_person_a_lang;

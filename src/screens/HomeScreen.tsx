@@ -161,7 +161,7 @@ const HomeScreen = () => {
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`${item.title || t('home.defaultRoomTitle')} - ${statusLabel}`}
-        accessibilityHint={t('home.roomCardHint') || 'Tippe, um den Raum zu öffnen'}
+        accessibilityHint={t('home.roomCardHint')}
       >
         <View style={styles.roomCardTop}>
           <View style={styles.roomCardInfo}>

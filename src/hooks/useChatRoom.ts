@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getRoom } from '../lib/db/rooms';
 import { getMessages, sendMessage as persistMessage, subscribeToMessages } from '../lib/db/messages';
-import { canSendMessage, consumeToken } from '../lib/purchases';
+import { canSendMessage } from '../lib/purchases';
 import { getRequiredAccessToken, supabase } from '../lib/supabase';
-import i18n from '../i18n';
+import { getCurrentLanguage } from '../i18n';
 import { track } from '../lib/analytics';
 import { getErrorMessage } from '../lib/errors';
 import { Sentry } from '../lib/sentry';
@@ -264,7 +264,7 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
         roomId,
         threadId,
         currentUserId,
-        language: i18n.language,
+        language: getCurrentLanguage(),
       },
       dependencies: {
         now: () => Date.now(),
@@ -287,14 +287,6 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
             language,
           }),
         parseSuggestedRewrites,
-        consumeToken,
-        onTokenConsumeWarning: () => {
-          console.warn('Token could not be consumed after successful mediation');
-          Sentry.captureMessage('Token consume failed after mediation', {
-            level: 'warning',
-            tags: { module: 'chat', operation: 'consumeToken' },
-          });
-        },
       },
       mutations: {
         setSending,

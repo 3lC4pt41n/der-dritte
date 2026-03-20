@@ -234,6 +234,15 @@ export const ERROR_MESSAGES: Record<
   },
 };
 
+export const SHARED_ROOM_NOT_ACTIVE_MESSAGES: Record<SupportedLanguage, string> = {
+  de: 'Der gemeinsame Raum ist noch nicht aktiv. Bitte warte, bis beide Teilnehmenden bereit sind.',
+  en: 'The shared room is not yet active. Please wait until both participants are ready.',
+  es: 'La sala compartida todavia no esta activa. Espera hasta que ambas personas esten listas.',
+  fr: "La salle partagee n'est pas encore active. Attends que les deux personnes soient pretes.",
+  it: 'La stanza condivisa non e ancora attiva. Aspetta finche entrambe le persone sono pronte.',
+  ru: 'Obshchaya komnata eshche ne aktivna. Pozhaluysta, dozhdis, poka oba uchastnika budut gotovy.',
+};
+
 // ---- System Identity ----
 
 export function isGermanLanguage(language: SupportedLanguage): boolean {

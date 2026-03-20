@@ -41,7 +41,7 @@ const PaywallScreen = () => {
       const result = await purchase(pkg);
       if (result.success) {
         track('purchase_completed', { package_id: pkg.identifier });
-        Alert.alert(t('paywall.successTitle'), t('paywall.successMessage'), [{ text: 'OK', onPress: () => navigation.goBack() }]);
+        Alert.alert(t('paywall.successTitle'), t('paywall.successMessage'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
       } else if (result.error && result.error !== 'cancelled') {
         Alert.alert(t('common.error'), result.error);
       }
@@ -178,7 +178,7 @@ const PaywallScreen = () => {
               const productId = pkg.product.identifier;
               const tokenLimit = SUB_TOKEN_LIMITS[productId];
               const isActive = activeSubId === productId;
-              const isPopular = productId === 'sub_plus';
+              const isPopular = productId === 'sub_basis';
 
               return (
                 <TouchableOpacity

@@ -24,7 +24,7 @@ const ReferralScreen: React.FC<Props> = ({ referralMessage, onBackToOverview }) 
         <Text style={styles.body}>{t('referral.screenBody')}</Text>
 
         <View style={styles.messageCard}>
-          <Text style={styles.messageSender}>Der Dritte</Text>
+          <Text style={styles.messageSender}>{t('common.derDritte')}</Text>
           <Text style={styles.messageText}>{referralMessage}</Text>
         </View>
 

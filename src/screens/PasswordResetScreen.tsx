@@ -47,7 +47,7 @@ const PasswordResetScreen = () => {
 
       Alert.alert(t('passwordReset.successTitle'), t('passwordReset.successMessage'), [
         {
-          text: 'OK',
+          text: t('common.ok'),
           onPress: () => {
             if (navigation.canGoBack()) {
               navigation.goBack();

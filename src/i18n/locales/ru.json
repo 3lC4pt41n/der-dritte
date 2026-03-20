@@ -4,6 +4,7 @@
     "send": "Отправить",
     "sending": "...",
     "back": "Назад",
+    "ok": "OK",
     "logout": "Выйти",
     "loading": "Загрузка...",
     "derDritte": "Der Dritte",
@@ -53,7 +54,8 @@
     "statusCompleted": "Завершена",
     "statusUnknown": "Неизвестно",
     "defaultRoomTitle": "Комната медиации",
-    "defaultParticipant": "Участник"
+    "defaultParticipant": "Участник",
+    "roomCardHint": "Нажмите, чтобы открыть комнату"
   },
   "roomSetup": {
     "title": "Создать новую комнату",
@@ -117,7 +119,11 @@
     "resumeRoom": "Возобновить",
     "pausing": "Приостановка...",
     "resuming": "Возобновление...",
-    "viewAllEssences": "Все эссенции"
+    "viewAllEssences": "Все эссенции",
+    "referralTitle": "Рекомендована профессиональная поддержка",
+    "referralDescription": "Общая комната не откроется для этой ситуации. Der Dritte рекомендует безопасный человеческий формат.",
+    "asyncTitle": "Асинхронная общая комната",
+    "asyncDescription": "Общая комната откроется в асинхронном режиме. Не нужно отвечать в реальном времени."
   },
   "chat": {
     "placeholder": "Ваше сообщение...",
@@ -128,6 +134,8 @@
     "suggestions": "Предложения по переформулировке:",
     "mediatorTyping": "Der Dritte печатает...",
     "whatDidTheySay": "Что сказал(а) собеседник(ца)?",
+    "privateInputLabel": "Это видите только вы",
+    "transparencyHint": "Der Dritte модерирует: каждый видит свои сообщения и ответы медиатора. Исходные сообщения другого человека напрямую не показываются.",
     "translating": "Переводим...",
     "translation": "Перевод",
     "paraphraseHint": "Другая сторона имеет в виду:",
@@ -140,6 +148,10 @@
     "translatedMessage": "Переведено",
     "showOriginal": "Показать оригинал",
     "otherParticipantMessage": "Сообщение от другого участника",
+    "referralTitle": "Рекомендована профессиональная поддержка",
+    "referralDescription": "Общая комната не откроется для этой ситуации. Следующий шаг — безопасный человеческий формат.",
+    "asyncTitle": "Асинхронная общая комната",
+    "asyncDescription": "Когда вы оба будете готовы, общая комната откроется в асинхронном режиме, а не в реальном времени.",
     "manualEssenceCta": "Предложить эссенцию",
     "manualEssenceLoading": "Создание эссенции...",
     "manualEssenceTitle": "Эссенция запрошена",
@@ -164,7 +176,8 @@
     "understood": "Понятно",
     "callError": "Телефонные звонки недоступны на этом устройстве.",
     "hotlineNumber": "88002000122",
-    "violenceNumber": "84957870033"
+    "violenceNumber": "84957870033",
+    "needHelp": "Нужна помощь?"
   },
   "paywall": {
     "title": "Пакеты сообщений",
@@ -174,9 +187,9 @@
     "subscriptionActive": "Подписка активна: {{plan}}",
     "tokensRemaining": "Осталось {{count}} сообщений",
     "subscriptions": "Подписки",
-    "subscriptionsHint": "Отмена в любое время. Сообщения пополняются ежемесячно.",
+    "subscriptionsHint": "Можно отменить в любой месяц. Лимит обновляется каждый месяц.",
     "tokenPackages": "Разовые пакеты",
-    "tokenPackagesHint": "Покупка без подписки.",
+    "tokenPackagesHint": "Разовая покупка. Без срока действия.",
     "messages": "Сообщения",
     "messagesPerMonth": "{{count}} сообщений / месяц",
     "unlimitedMessages": "Безлимитные сообщения",
@@ -285,7 +298,8 @@
     "myFeeling": "МОЁ ЧУВСТВО",
     "myNeed": "МОЯ ПОТРЕБНОСТЬ",
     "commonGround": "ОБЩЕЕ",
-    "nextStep": "СЛЕДУЮЩИЙ ШАГ"
+    "nextStep": "СЛЕДУЮЩИЙ ШАГ",
+    "safeFrameReason": "БЕЗОПАСНЫЙ ФОРМАТ"
   },
   "relationshipPicker": {
     "title": "О чём речь?",
@@ -311,6 +325,9 @@
   "async": {
     "waitingForOther": "Другая сторона ещё не ответила.",
     "mediatorThinking": "Der Dritte размышляет...",
+    "lessThanMinute": "< 1 мин",
+    "minutesShort": "{{count}} мин",
+    "hoursShort": "{{count}} ч",
     "pauseButton": "Сделать паузу",
     "pauseConfirmTitle": "Сделать паузу?",
     "pauseConfirmBody": "Вы можете продолжить в любое время.",

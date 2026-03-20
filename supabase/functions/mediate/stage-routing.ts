@@ -42,6 +42,12 @@ export const SELF_CLARIFICATION_PATTERNS = [
   /\bwhat matters most to me\b/i,
   /\blo que necesito es\b/i,
   /\bce dont j'ai besoin\b/i,
+  /\bce dont j'ai le plus besoin\b/i,
+  /\bla chose la plus importante pour moi\b/i,
+  /\bquello di cui ho piu bisogno\b/i,
+  /\bper me la cosa piu importante e\b/i,
+  /(первое|главное),? что мне нужно/i,
+  /для меня важнее всего/i,
 ];
 
 export function hasSelfClarificationSignals(userCorpus: string): boolean {
@@ -74,8 +80,17 @@ function shouldNudgeReadiness({
     /\bmi necesidad\b/,
     /\bme importa\b/,
     /\bnecesito\b/,
+    /\bj'ai besoin\b/,
+    /\bce qui compte pour moi\b/,
+    /\bma limite\b/,
+    /\bho bisogno\b/,
+    /\bper me e importante\b/,
+    /\bvoglio\b/,
+    /\bil mio limite\b/,
     /\bмне важно\b/,
     /\bмне нужно\b/,
+    /\bя хочу\b/,
+    /\bмоя граница\b/,
   ];
 
   // Strong escalation signals where nudging transition would feel premature.
@@ -140,22 +155,30 @@ export const DEEP_PROCESS_PATTERNS = [
   // ES
   /\b(enga[ñn]o|infiel|infidelidad|traicion)\b/i,
   /\b(verg[üu]enza|humillaci[oó]n)\b/i,
+  /\b(intimidad|sexual|cuerpo)\b/i,
   /\b(separaci[oó]n|divorcio)\b/i,
+  /\b(ambivalente|no s[eé] si)\b/i,
 
   // FR
   /\b(tromp[eé]|infid[eè]le|trahison)\b/i,
   /\b(honte|humili[eé])\b/i,
+  /\b(intimit[eé]|sexuel(?:le)?|corps)\b/i,
   /\b(s[eé]paration|divorce)\b/i,
+  /\b(ambivalent|je ne sais pas si)\b/i,
 
   // IT
   /\b(tradimento|tradito|infedelt[aà])\b/i,
   /\b(vergogna|umiliazione)\b/i,
+  /\b(intimit[aà]|sessual(?:e|it[aà])|corpo)\b/i,
   /\b(separazione|divorzio)\b/i,
+  /\b(ambivalente|non so se)\b/i,
 
   // RU
   /(измен|предательств|неверност)/i,
   /(стыд|позор)/i,
+  /(интим|сексуальн|тело)/i,
   /(развод|расставани)/i,
+  /(сомневаюсь|не знаю,? стоит ли)/i,
 ];
 
 export function hasDeepProcessSignals(userCorpus: string): boolean {

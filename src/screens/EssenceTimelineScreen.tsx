@@ -7,6 +7,7 @@ import { type RootStackParamList, type Essence, type EssenceCard } from '../type
 import { getEssences, getEssenceCards, subscribeToEssences, subscribeToEssenceCards } from '../lib/db/essences';
 import EssenceCardComponent from '../components/EssenceCard';
 import GfkEssenceCard from '../components/GfkEssenceCard';
+import { getDateLocale } from '../i18n';
 
 type EssenceTimelineScreenRouteProp = RouteProp<RootStackParamList, 'EssenceTimeline'>;
 
@@ -85,7 +86,7 @@ export default function EssenceTimelineScreen({ route }: Props) {
   }, [essences, essenceCards]);
 
   const renderItem: ListRenderItem<TimelineItem> = ({ item }) => {
-    const dateStr = new Date(item.timestamp).toLocaleString();
+    const dateStr = new Date(item.timestamp).toLocaleString(getDateLocale());
 
     if (item.type === 'gfk') {
       const phaseLabel =

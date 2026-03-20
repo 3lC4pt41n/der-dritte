@@ -8,6 +8,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { getDateLocale } from '../i18n';
 import { colors, spacing, typo, radii, shadows } from '../theme';
 import type { EssenceCard } from '../types';
 
@@ -37,7 +38,7 @@ function Section({ icon, titleKey, content }: SectionProps) {
 }
 
 export default function GfkEssenceCard({ card }: GfkEssenceCardProps) {
-  const dateLabel = new Date(card.created_at).toLocaleDateString(undefined, {
+  const dateLabel = new Date(card.created_at).toLocaleDateString(getDateLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
