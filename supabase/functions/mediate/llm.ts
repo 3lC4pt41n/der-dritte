@@ -9,10 +9,9 @@ const LLM_TIMEOUT_MS = 30_000;
 const LLM_MAX_RETRIES = 2;
 const DEFAULT_OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses';
 const DEFAULT_OPENAI_MODEL = 'gpt-5.4-2026-03-05';
-const DEFAULT_REASONING_EFFORT = 'medium';
-
 type ReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh';
 type ConversationRole = 'user' | 'assistant';
+const DEFAULT_REASONING_EFFORT: ReasoningEffort = 'medium';
 
 interface ResponsesApiOutputTextContent {
   type?: string;
@@ -45,7 +44,7 @@ function truncateForLogs(value: string, maxLength = 600): string {
   return `${value.slice(0, maxLength)}…`;
 }
 
-function normalizeReasoningEffort(value: string | null): ReasoningEffort {
+function normalizeReasoningEffort(value: string | null | undefined): ReasoningEffort {
   const normalized = (value ?? '').trim().toLowerCase();
 
   switch (normalized) {
