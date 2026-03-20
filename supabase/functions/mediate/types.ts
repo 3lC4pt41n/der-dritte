@@ -16,7 +16,7 @@ export type MediationMode =
 
 export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed';
 
-export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
+export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr';
 export type SafetyEscalation = 'hotline_referral' | 'human_referral' | 'distress_pause';
 export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
 export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';

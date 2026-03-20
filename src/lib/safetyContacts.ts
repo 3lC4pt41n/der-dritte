@@ -1,4 +1,4 @@
-export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
+export type SafetyLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr';
 
 export interface SafetyResource {
   label: string;
@@ -97,6 +97,34 @@ const SAFETY_CONTACTS: Record<SafetyLanguage, SafetyContactSet> = {
       availability: '24/7',
     },
   },
+  pt: {
+    crisis: {
+      label: 'Linha Nacional de Prevencao do Suicidio e Apoio Psicologico',
+      displayNumber: '1411',
+      dialNumber: '1411',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Servico de Informacao a Vitimas de Violencia Domestica',
+      displayNumber: '800 202 148',
+      dialNumber: '800202148',
+      availability: '24/7',
+    },
+  },
+  tr: {
+    crisis: {
+      label: '112 Acil',
+      displayNumber: '112',
+      dialNumber: '112',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Alo 183 Sosyal Destek',
+      displayNumber: '183',
+      dialNumber: '183',
+      availability: '24/7',
+    },
+  },
 };
 
 export function normalizeSafetyLanguage(value: string | null | undefined): SafetyLanguage {
@@ -107,6 +135,8 @@ export function normalizeSafetyLanguage(value: string | null | undefined): Safet
   if (normalized === 'fr') return 'fr';
   if (normalized === 'it') return 'it';
   if (normalized === 'ru') return 'ru';
+  if (normalized === 'pt') return 'pt';
+  if (normalized === 'tr') return 'tr';
   return 'de';
 }
 

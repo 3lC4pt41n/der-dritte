@@ -46,6 +46,10 @@ export const SELF_CLARIFICATION_PATTERNS = [
   /\bla chose la plus importante pour moi\b/i,
   /\bquello di cui ho piu bisogno\b/i,
   /\bper me la cosa piu importante e\b/i,
+  /o que eu mais preciso/i,
+  /o mais importante para mim/i,
+  /ihtiyacim olan ilk sey|ihtiyacım olan ilk şey/i,
+  /benim icin en onemli sey|benim için en önemli şey/i,
   /(первое|главное),? что мне нужно/i,
   /для меня важнее всего/i,
 ];
@@ -87,6 +91,14 @@ function shouldNudgeReadiness({
     /\bper me e importante\b/,
     /\bvoglio\b/,
     /\bil mio limite\b/,
+    /preciso/,
+    /o que importa para mim/,
+    /eu quero/,
+    /o meu limite/,
+    /ihtiyacim var|ihtiyacım var/i,
+    /benim icin onemli|benim için önemli/i,
+    /istiyorum/,
+    /sinirim|sınırım/i,
     /\bмне важно\b/,
     /\bмне нужно\b/,
     /\bя хочу\b/,
@@ -121,6 +133,14 @@ function shouldNudgeReadiness({
     /\bj'ai peur\b/,
     /\bnon lo so\b/,
     /\bho paura\b/,
+    /nao sei|não sei/i,
+    /agora nao consigo|agora não consigo/i,
+    /tenho medo/i,
+    /tenho vergonha/i,
+    /bilmiyorum/i,
+    /su an yapamiyorum|şu an yapamıyorum/i,
+    /korkuyorum/i,
+    /utaniyorum|utanıyorum/i,
     /\bя не знаю\b/,
     /\bмне страшно\b/,
   ];
@@ -173,6 +193,20 @@ export const DEEP_PROCESS_PATTERNS = [
   /\b(separazione|divorzio)\b/i,
   /\b(ambivalente|non so se)\b/i,
 
+  // PT
+  /(trai[çc][aã]o|tra[ií]do|infidelidade)/i,
+  /(vergonha|humilha[çc][aã]o)/i,
+  /(intimidade|sexual|corpo)/i,
+  /(separa[çc][aã]o|div[oó]rcio)/i,
+  /(ambivalente|nao sei se|não sei se)/i,
+
+  // TR
+  /(aldatma|ihanet|sadakatsiz)/i,
+  /(utanc|utanç|asagilan|aşağılan)/i,
+  /(yakinlik|yakınlık|cinsellik|beden)/i,
+  /(ayrilik|ayrılık|bosanma|boşanma)/i,
+  /(kararsiz|kararsız|bilmiyorum)/i,
+
   // RU
   /(измен|предательств|неверност)/i,
   /(стыд|позор)/i,
@@ -212,6 +246,16 @@ export const DEEP_HOLD_TOPICS = [
   /\b(?:vergogna|umiliazione|umiliat[oa])\b/i,
   /\b(?:intimit[aà]|sessual(?:e|it[aà])|corpo)\b/i,
   /\b(?:separazione|divorzio|trasferirsi)\b/i,
+  // PT
+  /(?:trai[çc][aã]o|infidelidade|caso)/i,
+  /(?:vergonha|humilha[çc][aã]o|envergonhad[oa])/i,
+  /(?:intimidade|sexual(?:idade)?|corpo)/i,
+  /(?:separa[çc][aã]o|div[oó]rcio|mudar de casa)/i,
+  // TR
+  /(?:ihanet|aldatma|sadakatsizlik)/i,
+  /(?:utanc|utanç|asagilanma|aşağılanma)/i,
+  /(?:yakinlik|yakınlık|cinsellik|beden)/i,
+  /(?:ayrilik|ayrılık|bosanma|boşanma|evden ayrilmak|evden ayrılmak)/i,
   // RU
   /(?:предательство|измен[аы]|неверность|роман)/i,
   /(?:стыд|унижение|стыдно)/i,

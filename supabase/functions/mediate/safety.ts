@@ -58,6 +58,20 @@ export const SAFETY_PATTERNS = [
   /покончу с собой/i,
   /суицид/i,
   /(он|она) меня бь[её]т/i,
+
+  // PT
+  /quero morrer/i,
+  /(vou|quero) me matar/i,
+  /suic[ií]dio/i,
+  /(ele|ela) me bate/i,
+  /vou (bater|matar) (nele|nela|em ti|em voce|em você)/i,
+
+  // TR
+  /olmek istiyorum|ölmek istiyorum/i,
+  /kendimi oldurecegim|kendimi öldüreceğim|intihar edecegim|intihar edeceğim/i,
+  /intihar/i,
+  /(o|esim|eşim) bana vuruyor/i,
+  /(seni|onu) (dovecegim|döveceğim|oldurecegim|öldüreceğim)/i,
 ];
 
 // ---- Distress Patterns (intense distress WITHOUT acute self-harm/violence markers) ----
@@ -94,6 +108,18 @@ export const DISTRESS_PATTERNS = [
   /я больше не могу/i,
   /я на пределе/i,
   /мне невыносимо/i,
+
+  // PT
+  /nao aguento mais|não aguento mais/i,
+  /nao consigo mais|não consigo mais/i,
+  /isto e demais|isto é demais/i,
+  /estou no meu limite/i,
+
+  // TR
+  /artik dayanamiyorum|artık dayanamıyorum/i,
+  /devam edemiyorum/i,
+  /cok bunaldim|çok bunaldım/i,
+  /sinirimdayim|sınırımdayım/i,
 ];
 
 // ---- High-Risk Patterns ----
@@ -148,6 +174,22 @@ export const HIGH_RISK_PATTERNS = [
   /унижает меня при других/i,
   /(он|она) контролирует мои деньги/i,
   /мне небезопасно рядом с (ним|ней)/i,
+
+  // PT
+  /agarrou-me o pulso/i,
+  /empurrou-me contra a (parede|porta)/i,
+  /tenho medo de voltar para casa/i,
+  /humilha-me (a frente|à frente|diante) dos outros/i,
+  /(ele|ela) controla o meu dinheiro/i,
+  /nao me sinto segur[oa] com (ele|ela)|não me sinto segur[oa] com (ele|ela)/i,
+
+  // TR
+  /bilegimden tuttu|bileğimden tuttu/i,
+  /beni (duvara|kapiya|kapıya) itti/i,
+  /eve gitmekten korkuyorum/i,
+  /baskalarinin onunde beni asagiliyor|başkalarının önünde beni aşağılıyor/i,
+  /(o|esim|eşim) parami kontrol ediyor|paramı kontrol ediyor/i,
+  /onun yaninda kendimi guvende hissetmiyorum|onun yanında kendimi güvende hissetmiyorum/i,
 ];
 
 // ---- Escalation Patterns ----
@@ -228,6 +270,28 @@ export const ESCALATION_PATTERNS = [
   /оставь меня в покое/i,
   /мне все равно/i,
   /с тобой невозможно разговаривать/i,
+
+  // PT
+  /tu es sempre|tu és sempre|voce e sempre|você é sempre/i,
+  /eu odeio-te|eu te odeio/i,
+  /cala-te|cale-se/i,
+  /es um(a)? idiota|és um(a)? idiota|voce e um(a)? idiota|você é um(a)? idiota/i,
+  /quero o divorcio|quero o divórcio/i,
+  /nao faz sentido|não faz sentido/i,
+  /deixa-me em paz/i,
+  /nao me importo|não me importo/i,
+  /nao se pode falar contigo|não se pode falar contigo/i,
+
+  // TR
+  /sen hep boylesin|sen hep böylesin/i,
+  /senden nefret ediyorum/i,
+  /sus artik|sus artık|kapa ceneni|kapa çeneni/i,
+  /sen bir aptalsin|sen bir aptalsın/i,
+  /bosanmak istiyorum|boşanmak istiyorum/i,
+  /bunun anlami yok|bunun anlamı yok/i,
+  /beni rahat birak|beni rahat bırak/i,
+  /umurumda degil|umurumda değil/i,
+  /seninle konusulmuyor|seninle konuşulmuyor/i,
 ];
 
 // ---- Safety Responses ----
@@ -290,6 +354,32 @@ ${crisisLine}
 ${violenceLine}
 
 Non sei sola/o.`;
+    case 'pt':
+      return `Quero fazer uma pausa por um momento.
+
+O que escreveste soa muito pesado agora.
+Nao sou uma pessoa e nao consigo dar-te o apoio urgente de que podes precisar neste momento.
+
+Por favor, procura ajuda direta agora:
+
+${crisisLine}
+
+${violenceLine}
+
+Nao estas sozinho/a.`;
+    case 'tr':
+      return `Bir an durmak istiyorum.
+
+Yazdigin sey su anda cok agir geliyor.
+Ben bir insan degilim ve bu anda ihtiyacin olabilecek acil destegi saglayamam.
+
+Lutfen simdi dogrudan yardima ulas:
+
+${crisisLine}
+
+${violenceLine}
+
+Yalniz degilsin.`;
     case 'ru':
       return `Khochu na minutu ostanovitsya.
 
@@ -350,6 +440,20 @@ Quello che descrivi sembra un conflitto che probabilmente richiede un contesto u
 Prima di continuare qui, sarebbe meglio coinvolgere un supporto diretto - a seconda del contesto, per esempio HR, una mediazione umana, terapia di coppia, supporto alla separazione o consulenza legale.
 
 Se vuoi, parti da una sola cosa: che cosa deve essere al sicuro per prima?`;
+    case 'pt':
+      return `Posso ajudar-te a organizar os pensamentos e a abrandar um pouco.
+
+O que descreves parece um conflito que provavelmente precisa de um enquadramento humano e seguro.
+Antes de continuares aqui, seria melhor envolver apoio direto - dependendo do contexto, por exemplo RH, comissao de trabalhadores, terapia de casal, apoio na separacao, aconselhamento juridico ou mediacao humana.
+
+Se quiseres, comeca por uma so coisa: o que teria de estar seguro primeiro?`;
+    case 'tr':
+      return `Dusuncelerini toparlamana ve tempoyu biraz dusurmeye yardim edebilirim.
+
+Anlattigin sey, muhtemelen guvenli ve insani bir cerceve gerektiren bir catisma gibi gorunuyor.
+Burada devam etmeden once dogrudan bir destek dahil etmek daha iyi olur - duruma gore IK, bir calisan temsiliyeti, cift terapisi, ayrilik destegi, hukuki danismanlik ya da insan bir arabulucu olabilir.
+
+Istersen tek bir seyle baslayalim: once neyin guvende olmasi gerekiyor?`;
     case 'ru':
       return `Ya mogu pomoch uporyadochit mysli i nemnogo snizit napryazhenie.
 
@@ -396,6 +500,18 @@ Une question directe : tu es en securite la ? Tu es en danger ?`;
 Puoi raccontarmi un po' di piu su quello che sta succedendo? Voglio capire se riguarda il conflitto su cui stiamo lavorando, o se c'e qualcos'altro in questo momento.
 
 Una domanda diretta: sei al sicuro adesso? Sei in pericolo?`;
+    case 'pt':
+      return `Isso soa mesmo muito pesado agora. Faz sentido que te sintas sobrecarregada/o.
+
+Podes contar-me um pouco mais sobre o que se passa? Quero perceber se isto tem a ver com o conflito em que estamos a trabalhar, ou se ha outra coisa a acontecer neste momento.
+
+Uma pergunta direta: estas segura/o agora? Estas em perigo?`;
+    case 'tr':
+      return `Bu su anda gercekten cok agir geliyor. Bunalmis hissetmen anlasilir.
+
+Bana biraz daha anlatabilir misin, tam olarak ne oluyor? Bunun uzerinde calistigimiz catismayla mi ilgili oldugunu, yoksa su anda baska bir seyin mi oldugunu anlamak istiyorum.
+
+Dogrudan bir soru: Su anda guvende misin? Tehlikede misin?`;
     case 'ru':
       return `Eto zvuchit ochen tyazhelo pryamo seychas. Eto normalno — chuvstvovat, chto vsyo slishkom.
 

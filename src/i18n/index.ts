@@ -9,6 +9,8 @@ import it from './locales/it.json';
 import fr from './locales/fr.json';
 import ru from './locales/ru.json';
 import es from './locales/es.json';
+import pt from './locales/pt.json';
+import tr from './locales/tr.json';
 
 export const SUPPORTED_LANGUAGES = {
   de: { label: 'Deutsch', flag: '🇩🇪' },
@@ -17,6 +19,8 @@ export const SUPPORTED_LANGUAGES = {
   fr: { label: 'Français', flag: '🇫🇷' },
   ru: { label: 'Русский', flag: '🇷🇺' },
   es: { label: 'Español', flag: '🇪🇸' },
+  pt: { label: 'Português', flag: '🇵🇹' },
+  tr: { label: 'Türkçe', flag: '🇹🇷' },
 } as const;
 
 export type SupportedLanguage = keyof typeof SUPPORTED_LANGUAGES;
@@ -71,6 +75,8 @@ const resources = {
   fr: { translation: fr },
   ru: { translation: ru },
   es: { translation: es },
+  pt: { translation: pt },
+  tr: { translation: tr },
 };
 
 i18n.use(initReactI18next).init({
@@ -93,6 +99,8 @@ export const DATE_LOCALES: Record<SupportedLanguage, string> = {
   fr: 'fr-FR',
   ru: 'ru-RU',
   es: 'es-ES',
+  pt: 'pt-PT',
+  tr: 'tr-TR',
 };
 
 export function getCurrentLanguage(): SupportedLanguage {
