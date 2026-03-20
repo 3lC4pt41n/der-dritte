@@ -31,8 +31,14 @@
         --border: #e8e5e0;
         --card-bg: #ffffff;
       }
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
       body {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         background: var(--bg);
@@ -43,187 +49,460 @@
 
       /* NAV */
       nav {
-        position: fixed; top: 0; width: 100%;
-        background: rgba(250,250,248,0.92);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: rgba(250, 250, 248, 0.92);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--border);
-        z-index: 100; padding: 0 24px;
+        z-index: 100;
+        padding: 0 24px;
       }
       .nav-inner {
-        max-width: 960px; margin: 0 auto;
-        display: flex; align-items: center;
-        justify-content: space-between; height: 60px;
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
       }
-      .logo { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text);
+      }
       .nav-menu {
-        display: flex; list-style: none;
-        gap: 2rem; align-items: center; margin: 0;
+        display: flex;
+        list-style: none;
+        gap: 2rem;
+        align-items: center;
+        margin: 0;
       }
       .nav-menu a {
-        color: var(--text); text-decoration: none;
-        font-size: 0.95rem; transition: color 0.2s;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: color 0.2s;
       }
-      .nav-menu a:hover { color: var(--accent); }
-      .lang-switcher { position: relative; }
+      .nav-menu a:hover {
+        color: var(--accent);
+      }
+      .lang-switcher {
+        position: relative;
+      }
       #langBtn {
         background: transparent;
         border: 1px solid var(--border);
-        padding: 0.4rem 0.8rem; border-radius: 4px;
-        cursor: pointer; display: flex;
-        align-items: center; gap: 0.5rem;
-        font-size: 0.9rem; transition: border-color 0.2s;
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        transition: border-color 0.2s;
       }
-      #langBtn:hover { border-color: var(--accent); }
+      #langBtn:hover {
+        border-color: var(--accent);
+      }
       #langDropdown {
-        position: absolute; top: 100%; right: 0;
+        position: absolute;
+        top: 100%;
+        right: 0;
         background: var(--card-bg);
         border: 1px solid var(--border);
-        border-radius: 4px; min-width: 150px;
-        margin-top: 0.5rem; display: none; z-index: 1000;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-radius: 4px;
+        min-width: 150px;
+        margin-top: 0.5rem;
+        display: none;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
       }
-      #langDropdown.open { display: block; }
+      #langDropdown.open {
+        display: block;
+      }
       .lang-option {
-        display: block; padding: 0.75rem 1rem;
-        color: var(--text); text-decoration: none;
-        cursor: pointer; transition: background 0.2s;
-        border: none; width: 100%; text-align: left;
-        background: transparent; font-size: 0.95rem;
+        display: block;
+        padding: 0.75rem 1rem;
+        color: var(--text);
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        border: none;
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        font-size: 0.95rem;
       }
-      .lang-option:hover { background: var(--accent-light); }
-      .lang-option.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+      .lang-option:hover {
+        background: var(--accent-light);
+      }
+      .lang-option.active {
+        background: var(--accent-light);
+        color: var(--accent);
+        font-weight: 600;
+      }
 
       /* HERO */
-      .hero { padding: 120px 24px 80px; text-align: center; }
-      .hero-content { max-width: 720px; margin: 0 auto; }
-      .hero h1 { font-size: 3.5rem; line-height: 1.15; margin-bottom: 1rem; color: var(--text); }
-      .hero p.subtitle { font-size: 1.35rem; color: var(--muted); margin-bottom: 0.75rem; line-height: 1.5; }
-      .hero p.tagline { font-size: 1rem; color: var(--accent); letter-spacing: 0.12em; margin-bottom: 2.5rem; font-weight: 500; }
-      .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-      .btn {
-        display: inline-block; padding: 0.75rem 2rem;
-        text-decoration: none; border-radius: 6px;
-        font-weight: 600; font-size: 1rem;
-        transition: all 0.3s; border: 2px solid transparent; cursor: pointer;
+      .hero {
+        padding: 120px 24px 80px;
+        text-align: center;
       }
-      .btn-primary { background: var(--accent); color: white; }
-      .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
-      .btn-secondary { background: white; color: var(--accent); border-color: var(--accent); }
-      .btn-secondary:hover { background: var(--accent-light); }
+      .hero-content {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .hero h1 {
+        font-size: 3.5rem;
+        line-height: 1.15;
+        margin-bottom: 1rem;
+        color: var(--text);
+      }
+      .hero p.subtitle {
+        font-size: 1.35rem;
+        color: var(--muted);
+        margin-bottom: 0.75rem;
+        line-height: 1.5;
+      }
+      .hero p.tagline {
+        font-size: 1rem;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        margin-bottom: 2.5rem;
+        font-weight: 500;
+      }
+      .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-block;
+        padding: 0.75rem 2rem;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: white;
+      }
+      .btn-primary:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+      }
+      .btn-secondary {
+        background: white;
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .btn-secondary:hover {
+        background: var(--accent-light);
+      }
 
       /* SECTIONS */
-      section { padding: 80px 24px; }
-      .section-inner { max-width: 960px; margin: 0 auto; }
-      section h2 { font-size: 2.5rem; margin-bottom: 0.75rem; text-align: center; color: var(--text); }
-      section .section-subtitle { font-size: 1.15rem; color: var(--muted); text-align: center; margin-bottom: 3rem; }
+      section {
+        padding: 80px 24px;
+      }
+      .section-inner {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+        text-align: center;
+        color: var(--text);
+      }
+      section .section-subtitle {
+        font-size: 1.15rem;
+        color: var(--muted);
+        text-align: center;
+        margin-bottom: 3rem;
+      }
 
       /* HOW IT WORKS — 3 rooms */
-      .how { background: var(--card-bg); }
-      .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-      .room-card {
-        padding: 2rem; border: 1px solid var(--border);
-        border-radius: 8px; background: var(--bg); transition: all 0.3s;
+      .how {
+        background: var(--card-bg);
       }
-      .room-card:hover { border-color: var(--accent); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
-      .room-icon { font-size: 2rem; margin-bottom: 1rem; }
-      .room-card h3 { font-size: 1.25rem; color: var(--accent); margin-bottom: 0.75rem; }
-      .room-card p { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
-      .room-card .room-motto { margin-top: 1rem; font-style: italic; color: var(--accent); font-size: 0.9rem; }
+      .rooms-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+      }
+      .room-card {
+        padding: 2rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        transition: all 0.3s;
+      }
+      .room-card:hover {
+        border-color: var(--accent);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+      .room-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+      }
+      .room-card h3 {
+        font-size: 1.25rem;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+      }
+      .room-card p {
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 0.95rem;
+      }
+      .room-card .room-motto {
+        margin-top: 1rem;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 0.9rem;
+      }
 
       /* ROLE — 6 capabilities */
-      .role { background: var(--bg); }
-      .caps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-      .cap-card {
-        padding: 1.75rem; border: 1px solid var(--border);
-        border-radius: 8px; background: var(--card-bg); transition: all 0.3s;
+      .role {
+        background: var(--bg);
       }
-      .cap-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-      .cap-card h3 { font-size: 1.1rem; color: var(--accent); margin-bottom: 0.5rem; }
-      .cap-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; font-style: italic; }
+      .caps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+      }
+      .cap-card {
+        padding: 1.75rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--card-bg);
+        transition: all 0.3s;
+      }
+      .cap-card:hover {
+        border-color: var(--accent);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      }
+      .cap-card h3 {
+        font-size: 1.1rem;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+      }
+      .cap-card p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        font-style: italic;
+      }
 
       /* ETHICS */
-      .ethics { background: var(--card-bg); }
-      .ethics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; max-width: 720px; margin: 0 auto 2rem; }
-      .ethics-col h3 { font-size: 1.15rem; margin-bottom: 1rem; color: var(--text); }
-      .ethics-col ul { list-style: none; }
-      .ethics-col ul li { padding: 0.4rem 0; color: var(--muted); font-size: 0.95rem; }
-      .ethics-col ul li::before { margin-right: 0.5rem; font-size: 0.85rem; }
-      .ethics-col.not ul li::before { content: '✕'; color: #c0392b; }
-      .ethics-col.does ul li::before { content: '✓'; color: var(--accent); }
+      .ethics {
+        background: var(--card-bg);
+      }
+      .ethics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5rem;
+        max-width: 720px;
+        margin: 0 auto 2rem;
+      }
+      .ethics-col h3 {
+        font-size: 1.15rem;
+        margin-bottom: 1rem;
+        color: var(--text);
+      }
+      .ethics-col ul {
+        list-style: none;
+      }
+      .ethics-col ul li {
+        padding: 0.4rem 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .ethics-col ul li::before {
+        margin-right: 0.5rem;
+        font-size: 0.85rem;
+      }
+      .ethics-col.not ul li::before {
+        content: '✕';
+        color: #c0392b;
+      }
+      .ethics-col.does ul li::before {
+        content: '✓';
+        color: var(--accent);
+      }
       .ethics-crisis {
-        max-width: 720px; margin: 0 auto;
-        padding: 1.5rem 2rem; background: var(--accent-light);
-        border-radius: 8px; color: var(--text); font-size: 0.95rem; line-height: 1.6;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 1.5rem 2rem;
+        background: var(--accent-light);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 0.95rem;
+        line-height: 1.6;
       }
       .ethics-closing {
-        text-align: center; margin-top: 2rem;
-        font-size: 1.1rem; color: var(--text); font-weight: 600;
+        text-align: center;
+        margin-top: 2rem;
+        font-size: 1.1rem;
+        color: var(--text);
+        font-weight: 600;
       }
 
       /* FAQ */
-      .faq { background: var(--bg); }
-      .faq-list { max-width: 720px; margin: 0 auto; }
+      .faq {
+        background: var(--bg);
+      }
+      .faq-list {
+        max-width: 720px;
+        margin: 0 auto;
+      }
       .faq-item {
-        margin-bottom: 1rem; border: 1px solid var(--border);
-        border-radius: 8px; overflow: hidden; background: var(--card-bg);
+        margin-bottom: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--card-bg);
       }
       .faq-question {
-        padding: 1.5rem; background: var(--card-bg);
-        cursor: pointer; font-weight: 600; color: var(--text);
-        display: flex; justify-content: space-between; align-items: center;
-        border: none; width: 100%; text-align: left;
-        font-size: 1rem; transition: background 0.2s;
+        padding: 1.5rem;
+        background: var(--card-bg);
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: none;
+        width: 100%;
+        text-align: left;
+        font-size: 1rem;
+        transition: background 0.2s;
       }
-      .faq-question:hover { background: var(--accent-light); }
+      .faq-question:hover {
+        background: var(--accent-light);
+      }
       .faq-question::after {
-        content: '\25BC'; font-size: 0.8rem; color: var(--accent);
-        transition: transform 0.3s; margin-left: 1rem; flex-shrink: 0;
+        content: '\25BC';
+        font-size: 0.8rem;
+        color: var(--accent);
+        transition: transform 0.3s;
+        margin-left: 1rem;
+        flex-shrink: 0;
       }
-      .faq-item.open .faq-question::after { transform: rotate(180deg); }
+      .faq-item.open .faq-question::after {
+        transform: rotate(180deg);
+      }
       .faq-answer {
-        max-height: 0; overflow: hidden;
+        max-height: 0;
+        overflow: hidden;
         transition: max-height 0.3s ease-out;
-        background: var(--accent-light); padding: 0 1.5rem;
+        background: var(--accent-light);
+        padding: 0 1.5rem;
       }
-      .faq-item.open .faq-answer { max-height: 600px; padding: 1.5rem; }
+      .faq-item.open .faq-answer {
+        max-height: 600px;
+        padding: 1.5rem;
+      }
 
       /* CTA */
-      .cta-section { background: var(--bg); padding-bottom: 80px; }
-      .cta-box {
-        background: var(--accent-light); padding: 3rem;
-        border-radius: 8px; text-align: center;
-        max-width: 720px; margin: 0 auto;
+      .cta-section {
+        background: var(--bg);
+        padding-bottom: 80px;
       }
-      .cta-box h3 { font-size: 1.5rem; color: var(--text); margin-bottom: 0.5rem; }
-      .cta-box p { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+      .cta-box {
+        background: var(--accent-light);
+        padding: 3rem;
+        border-radius: 8px;
+        text-align: center;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      .cta-box h3 {
+        font-size: 1.5rem;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+      }
+      .cta-box p {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+      }
 
       /* FOOTER */
-      footer { background: var(--text); color: white; padding: 2rem 24px; text-align: center; }
-      .footer-inner { max-width: 960px; margin: 0 auto; }
-      .footer-links {
-        margin-top: 1rem; display: flex;
-        gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+      footer {
+        background: var(--text);
+        color: white;
+        padding: 2rem 24px;
+        text-align: center;
       }
-      .footer-links a { color: white; text-decoration: none; transition: opacity 0.2s; }
-      .footer-links a:hover { opacity: 0.8; }
+      .footer-inner {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .footer-links {
+        margin-top: 1rem;
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .footer-links a {
+        color: white;
+        text-decoration: none;
+        transition: opacity 0.2s;
+      }
+      .footer-links a:hover {
+        opacity: 0.8;
+      }
 
       /* RESPONSIVE */
       @media (max-width: 768px) {
-        nav { padding: 0 12px; }
-        .nav-menu { gap: 0.75rem; font-size: 0.85rem; }
-        .hero h1 { font-size: 2.2rem; }
-        .hero p.subtitle { font-size: 1.1rem; }
-        .hero-buttons { flex-direction: column; }
-        section { padding: 50px 16px; }
-        section h2 { font-size: 1.8rem; }
-        .rooms-grid { grid-template-columns: 1fr; }
-        .caps-grid { grid-template-columns: 1fr; }
-        .ethics-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+        nav {
+          padding: 0 12px;
+        }
+        .nav-menu {
+          gap: 0.75rem;
+          font-size: 0.85rem;
+        }
+        .hero h1 {
+          font-size: 2.2rem;
+        }
+        .hero p.subtitle {
+          font-size: 1.1rem;
+        }
+        .hero-buttons {
+          flex-direction: column;
+        }
+        section {
+          padding: 50px 16px;
+        }
+        section h2 {
+          font-size: 1.8rem;
+        }
+        .rooms-grid {
+          grid-template-columns: 1fr;
+        }
+        .caps-grid {
+          grid-template-columns: 1fr;
+        }
+        .ethics-grid {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
       }
       @media (min-width: 769px) and (max-width: 1024px) {
-        .rooms-grid { grid-template-columns: 1fr; }
-        .caps-grid { grid-template-columns: repeat(2, 1fr); }
+        .rooms-grid {
+          grid-template-columns: 1fr;
+        }
+        .caps-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
       }
     </style>
   </head>
@@ -244,7 +523,9 @@
               <button class="lang-option" data-lang="es">&#x1F1EA;&#x1F1F8; Espa&ntilde;ol</button>
               <button class="lang-option" data-lang="fr">&#x1F1EB;&#x1F1F7; Fran&ccedil;ais</button>
               <button class="lang-option" data-lang="it">&#x1F1EE;&#x1F1F9; Italiano</button>
-              <button class="lang-option" data-lang="ru">&#x1F1F7;&#x1F1FA; &#x0420;&#x0443;&#x0441;&#x0441;&#x043A;&#x0438;&#x0439;</button>
+              <button class="lang-option" data-lang="ru">
+                &#x1F1F7;&#x1F1FA; &#x0420;&#x0443;&#x0441;&#x0441;&#x043A;&#x0438;&#x0439;
+              </button>
             </div>
           </li>
         </ul>
@@ -273,19 +554,28 @@
           <div class="room-card">
             <div class="room-icon">&#x1F512;</div>
             <h3 data-i18n="room1_title">Privater Raum</h3>
-            <p data-i18n="room1_desc">Nur du und Der Dritte. Hier darfst du ehrlich sein &mdash; ungefiltert, ohne R&uuml;cksicht auf Form. Er spiegelt deine Gedanken, hilft formulieren und erkennt Muster. Nichts geht ungefiltert an die andere Person.</p>
+            <p data-i18n="room1_desc">
+              Nur du und Der Dritte. Hier darfst du ehrlich sein &mdash; ungefiltert, ohne R&uuml;cksicht auf Form. Er spiegelt deine
+              Gedanken, hilft formulieren und erkennt Muster. Nichts geht ungefiltert an die andere Person.
+            </p>
             <p class="room-motto" data-i18n="room1_motto">Klarheit vor Kommunikation.</p>
           </div>
           <div class="room-card">
             <div class="room-icon">&#x1F91D;</div>
             <h3 data-i18n="room2_title">Gemeinsamer Raum</h3>
-            <p data-i18n="room2_desc">Hier seid ihr beide &mdash; Der Dritte moderiert. Er bringt die Essenz beider Seiten ein, formuliert Bed&uuml;rfnisse statt Vorw&uuml;rfe und h&auml;lt den Ton ruhig. Live oder versetzt &mdash; adaptiv je nach Intensit&auml;t.</p>
+            <p data-i18n="room2_desc">
+              Hier seid ihr beide &mdash; Der Dritte moderiert. Er bringt die Essenz beider Seiten ein, formuliert Bed&uuml;rfnisse statt
+              Vorw&uuml;rfe und h&auml;lt den Ton ruhig. Live oder versetzt &mdash; adaptiv je nach Intensit&auml;t.
+            </p>
             <p class="room-motto" data-i18n="room2_motto">Verstehen vor Reaktion.</p>
           </div>
           <div class="room-card">
             <div class="room-icon">&#x2728;</div>
             <h3 data-i18n="room3_title">Essenzen</h3>
-            <p data-i18n="room3_desc">Zusammenfassungen, die Der Dritte im Hintergrund erstellt: Bed&uuml;rfnisse, Gemeinsamkeiten, n&auml;chste Schritte. Editierbare Transfer-Vorschau vor dem Teilen. Der rote Faden eures Gespr&auml;chs.</p>
+            <p data-i18n="room3_desc">
+              Zusammenfassungen, die Der Dritte im Hintergrund erstellt: Bed&uuml;rfnisse, Gemeinsamkeiten, n&auml;chste Schritte.
+              Editierbare Transfer-Vorschau vor dem Teilen. Der rote Faden eures Gespr&auml;chs.
+            </p>
             <p class="room-motto" data-i18n="room3_motto">Der rote Faden.</p>
           </div>
         </div>
@@ -353,7 +643,10 @@
             </ul>
           </div>
         </div>
-        <div class="ethics-crisis" data-i18n="ethics_crisis">Wenn eine Situation seine F&auml;higkeiten &uuml;bersteigt &mdash; etwa bei Gewalt, Suizidalit&auml;t oder Machtasymmetrie &mdash; sagt Der Dritte das offen und verweist an professionelle Hilfe.</div>
+        <div class="ethics-crisis" data-i18n="ethics_crisis">
+          Wenn eine Situation seine F&auml;higkeiten &uuml;bersteigt &mdash; etwa bei Gewalt, Suizidalit&auml;t oder Machtasymmetrie &mdash;
+          sagt Der Dritte das offen und verweist an professionelle Hilfe.
+        </div>
         <p class="ethics-closing" data-i18n="ethics_closing">Er h&auml;lt den Raum, bis Menschen ihn selbst wieder halten k&ouml;nnen.</p>
       </div>
     </section>
@@ -365,27 +658,50 @@
         <div class="faq-list">
           <div class="faq-item">
             <button class="faq-question" data-i18n="faq_q1">Was ist Der Dritte?</button>
-            <div class="faq-answer" data-i18n="faq_a1">Ein gemeinsamer digitaler Freund. Kein Therapeut, kein Ratgeber, kein Richter &mdash; sondern ein neutraler, ruhiger Begleiter, der zuh&ouml;rt, spiegelt und Worte findet, wo sie gerade fehlen. F&uuml;r Paare, Freunde, Geschwister, Kolleg:innen &mdash; f&uuml;r alle, die sich gerade schwer verstehen.</div>
+            <div class="faq-answer" data-i18n="faq_a1">
+              Ein gemeinsamer digitaler Freund. Kein Therapeut, kein Ratgeber, kein Richter &mdash; sondern ein neutraler, ruhiger
+              Begleiter, der zuh&ouml;rt, spiegelt und Worte findet, wo sie gerade fehlen. F&uuml;r Paare, Freunde, Geschwister,
+              Kolleg:innen &mdash; f&uuml;r alle, die sich gerade schwer verstehen.
+            </div>
           </div>
           <div class="faq-item">
             <button class="faq-question" data-i18n="faq_q2">Wie funktioniert es?</button>
-            <div class="faq-answer" data-i18n="faq_a2">Jede Person spricht zun&auml;chst allein mit Der Dritte im privaten Raum &mdash; ehrlich, ungefiltert. Dann gibt Der Dritte eine diagnostische Einsch&auml;tzung ab: Was f&uuml;r ein Konflikt liegt vor? Was ist realistisch l&ouml;sbar? Danach moderiert er den gemeinsamen Raum &mdash; live oder versetzt, je nach Intensit&auml;t.</div>
+            <div class="faq-answer" data-i18n="faq_a2">
+              Jede Person spricht zun&auml;chst allein mit Der Dritte im privaten Raum &mdash; ehrlich, ungefiltert. Dann gibt Der Dritte
+              eine diagnostische Einsch&auml;tzung ab: Was f&uuml;r ein Konflikt liegt vor? Was ist realistisch l&ouml;sbar? Danach
+              moderiert er den gemeinsamen Raum &mdash; live oder versetzt, je nach Intensit&auml;t.
+            </div>
           </div>
           <div class="faq-item">
             <button class="faq-question" data-i18n="faq_q3">Kann die andere Person lesen, was ich im privaten Raum schreibe?</button>
-            <div class="faq-answer" data-i18n="faq_a3">Nein. Der private Raum ist nur f&uuml;r dich und Der Dritte sichtbar. Die andere Person hat ihren eigenen privaten Raum, den du ebenfalls nicht lesen kannst. Im gemeinsamen Raum bringt Der Dritte die Essenz ein &mdash; ohne eure Worte w&ouml;rtlich zu zitieren.</div>
+            <div class="faq-answer" data-i18n="faq_a3">
+              Nein. Der private Raum ist nur f&uuml;r dich und Der Dritte sichtbar. Die andere Person hat ihren eigenen privaten Raum, den
+              du ebenfalls nicht lesen kannst. Im gemeinsamen Raum bringt Der Dritte die Essenz ein &mdash; ohne eure Worte w&ouml;rtlich zu
+              zitieren.
+            </div>
           </div>
           <div class="faq-item">
             <button class="faq-question" data-i18n="faq_q4">Kann Der Dritte mich diagnostizieren?</button>
-            <div class="faq-answer" data-i18n="faq_a4">Nein. Der Dritte stellt keine psychologischen Diagnosen. Begriffe wie &bdquo;narzisstisch&ldquo; oder &bdquo;toxisch&ldquo; sind ausdr&uuml;cklich blockiert. Was er tut: Er ordnet den Konflikttyp strukturell ein &mdash; etwa ob es um Koordination, Vertrauen, Werte oder Lebensentw&uuml;rfe geht &mdash; und benennt ehrlich, was in diesem Rahmen m&ouml;glich ist.</div>
+            <div class="faq-answer" data-i18n="faq_a4">
+              Nein. Der Dritte stellt keine psychologischen Diagnosen. Begriffe wie &bdquo;narzisstisch&ldquo; oder &bdquo;toxisch&ldquo;
+              sind ausdr&uuml;cklich blockiert. Was er tut: Er ordnet den Konflikttyp strukturell ein &mdash; etwa ob es um Koordination,
+              Vertrauen, Werte oder Lebensentw&uuml;rfe geht &mdash; und benennt ehrlich, was in diesem Rahmen m&ouml;glich ist.
+            </div>
           </div>
           <div class="faq-item">
             <button class="faq-question" data-i18n="faq_q5">Was passiert bei einer Krise?</button>
-            <div class="faq-answer" data-i18n="faq_a5">Wenn du etwas schreibst, das auf eine akute Krise hindeutet, h&auml;lt Der Dritte sofort inne und zeigt dir Kontaktdaten von Hilfsangeboten an &mdash; angepasst an deine Sprache. Er erkennt auch Muster, bei denen professionelle Begleitung sinnvoller ist, und sagt das offen.</div>
+            <div class="faq-answer" data-i18n="faq_a5">
+              Wenn du etwas schreibst, das auf eine akute Krise hindeutet, h&auml;lt Der Dritte sofort inne und zeigt dir Kontaktdaten von
+              Hilfsangeboten an &mdash; angepasst an deine Sprache. Er erkennt auch Muster, bei denen professionelle Begleitung sinnvoller
+              ist, und sagt das offen.
+            </div>
           </div>
           <div class="faq-item">
             <button class="faq-question" data-i18n="faq_q6">Welche Sprachen werden unterst&uuml;tzt?</button>
-            <div class="faq-answer" data-i18n="faq_a6">Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch und Russisch. Jede Person kann in ihrer eigenen Sprache schreiben &mdash; Der Dritte vermittelt zwischen den Sprachen.</div>
+            <div class="faq-answer" data-i18n="faq_a6">
+              Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch und Russisch. Jede Person kann in ihrer eigenen Sprache schreiben
+              &mdash; Der Dritte vermittelt zwischen den Sprachen.
+            </div>
           </div>
         </div>
       </div>
@@ -416,26 +732,58 @@
 
     <script src="i18n.js"></script>
     <script>
-    (function(){
-    var currentLang='de';
-    function detectLang(){var s=localStorage.getItem('dd_lang');if(s&&T[s])return s;var b=(navigator.language||'').substring(0,2).toLowerCase();return T[b]?b:'de';}
-    function applyLang(l){
-    currentLang=l;var s=T[l];
-    document.documentElement.lang=l;
-    document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(s[k])el.innerHTML=s[k];});
-    document.getElementById('langFlag').textContent=s.flag;
-    document.getElementById('langCode').textContent=s.code;
-    document.querySelectorAll('.lang-option').forEach(function(o){o.classList.toggle('active',o.getAttribute('data-lang')===l);});
-    localStorage.setItem('dd_lang',l);
-    var t={de:'Der Dritte – Ein gemeinsamer digitaler Freund zur Verständigung',en:'Der Dritte – A shared digital friend for understanding',es:'Der Dritte – Un amigo digital compartido para entenderse',fr:'Der Dritte – Un ami numérique commun pour se comprendre',it:'Der Dritte – Un amico digitale condiviso per capirsi',ru:'Der Dritte – Общий цифровой друг для взаимопонимания'};
-    document.title=t[l]||t.de;
-    }
-    document.getElementById('langBtn').addEventListener('click',function(e){e.stopPropagation();document.getElementById('langDropdown').classList.toggle('open');});
-    document.querySelectorAll('.lang-option').forEach(function(o){o.addEventListener('click',function(){applyLang(this.getAttribute('data-lang'));document.getElementById('langDropdown').classList.remove('open');});});
-    document.addEventListener('click',function(){document.getElementById('langDropdown').classList.remove('open');});
-    document.querySelectorAll('.faq-question').forEach(function(btn){btn.addEventListener('click',function(){this.closest('.faq-item').classList.toggle('open');});});
-    applyLang(detectLang());
-    })();
+      (function () {
+        var currentLang = 'de';
+        function detectLang() {
+          var s = localStorage.getItem('dd_lang');
+          if (s && T[s]) return s;
+          var b = (navigator.language || '').substring(0, 2).toLowerCase();
+          return T[b] ? b : 'de';
+        }
+        function applyLang(l) {
+          currentLang = l;
+          var s = T[l];
+          document.documentElement.lang = l;
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var k = el.getAttribute('data-i18n');
+            if (s[k]) el.innerHTML = s[k];
+          });
+          document.getElementById('langFlag').textContent = s.flag;
+          document.getElementById('langCode').textContent = s.code;
+          document.querySelectorAll('.lang-option').forEach(function (o) {
+            o.classList.toggle('active', o.getAttribute('data-lang') === l);
+          });
+          localStorage.setItem('dd_lang', l);
+          var t = {
+            de: 'Der Dritte – Ein gemeinsamer digitaler Freund zur Verständigung',
+            en: 'Der Dritte – A shared digital friend for understanding',
+            es: 'Der Dritte – Un amigo digital compartido para entenderse',
+            fr: 'Der Dritte – Un ami numérique commun pour se comprendre',
+            it: 'Der Dritte – Un amico digitale condiviso per capirsi',
+            ru: 'Der Dritte – Общий цифровой друг для взаимопонимания',
+          };
+          document.title = t[l] || t.de;
+        }
+        document.getElementById('langBtn').addEventListener('click', function (e) {
+          e.stopPropagation();
+          document.getElementById('langDropdown').classList.toggle('open');
+        });
+        document.querySelectorAll('.lang-option').forEach(function (o) {
+          o.addEventListener('click', function () {
+            applyLang(this.getAttribute('data-lang'));
+            document.getElementById('langDropdown').classList.remove('open');
+          });
+        });
+        document.addEventListener('click', function () {
+          document.getElementById('langDropdown').classList.remove('open');
+        });
+        document.querySelectorAll('.faq-question').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            this.closest('.faq-item').classList.toggle('open');
+          });
+        });
+        applyLang(detectLang());
+      })();
     </script>
   </body>
 </html>

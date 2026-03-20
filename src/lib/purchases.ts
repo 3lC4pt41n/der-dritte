@@ -268,7 +268,11 @@ export async function getCreditWallet(): Promise<CreditWallet & { balance: numbe
   }
 
   // Legacy fallback while environments are still migrating.
-  const { data: legacyData, error: legacyError } = await supabase.from('user_tokens').select('balance').eq('user_id', user.id).maybeSingle();
+  const { data: legacyData, error: legacyError } = await supabase
+    .from('user_tokens')
+    .select('balance')
+    .eq('user_id', user.id)
+    .maybeSingle();
   if (legacyError) {
     return { ...EMPTY_WALLET };
   }

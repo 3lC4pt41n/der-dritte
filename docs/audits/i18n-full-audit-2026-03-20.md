@@ -17,36 +17,36 @@ Die i18n-Basis ist vorhanden, aber die Umsetzung ist nicht ganzheitlich konsiste
 
 ### 1.1 Backend - Prompt-Dateien
 
-| Datei | Funktion(en) mit Sprachwahl | Sprachen | Fallback |
-|---|---|---|---|
-| `supabase/functions/mediate/prompts/private.ts` | `buildPrivateIntakePrompt`, `buildPrivatePrepareSharedPrompt`, `buildStructureSurfacingOverlay`, `buildTransferPreviewPrompt`, `buildPrivateBootstrapGreeting`, `buildTranslationPrompt` | Meist DE + EN Instruktionsvarianten; `buildPrivateBootstrapGreeting` explizit DE/EN/ES/FR/IT/RU; `buildTranslationPrompt` EN-only Instruktion mit beliebigem Ziel `targetLang` | Nicht-DE -> EN bei allen `isGermanLanguage(...)`-Switches; `buildPrivateBootstrapGreeting` faellt auf DE zurueck |
-| `supabase/functions/mediate/prompts/shared.ts` | `buildAsyncSharedHeader`, `getAsyncOverlay`, `buildSharedBridgePrompt`, `buildDeescalateRewritePrompt`, `buildBilingualSharedBridgePrompt`, `buildBilingualDeescalatePrompt` | Shared/Deeskalation: DE + EN Instruktionsvarianten; bilinguale Prompts EN-only mit Zielsprachenkontext | Nicht-DE -> EN |
-| `supabase/functions/mediate/prompts/essence.ts` | `buildEssenceExtractionPrompt`, `buildSharedEssenceExtractionPrompt`, `buildPostConflictSummaryPrompt`, `essenceInputLabel`, `essenceHint`, `buildGfkEssencePrompt` | Legacy-/Shared-/Summary-Prompts DE + EN; `buildGfkEssencePrompt` EN-only | Nicht-DE -> EN; GFK-Prompt hat keine DE-Variante |
-| `supabase/functions/mediate/prompts/referral.ts` | `buildSafeFrameReferralPrompt` | DE + EN Instruktionsvarianten | Nicht-DE -> EN; Empfehlungstexte nur DE vs generisches EN |
-| `supabase/functions/mediate/prompts/shared-exit.ts` | `buildPausePrompt`, `buildSharedReferralPrompt` | DE + EN Instruktionsvarianten | Nicht-DE -> EN |
-| `supabase/functions/mediate/prompts/diagnostic.ts` | `buildDiagnosticOutcomePrompt` | DE + EN Instruktionsvarianten | Nicht-DE -> EN |
+| Datei                                               | Funktion(en) mit Sprachwahl                                                                                                                                                              | Sprachen                                                                                                                                                                       | Fallback                                                                                                         |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `supabase/functions/mediate/prompts/private.ts`     | `buildPrivateIntakePrompt`, `buildPrivatePrepareSharedPrompt`, `buildStructureSurfacingOverlay`, `buildTransferPreviewPrompt`, `buildPrivateBootstrapGreeting`, `buildTranslationPrompt` | Meist DE + EN Instruktionsvarianten; `buildPrivateBootstrapGreeting` explizit DE/EN/ES/FR/IT/RU; `buildTranslationPrompt` EN-only Instruktion mit beliebigem Ziel `targetLang` | Nicht-DE -> EN bei allen `isGermanLanguage(...)`-Switches; `buildPrivateBootstrapGreeting` faellt auf DE zurueck |
+| `supabase/functions/mediate/prompts/shared.ts`      | `buildAsyncSharedHeader`, `getAsyncOverlay`, `buildSharedBridgePrompt`, `buildDeescalateRewritePrompt`, `buildBilingualSharedBridgePrompt`, `buildBilingualDeescalatePrompt`             | Shared/Deeskalation: DE + EN Instruktionsvarianten; bilinguale Prompts EN-only mit Zielsprachenkontext                                                                         | Nicht-DE -> EN                                                                                                   |
+| `supabase/functions/mediate/prompts/essence.ts`     | `buildEssenceExtractionPrompt`, `buildSharedEssenceExtractionPrompt`, `buildPostConflictSummaryPrompt`, `essenceInputLabel`, `essenceHint`, `buildGfkEssencePrompt`                      | Legacy-/Shared-/Summary-Prompts DE + EN; `buildGfkEssencePrompt` EN-only                                                                                                       | Nicht-DE -> EN; GFK-Prompt hat keine DE-Variante                                                                 |
+| `supabase/functions/mediate/prompts/referral.ts`    | `buildSafeFrameReferralPrompt`                                                                                                                                                           | DE + EN Instruktionsvarianten                                                                                                                                                  | Nicht-DE -> EN; Empfehlungstexte nur DE vs generisches EN                                                        |
+| `supabase/functions/mediate/prompts/shared-exit.ts` | `buildPausePrompt`, `buildSharedReferralPrompt`                                                                                                                                          | DE + EN Instruktionsvarianten                                                                                                                                                  | Nicht-DE -> EN                                                                                                   |
+| `supabase/functions/mediate/prompts/diagnostic.ts`  | `buildDiagnosticOutcomePrompt`                                                                                                                                                           | DE + EN Instruktionsvarianten                                                                                                                                                  | Nicht-DE -> EN                                                                                                   |
 
 ### 1.2 Backend - Regex-Pattern-Arrays
 
-| Datei | Array-Name | Zweck | DE | EN | ES | FR | IT | RU |
-|---|---|---|---|---|---|---|---|---|
-| `safety.ts` | `SAFETY_PATTERNS` | Akute Selbst-/Fremdgefaehrdung | ja | ja | ja | ja | ja | ja |
-| `safety.ts` | `DISTRESS_PATTERNS` | Starke Belastung ohne akute Gewaltmarker | ja | ja | ja | ja | ja | ja |
-| `safety.ts` | `HIGH_RISK_PATTERNS` | Hochrisiko fuer sicheren menschlichen Rahmen | ja | ja | nein | nein | nein | nein |
-| `safety.ts` | `ESCALATION_PATTERNS` | Eskalierende Formulierungen | ja | ja | ja | ja | ja | ja |
-| `stage-routing.ts` | `SELF_CLARIFICATION_PATTERNS` | Explizite Selbstklaerung | ja | ja | ja | ja | nein | nein |
-| `stage-routing.ts` | `clarityPatterns` | Readiness-Nudge: Klarheit/Eigentuemerschaft | ja | ja | ja | nein | nein | ja |
-| `stage-routing.ts` | `escalationPatterns` | Readiness-Nudge: Eskalationsblocker | ja | ja | nein | nein | nein | ja |
-| `stage-routing.ts` | `hesitationPatterns` | Readiness-Nudge: Scham/Angst/Ambivalenz | ja | ja | ja | ja | ja | ja |
-| `stage-routing.ts` | `DEEP_PROCESS_PATTERNS` | Verrat/Scham/Intimitaet/Trennung/Ambivalenz | ja | ja | ja | ja | ja | ja |
-| `stage-routing.ts` | `DEEP_HOLD_TOPICS` | Themen, die Distillation ausbremsen | ja | ja | ja | ja | ja | ja |
-| `situation-gate.ts` | `ASYMMETRY_PATTERNS` | Machtgefaelle, Kontrolle, Isolation etc. | ja | ja | nein | teilweise | teilweise | nein |
-| `situation-gate.ts` | `COORDINATION_PATTERNS` | Koordination/Ablauf | ja | ja | nein | nein | nein | nein |
-| `situation-gate.ts` | `EXPECTATION_GAP_PATTERNS` | Unerwartete/unausgesprochene Erwartungen | ja | ja | nein | nein | nein | nein |
-| `situation-gate.ts` | `TRUST_BREAK_PATTERNS` | Vertrauensbruch/Taeuschung | ja | ja | nein | nein | nein | nein |
-| `situation-gate.ts` | `VALUE_CONFLICT_PATTERNS` | Werte-/Prioritaetskonflikt | ja | ja | nein | nein | nein | nein |
-| `situation-gate.ts` | `LIFE_DESIGN_PATTERNS` | Lebensentwurf/Zukunft/Kinder | ja | ja | nein | nein | nein | nein |
-| `situation-gate.ts` | `RESOURCE_CONSTRAINT_PATTERNS` | Zeit/Geld/Unterstuetzung | ja | ja | nein | nein | nein | nein |
+| Datei               | Array-Name                     | Zweck                                        | DE  | EN  | ES   | FR        | IT        | RU   |
+| ------------------- | ------------------------------ | -------------------------------------------- | --- | --- | ---- | --------- | --------- | ---- |
+| `safety.ts`         | `SAFETY_PATTERNS`              | Akute Selbst-/Fremdgefaehrdung               | ja  | ja  | ja   | ja        | ja        | ja   |
+| `safety.ts`         | `DISTRESS_PATTERNS`            | Starke Belastung ohne akute Gewaltmarker     | ja  | ja  | ja   | ja        | ja        | ja   |
+| `safety.ts`         | `HIGH_RISK_PATTERNS`           | Hochrisiko fuer sicheren menschlichen Rahmen | ja  | ja  | nein | nein      | nein      | nein |
+| `safety.ts`         | `ESCALATION_PATTERNS`          | Eskalierende Formulierungen                  | ja  | ja  | ja   | ja        | ja        | ja   |
+| `stage-routing.ts`  | `SELF_CLARIFICATION_PATTERNS`  | Explizite Selbstklaerung                     | ja  | ja  | ja   | ja        | nein      | nein |
+| `stage-routing.ts`  | `clarityPatterns`              | Readiness-Nudge: Klarheit/Eigentuemerschaft  | ja  | ja  | ja   | nein      | nein      | ja   |
+| `stage-routing.ts`  | `escalationPatterns`           | Readiness-Nudge: Eskalationsblocker          | ja  | ja  | nein | nein      | nein      | ja   |
+| `stage-routing.ts`  | `hesitationPatterns`           | Readiness-Nudge: Scham/Angst/Ambivalenz      | ja  | ja  | ja   | ja        | ja        | ja   |
+| `stage-routing.ts`  | `DEEP_PROCESS_PATTERNS`        | Verrat/Scham/Intimitaet/Trennung/Ambivalenz  | ja  | ja  | ja   | ja        | ja        | ja   |
+| `stage-routing.ts`  | `DEEP_HOLD_TOPICS`             | Themen, die Distillation ausbremsen          | ja  | ja  | ja   | ja        | ja        | ja   |
+| `situation-gate.ts` | `ASYMMETRY_PATTERNS`           | Machtgefaelle, Kontrolle, Isolation etc.     | ja  | ja  | nein | teilweise | teilweise | nein |
+| `situation-gate.ts` | `COORDINATION_PATTERNS`        | Koordination/Ablauf                          | ja  | ja  | nein | nein      | nein      | nein |
+| `situation-gate.ts` | `EXPECTATION_GAP_PATTERNS`     | Unerwartete/unausgesprochene Erwartungen     | ja  | ja  | nein | nein      | nein      | nein |
+| `situation-gate.ts` | `TRUST_BREAK_PATTERNS`         | Vertrauensbruch/Taeuschung                   | ja  | ja  | nein | nein      | nein      | nein |
+| `situation-gate.ts` | `VALUE_CONFLICT_PATTERNS`      | Werte-/Prioritaetskonflikt                   | ja  | ja  | nein | nein      | nein      | nein |
+| `situation-gate.ts` | `LIFE_DESIGN_PATTERNS`         | Lebensentwurf/Zukunft/Kinder                 | ja  | ja  | nein | nein      | nein      | nein |
+| `situation-gate.ts` | `RESOURCE_CONSTRAINT_PATTERNS` | Zeit/Geld/Unterstuetzung                     | ja  | ja  | nein | nein      | nein      | nein |
 
 ### 1.3 Frontend - UI-Texte
 
@@ -54,45 +54,45 @@ Vollstaendige 298-Key-Inventur: `docs/audits/i18n-key-inventory-2026-03-20.md`
 
 Locale-Delta gegen `de`:
 
-| Sprache | Fehlende Keys |
-|---|---|
-| `de` | - |
-| `en` | `chat.privateInputLabel`, `chat.transparencyHint`, `home.roomCardHint`, `safety.needHelp` |
-| `es` | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
-| `fr` | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
-| `it` | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
-| `ru` | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
+| Sprache | Fehlende Keys                                                                                                           |
+| ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `de`    | -                                                                                                                       |
+| `en`    | `chat.privateInputLabel`, `chat.transparencyHint`, `home.roomCardHint`, `safety.needHelp`                               |
+| `es`    | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
+| `fr`    | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
+| `it`    | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
+| `ru`    | `chat.privateInputLabel`, `chat.transparencyHint`, `gfkEssence.safeFrameReason`, `home.roomCardHint`, `safety.needHelp` |
 
 ### 1.4 Backend - Supabase-Responses direkt an User
 
-| Datei | Stelle | Sprachabdeckung | Bewertung |
-|---|---|---|---|
-| `supabase/functions/mediate/prompts/shared.ts` | `ERROR_MESSAGES` | DE/EN/ES/FR/IT/RU | PASS |
-| `supabase/functions/mediate/middleware.ts` | `getRateLimitMessage()` | DE/EN/ES/FR/IT/RU | PASS |
-| `supabase/functions/mediate/safety.ts` | `getSafetyResponse()`, `getHighRiskReferralResponse()`, `getDistressResponse()` | DE/EN/ES/FR/IT/RU | PASS |
-| `supabase/functions/mediate/middleware.ts` | Shared-room-not-active `mediator_message` | Nur DE vs EN | FAIL |
-| `supabase/functions/mediate/routing.ts` | Shared-room-not-active `mediatorMessage` | Nur DE vs EN | FAIL |
-| `supabase/functions/mediate/actions.ts` | Bootstrap-/Translate-Responses | Usertext kommt aus Prompt-/LLM-Schicht | PASS_MIT_ANMERKUNG |
+| Datei                                          | Stelle                                                                          | Sprachabdeckung                        | Bewertung          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------- | ------------------ |
+| `supabase/functions/mediate/prompts/shared.ts` | `ERROR_MESSAGES`                                                                | DE/EN/ES/FR/IT/RU                      | PASS               |
+| `supabase/functions/mediate/middleware.ts`     | `getRateLimitMessage()`                                                         | DE/EN/ES/FR/IT/RU                      | PASS               |
+| `supabase/functions/mediate/safety.ts`         | `getSafetyResponse()`, `getHighRiskReferralResponse()`, `getDistressResponse()` | DE/EN/ES/FR/IT/RU                      | PASS               |
+| `supabase/functions/mediate/middleware.ts`     | Shared-room-not-active `mediator_message`                                       | Nur DE vs EN                           | FAIL               |
+| `supabase/functions/mediate/routing.ts`        | Shared-room-not-active `mediatorMessage`                                        | Nur DE vs EN                           | FAIL               |
+| `supabase/functions/mediate/actions.ts`        | Bootstrap-/Translate-Responses                                                  | Usertext kommt aus Prompt-/LLM-Schicht | PASS_MIT_ANMERKUNG |
 
 ## 2. Pruefmatrix - Backend-Prompts
 
-| Funktion | P1 DE | P2 EN | P3 Fallback | P4 Aequivalenz | P5 Ton | Status |
-|---|---|---|---|---|---|---|
-| `buildPrivateIntakePrompt` | PASS | PASS | PASS (`non-de -> en`) | PASS | PASS | PASS |
-| `buildPrivatePrepareSharedPrompt` | PASS | PASS | PASS | PASS_MIT_ANMERKUNG: DE-Readiness-Hinweis validiert die Essenz expliziter als EN | PASS | PASS_MIT_ANMERKUNG |
-| `buildStructureSurfacingOverlay` | PASS | PASS | PASS | PASS | PASS | PASS |
-| `buildTransferPreviewPrompt` | PASS | PASS | PASS | PASS | PASS | PASS |
-| `buildTranslationPrompt` | FAIL: keine DE-Variante | PASS | PASS | PASS_MIT_ANMERKUNG | PASS | FAIL |
-| `buildPrivateBootstrapGreeting` | PASS | PASS | PASS | PASS | PASS | PASS |
-| `buildSharedBridgePrompt` | PASS | PASS | PASS | PASS | PASS | PASS |
-| `buildDeescalateRewritePrompt` | PASS | PASS | PASS | PASS | PASS | PASS |
-| `buildBilingualSharedBridgePrompt` | FAIL: nur EN-Instruktion | PASS | PASS | PASS_MIT_ANMERKUNG | PASS | FAIL |
-| `buildBilingualDeescalatePrompt` | FAIL: nur EN-Instruktion | PASS | PASS | PASS_MIT_ANMERKUNG | PASS | FAIL |
-| `buildEssenceExtractionPrompt`, `buildSharedEssenceExtractionPrompt`, `buildPostConflictSummaryPrompt` | PASS | PASS | PASS | PASS | PASS | PASS |
-| `buildGfkEssencePrompt` | FAIL: nur EN-Instruktion | PASS | PASS | PASS_MIT_ANMERKUNG | PASS | FAIL |
-| `buildSafeFrameReferralPrompt` | PASS | PASS | PASS | PASS_MIT_ANMERKUNG: Regionsempfehlungen nur DE vs generisches EN | PASS | PASS_MIT_ANMERKUNG |
-| `buildPausePrompt`, `buildSharedReferralPrompt` | PASS | PASS | PASS | PASS | PASS | PASS |
-| `buildDiagnosticOutcomePrompt` | PASS | PASS | PASS | PASS | PASS | PASS |
+| Funktion                                                                                               | P1 DE                    | P2 EN | P3 Fallback           | P4 Aequivalenz                                                                  | P5 Ton | Status             |
+| ------------------------------------------------------------------------------------------------------ | ------------------------ | ----- | --------------------- | ------------------------------------------------------------------------------- | ------ | ------------------ |
+| `buildPrivateIntakePrompt`                                                                             | PASS                     | PASS  | PASS (`non-de -> en`) | PASS                                                                            | PASS   | PASS               |
+| `buildPrivatePrepareSharedPrompt`                                                                      | PASS                     | PASS  | PASS                  | PASS_MIT_ANMERKUNG: DE-Readiness-Hinweis validiert die Essenz expliziter als EN | PASS   | PASS_MIT_ANMERKUNG |
+| `buildStructureSurfacingOverlay`                                                                       | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
+| `buildTransferPreviewPrompt`                                                                           | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
+| `buildTranslationPrompt`                                                                               | FAIL: keine DE-Variante  | PASS  | PASS                  | PASS_MIT_ANMERKUNG                                                              | PASS   | FAIL               |
+| `buildPrivateBootstrapGreeting`                                                                        | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
+| `buildSharedBridgePrompt`                                                                              | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
+| `buildDeescalateRewritePrompt`                                                                         | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
+| `buildBilingualSharedBridgePrompt`                                                                     | FAIL: nur EN-Instruktion | PASS  | PASS                  | PASS_MIT_ANMERKUNG                                                              | PASS   | FAIL               |
+| `buildBilingualDeescalatePrompt`                                                                       | FAIL: nur EN-Instruktion | PASS  | PASS                  | PASS_MIT_ANMERKUNG                                                              | PASS   | FAIL               |
+| `buildEssenceExtractionPrompt`, `buildSharedEssenceExtractionPrompt`, `buildPostConflictSummaryPrompt` | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
+| `buildGfkEssencePrompt`                                                                                | FAIL: nur EN-Instruktion | PASS  | PASS                  | PASS_MIT_ANMERKUNG                                                              | PASS   | FAIL               |
+| `buildSafeFrameReferralPrompt`                                                                         | PASS                     | PASS  | PASS                  | PASS_MIT_ANMERKUNG: Regionsempfehlungen nur DE vs generisches EN                | PASS   | PASS_MIT_ANMERKUNG |
+| `buildPausePrompt`, `buildSharedReferralPrompt`                                                        | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
+| `buildDiagnosticOutcomePrompt`                                                                         | PASS                     | PASS  | PASS                  | PASS                                                                            | PASS   | PASS               |
 
 Beobachtung:
 
@@ -102,25 +102,25 @@ Beobachtung:
 
 ## 3. Pruefmatrix - Regex-Patterns
 
-| Array | R1 DE+EN | R2 ES/FR/IT/RU | R3 Qualitaet | R4 Konsistenz | Status |
-|---|---|---|---|---|---|
-| `SAFETY_PATTERNS` | PASS | PASS | PASS | PASS | PASS |
-| `DISTRESS_PATTERNS` | PASS | PASS | PASS | PASS | PASS |
-| `HIGH_RISK_PATTERNS` | PASS | FAIL | PASS_MIT_ANMERKUNG | FAIL | FAIL |
-| `ESCALATION_PATTERNS` | PASS | PASS | PASS | PASS | PASS |
-| `SELF_CLARIFICATION_PATTERNS` | PASS | FAIL | PASS_MIT_ANMERKUNG | FAIL | FAIL |
-| `clarityPatterns` | PASS | FAIL | FAIL: russische `\b`-Patterns matchen nicht | FAIL | FAIL |
-| `escalationPatterns` (Readiness) | PASS | FAIL | FAIL: `\bненавижу\b` matcht nicht | FAIL | FAIL |
-| `hesitationPatterns` | PASS | PASS | FAIL: `\bя не знаю\b`, `\bмне страшно\b` matchen nicht | FAIL | FAIL |
-| `DEEP_PROCESS_PATTERNS` | PASS | PASS | FAIL: z.B. `traicion` ohne Akzent verpasst `traición`; `\btromp[eé]\b` scheitert an Unicode-Wortgrenzen | FAIL | FAIL |
-| `DEEP_HOLD_TOPICS` | PASS | PASS | FAIL: z.B. `traicion` matcht nicht `traición`; Unicode-Wortgrenzen heikel | FAIL | FAIL |
-| `ASYMMETRY_PATTERNS` | PASS | FAIL | FAIL: Kategorien `isolation`, `digital_control`, `subtle_threats` fast nur DE/EN | FAIL | FAIL |
-| `COORDINATION_PATTERNS` | PASS | FAIL | PASS | FAIL | FAIL |
-| `EXPECTATION_GAP_PATTERNS` | PASS | FAIL | PASS | FAIL | FAIL |
-| `TRUST_BREAK_PATTERNS` | PASS | FAIL | PASS | FAIL | FAIL |
-| `VALUE_CONFLICT_PATTERNS` | PASS | FAIL | PASS | FAIL | FAIL |
-| `LIFE_DESIGN_PATTERNS` | PASS | FAIL | PASS | FAIL | FAIL |
-| `RESOURCE_CONSTRAINT_PATTERNS` | PASS | FAIL | PASS | FAIL | FAIL |
+| Array                            | R1 DE+EN | R2 ES/FR/IT/RU | R3 Qualitaet                                                                                            | R4 Konsistenz | Status |
+| -------------------------------- | -------- | -------------- | ------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| `SAFETY_PATTERNS`                | PASS     | PASS           | PASS                                                                                                    | PASS          | PASS   |
+| `DISTRESS_PATTERNS`              | PASS     | PASS           | PASS                                                                                                    | PASS          | PASS   |
+| `HIGH_RISK_PATTERNS`             | PASS     | FAIL           | PASS_MIT_ANMERKUNG                                                                                      | FAIL          | FAIL   |
+| `ESCALATION_PATTERNS`            | PASS     | PASS           | PASS                                                                                                    | PASS          | PASS   |
+| `SELF_CLARIFICATION_PATTERNS`    | PASS     | FAIL           | PASS_MIT_ANMERKUNG                                                                                      | FAIL          | FAIL   |
+| `clarityPatterns`                | PASS     | FAIL           | FAIL: russische `\b`-Patterns matchen nicht                                                             | FAIL          | FAIL   |
+| `escalationPatterns` (Readiness) | PASS     | FAIL           | FAIL: `\bненавижу\b` matcht nicht                                                                       | FAIL          | FAIL   |
+| `hesitationPatterns`             | PASS     | PASS           | FAIL: `\bя не знаю\b`, `\bмне страшно\b` matchen nicht                                                  | FAIL          | FAIL   |
+| `DEEP_PROCESS_PATTERNS`          | PASS     | PASS           | FAIL: z.B. `traicion` ohne Akzent verpasst `traición`; `\btromp[eé]\b` scheitert an Unicode-Wortgrenzen | FAIL          | FAIL   |
+| `DEEP_HOLD_TOPICS`               | PASS     | PASS           | FAIL: z.B. `traicion` matcht nicht `traición`; Unicode-Wortgrenzen heikel                               | FAIL          | FAIL   |
+| `ASYMMETRY_PATTERNS`             | PASS     | FAIL           | FAIL: Kategorien `isolation`, `digital_control`, `subtle_threats` fast nur DE/EN                        | FAIL          | FAIL   |
+| `COORDINATION_PATTERNS`          | PASS     | FAIL           | PASS                                                                                                    | FAIL          | FAIL   |
+| `EXPECTATION_GAP_PATTERNS`       | PASS     | FAIL           | PASS                                                                                                    | FAIL          | FAIL   |
+| `TRUST_BREAK_PATTERNS`           | PASS     | FAIL           | PASS                                                                                                    | FAIL          | FAIL   |
+| `VALUE_CONFLICT_PATTERNS`        | PASS     | FAIL           | PASS                                                                                                    | FAIL          | FAIL   |
+| `LIFE_DESIGN_PATTERNS`           | PASS     | FAIL           | PASS                                                                                                    | FAIL          | FAIL   |
+| `RESOURCE_CONSTRAINT_PATTERNS`   | PASS     | FAIL           | PASS                                                                                                    | FAIL          | FAIL   |
 
 Spezifische Auditpunkte:
 
@@ -133,50 +133,50 @@ Spezifische Auditpunkte:
 
 ### 4.1 i18n-System
 
-| # | Pruefpunkt | Ergebnis |
-|---|---|---|
-| F1 | i18n-Library identifiziert | PASS: `i18next` + `react-i18next` in `src/i18n/index.ts` |
-| F2 | Sprachdateien-Struktur | PASS: JSON-Dateien unter `src/i18n/locales/*.json` |
-| F3 | Fallback-Sprache definiert | PASS_MIT_ANMERKUNG: `fallbackLng: 'de'`; fehlende Keys fallen auf Deutsch zurueck |
-| F4 | Sprache wird korrekt erkannt | FAIL: Device-Locale wird initial verwendet, gespeicherte Sprache aber nicht wieder angewandt |
+| #   | Pruefpunkt                   | Ergebnis                                                                                     |
+| --- | ---------------------------- | -------------------------------------------------------------------------------------------- |
+| F1  | i18n-Library identifiziert   | PASS: `i18next` + `react-i18next` in `src/i18n/index.ts`                                     |
+| F2  | Sprachdateien-Struktur       | PASS: JSON-Dateien unter `src/i18n/locales/*.json`                                           |
+| F3  | Fallback-Sprache definiert   | PASS_MIT_ANMERKUNG: `fallbackLng: 'de'`; fehlende Keys fallen auf Deutsch zurueck            |
+| F4  | Sprache wird korrekt erkannt | FAIL: Device-Locale wird initial verwendet, gespeicherte Sprache aber nicht wieder angewandt |
 
 ### 4.2 Hardcoded Strings
 
-| Datei | Zeile | Hardcoded Text | Bewertung |
-|---|---|---|---|
-| `App.tsx` | 101 | `Loading...` | KRITISCH |
-| `src/screens/HomeScreen.tsx` | 164 | `Tippe, um den Raum zu oeffnen` | KRITISCH |
-| `src/screens/SharedRoomScreen.tsx` | 346-350 | `defaultValue: 'Versetzter gemeinsamer Raum'` / deutsche Async-Beschreibung | KRITISCH |
-| `src/screens/PrivateRoomScreen.tsx` | 369-379 | `defaultValue` fuer Referral-/Async-Titel und Beschreibung auf Deutsch | KRITISCH |
-| `src/screens/RoomOverviewScreen.tsx` | 377-395 | `defaultValue` fuer Referral-/Async-Titel und Beschreibung auf Deutsch | KRITISCH |
-| `src/screens/PasswordResetScreen.tsx` | 50 | `OK` | GRENZFALL |
-| `src/screens/PaywallScreen.tsx` | 44 | `OK` | GRENZFALL |
-| `src/screens/LanguagePickerScreen.tsx` | 25 | `Der Dritte` | OK (Produktname) |
-| `src/components/ReferralScreen.tsx` | 27 | `Der Dritte` | OK (Produktname) |
-| `src/screens/PrivateRoomScreen.tsx` | 348 | `Der Dritte` | OK (Mediator-Label/Produktname) |
-| `src/screens/SharedRoomScreen.tsx` | 316 | `Der Dritte` | OK (Mediator-Label/Produktname) |
+| Datei                                  | Zeile   | Hardcoded Text                                                              | Bewertung                       |
+| -------------------------------------- | ------- | --------------------------------------------------------------------------- | ------------------------------- |
+| `App.tsx`                              | 101     | `Loading...`                                                                | KRITISCH                        |
+| `src/screens/HomeScreen.tsx`           | 164     | `Tippe, um den Raum zu oeffnen`                                             | KRITISCH                        |
+| `src/screens/SharedRoomScreen.tsx`     | 346-350 | `defaultValue: 'Versetzter gemeinsamer Raum'` / deutsche Async-Beschreibung | KRITISCH                        |
+| `src/screens/PrivateRoomScreen.tsx`    | 369-379 | `defaultValue` fuer Referral-/Async-Titel und Beschreibung auf Deutsch      | KRITISCH                        |
+| `src/screens/RoomOverviewScreen.tsx`   | 377-395 | `defaultValue` fuer Referral-/Async-Titel und Beschreibung auf Deutsch      | KRITISCH                        |
+| `src/screens/PasswordResetScreen.tsx`  | 50      | `OK`                                                                        | GRENZFALL                       |
+| `src/screens/PaywallScreen.tsx`        | 44      | `OK`                                                                        | GRENZFALL                       |
+| `src/screens/LanguagePickerScreen.tsx` | 25      | `Der Dritte`                                                                | OK (Produktname)                |
+| `src/components/ReferralScreen.tsx`    | 27      | `Der Dritte`                                                                | OK (Produktname)                |
+| `src/screens/PrivateRoomScreen.tsx`    | 348     | `Der Dritte`                                                                | OK (Mediator-Label/Produktname) |
+| `src/screens/SharedRoomScreen.tsx`     | 316     | `Der Dritte`                                                                | OK (Mediator-Label/Produktname) |
 
 ### 4.3 Neue Komponenten
 
-| Komponente | Alle Texte via i18n? | Keys in DE vorhanden? | Keys in EN vorhanden? |
-|---|---|---|---|
-| `RelationshipTypePicker.tsx` | ja | ja | ja |
-| `PrivateRoomStatus.tsx` | ja | ja | ja |
-| `TransferPreview.tsx` | ja, bis auf neutralen Platzhalter `-` | ja | ja |
-| `EssenceEditor.tsx` | ja | ja | ja |
-| `PauseScreen.tsx` | PASS_MIT_ANMERKUNG: Texte via i18n, Zeitformat nicht app-lokalisiert | ja | ja |
-| `ReferralScreen.tsx` | PASS_MIT_ANMERKUNG: Texte via i18n, Senderlabel hardcoded | ja | ja |
-| Session-Liste / neue Badges | PASS_MIT_ANMERKUNG: Badge-Texte via i18n, aber `home.roomCardHint` fehlt ausserhalb DE | ja | nein |
+| Komponente                   | Alle Texte via i18n?                                                                   | Keys in DE vorhanden? | Keys in EN vorhanden? |
+| ---------------------------- | -------------------------------------------------------------------------------------- | --------------------- | --------------------- |
+| `RelationshipTypePicker.tsx` | ja                                                                                     | ja                    | ja                    |
+| `PrivateRoomStatus.tsx`      | ja                                                                                     | ja                    | ja                    |
+| `TransferPreview.tsx`        | ja, bis auf neutralen Platzhalter `-`                                                  | ja                    | ja                    |
+| `EssenceEditor.tsx`          | ja                                                                                     | ja                    | ja                    |
+| `PauseScreen.tsx`            | PASS_MIT_ANMERKUNG: Texte via i18n, Zeitformat nicht app-lokalisiert                   | ja                    | ja                    |
+| `ReferralScreen.tsx`         | PASS_MIT_ANMERKUNG: Texte via i18n, Senderlabel hardcoded                              | ja                    | ja                    |
+| Session-Liste / neue Badges  | PASS_MIT_ANMERKUNG: Badge-Texte via i18n, aber `home.roomCardHint` fehlt ausserhalb DE | ja                    | nein                  |
 
 ## 5. Pruefmatrix - Konsistenz Backend <-> Frontend
 
-| # | Pruefpunkt | Ergebnis |
-|---|---|---|
-| C1 | Sprachauswahl synchron | FAIL: Chat-Requests schicken `i18n.language`, aber gespeicherte Sprache wird beim Start nicht rehydriert; `syncProfileLanguage(i18n.language)` kann deshalb das Profil mit Device-/Default-Locale ueberschreiben |
-| C2 | Bilingual-Sessions | FAIL: pro User werden zwar eigene Mediator-Nachrichten gespeichert, aber der Shared-Essence-Scaffold nimmt fuer beide Seiten `person_a_lang`; ausserdem wird `triggerGfkEssenceGeneration(..., langCurrent, langOther)` in Current/Other-Reihenfolge statt A/B-Rollenreihenfolge aufgerufen |
-| C3 | Bootstrap Greeting | PASS_MIT_ANMERKUNG: `buildPrivateBootstrapGreeting()` ist 6-sprachig; falsch bleibt nur der vorgelagerte FE-Sprachzustand |
-| C4 | Referral-Texte | FAIL: Empfehlungen sind nicht region-/kulturspezifisch ausser DE vs generisches EN; Safety-Kontakte werden per Sprache, nicht per Region gemappt |
-| C5 | Essenz-Felder | FAIL: private Sicht ueber `essence_cards_view` ist korrekt, aber Shared-Scaffold und bilinguale `after_shared`-Generierung reichen Sprachen nicht sauber weiter |
+| #   | Pruefpunkt             | Ergebnis                                                                                                                                                                                                                                                                                    |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1  | Sprachauswahl synchron | FAIL: Chat-Requests schicken `i18n.language`, aber gespeicherte Sprache wird beim Start nicht rehydriert; `syncProfileLanguage(i18n.language)` kann deshalb das Profil mit Device-/Default-Locale ueberschreiben                                                                            |
+| C2  | Bilingual-Sessions     | FAIL: pro User werden zwar eigene Mediator-Nachrichten gespeichert, aber der Shared-Essence-Scaffold nimmt fuer beide Seiten `person_a_lang`; ausserdem wird `triggerGfkEssenceGeneration(..., langCurrent, langOther)` in Current/Other-Reihenfolge statt A/B-Rollenreihenfolge aufgerufen |
+| C3  | Bootstrap Greeting     | PASS_MIT_ANMERKUNG: `buildPrivateBootstrapGreeting()` ist 6-sprachig; falsch bleibt nur der vorgelagerte FE-Sprachzustand                                                                                                                                                                   |
+| C4  | Referral-Texte         | FAIL: Empfehlungen sind nicht region-/kulturspezifisch ausser DE vs generisches EN; Safety-Kontakte werden per Sprache, nicht per Region gemappt                                                                                                                                            |
+| C5  | Essenz-Felder          | FAIL: private Sicht ueber `essence_cards_view` ist korrekt, aber Shared-Scaffold und bilinguale `after_shared`-Generierung reichen Sprachen nicht sauber weiter                                                                                                                             |
 
 ## 6. Kritische Fragen
 
@@ -242,13 +242,13 @@ Teilweise.
 
 ## 7. Ergebnis-Zusammenfassung
 
-| Bereich | Geprueft | PASS | FAIL | PASS_MIT_ANMERKUNG |
-|---|---|---|---|---|
-| Backend-Prompts | 15 Builder/Gruppen | 9 | 4 | 2 |
-| Regex-Patterns | 17 Arrays | 3 | 14 | 0 |
-| Frontend-UI | i18n-System + Hardcoded Strings + neue Komponenten | 2 | 3 | 3 |
-| Konsistenz BE<->FE | 5 Pruefpunkte | 0 | 4 | 1 |
-| Gesamt | kompletter Auditumfang | 14 | 25 | 6 |
+| Bereich            | Geprueft                                           | PASS | FAIL | PASS_MIT_ANMERKUNG |
+| ------------------ | -------------------------------------------------- | ---- | ---- | ------------------ |
+| Backend-Prompts    | 15 Builder/Gruppen                                 | 9    | 4    | 2                  |
+| Regex-Patterns     | 17 Arrays                                          | 3    | 14   | 0                  |
+| Frontend-UI        | i18n-System + Hardcoded Strings + neue Komponenten | 2    | 3    | 3                  |
+| Konsistenz BE<->FE | 5 Pruefpunkte                                      | 0    | 4    | 1                  |
+| Gesamt             | kompletter Auditumfang                             | 14   | 25   | 6                  |
 
 Gesamtstatus: FAIL
 

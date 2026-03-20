@@ -457,7 +457,11 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
               {isPaused ? t('roomOverview.pausedTitle') : isReferralMode ? t('roomOverview.referralTitle') : t('roomOverview.closedTitle')}
             </Text>
             <Text style={styles.lifecycleDescription}>
-              {isPaused ? t('roomOverview.pausedDescription') : isReferralMode ? t('roomOverview.referralDescription') : t('roomOverview.closedDescription')}
+              {isPaused
+                ? t('roomOverview.pausedDescription')
+                : isReferralMode
+                  ? t('roomOverview.referralDescription')
+                  : t('roomOverview.closedDescription')}
             </Text>
           </View>
           <View style={styles.lifecycleActions}>
