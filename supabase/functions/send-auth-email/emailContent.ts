@@ -4,7 +4,23 @@
 // Subjects from emails/README.md, body text from email templates.
 // ============================================================
 
-export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr' | 'ar' | 'he' | 'hi' | 'bn' | 'ja' | 'ko';
+export type SupportedLanguage =
+  | 'de'
+  | 'en'
+  | 'es'
+  | 'fr'
+  | 'it'
+  | 'ru'
+  | 'pt'
+  | 'tr'
+  | 'ar'
+  | 'he'
+  | 'hi'
+  | 'bn'
+  | 'ja'
+  | 'ko'
+  | 'zh'
+  | 'id';
 export type EmailActionType = 'signup' | 'recovery' | 'magiclink' | 'email_change' | 'invite';
 
 /** Map Supabase email_action_type to our template name */
@@ -33,6 +49,8 @@ export const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
   'bn',
   'ja',
   'ko',
+  'zh',
+  'id',
 ];
 
 interface EmailContent {
@@ -1017,6 +1035,151 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       footerTerms: '이용약관',
     },
   },
+  zh: {
+    signup: {
+      subject: '欢迎来到 Der Dritte',
+      heading: '很高兴你来了。',
+      preheader: '确认你的邮箱并开始第一次调解。',
+      bodyLines: [
+        '你已经迈出了第一步，而这往往也是最难的一步。',
+        '当对话变得困难时，Der Dritte 会作为中立的陪伴者在你身边。它不是裁判，也不是治疗师，而是会认真听双方说话的耐心朋友。',
+        '请确认你的邮箱地址以开始使用：',
+      ],
+      ctaLabel: '确认邮箱',
+      fallbackText: '如果按钮无法使用，请将此链接复制到浏览器中：',
+      footerIgnore: '如果你没有注册 Der Dritte，可以忽略这封邮件。',
+      footerTagline: 'Der Dritte &middot; 一个帮助彼此理解的共同朋友。',
+      footerLegal: '法律信息',
+      footerPrivacy: '隐私',
+      footerTerms: '条款',
+    },
+    recovery: {
+      subject: '重置密码',
+      heading: '重置密码',
+      preheader: '重置你的 Der Dritte 密码。',
+      bodyLines: ['你请求了重置密码。', '点击下面的按钮来设置新密码：'],
+      ctaLabel: '重置密码',
+      fallbackText: '如果按钮无法使用，请将此链接复制到浏览器中：',
+      footerIgnore: '如果这不是你的请求，可以忽略这封邮件。',
+      footerTagline: 'Der Dritte &middot; 一个帮助彼此理解的共同朋友。',
+      footerLegal: '法律信息',
+      footerPrivacy: '隐私',
+      footerTerms: '条款',
+    },
+    magiclink: {
+      subject: '你的登录链接',
+      heading: '你的登录链接',
+      preheader: '一键登录 Der Dritte。',
+      bodyLines: ['点击按钮登录 Der Dritte：'],
+      ctaLabel: '登录',
+      fallbackText: '如果按钮无法使用，请将此链接复制到浏览器中：',
+      footerIgnore: '如果你没有请求这个链接，可以忽略这封邮件。',
+      footerTagline: 'Der Dritte &middot; 一个帮助彼此理解的共同朋友。',
+      footerLegal: '法律信息',
+      footerPrivacy: '隐私',
+      footerTerms: '条款',
+    },
+    email_change: {
+      subject: '确认你的新邮箱',
+      heading: '确认你的新邮箱',
+      preheader: '确认你在 Der Dritte 使用的新邮箱地址。',
+      bodyLines: ['你的邮箱地址已更改。', '点击按钮确认你的新邮箱地址：'],
+      ctaLabel: '确认邮箱',
+      fallbackText: '如果按钮无法使用，请将此链接复制到浏览器中：',
+      footerIgnore: '如果这不是你本人更改的，请联系我们。',
+      footerTagline: 'Der Dritte &middot; 一个帮助彼此理解的共同朋友。',
+      footerLegal: '法律信息',
+      footerPrivacy: '隐私',
+      footerTerms: '条款',
+    },
+    invite: {
+      subject: '你收到了 Der Dritte 的邀请',
+      heading: '你已被邀请。',
+      preheader: '有人想通过 Der Dritte 和你沟通。',
+      bodyLines: ['你被邀请使用 Der Dritte —— 一个用于困难对话的中立陪伴者。', '点击按钮接受邀请：'],
+      ctaLabel: '接受邀请',
+      fallbackText: '如果按钮无法使用，请将此链接复制到浏览器中：',
+      footerIgnore: '如果你没有预料到这封邀请邮件，可以忽略它。',
+      footerTagline: 'Der Dritte &middot; 一个帮助彼此理解的共同朋友。',
+      footerLegal: '法律信息',
+      footerPrivacy: '隐私',
+      footerTerms: '条款',
+    },
+  },
+  id: {
+    signup: {
+      subject: 'Selamat datang di Der Dritte',
+      heading: 'Senang kamu ada di sini.',
+      preheader: 'Konfirmasi emailmu dan mulai mediasi pertamamu.',
+      bodyLines: [
+        'Kamu sudah mengambil langkah pertama - dan sering kali itulah yang paling sulit.',
+        'Der Dritte adalah pendamping netralmu saat percakapan menjadi sulit. Bukan hakim, bukan terapis - melainkan teman sabar yang mendengarkan kedua sisi.',
+        'Konfirmasikan alamat emailmu untuk memulai:',
+      ],
+      ctaLabel: 'Konfirmasi email',
+      fallbackText: 'Jika tombol tidak berfungsi, salin tautan ini ke browsermu:',
+      footerIgnore: 'Jika kamu tidak mendaftar ke Der Dritte, kamu bisa mengabaikan email ini.',
+      footerTagline: 'Der Dritte &middot; Seorang teman bersama untuk saling memahami.',
+      footerLegal: 'Informasi hukum',
+      footerPrivacy: 'Privasi',
+      footerTerms: 'Ketentuan',
+    },
+    recovery: {
+      subject: 'Reset kata sandi',
+      heading: 'Reset kata sandi',
+      preheader: 'Reset kata sandimu untuk Der Dritte.',
+      bodyLines: ['Kamu meminta reset kata sandi.', 'Klik tombol di bawah untuk memilih kata sandi baru:'],
+      ctaLabel: 'Reset kata sandi',
+      fallbackText: 'Jika tombol tidak berfungsi, salin tautan ini ke browsermu:',
+      footerIgnore: 'Jika kamu tidak meminta reset kata sandi, kamu bisa mengabaikan email ini.',
+      footerTagline: 'Der Dritte &middot; Seorang teman bersama untuk saling memahami.',
+      footerLegal: 'Informasi hukum',
+      footerPrivacy: 'Privasi',
+      footerTerms: 'Ketentuan',
+    },
+    magiclink: {
+      subject: 'Tautan masukmu',
+      heading: 'Tautan masukmu',
+      preheader: 'Masuk ke Der Dritte dengan satu klik.',
+      bodyLines: ['Klik tombol untuk masuk ke Der Dritte:'],
+      ctaLabel: 'Masuk',
+      fallbackText: 'Jika tombol tidak berfungsi, salin tautan ini ke browsermu:',
+      footerIgnore: 'Jika kamu tidak meminta tautan ini, kamu bisa mengabaikan email ini.',
+      footerTagline: 'Der Dritte &middot; Seorang teman bersama untuk saling memahami.',
+      footerLegal: 'Informasi hukum',
+      footerPrivacy: 'Privasi',
+      footerTerms: 'Ketentuan',
+    },
+    email_change: {
+      subject: 'Konfirmasi email barumu',
+      heading: 'Konfirmasi email baru',
+      preheader: 'Konfirmasi alamat email barumu untuk Der Dritte.',
+      bodyLines: ['Kamu telah mengubah alamat emailmu.', 'Konfirmasi alamat email barumu dengan mengklik tombol:'],
+      ctaLabel: 'Konfirmasi email',
+      fallbackText: 'Jika tombol tidak berfungsi, salin tautan ini ke browsermu:',
+      footerIgnore: 'Jika kamu tidak mengubah emailmu, silakan hubungi kami.',
+      footerTagline: 'Der Dritte &middot; Seorang teman bersama untuk saling memahami.',
+      footerLegal: 'Informasi hukum',
+      footerPrivacy: 'Privasi',
+      footerTerms: 'Ketentuan',
+    },
+    invite: {
+      subject: 'Kamu diundang ke Der Dritte',
+      heading: 'Kamu diundang.',
+      preheader: 'Seseorang ingin berbicara denganmu melalui Der Dritte.',
+      bodyLines: [
+        'Kamu diundang untuk menggunakan Der Dritte - pendamping netral untuk percakapan yang sulit.',
+        'Klik tombol untuk menerima undangan:',
+      ],
+      ctaLabel: 'Terima undangan',
+      fallbackText: 'Jika tombol tidak berfungsi, salin tautan ini ke browsermu:',
+      footerIgnore: 'Jika kamu tidak mengharapkan undangan ini, kamu bisa mengabaikan email ini.',
+      footerTagline: 'Der Dritte &middot; Seorang teman bersama untuk saling memahami.',
+      footerLegal: 'Informasi hukum',
+      footerPrivacy: 'Privasi',
+      footerTerms: 'Ketentuan',
+    },
+  },
   ru: {
     signup: {
       subject: '\u0414\u043e\u0431\u0440\u043e \u043f\u043e\u0436\u0430\u043b\u043e\u0432\u0430\u0442\u044c \u0432 Der Dritte',
@@ -1121,13 +1284,13 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
 
 /** Resolve language, falling back to 'de' if unsupported. */
 export function resolveLanguage(lang: string | undefined | null): SupportedLanguage {
-  const normalized = lang === 'iw' ? 'he' : lang;
+  const normalized = lang === 'iw' ? 'he' : lang === 'in' ? 'id' : lang;
   if (normalized && SUPPORTED_LANGUAGES.includes(normalized as SupportedLanguage)) {
     return normalized as SupportedLanguage;
   }
   // Try 2-letter prefix (e.g. "de-AT" → "de")
   const prefix = normalized?.slice(0, 2);
-  const normalizedPrefix = prefix === 'iw' ? 'he' : prefix;
+  const normalizedPrefix = prefix === 'iw' ? 'he' : prefix === 'in' ? 'id' : prefix;
   if (normalizedPrefix && SUPPORTED_LANGUAGES.includes(normalizedPrefix as SupportedLanguage)) {
     return normalizedPrefix as SupportedLanguage;
   }

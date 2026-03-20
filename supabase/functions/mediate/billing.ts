@@ -16,6 +16,8 @@ const NO_CREDITS_MESSAGES: Record<SupportedLanguage, string> = {
   bn: 'আপনার আর কোনো মেসেজ ক্রেডিট বাকি নেই।',
   ja: 'メッセージクレジットが残っていません。',
   ko: '남아 있는 메시지 크레딧이 없습니다.',
+  zh: '你已经没有剩余消息额度了。',
+  id: 'Kredit pesanmu sudah habis.',
 };
 
 function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {

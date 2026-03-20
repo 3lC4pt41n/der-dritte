@@ -587,6 +587,8 @@
               <button class="lang-option" data-lang="bn">🇧🇩 বাংলা</button>
               <button class="lang-option" data-lang="ja">🇯🇵 日本語</button>
               <button class="lang-option" data-lang="ko">🇰🇷 한국어</button>
+              <button class="lang-option" data-lang="zh">🇨🇳 中文</button>
+              <button class="lang-option" data-lang="id">🇮🇩 Bahasa Indonesia</button>
               <button class="lang-option" data-lang="ru">
                 &#x1F1F7;&#x1F1FA; &#x0420;&#x0443;&#x0441;&#x0441;&#x043A;&#x0438;&#x0439;
               </button>
@@ -805,8 +807,8 @@
             <button class="faq-question" data-i18n="faq_q8">Welche Sprachen werden unterst&uuml;tzt?</button>
             <div class="faq-answer" data-i18n="faq_a8">
               Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch, Russisch, Portugiesisch, T&uuml;rkisch, Arabisch, Hebr&auml;isch,
-              Hindi, Bengalisch, Japanisch und Koreanisch. Jede Person kann in ihrer eigenen Sprache schreiben &mdash; Der Dritte vermittelt
-              zwischen den Sprachen.
+              Hindi, Bengalisch, Japanisch, Koreanisch, Chinesisch und Indonesisch. Jede Person kann in ihrer eigenen Sprache schreiben
+              &mdash; Der Dritte vermittelt zwischen den Sprachen.
             </div>
           </div>
         </div>
@@ -860,9 +862,11 @@
         function detectLang() {
           var s = localStorage.getItem('dd_lang');
           if (s === 'iw') s = 'he';
+          if (s === 'in') s = 'id';
           if (s && T[s]) return s;
           var b = (navigator.language || '').substring(0, 2).toLowerCase();
           if (b === 'iw') b = 'he';
+          if (b === 'in') b = 'id';
           return T[b] ? b : 'de';
         }
         function applyLang(l) {
@@ -896,6 +900,8 @@
             bn: 'Der Dritte – বোঝাপড়ার জন্য একটি যৌথ ডিজিটাল বন্ধু',
             ja: 'Der Dritte – 理解のための共有デジタルフレンド',
             ko: 'Der Dritte – 이해를 위한 공동의 디지털 친구',
+            zh: 'Der Dritte – 为理解而存在的共享数字朋友',
+            id: 'Der Dritte – Teman digital bersama untuk saling memahami',
             ru: 'Der Dritte – Общий цифровой друг для взаимопонимания',
           };
           document.title = t[l] || t.de;

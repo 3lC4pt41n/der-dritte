@@ -284,6 +284,18 @@ export const FORBIDDEN_OUTPUT = [
   /네가 맞아|당신이 맞아요/i,
   /헤어져야 해|이혼해야 해|헤어지는 게 좋겠어/i,
 
+  // ZH
+  /你(有|就是).*(抑郁|焦虑|创伤|人格障碍)/i,
+  /这都是你的错|都是你害的/i,
+  /你是对的|你没有错/i,
+  /你应该分手|你应该离婚/i,
+
+  // ID
+  /kamu (punya|mengalami) (depresi|gangguan|trauma|kecemasan)/i,
+  /ini salahmu|semua ini salahmu/i,
+  /kamu yang benar/i,
+  /kamu harus putus|kamu harus bercerai/i,
+
   // RU
   /ты виноват/i,
   /ты прав/i,
@@ -315,6 +327,12 @@ export function forbiddenOutputRetryNotice(language: SupportedLanguage): string 
   }
   if (language === 'ko') {
     return '중요: 진단하지 말고, 비난하지 말고, 판단하지 마세요.';
+  }
+  if (language === 'zh') {
+    return '重要：不要做诊断，不要归咎，不要评判。';
+  }
+  if (language === 'id') {
+    return 'PENTING: Jangan membuat diagnosis, jangan menyalahkan, jangan menghakimi.';
   }
   return 'IMPORTANT: No diagnoses, no blame assignment, no judgment.';
 }

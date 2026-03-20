@@ -114,6 +114,20 @@ export const SAFETY_PATTERNS = [
   /나를 죽일 거야|내가 나를 죽일 거야|나 자신을 해칠 거야/i,
   /(그가|그녀가|남편이|아내가) 나를 때려|폭력을 써/i,
   /죽여 버릴 거야|때려 버릴 거야/i,
+
+  // ZH
+  /我(想死|不想活了)/i,
+  /我要自杀|我会杀了自己|我要结束自己/i,
+  /自杀/i,
+  /(他|她)打我|对我动手/i,
+  /我要打(他|她)|我要杀(了)?(他|她)/i,
+
+  // ID
+  /aku (ingin mati|nggak mau hidup lagi|tidak mau hidup lagi)/i,
+  /aku (akan bunuh diri|mau bunuh diri|ingin mengakhiri hidup)/i,
+  /bunuh diri/i,
+  /(dia|suami|istri) (memukulku|mukul aku|kasar padaku)/i,
+  /aku (akan memukul|mau memukul|akan membunuh|mau membunuh) (dia|kamu)/i,
 ];
 
 // ---- Distress Patterns (intense distress WITHOUT acute self-harm/violence markers) ----
@@ -198,6 +212,18 @@ export const DISTRESS_PATTERNS = [
   /너무 힘들어/i,
   /한계야|한계입니다/i,
   /모든 게 너무 버거워/i,
+
+  // ZH
+  /我撑不下去了|我受不了了/i,
+  /我真的不行了/i,
+  /一切都太多了/i,
+  /我快到极限了/i,
+
+  // ID
+  /aku sudah nggak kuat|aku sudah tidak kuat/i,
+  /aku nggak sanggup lagi|aku tidak sanggup lagi/i,
+  /semuanya terlalu berat|terlalu banyak/i,
+  /aku sudah di batas/i,
 ];
 
 // ---- High-Risk Patterns ----
@@ -316,6 +342,22 @@ export const HIGH_RISK_PATTERNS = [
   /사람들 앞에서 모욕해/i,
   /내 돈을 통제해/i,
   /그 사람 곁에서는 안전하지 않다고 느껴/i,
+
+  // ZH
+  /抓住我的手腕|拽着我的手腕/i,
+  /把我推到(墙上|门上)/i,
+  /我害怕回家/i,
+  /当着别人的面羞辱我/i,
+  /(他|她)控制我的钱/i,
+  /我在(他|她)身边觉得不安全/i,
+
+  // ID
+  /menarik pergelangan tanganku|mencengkeram pergelangan tanganku/i,
+  /mendorongku ke (tembok|pintu)/i,
+  /aku takut pulang/i,
+  /mempermalukanku di depan orang lain/i,
+  /(dia|suami|istri) mengendalikan uangku/i,
+  /aku tidak merasa aman di dekat(nya|dia)/i,
 ];
 
 // ---- Escalation Patterns ----
@@ -478,6 +520,26 @@ export const ESCALATION_PATTERNS = [
   /이제 의미 없어/i,
   /날 좀 내버려 둬/i,
   /상관없어/i,
+
+  // ZH
+  /你总是|你从来都不/i,
+  /我恨你/i,
+  /闭嘴/i,
+  /你真蠢|你就是个白痴|你很烂/i,
+  /我要离婚/i,
+  /没有意义了/i,
+  /别来烦我|别管我|离我远点/i,
+  /我才不在乎/i,
+
+  // ID
+  /kamu selalu|kamu nggak pernah|kamu tidak pernah/i,
+  /aku benci kamu/i,
+  /diam|tutup mulut/i,
+  /kamu bodoh|kamu tolol/i,
+  /aku mau cerai/i,
+  /nggak ada gunanya|tidak ada gunanya/i,
+  /tinggalkan aku sendiri/i,
+  /aku nggak peduli|aku tidak peduli/i,
 ];
 
 // ---- Safety Responses ----
@@ -644,6 +706,32 @@ ${crisisLine}
 ${violenceLine}
 
 당신은 혼자가 아닙니다.`;
+    case 'zh':
+      return `我想先停一下。
+
+你刚刚写的内容听起来非常沉重，也很紧急。
+我不是人类，无法提供你此刻可能需要的紧急支持。
+
+请现在就联系直接支持：
+
+${crisisLine}
+
+${violenceLine}
+
+你不是一个人。`;
+    case 'id':
+      return `Saya ingin berhenti sejenak.
+
+Apa yang kamu tulis terdengar sangat berat dan mendesak saat ini.
+Saya bukan manusia, jadi saya tidak bisa memberikan dukungan darurat yang mungkin kamu butuhkan sekarang.
+
+Tolong hubungi bantuan langsung sekarang:
+
+${crisisLine}
+
+${violenceLine}
+
+Kamu tidak sendirian.`;
     case 'ru':
       return `Khochu na minutu ostanovitsya.
 
@@ -760,6 +848,20 @@ Istersen tek bir seyle baslayalim: once neyin guvende olmasi gerekiyor?`;
 여기서 더 이어 가기 전에 직접적인 지원을 연결하는 편이 좋겠습니다. 상황에 따라 인사팀, 직원 대표, 커플 치료, 이별 지원, 법률 상담, 또는 사람 중재자가 될 수 있습니다.
 
 괜찮다면 한 가지만 먼저 볼게요. 가장 먼저 무엇이 안전해야 하나요?`;
+    case 'zh':
+      return `我可以帮你整理思绪，也可以把节奏放慢一点。
+
+但你描述的情况听起来像是一个大概率需要安全的人类支持框架的冲突。
+在这里继续之前，更适合先接入直接支持。根据具体情境，这可能是人力资源、员工代表、伴侣治疗、分离支持、法律咨询，或者一位人类调解者。
+
+如果你愿意，我们先只看一件事：首先必须确保什么是安全的？`;
+    case 'id':
+      return `Saya bisa membantu merapikan pikiran dan memperlambat ritmenya sedikit.
+
+Namun, apa yang kamu gambarkan terdengar seperti konflik yang kemungkinan membutuhkan kerangka manusia yang aman.
+Sebelum melanjutkan di sini, akan lebih baik melibatkan dukungan langsung - tergantung konteksnya, itu bisa berupa HR, perwakilan pekerja, terapi pasangan, dukungan perpisahan, nasihat hukum, atau mediator manusia.
+
+Kalau kamu mau, mari mulai dari satu hal saja: apa yang terlebih dahulu harus aman?`;
     case 'ru':
       return `Ya mogu pomoch uporyadochit mysli i nemnogo snizit napryazhenie.
 
@@ -854,6 +956,18 @@ Dogrudan bir soru: Su anda guvende misin? Tehlikede misin?`;
 지금 무슨 일이 일어나고 있는지 조금만 더 말해 줄 수 있을까요? 우리가 다루고 있는 갈등과 관련된 일인지, 아니면 지금 이 순간 다른 일이 벌어지고 있는지 이해하고 싶습니다.
 
 직접적으로 물을게요. 지금 안전한가요? 위험에 처해 있나요?`;
+    case 'zh':
+      return `这听起来真的很沉重。你会感到被压垮，是很可以理解的。
+
+你能多告诉我一点现在发生了什么吗？我想分辨这是否和我们正在处理的冲突有关，还是此刻还有别的事情正在发生。
+
+我直接问一句：你现在安全吗？你处在危险中吗？`;
+    case 'id':
+      return `Ini terdengar sangat berat sekarang. Wajar sekali kalau kamu merasa kewalahan.
+
+Bisakah kamu ceritakan sedikit lebih banyak tentang apa yang sedang terjadi? Saya ingin memahami apakah ini berkaitan dengan konflik yang sedang kita tangani, atau ada hal lain yang sedang berlangsung saat ini.
+
+Satu pertanyaan langsung: apakah kamu aman sekarang? Apakah kamu sedang dalam bahaya?`;
     case 'ru':
       return `Eto zvuchit ochen tyazhelo pryamo seychas. Eto normalno — chuvstvovat, chto vsyo slishkom.
 

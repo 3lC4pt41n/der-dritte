@@ -250,6 +250,8 @@ function getRateLimitMessage(language: SupportedLanguage): string {
     bn: 'আপনি এখন খুব দ্রুত বার্তা পাঠাচ্ছেন। একটু বিরতি নিয়ে তারপর আবার চেষ্টা করুন।',
     ja: '今はとても速いペースでメッセージを送っています。少し間を置いてから、もう一度試してください。',
     ko: '지금 메시지를 너무 빠르게 보내고 있습니다. 잠시 쉬었다가 다시 시도해 주세요.',
+    zh: '你现在发送得太快了。请先稍微停一下，过一会儿再试。',
+    id: 'Saat ini kamu mengirim terlalu cepat. Tolong jeda sebentar lalu coba lagi.',
   };
   return messages[language];
 }
