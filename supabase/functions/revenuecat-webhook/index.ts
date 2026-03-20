@@ -84,11 +84,9 @@ function resolveProductId(rawProductId: string): string | null {
 }
 
 function getAdminClient() {
-  return createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
+  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 function isValidUuid(s: string): boolean {
@@ -107,9 +105,7 @@ function jsonResp(body: unknown, status = 200) {
 // ---------------------------------------------------------------------------
 
 async function ensureRow(sb: ReturnType<typeof createClient>, userId: string) {
-  await sb
-    .from('user_tokens')
-    .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
+  await sb.from('user_tokens').upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -124,15 +120,9 @@ async function logTransaction(
   meta: Record<string, unknown>,
 ) {
   // Get current effective balance for balance_after
-  const { data } = await sb
-    .from('user_tokens')
-    .select('purchased_balance, subscription_balance')
-    .eq('user_id', userId)
-    .single();
+  const { data } = await sb.from('user_tokens').select('purchased_balance, subscription_balance').eq('user_id', userId).single();
 
-  const balanceAfter = data
-    ? (data.purchased_balance ?? 0) + (data.subscription_balance ?? 0)
-    : 0;
+  const balanceAfter = data ? (data.purchased_balance ?? 0) + (data.subscription_balance ?? 0) : 0;
 
   await sb.from('token_transactions').insert({
     user_id: userId,
@@ -147,12 +137,7 @@ async function logTransaction(
 // Event handlers
 // ---------------------------------------------------------------------------
 
-async function handleConsumablePurchase(
-  sb: ReturnType<typeof createClient>,
-  userId: string,
-  productId: string,
-  event: RevenueCatEvent,
-) {
+async function handleConsumablePurchase(sb: ReturnType<typeof createClient>, userId: string, productId: string, event: RevenueCatEvent) {
   const amount = CONSUMABLE_PRODUCTS[productId];
   if (!amount) return;
 
@@ -180,22 +165,14 @@ async function handleConsumablePurchase(
   console.log(`[webhook] Minted ${amount} purchased tokens → ${userId} (${productId})`);
 }
 
-async function handleSubscriptionStart(
-  sb: ReturnType<typeof createClient>,
-  userId: string,
-  productId: string,
-  event: RevenueCatEvent,
-) {
+async function handleSubscriptionStart(sb: ReturnType<typeof createClient>, userId: string, productId: string, event: RevenueCatEvent) {
   const sub = SUBSCRIPTION_PRODUCTS[productId];
   if (!sub) return;
 
   await ensureRow(sb, userId);
 
   if (sub.unlimited) {
-    await sb
-      .from('user_tokens')
-      .update({ has_unlimited_access: true, updated_at: new Date().toISOString() })
-      .eq('user_id', userId);
+    await sb.from('user_tokens').update({ has_unlimited_access: true, updated_at: new Date().toISOString() }).eq('user_id', userId);
 
     console.log(`[webhook] Unlimited access ON → ${userId} (${productId})`);
   } else {
@@ -221,11 +198,7 @@ async function handleSubscriptionStart(
   });
 }
 
-async function handleSubscriptionExpiration(
-  sb: ReturnType<typeof createClient>,
-  userId: string,
-  productId: string,
-) {
+async function handleSubscriptionExpiration(sb: ReturnType<typeof createClient>, userId: string, productId: string) {
   const sub = SUBSCRIPTION_PRODUCTS[productId];
   if (!sub) return;
 
