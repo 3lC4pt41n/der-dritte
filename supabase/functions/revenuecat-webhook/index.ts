@@ -63,6 +63,102 @@ interface RevenueCatWebhookPayload {
   event: RevenueCatEvent;
 }
 
+type TokenTransactionType = 'purchase' | 'subscription' | 'consume' | 'refund' | 'bonus';
+type TokenMetadata = Record<string, unknown>;
+
+interface Database {
+  public: {
+    Tables: {
+      user_tokens: {
+        Row: {
+          user_id: string;
+          balance: number;
+          subscription_balance: number;
+          purchased_balance: number;
+          lifetime_purchased: number;
+          lifetime_consumed: number;
+          lifetime_subscription_received: number;
+          has_unlimited_access: boolean;
+          last_refill_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          balance?: number;
+          subscription_balance?: number;
+          purchased_balance?: number;
+          lifetime_purchased?: number;
+          lifetime_consumed?: number;
+          lifetime_subscription_received?: number;
+          has_unlimited_access?: boolean;
+          last_refill_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          balance?: number;
+          subscription_balance?: number;
+          purchased_balance?: number;
+          lifetime_purchased?: number;
+          lifetime_consumed?: number;
+          lifetime_subscription_received?: number;
+          has_unlimited_access?: boolean;
+          last_refill_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      token_transactions: {
+        Row: {
+          id: string;
+          user_id: string;
+          type: TokenTransactionType;
+          amount: number;
+          balance_after: number;
+          metadata: TokenMetadata | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          type: TokenTransactionType;
+          amount: number;
+          balance_after: number;
+          metadata?: TokenMetadata;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          type?: TokenTransactionType;
+          amount?: number;
+          balance_after?: number;
+          metadata?: TokenMetadata | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      add_tokens_internal: {
+        Args: {
+          p_user_id: string;
+          p_amount: number;
+          p_type?: string;
+          p_metadata?: TokenMetadata;
+        };
+        Returns: boolean;
+      };
+    };
+    Enums: {
+      token_transaction_type: TokenTransactionType;
+    };
+    CompositeTypes: Record<string, never>;
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -84,10 +180,12 @@ function resolveProductId(rawProductId: string): string | null {
 }
 
 function getAdminClient() {
-  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  return createClient<Database>(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+type AdminClient = ReturnType<typeof getAdminClient>;
 
 function isValidUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -104,7 +202,7 @@ function jsonResp(body: unknown, status = 200) {
 // Ensure user_tokens row exists
 // ---------------------------------------------------------------------------
 
-async function ensureRow(sb: ReturnType<typeof createClient>, userId: string) {
+async function ensureRow(sb: AdminClient, userId: string) {
   await sb.from('user_tokens').upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
 }
 
@@ -113,11 +211,11 @@ async function ensureRow(sb: ReturnType<typeof createClient>, userId: string) {
 // ---------------------------------------------------------------------------
 
 async function logTransaction(
-  sb: ReturnType<typeof createClient>,
+  sb: AdminClient,
   userId: string,
   type: 'purchase' | 'subscription' | 'refund',
   amount: number,
-  meta: Record<string, unknown>,
+  meta: TokenMetadata,
 ) {
   // Get current effective balance for balance_after
   const { data } = await sb.from('user_tokens').select('purchased_balance, subscription_balance').eq('user_id', userId).single();
@@ -137,36 +235,37 @@ async function logTransaction(
 // Event handlers
 // ---------------------------------------------------------------------------
 
-async function handleConsumablePurchase(sb: ReturnType<typeof createClient>, userId: string, productId: string, event: RevenueCatEvent) {
+async function handleConsumablePurchase(sb: AdminClient, userId: string, productId: string, event: RevenueCatEvent) {
   const amount = CONSUMABLE_PRODUCTS[productId];
   if (!amount) return;
 
   await ensureRow(sb, userId);
 
-  // Atomically increment purchased_balance via RPC
-  const { error } = await sb.rpc('mint_purchased_tokens', {
-    p_user_id: userId,
-    p_amount: amount,
-  });
-
-  if (error) {
-    console.error('[webhook] mint_purchased_tokens failed:', error);
-    throw new Error(`Failed to mint ${amount} tokens for ${userId}`);
-  }
-
-  await logTransaction(sb, userId, 'purchase', amount, {
+  // Atomically increment purchased_balance via the purchase RPC.
+  const metadata: TokenMetadata = {
     product_id: productId,
     store: event.store,
     transaction_id: event.transaction_id,
     environment: event.environment,
     rc_event_type: event.type,
+  };
+  const { error } = await sb.rpc('add_tokens_internal', {
+    p_user_id: userId,
+    p_amount: amount,
+    p_type: 'purchase',
+    p_metadata: metadata,
   });
+
+  if (error) {
+    console.error('[webhook] add_tokens_internal failed:', error);
+    throw new Error(`Failed to mint ${amount} tokens for ${userId}`);
+  }
 
   // eslint-disable-next-line no-console
   console.log(`[webhook] Minted ${amount} purchased tokens → ${userId} (${productId})`);
 }
 
-async function handleSubscriptionStart(sb: ReturnType<typeof createClient>, userId: string, productId: string, event: RevenueCatEvent) {
+async function handleSubscriptionStart(sb: AdminClient, userId: string, productId: string, event: RevenueCatEvent) {
   const sub = SUBSCRIPTION_PRODUCTS[productId];
   if (!sub) return;
 
@@ -201,11 +300,11 @@ async function handleSubscriptionStart(sb: ReturnType<typeof createClient>, user
   });
 }
 
-async function handleSubscriptionExpiration(sb: ReturnType<typeof createClient>, userId: string, productId: string) {
+async function handleSubscriptionExpiration(sb: AdminClient, userId: string, productId: string) {
   const sub = SUBSCRIPTION_PRODUCTS[productId];
   if (!sub) return;
 
-  const updates = sub.unlimited
+  const updates: Database['public']['Tables']['user_tokens']['Update'] = sub.unlimited
     ? { has_unlimited_access: false, updated_at: new Date().toISOString() }
     : { subscription_balance: 0, updated_at: new Date().toISOString() };
 
