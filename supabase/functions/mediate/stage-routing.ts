@@ -2,8 +2,15 @@
 // DER DRITTE – Stage-specific Prompt Selection
 // ============================================================
 
-import type { MediationMode, SupportedLanguage, ThreadMessageRow, RelationshipType, IntensityLevel } from './types.ts';
-import { buildPrivateIntakePrompt, buildPrivatePrepareSharedPrompt } from './prompts/private.ts';
+import type {
+  ConflictClassification,
+  MediationMode,
+  SupportedLanguage,
+  ThreadMessageRow,
+  RelationshipType,
+  IntensityLevel,
+} from './types.ts';
+import { buildPrivateIntakePrompt, buildPrivatePrepareSharedPrompt, buildStructureSurfacingOverlay } from './prompts/private.ts';
 import {
   buildSharedBridgePrompt,
   buildDeescalateRewritePrompt,
@@ -208,10 +215,16 @@ interface SingleLanguagePromptInput {
   privateUserMessageCount: number;
   recentMessages: ThreadMessageRow[];
   latestUserMessage: string;
+  conflictClassification?: ConflictClassification;
+  diagnosticDelivered?: boolean;
   bridgeOptions?: SharedBridgePromptOptions;
 }
 
-export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): { prompt: string; effectiveMode: MediationMode } {
+export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): {
+  prompt: string;
+  effectiveMode: MediationMode;
+  structureSurfaced: boolean;
+} {
   const {
     mode,
     language,
@@ -222,17 +235,27 @@ export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): { p
     privateUserMessageCount,
     recentMessages,
     latestUserMessage,
+    conflictClassification,
+    diagnosticDelivered = false,
     bridgeOptions,
   } = input;
   const preset = RELATIONSHIP_PRESETS[relationshipType];
 
   if (mode === 'PRIVATE_INTAKE') {
-    return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: mode };
+    return {
+      prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit),
+      effectiveMode: mode,
+      structureSurfaced: false,
+    };
   }
 
   if (mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY') {
     if (privateUserMessageCount < preset.minPrivateMessages) {
-      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
+      return {
+        prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit),
+        effectiveMode: 'PRIVATE_INTAKE',
+        structureSurfaced: false,
+      };
     }
 
     const userCorpus = buildUserCorpus(recentMessages, latestUserMessage);
@@ -249,15 +272,27 @@ export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): { p
       privateUserMessageCount < preset.deepProcessHoldThreshold &&
       (!hasSelfClarification || (hasDeepHoldTopic && !hasStableWindow))
     ) {
-      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
+      return {
+        prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit),
+        effectiveMode: 'PRIVATE_INTAKE',
+        structureSurfaced: false,
+      };
     }
 
     if (hasDeepProcess && hasDeepHoldTopic && (!hasSelfClarification || !hasStableWindow)) {
-      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
+      return {
+        prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit),
+        effectiveMode: 'PRIVATE_INTAKE',
+        structureSurfaced: false,
+      };
     }
 
     if (hasDeepProcess && !hasSelfClarification) {
-      return { prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit), effectiveMode: 'PRIVATE_INTAKE' };
+      return {
+        prompt: buildPrivateIntakePrompt(language, intensityLevel, preset.privateWordLimit),
+        effectiveMode: 'PRIVATE_INTAKE',
+        structureSurfaced: false,
+      };
     }
 
     const readinessNudge = shouldNudgeReadiness({
@@ -266,17 +301,33 @@ export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): { p
       recentMessages,
       latestUserMessage,
     });
+    let prompt = buildPrivatePrepareSharedPrompt(language, privateUserMessageCount, readinessNudge, preset.privateWordLimit);
+    let structureSurfaced = false;
+
+    if (!diagnosticDelivered && conflictClassification && privateUserMessageCount >= 4) {
+      const overlay = buildStructureSurfacingOverlay(language, conflictClassification.primary, conflictClassification.confidence);
+      if (overlay) {
+        prompt = `${prompt}\n\n${overlay}`;
+        structureSurfaced = true;
+      }
+    }
+
     return {
-      prompt: buildPrivatePrepareSharedPrompt(language, privateUserMessageCount, readinessNudge, preset.privateWordLimit),
+      prompt,
       effectiveMode: mode,
+      structureSurfaced,
     };
   }
 
   if (mode === 'SHARED_BRIDGE') {
-    return { prompt: buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate, bridgeOptions), effectiveMode: mode };
+    return {
+      prompt: buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate, bridgeOptions),
+      effectiveMode: mode,
+      structureSurfaced: false,
+    };
   }
 
-  return { prompt: buildDeescalateRewritePrompt(language), effectiveMode: mode };
+  return { prompt: buildDeescalateRewritePrompt(language), effectiveMode: mode, structureSurfaced: false };
 }
 
 interface BilingualPromptInput {

@@ -8,6 +8,7 @@ import type { RoomParticipantRole, ThreadScopeRecord } from './threadAccess.ts';
 export type MediationMode =
   | 'PRIVATE_INTAKE'
   | 'PRIVATE_PREPARE_SHARED'
+  | 'DIAGNOSTIC_OUTCOME'
   | 'SHARED_BRIDGE'
   | 'DEESCALATE_REWRITE'
   // Legacy mode value persisted in older rows.
@@ -20,6 +21,17 @@ export type SafetyEscalation = 'hotline_referral' | 'human_referral' | 'distress
 export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
 export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';
 export type TransitionMode = 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL';
+export type ConflictType =
+  | 'coordination'
+  | 'expectation_gap'
+  | 'trust_break'
+  | 'power_asymmetry'
+  | 'value_conflict'
+  | 'life_design'
+  | 'resource_constraint';
+export type ConflictFrame = 'A' | 'B' | 'C';
+export type ConflictConfidence = 'low' | 'medium' | 'high';
+export type IntensityTrend = 'escalating' | 'stable' | 'deescalating';
 
 export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
 
@@ -43,6 +55,28 @@ export interface IntensityAssessment {
   deep_process_active: boolean;
   asymmetry_detected: boolean;
   escalation_trail_count: number;
+  conflict_classification: ConflictClassification;
+}
+
+export interface ConflictClassification {
+  primary: ConflictType;
+  secondary: ConflictType | null;
+  confidence: ConflictConfidence;
+  evidence: string[];
+  frame: ConflictFrame;
+}
+
+export interface IntensityTrailEntry {
+  turn: number;
+  level: IntensityLevel;
+  score: number;
+}
+
+export interface IntensityTrail {
+  history: IntensityTrailEntry[];
+  trend: IntensityTrend;
+  peak: IntensityLevel;
+  sustained_high_turns: number;
 }
 
 export interface TransitionDecision {
@@ -54,6 +88,7 @@ export interface TransitionDecision {
     word_limit?: number;
   };
   intensity_assessment: IntensityAssessment;
+  intensity_trail: IntensityTrail;
 }
 
 export interface ThreadMessageRow {

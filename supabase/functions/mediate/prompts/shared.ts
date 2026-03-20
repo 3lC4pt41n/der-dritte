@@ -2,7 +2,7 @@
 // DER DRITTE – Shared Room Prompts (Stage 3) + System Identity
 // ============================================================
 
-import type { SupportedLanguage, IntensityLevel, TransitionMode } from '../types.ts';
+import type { ConflictConfidence, ConflictFrame, ConflictType, SupportedLanguage, IntensityLevel, TransitionMode } from '../types.ts';
 
 // ---- Language Labels ----
 
@@ -412,6 +412,82 @@ export interface SharedBridgePromptOptions {
   maxTokens?: number;
   intensityLevel?: IntensityLevel;
   transitionMode?: TransitionMode;
+  conflictFrame?: ConflictFrame;
+  conflictType?: ConflictType;
+  conflictConfidence?: ConflictConfidence;
+}
+
+const CONFLICT_TYPE_LABELS_DE: Record<ConflictType, string> = {
+  coordination: 'Koordination und Ablauf',
+  expectation_gap: 'unausgesprochene Erwartungen',
+  trust_break: 'Vertrauensbruch',
+  power_asymmetry: 'Machtasymmetrie oder Grenzverletzung',
+  value_conflict: 'Werte- oder Prioritaetskonflikt',
+  life_design: 'Lebensentwurf oder Zukunftsfrage',
+  resource_constraint: 'struktureller Ressourcenmangel',
+};
+
+const CONFLICT_TYPE_LABELS_EN: Record<ConflictType, string> = {
+  coordination: 'coordination and process',
+  expectation_gap: 'unspoken expectations',
+  trust_break: 'breach of trust',
+  power_asymmetry: 'power asymmetry or boundary violation',
+  value_conflict: 'value or priority conflict',
+  life_design: 'life-design or future-path question',
+  resource_constraint: 'structural resource constraint',
+};
+
+const FRAME_SUMMARIES_DE: Record<ConflictFrame, string> = {
+  A: 'Fokus auf klaerbaren Ablauf, explizite Erwartungen und kleine testbare Prozessschritte.',
+  B: 'Fokus auf sicheren Rahmen, Wirkung, Grenze und prozedurale Absicherung statt falscher Balance.',
+  C: 'Fokus auf Wahrheits-, Zukunfts- oder Entscheidungsfragen ohne vorschnelle Loesungsversprechen.',
+};
+
+const FRAME_SUMMARIES_EN: Record<ConflictFrame, string> = {
+  A: 'Focus on process clarity, explicit expectations, and one small testable next step.',
+  B: 'Focus on safer framing, impact, boundaries, and procedural protection instead of false balance.',
+  C: 'Focus on truth, future, or decision questions without rushing into solutions.',
+};
+
+function buildConflictFrameGuidance(language: SupportedLanguage, options: SharedBridgePromptOptions): string {
+  if (!options.conflictFrame) {
+    return isGermanLanguage(language) ? CONFLICT_TYPE_FRAME_DE : CONFLICT_TYPE_FRAME_EN;
+  }
+
+  const typeLabel = options.conflictType
+    ? isGermanLanguage(language)
+      ? CONFLICT_TYPE_LABELS_DE[options.conflictType]
+      : CONFLICT_TYPE_LABELS_EN[options.conflictType]
+    : options.conflictFrame;
+  const frameSummary = isGermanLanguage(language) ? FRAME_SUMMARIES_DE[options.conflictFrame] : FRAME_SUMMARIES_EN[options.conflictFrame];
+
+  if (isGermanLanguage(language)) {
+    const workingHypothesis =
+      options.conflictConfidence === 'low'
+        ? '\nDieser Frame ist eine Arbeitshypothese. Wenn die Live-Nachrichten klar auf einen anderen Frame hindeuten, darfst du intern wechseln.'
+        : '';
+
+    return `
+VORGEGEBENER FRAME:
+Dein Frame fuer dieses Gespraech ist Frame ${options.conflictFrame}.
+Begruendung: ${typeLabel}.
+Halte dich an die Regeln von Frame ${options.conflictFrame}.
+${frameSummary}${workingHypothesis}
+`;
+  }
+
+  const workingHypothesis =
+    options.conflictConfidence === 'low'
+      ? '\nThis frame is a working hypothesis. If the live messages clearly point to another frame, you may switch internally.'
+      : '';
+
+  return `
+ASSIGNED FRAME:
+Your frame for this conversation is Frame ${options.conflictFrame}.
+Reason: ${typeLabel}.
+Follow the rules of Frame ${options.conflictFrame}.
+${frameSummary}${workingHypothesis}
+`;
 }
 
 function buildSharedStrategyOverlay(language: SupportedLanguage, intensityLevel: IntensityLevel, transitionMode: TransitionMode): string {
@@ -541,6 +617,7 @@ export function buildSharedBridgePrompt(
   const transitionMode = options.transitionMode ?? (options.asyncMode ? 'ASYNC_SHARED' : 'LIVE_SHARED');
   const asyncHeader = options.asyncMode ? `\n${getAsyncOverlay(language, intensityLevel)}\n` : '\n';
   const asymmetryRule = isGermanLanguage(language) ? SHARED_ASYMMETRY_RULE_DE : SHARED_ASYMMETRY_RULE_EN;
+  const frameGuidance = buildConflictFrameGuidance(language, options);
   const frameEndpoints = isGermanLanguage(language) ? FRAME_ENDPOINTS_DE : FRAME_ENDPOINTS_EN;
   const stepTagInstruction = isGermanLanguage(language) ? STEP_TAG_INSTRUCTION_DE : STEP_TAG_INSTRUCTION_EN;
   const strategyOverlay = buildSharedStrategyOverlay(language, intensityLevel, transitionMode);
@@ -567,7 +644,6 @@ export function buildSharedBridgePrompt(
 
   if (isGermanLanguage(language)) {
     const identity = buildSystemIdentity(language);
-    const frame = CONFLICT_TYPE_FRAME_DE;
 
     if (lastModeWasDeescalate) {
       return `${identity}
@@ -575,7 +651,7 @@ export function buildSharedBridgePrompt(
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
 Du zitierst NIEMALS woertlich aus den privaten Raeumen.
-${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
 
 Deine Aufgabe jetzt:
@@ -601,7 +677,7 @@ Du zitierst NIEMALS woertlich aus den privaten Raeumen.
 
 Wenn GFK-Essenz vorliegt: nutze Observation als Situationsbeschreibung, Common Ground als Schnittmengen-Test, Next Step als Startpunkt.
 Wenn Live-Nachrichten der Essenz widersprechen, benenne kurz was sich verschoben hat.
-${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 Deine Aufgabe:
 1. Das gemeinsame Thema benennen
 2. Was einer Person wichtig ist (neutral, aus der Essenz)
@@ -622,7 +698,7 @@ ${stepTagInstruction}`;
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Das Gespraech ist bereits im Gang.
-${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 Deine Aufgabe:
 - Begleite das Gespraech. Greife nur ein, wenn es hilfreich ist.
 - Wenn Hinweise auf Machtgefaelle, Demuetigung, Grenzverletzung oder Sicherheitsverlust auftauchen:
@@ -641,7 +717,6 @@ ${stepTagInstruction}`;
   }
 
   const identity = buildSystemIdentityEnglish(language);
-  const frame = CONFLICT_TYPE_FRAME_EN;
 
   if (lastModeWasDeescalate) {
     return `${identity}
@@ -649,7 +724,7 @@ ${stepTagInstruction}`;
 You are in the SHARED ROOM. Both people are present.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
-${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -675,7 +750,7 @@ Never quote private-room text verbatim.
 
 If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
 If live messages contradict the essence, briefly name what has shifted.
-${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -696,7 +771,7 @@ ${stepTagInstruction}`;
 
 You are in the SHARED ROOM. Both people are present.
 The conversation is already in progress.
-${asyncHeader}${asymmetryRule}${frame}${strategyOverlay}${frameEndpoints}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 Your task:
 - Guide the conversation. Intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
@@ -774,11 +849,11 @@ export function buildBilingualSharedBridgePrompt(
   const identity = buildSystemIdentityEnglish(targetLang);
   const targetName = LANGUAGE_LABELS[targetLang].name;
   const otherName = LANGUAGE_LABELS[otherLang].name;
-  const frame = CONFLICT_TYPE_FRAME_EN;
   const intensityLevel = options.intensityLevel ?? 'low';
   const transitionMode = options.transitionMode ?? (options.asyncMode ? 'ASYNC_SHARED' : 'LIVE_SHARED');
   const asyncHeader = options.asyncMode ? `\n${getAsyncOverlay(targetLang, intensityLevel)}\n` : '\n';
   const asymmetryRule = SHARED_ASYMMETRY_RULE_EN;
+  const frameGuidance = buildConflictFrameGuidance(targetLang, options);
   const strategyOverlay = buildSharedStrategyOverlay(targetLang, intensityLevel, transitionMode);
   const openingWordLimit = options.wordLimit ?? ((options.bridgeStrategy ?? 'standard') === 'two_step' ? 220 : 170);
   const followWordLimit = options.wordLimit ?? 120;
@@ -808,7 +883,7 @@ If the other person wrote in ${otherName}:
 
 You are in the SHARED ROOM. Both people are present.
 ${asyncHeader}${bilingualContext}
-${asymmetryRule}${frame}${strategyOverlay}${FRAME_ENDPOINTS_EN}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -835,7 +910,7 @@ Never quote private-room text verbatim.
 If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
 If live messages contradict the essence, briefly name what has shifted.
 ${asyncHeader}${bilingualContext}
-${asymmetryRule}${frame}${strategyOverlay}${FRAME_ENDPOINTS_EN}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -857,7 +932,7 @@ ${stepTagInstruction}`;
 
 You are in the SHARED ROOM. The conversation is already in progress.
 ${asyncHeader}${bilingualContext}
-${asymmetryRule}${frame}${strategyOverlay}${FRAME_ENDPOINTS_EN}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 Your task:
 - Guide lightly and intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:

@@ -31,7 +31,7 @@ export interface RouteSelectionFailure {
 export type RouteSelectionResult = RouteSelectionSuccess | RouteSelectionFailure;
 
 export function isPrivateMode(mode: MediationMode): boolean {
-  return mode === 'PRIVATE_INTAKE' || mode === 'PRIVATE_PREPARE_SHARED' || mode === 'PRIVATE_CLARIFY';
+  return mode === 'PRIVATE_INTAKE' || mode === 'PRIVATE_PREPARE_SHARED' || mode === 'DIAGNOSTIC_OUTCOME' || mode === 'PRIVATE_CLARIFY';
 }
 
 export function selectMediationMode(input: RouteSelectionInput): RouteSelectionResult {
