@@ -188,7 +188,7 @@ const PaywallScreen = () => {
                   disabled={purchasing || isActive}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel={pkg.product.title || productId}
+                  accessibilityLabel={pkg.product.title || canonicalId}
                 >
                   {isPopular && (
                     <View style={styles.popularBadge}>
@@ -196,7 +196,7 @@ const PaywallScreen = () => {
                     </View>
                   )}
                   <View style={styles.packageInfo}>
-                    <Text style={styles.packageTitle}>{pkg.product.title || productId}</Text>
+                    <Text style={styles.packageTitle}>{pkg.product.title || canonicalId}</Text>
                     <Text style={styles.packageDescription}>
                       {tokenLimit === -1 ? t('paywall.unlimitedMessages') : t('paywall.messagesPerMonth', { count: tokenLimit })}
                     </Text>
