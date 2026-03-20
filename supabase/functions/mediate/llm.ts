@@ -272,6 +272,18 @@ export const FORBIDDEN_OUTPUT = [
   /তুমি ঠিক|আপনি ঠিক/i,
   /তোমার আলাদা হয়ে যাওয়া উচিত|আপনার ডিভোর্স নেওয়া উচিত/i,
 
+  // JA
+  /あなたは.*(です|だ)/i,
+  /それはあなたのせい/i,
+  /あなたが正しい|あなたは正しい/i,
+  /別れたほうがいい|離婚したほうがいい/i,
+
+  // KO
+  /당신은 .*입니다|당신은 .*이에요|당신은 .*야/i,
+  /네 잘못이야|당신 잘못이야/i,
+  /네가 맞아|당신이 맞아요/i,
+  /헤어져야 해|이혼해야 해|헤어지는 게 좋겠어/i,
+
   // RU
   /ты виноват/i,
   /ты прав/i,
@@ -297,6 +309,12 @@ export function forbiddenOutputRetryNotice(language: SupportedLanguage): string 
   }
   if (language === 'bn') {
     return 'গুরুত্বপূর্ণ: কোনো নির্ণয় নয়, কোনো দোষারোপ নয়, কোনো বিচার নয়।';
+  }
+  if (language === 'ja') {
+    return '重要: 診断をしない、責任を決めつけない、裁かない。';
+  }
+  if (language === 'ko') {
+    return '중요: 진단하지 말고, 비난하지 말고, 판단하지 마세요.';
   }
   return 'IMPORTANT: No diagnoses, no blame assignment, no judgment.';
 }

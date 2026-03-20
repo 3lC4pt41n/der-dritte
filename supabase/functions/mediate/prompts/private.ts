@@ -297,6 +297,8 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     he: ' את/ה קובע/ת את הקצב והעומק. אפשר לעצור או לקחת הפסקה בכל רגע.',
     hi: ' आप ही गति और गहराई तय करते हैं। आप किसी भी समय रुक सकते हैं या विराम ले सकते हैं।',
     bn: ' আপনি নিজেই গতি ও গভীরতা ঠিক করেন। আপনি যেকোনো সময় থামতে বা বিরতি নিতে পারেন।',
+    ja: ' ペースと深さはあなたが決めます。いつでも止まったり、休憩したりできます。',
+    ko: ' 속도와 깊이는 당신이 정합니다. 언제든 멈추거나 잠시 쉬어도 됩니다.',
     ru: ' Ty opredelyaesh temp i glubinu. Ty mozhesh ostanovitsya ili sdelat pauzu v lyuboy moment.',
   };
   const vol = voluntarySentence[language] ?? voluntarySentence.de;
@@ -355,6 +357,16 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     return isA
       ? `হ্যালো, আমি Der Dritte। আমি এখন আপনার সঙ্গে আছি এবং শান্তভাবে আপনার কথা শুনছি।${vol} আপনি চাইলে বলুন, এই মুহূর্তে কোন বিষয়টি আপনাকে সবচেয়ে বেশি চাপ দিচ্ছে?`
       : `আপনি এখানে আছেন, এটা ভালো লাগছে। আমি Der Dritte। এটি আপনার জায়গা, যেখানে কোনো বিচার ছাড়াই এবং কিছু সামনে পাঠানো ছাড়াই আপনি আপনার দৃষ্টিভঙ্গি বলতে পারেন।${vol} এই মুহূর্তে আপনার কাছে সবচেয়ে গুরুত্বপূর্ণ কী?`;
+  }
+  if (language === 'ja') {
+    return isA
+      ? `こんにちは、Der Dritteです。今はあなたと一緒にいて、落ち着いて話を聞いています。${vol} よければ、今いちばん重くのしかかっていることを教えてください。`
+      : `ここに来てくれてよかったです。私はDer Dritteです。ここは、判断されることなく、何かがそのまま相手に渡ることもなく、あなたの見方を話せる場所です。${vol} 今、あなたにとっていちばん大切なのは何ですか。`;
+  }
+  if (language === 'ko') {
+    return isA
+      ? `안녕하세요, 저는 Der Dritte입니다. 지금은 당신 곁에 있으면서 차분히 이야기를 듣고 있습니다.${vol} 괜찮다면, 지금 가장 크게 마음을 짓누르는 것이 무엇인지 말해 주세요.`
+      : `여기 와 주셔서 좋습니다. 저는 Der Dritte입니다. 이곳은 판단 없이, 그리고 어떤 것도 그대로 전달되지 않은 채 당신의 관점을 말할 수 있는 공간입니다.${vol} 지금 당신에게 가장 중요한 것은 무엇인가요?`;
   }
   // ru
   return isA

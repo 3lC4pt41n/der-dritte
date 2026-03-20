@@ -15,6 +15,8 @@ import ar from './locales/ar.json';
 import he from './locales/he.json';
 import hi from './locales/hi.json';
 import bn from './locales/bn.json';
+import ja from './locales/ja.json';
+import ko from './locales/ko.json';
 
 export const SUPPORTED_LANGUAGES = {
   de: { label: 'Deutsch', flag: '🇩🇪' },
@@ -29,6 +31,8 @@ export const SUPPORTED_LANGUAGES = {
   he: { label: 'עברית', flag: '🇮🇱' },
   hi: { label: 'हिंदी', flag: '🇮🇳' },
   bn: { label: 'বাংলা', flag: '🇧🇩' },
+  ja: { label: '日本語', flag: '🇯🇵' },
+  ko: { label: '한국어', flag: '🇰🇷' },
 } as const;
 
 export type SupportedLanguage = keyof typeof SUPPORTED_LANGUAGES;
@@ -93,6 +97,8 @@ const resources = {
   he: { translation: he },
   hi: { translation: hi },
   bn: { translation: bn },
+  ja: { translation: ja },
+  ko: { translation: ko },
 };
 
 i18n.use(initReactI18next).init({
@@ -121,6 +127,8 @@ export const DATE_LOCALES: Record<SupportedLanguage, string> = {
   he: 'he-IL',
   hi: 'hi-IN',
   bn: 'bn-BD',
+  ja: 'ja-JP',
+  ko: 'ko-KR',
 };
 
 export function isRTLLanguage(language?: string | null): boolean {

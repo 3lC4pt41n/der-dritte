@@ -312,6 +312,8 @@ export function normalizeLanguage(rawLanguage: string | null | undefined): Suppo
   if (normalized === 'iw') return 'he';
   if (normalized === 'hi') return 'hi';
   if (normalized === 'bn') return 'bn';
+  if (normalized === 'ja') return 'ja';
+  if (normalized === 'ko') return 'ko';
   return 'de';
 }
 
