@@ -244,6 +244,8 @@ function getRateLimitMessage(language: SupportedLanguage): string {
     ru: 'Сейчас ты отправляешь сообщения очень быстро. Сделай короткую паузу и попробуй снова чуть позже.',
     pt: 'Estas a enviar mensagens muito depressa. Faz uma pequena pausa e tenta de novo dentro de instantes.',
     tr: 'Su anda cok hizli mesaj gonderiyorsun. Kisa bir ara verip birazdan tekrar dene.',
+    ar: 'أنت ترسل الرسائل بسرعة كبيرة الآن. خذ/ي استراحة قصيرة ثم حاول/ي مرة أخرى بعد لحظات.',
+    he: 'את/ה שולח/ת עכשיו הודעות מהר מאוד. קח/י הפסקה קצרה ונסה/י שוב בעוד רגע.',
   };
   return messages[language];
 }

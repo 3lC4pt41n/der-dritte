@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -562,7 +562,7 @@
       }
     </style>
   </head>
-  <body>
+  <body dir="ltr">
     <nav>
       <div class="nav-inner">
         <div class="logo">Der Dritte</div>
@@ -581,6 +581,8 @@
               <button class="lang-option" data-lang="it">&#x1F1EE;&#x1F1F9; Italiano</button>
               <button class="lang-option" data-lang="pt">&#x1F1F5;&#x1F1F9; Portugu&ecirc;s</button>
               <button class="lang-option" data-lang="tr">🇹🇷 T&uuml;rk&ccedil;e</button>
+              <button class="lang-option" data-lang="ar">🇸🇦 العربية</button>
+              <button class="lang-option" data-lang="he">🇮🇱 עברית</button>
               <button class="lang-option" data-lang="ru">
                 &#x1F1F7;&#x1F1FA; &#x0420;&#x0443;&#x0441;&#x0441;&#x043A;&#x0438;&#x0439;
               </button>
@@ -798,8 +800,8 @@
           <div class="faq-item">
             <button class="faq-question" data-i18n="faq_q8">Welche Sprachen werden unterst&uuml;tzt?</button>
             <div class="faq-answer" data-i18n="faq_a8">
-              Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch und Russisch. Jede Person kann in ihrer eigenen Sprache schreiben
-              &mdash; Der Dritte vermittelt zwischen den Sprachen.
+              Deutsch, Englisch, Spanisch, Franz&ouml;sisch, Italienisch, Russisch, Portugiesisch, T&uuml;rkisch, Arabisch und
+              Hebr&auml;isch. Jede Person kann in ihrer eigenen Sprache schreiben &mdash; Der Dritte vermittelt zwischen den Sprachen.
             </div>
           </div>
         </div>
@@ -852,14 +854,19 @@
         var currentLang = 'de';
         function detectLang() {
           var s = localStorage.getItem('dd_lang');
+          if (s === 'iw') s = 'he';
           if (s && T[s]) return s;
           var b = (navigator.language || '').substring(0, 2).toLowerCase();
+          if (b === 'iw') b = 'he';
           return T[b] ? b : 'de';
         }
         function applyLang(l) {
           currentLang = l;
           var s = T[l];
+          var rtl = l === 'ar' || l === 'he';
           document.documentElement.lang = l;
+          document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+          document.body.dir = rtl ? 'rtl' : 'ltr';
           document.querySelectorAll('[data-i18n]').forEach(function (el) {
             var k = el.getAttribute('data-i18n');
             if (s[k]) el.innerHTML = s[k];
@@ -876,6 +883,10 @@
             es: 'Der Dritte – Un amigo digital compartido para entenderse',
             fr: 'Der Dritte – Un ami numérique commun pour se comprendre',
             it: 'Der Dritte – Un amico digitale condiviso per capirsi',
+            pt: 'Der Dritte – Um amigo digital partilhado para entendimento',
+            tr: 'Der Dritte – Anlayış için ortak dijital dost',
+            ar: 'Der Dritte – صديق رقمي مشترك من أجل التفاهم',
+            he: 'Der Dritte – חבר דיגיטלי משותף להבנה',
             ru: 'Der Dritte – Общий цифровой друг для взаимопонимания',
           };
           document.title = t[l] || t.de;

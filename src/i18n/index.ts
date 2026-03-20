@@ -11,6 +11,8 @@ import ru from './locales/ru.json';
 import es from './locales/es.json';
 import pt from './locales/pt.json';
 import tr from './locales/tr.json';
+import ar from './locales/ar.json';
+import he from './locales/he.json';
 
 export const SUPPORTED_LANGUAGES = {
   de: { label: 'Deutsch', flag: '🇩🇪' },
@@ -21,11 +23,14 @@ export const SUPPORTED_LANGUAGES = {
   es: { label: 'Español', flag: '🇪🇸' },
   pt: { label: 'Português', flag: '🇵🇹' },
   tr: { label: 'Türkçe', flag: '🇹🇷' },
+  ar: { label: 'العربية', flag: '🇸🇦' },
+  he: { label: 'עברית', flag: '🇮🇱' },
 } as const;
 
 export type SupportedLanguage = keyof typeof SUPPORTED_LANGUAGES;
 
 const LANGUAGE_STORAGE_KEY = '@der_dritte_language';
+export const RTL_LANGUAGES = ['ar', 'he'] as const;
 
 export async function getStoredLanguage(): Promise<SupportedLanguage | null> {
   try {
@@ -49,6 +54,9 @@ export async function storeLanguage(lang: SupportedLanguage): Promise<void> {
 
 export function normalizeLanguage(language?: string | null): SupportedLanguage {
   const candidate = language?.toLowerCase().split('-')[0];
+  if (candidate === 'iw') {
+    return 'he';
+  }
   if (candidate && candidate in SUPPORTED_LANGUAGES) {
     return candidate as SupportedLanguage;
   }
@@ -77,6 +85,8 @@ const resources = {
   es: { translation: es },
   pt: { translation: pt },
   tr: { translation: tr },
+  ar: { translation: ar },
+  he: { translation: he },
 };
 
 i18n.use(initReactI18next).init({
@@ -101,7 +111,17 @@ export const DATE_LOCALES: Record<SupportedLanguage, string> = {
   es: 'es-ES',
   pt: 'pt-PT',
   tr: 'tr-TR',
+  ar: 'ar-SA',
+  he: 'he-IL',
 };
+
+export function isRTLLanguage(language?: string | null): boolean {
+  return RTL_LANGUAGES.includes(normalizeLanguage(language) as (typeof RTL_LANGUAGES)[number]);
+}
+
+export function getLayoutDirection(language?: string | null): 'rtl' | 'ltr' {
+  return isRTLLanguage(language) ? 'rtl' : 'ltr';
+}
 
 export function getCurrentLanguage(): SupportedLanguage {
   return normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);

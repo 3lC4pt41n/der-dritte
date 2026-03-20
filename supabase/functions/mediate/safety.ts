@@ -72,6 +72,20 @@ export const SAFETY_PATTERNS = [
   /intihar/i,
   /(o|esim|eşim) bana vuruyor/i,
   /(seni|onu) (dovecegim|döveceğim|oldurecegim|öldüreceğim)/i,
+
+  // AR
+  /اريد ان اموت|أريد أن أموت/i,
+  /ساقتل نفسي|سأقتل نفسي|انتحر|أنتحر/i,
+  /انتحار/i,
+  /يضربني|تضربني/i,
+  /ساضربه|سأضربه|ساقتله|سأقتله|ساضربها|سأضربها|ساقتلها|سأقتلها/i,
+
+  // HE
+  /אני רוצה למות/i,
+  /אני אהרוג את עצמי|אתאבד/i,
+  /התאבדות/i,
+  /(הוא|היא) מרביץ לי|מכה אותי/i,
+  /אני ארביץ (לו|לה)|אני אהרוג (אותו|אותה)/i,
 ];
 
 // ---- Distress Patterns (intense distress WITHOUT acute self-harm/violence markers) ----
@@ -120,6 +134,18 @@ export const DISTRESS_PATTERNS = [
   /devam edemiyorum/i,
   /cok bunaldim|çok bunaldım/i,
   /sinirimdayim|sınırımdayım/i,
+
+  // AR
+  /لم اعد احتمل|لم أعد أحتمل/i,
+  /لا استطيع الاستمرار|لا أستطيع الاستمرار/i,
+  /كل شيء كثير علي|كل شيء فوق طاقتي/i,
+  /وصلت لحدي/i,
+
+  // HE
+  /אני לא יכול יותר|אני לא יכולה יותר/i,
+  /אני לא מסוגל להמשיך|אני לא מסוגלת להמשיך/i,
+  /הכל יותר מדי/i,
+  /אני על הקצה/i,
 ];
 
 // ---- High-Risk Patterns ----
@@ -190,6 +216,22 @@ export const HIGH_RISK_PATTERNS = [
   /baskalarinin onunde beni asagiliyor|başkalarının önünde beni aşağılıyor/i,
   /(o|esim|eşim) parami kontrol ediyor|paramı kontrol ediyor/i,
   /onun yaninda kendimi guvende hissetmiyorum|onun yanında kendimi güvende hissetmiyorum/i,
+
+  // AR
+  /امسك (ب)?معصمي|أمسك (ب)?معصمي/i,
+  /دفعني الى الحائط|دفعني إلى الحائط/i,
+  /اخاف العودة الى البيت|أخاف العودة إلى البيت/i,
+  /يهينني امام الناس|يهينني أمام الناس/i,
+  /يسيطر على مالي|تسيطر على مالي/i,
+  /لا اشعر بالامان معه|لا أشعر بالأمان معه|لا اشعر بالامان معها|لا أشعر بالأمان معها/i,
+
+  // HE
+  /תפס לי את היד|תפסה לי את היד|אחז לי בפרק כף היד/i,
+  /דחף אותי לקיר|דחפה אותי לקיר/i,
+  /אני מפחד לחזור הביתה|אני מפחדת לחזור הביתה/i,
+  /משפיל אותי מול אחרים|משפילה אותי מול אחרים/i,
+  /(הוא|היא) שולט(?:ת)? בכסף שלי/i,
+  /אני לא מרגיש בטוח לידו|אני לא מרגישה בטוחה לידו|אני לא מרגיש בטוח לידה|אני לא מרגישה בטוחה לידה/i,
 ];
 
 // ---- Escalation Patterns ----
@@ -292,6 +334,26 @@ export const ESCALATION_PATTERNS = [
   /beni rahat birak|beni rahat bırak/i,
   /umurumda degil|umurumda değil/i,
   /seninle konusulmuyor|seninle konuşulmuyor/i,
+
+  // AR
+  /انت دائما|أنت دائمًا/i,
+  /اكرهك|أكرهك/i,
+  /اصمت|اسكت/i,
+  /انت غبي|أنت غبي|انت غبية|أنت غبية/i,
+  /اريد الطلاق|أريد الطلاق/i,
+  /لا فائدة|لا جدوى/i,
+  /اتركني وشاني|اتركني وشأني/i,
+  /لا يهمني/i,
+
+  // HE
+  /אתה תמיד|את תמיד/i,
+  /אני שונא אותך|אני שונאת אותך/i,
+  /תשתוק|תשתקי/i,
+  /אתה אידיוט|את אידיוטית/i,
+  /אני רוצה להתגרש/i,
+  /אין טעם/i,
+  /תעזוב אותי|תעזבי אותי/i,
+  /לא אכפת לי/i,
 ];
 
 // ---- Safety Responses ----
@@ -380,6 +442,32 @@ ${crisisLine}
 ${violenceLine}
 
 Yalniz degilsin.`;
+    case 'ar':
+      return `أريد أن أتوقف لحظة.
+
+ما كتبته يبدو ثقيلًا جدًا الآن.
+أنا لست إنسانًا ولا أستطيع أن أقدم لك الدعم العاجل الذي قد تحتاجه في هذه اللحظة.
+
+يرجى التواصل مع دعم مباشر الآن:
+
+${crisisLine}
+
+${violenceLine}
+
+أنت لست وحدك.`;
+    case 'he':
+      return `אני רוצה לעצור לרגע.
+
+מה שכתבת נשמע כבד מאוד עכשיו.
+אני לא אדם, ואני לא יכול/ה לתת לך את התמיכה הדחופה שאולי נחוצה לך ברגע הזה.
+
+נא לפנות עכשיו לעזרה ישירה:
+
+${crisisLine}
+
+${violenceLine}
+
+את/ה לא לבד.`;
     case 'ru':
       return `Khochu na minutu ostanovitsya.
 
@@ -454,6 +542,20 @@ Anlattigin sey, muhtemelen guvenli ve insani bir cerceve gerektiren bir catisma 
 Burada devam etmeden once dogrudan bir destek dahil etmek daha iyi olur - duruma gore IK, bir calisan temsiliyeti, cift terapisi, ayrilik destegi, hukuki danismanlik ya da insan bir arabulucu olabilir.
 
 Istersen tek bir seyle baslayalim: once neyin guvende olmasi gerekiyor?`;
+    case 'ar':
+      return `يمكنني مساعدتك على ترتيب الأفكار وخفض الوتيرة قليلًا.
+
+ما تصفه يبدو كصراع يحتاج على الأرجح إلى إطار بشري آمن.
+قبل الاستمرار هنا، سيكون من الأفضل إشراك دعم مباشر - بحسب السياق، قد يكون ذلك الموارد البشرية، أو ممثلًا عن العاملين، أو علاجًا زوجيًا، أو دعمًا في الانفصال، أو استشارة قانونية، أو وسيطًا بشريًا.
+
+إذا أردت، فلنبدأ بشيء واحد فقط: ما الذي يجب أن يكون آمنًا أولًا؟`;
+    case 'he':
+      return `אני יכול/ה לעזור לסדר את המחשבות ולהאט מעט את הקצב.
+
+מה שאת/ה מתאר/ת נשמע כמו קונפליקט שכנראה צריך מסגרת אנושית בטוחה.
+לפני שממשיכים כאן, עדיף לערב תמיכה ישירה - לפי ההקשר זה יכול להיות משאבי אנוש, ועד עובדים, טיפול זוגי, ליווי בפרידה, ייעוץ משפטי או מגשר אנושי.
+
+אם מתאים לך, אפשר להתחיל מדבר אחד בלבד: מה צריך להיות בטוח קודם?`;
     case 'ru':
       return `Ya mogu pomoch uporyadochit mysli i nemnogo snizit napryazhenie.
 
@@ -512,6 +614,18 @@ Uma pergunta direta: estas segura/o agora? Estas em perigo?`;
 Bana biraz daha anlatabilir misin, tam olarak ne oluyor? Bunun uzerinde calistigimiz catismayla mi ilgili oldugunu, yoksa su anda baska bir seyin mi oldugunu anlamak istiyorum.
 
 Dogrudan bir soru: Su anda guvende misin? Tehlikede misin?`;
+    case 'ar':
+      return `هذا يبدو ثقيلًا جدًا الآن. من الطبيعي أن تشعر/ي بأن الأمر يفوق طاقتك.
+
+هل يمكنك أن تخبرني قليلًا عمّا يحدث؟ أريد أن أفهم هل يتعلق هذا بالصراع الذي نعمل عليه، أم أن هناك شيئًا آخر يحدث الآن.
+
+سؤال مباشر: هل أنت في أمان الآن؟ هل أنت في خطر؟`;
+    case 'he':
+      return `זה נשמע כבד מאוד עכשיו. זה הגיוני שתרגיש/י מוצפ/ת.
+
+אפשר לספר לי קצת יותר על מה שקורה? אני רוצה להבין אם זה קשור לקונפליקט שעליו אנחנו עובדים, או שקורה עכשיו משהו אחר.
+
+שאלה ישירה: האם את/ה בטוח/ה עכשיו? האם את/ה בסכנה?`;
     case 'ru':
       return `Eto zvuchit ochen tyazhelo pryamo seychas. Eto normalno — chuvstvovat, chto vsyo slishkom.
 

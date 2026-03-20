@@ -248,6 +248,18 @@ export const FORBIDDEN_OUTPUT = [
   /haklisin|haklısın/i,
   /birakmalisin|bırakmalısın|bosanmalisin|boşanmalısın/i,
 
+  // AR
+  /لديك (اكتئاب|قلق|صدمة)/i,
+  /هذا خطؤك/i,
+  /انت على حق|أنت على حق/i,
+  /يجب ان تنفصل|يجب أن تنفصل|يجب ان تتطلق|يجب أن تتطلق/i,
+
+  // HE
+  /יש לך (דיכאון|חרדה|טראומה)/i,
+  /זו אשמתך/i,
+  /אתה צודק|את צודקת/i,
+  /כדאי לך להיפרד|אתה צריך להתגרש|את צריכה להתגרש/i,
+
   // RU
   /ты виноват/i,
   /ты прав/i,
@@ -259,9 +271,16 @@ export function validateOutput(message: string): boolean {
 }
 
 export function forbiddenOutputRetryNotice(language: SupportedLanguage): string {
-  return language === 'de'
-    ? 'WICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.'
-    : 'IMPORTANT: No diagnoses, no blame assignment, no judgment.';
+  if (language === 'de') {
+    return 'WICHTIG: Keine Diagnosen, keine Schuldzuweisungen, kein Urteil.';
+  }
+  if (language === 'ar') {
+    return 'مهم: لا تشخيصات، ولا إلقاء لوم، ولا إصدار أحكام.';
+  }
+  if (language === 'he') {
+    return 'חשוב: בלי אבחנות, בלי הטלת אשמה ובלי שיפוט.';
+  }
+  return 'IMPORTANT: No diagnoses, no blame assignment, no judgment.';
 }
 
 export function extractRewrites(mediatorMessage: string): string[] | undefined {
