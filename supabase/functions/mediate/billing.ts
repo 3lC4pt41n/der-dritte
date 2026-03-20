@@ -20,6 +20,10 @@ const NO_CREDITS_MESSAGES: Record<SupportedLanguage, string> = {
   id: 'Kredit pesanmu sudah habis.',
   fa: 'دیگر هیچ اعتبار پیامی برایت باقی نمانده است.',
   ur: 'آپ کے پاس اب کوئی پیغام کریڈٹ باقی نہیں رہا۔',
+  nl: 'Je hebt geen berichtcredits meer.',
+  da: 'Du har ikke flere beskedkreditter.',
+  pl: 'Nie masz już żadnych kredytów wiadomości.',
+  uk: 'У тебе більше не залишилося кредитів на повідомлення.',
 };
 
 function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {

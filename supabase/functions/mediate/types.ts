@@ -34,7 +34,11 @@ export type SupportedLanguage =
   | 'zh'
   | 'id'
   | 'fa'
-  | 'ur';
+  | 'ur'
+  | 'nl'
+  | 'da'
+  | 'pl'
+  | 'uk';
 export type SafetyEscalation = 'hotline_referral' | 'human_referral' | 'distress_pause';
 export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
 export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';

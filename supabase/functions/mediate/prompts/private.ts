@@ -303,6 +303,10 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     id: ' Ritme dan kedalaman ditentukan olehmu. Kamu bisa berhenti atau jeda kapan saja.',
     fa: ' سرعت و عمق را تو تعیین می‌کنی. هر زمان بخواهی می‌توانی بایستی یا مکث کنی.',
     ur: ' رفتار اور گہرائی آپ طے کرتے ہیں۔ آپ کسی بھی وقت رک سکتے ہیں یا وقفہ لے سکتے ہیں۔',
+    nl: ' Jij bepaalt tempo en diepgang. Je kunt op elk moment stoppen of pauzeren.',
+    da: ' Du bestemmer tempo og dybde. Du kan når som helst stoppe eller tage en pause.',
+    pl: ' Ty decydujesz o tempie i glebi. W kazdej chwili mozesz sie zatrzymac albo zrobic przerwe.',
+    uk: ' Темп і глибину визначаєш ти. Ти можеш зупинитися або зробити паузу будь-коли.',
     ru: ' Ty opredelyaesh temp i glubinu. Ty mozhesh ostanovitsya ili sdelat pauzu v lyuboy moment.',
   };
   const vol = voluntarySentence[language] ?? voluntarySentence.de;
@@ -381,6 +385,26 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     return isA
       ? `Halo, saya Der Dritte. Saya di sini bersamamu dan mendengarkan dengan tenang.${vol} Kalau kamu mau, apa yang paling membebanimu saat ini?`
       : `Senang kamu ada di sini. Saya Der Dritte. Ini ruangmu untuk menunjukkan sudut pandangmu tanpa penilaian dan tanpa meneruskan apa pun mentah-mentah.${vol} Apa yang paling penting bagimu saat ini?`;
+  }
+  if (language === 'nl') {
+    return isA
+      ? `Hallo, ik ben Der Dritte. Ik ben nu helemaal bij je en luister rustig.${vol} Als je wilt: wat drukt er op dit moment het meest op je?`
+      : `Fijn dat je er bent. Ik ben Der Dritte. Dit is jouw ruimte om je kant te laten zien, zonder oordeel en zonder iets ongefilterd door te geven.${vol} Wat is op dit moment het belangrijkst voor je?`;
+  }
+  if (language === 'da') {
+    return isA
+      ? `Hej, jeg er Der Dritte. Jeg er helt hos dig nu og lytter roligt.${vol} Hvis du har lyst: hvad tynger dig mest lige nu?`
+      : `Det er godt, at du er her. Jeg er Der Dritte. Her kan du vise dit perspektiv uden dom og uden at noget gives videre uredigeret.${vol} Hvad er vigtigst for dig lige nu?`;
+  }
+  if (language === 'pl') {
+    return isA
+      ? `Czesc, jestem Der Dritte. Jestem teraz w pelni z toba i slucham spokojnie.${vol} Jesli chcesz: co teraz najbardziej na tobie ciazy?`
+      : `Dobrze, ze tu jestes. Jestem Der Dritte. To twoja przestrzen, by pokazac swoja perspektywe bez oceny i bez przekazywania czegokolwiek dalej w surowej formie.${vol} Co jest teraz dla ciebie najwazniejsze?`;
+  }
+  if (language === 'uk') {
+    return isA
+      ? `Привіт, я Der Dritte. Я зараз повністю поруч із тобою і спокійно слухаю.${vol} Якщо хочеш: що зараз тисне на тебе найбільше?`
+      : `Добре, що ти тут. Я Der Dritte. Це твій простір, щоб спокійно показати свою точку зору без осуду і без того, щоб щось передавалося далі дослівно.${vol} Що зараз для тебе найважливіше?`;
   }
   if (language === 'fa') {
     return isA
