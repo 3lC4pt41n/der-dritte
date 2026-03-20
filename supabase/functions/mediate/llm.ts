@@ -236,6 +236,18 @@ export const FORBIDDEN_OUTPUT = [
   /hai ragione/i,
   /dovresti (lasciarlo|lasciarla|divorziare)/i,
 
+  // PT
+  /tens (depress[aã]o|ansiedade|narcisismo|trauma)/i,
+  /a culpa e tua|a culpa é tua/i,
+  /tens raz[aã]o/i,
+  /devias (deixa-lo|deix[aá]-lo|separar-te|divorciar-te)/i,
+
+  // TR
+  /depresyonun var|anksiyeten var|travman var/i,
+  /bu senin sucun|bu senin suçun/i,
+  /haklisin|haklısın/i,
+  /birakmalisin|bırakmalısın|bosanmalisin|boşanmalısın/i,
+
   // RU
   /ты виноват/i,
   /ты прав/i,

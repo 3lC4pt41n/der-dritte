@@ -89,7 +89,7 @@ export async function getAuthenticatedFunctionHeaders(): Promise<Record<string, 
   };
 }
 
-const SUPPORTED_LANGUAGE_CODES = ['de', 'en', 'es', 'fr', 'it', 'ru'] as const;
+const SUPPORTED_LANGUAGE_CODES = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr'] as const;
 type SupportedLanguageCode = (typeof SUPPORTED_LANGUAGE_CODES)[number];
 
 function isSupportedLanguageCode(language: string | undefined): language is SupportedLanguageCode {

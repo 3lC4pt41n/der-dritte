@@ -4,7 +4,7 @@
 // Subjects from emails/README.md, body text from email templates.
 // ============================================================
 
-export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru';
+export type SupportedLanguage = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ru' | 'pt' | 'tr';
 export type EmailActionType = 'signup' | 'recovery' | 'magiclink' | 'email_change' | 'invite';
 
 /** Map Supabase email_action_type to our template name */
@@ -18,7 +18,7 @@ export const ACTION_TO_TEMPLATE: Record<EmailActionType, string> = {
 
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'de';
 
-export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['de', 'en', 'es', 'fr', 'it', 'ru'];
+export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['de', 'en', 'es', 'fr', 'it', 'ru', 'pt', 'tr'];
 
 interface EmailContent {
   subject: string;
@@ -417,6 +417,154 @@ const CONTENT: Record<SupportedLanguage, Record<EmailActionType, EmailContent>> 
       footerLegal: 'Note legali',
       footerPrivacy: 'Privacy',
       footerTerms: 'Termini',
+    },
+  },
+  pt: {
+    signup: {
+      subject: 'Bem-vindo ao Der Dritte',
+      heading: 'Ainda bem que estas aqui.',
+      preheader: 'Confirma o teu email e comeca a tua primeira mediacao.',
+      bodyLines: [
+        'Deste o primeiro passo - e muitas vezes esse e o mais dificil.',
+        'Der Dritte e o teu companheiro neutro quando as conversas ficam dificeis. Nao e juiz nem terapeuta - e um amigo paciente que escuta os dois lados.',
+        'Confirma o teu endereco de email para comecar:',
+      ],
+      ctaLabel: 'Confirmar email',
+      fallbackText: 'Se o botao nao funcionar, copia esta ligacao para o teu navegador:',
+      footerIgnore: 'Se nao te registaste no Der Dritte, podes ignorar este email.',
+      footerTagline: 'Der Dritte &middot; Um amigo comum para melhor entendimento.',
+      footerLegal: 'Aviso legal',
+      footerPrivacy: 'Privacidade',
+      footerTerms: 'Termos',
+    },
+    recovery: {
+      subject: 'Redefinir palavra-passe',
+      heading: 'Redefinir palavra-passe',
+      preheader: 'Redefine a tua palavra-passe para Der Dritte.',
+      bodyLines: ['Pediste para redefinir a tua palavra-passe.', 'Clica no botao para escolheres uma nova palavra-passe:'],
+      ctaLabel: 'Redefinir palavra-passe',
+      fallbackText: 'Se o botao nao funcionar, copia esta ligacao para o teu navegador:',
+      footerIgnore: 'Se nao pediste esta redefinicao, podes ignorar este email.',
+      footerTagline: 'Der Dritte &middot; Um amigo comum para melhor entendimento.',
+      footerLegal: 'Aviso legal',
+      footerPrivacy: 'Privacidade',
+      footerTerms: 'Termos',
+    },
+    magiclink: {
+      subject: 'A tua ligacao de acesso',
+      heading: 'A tua ligacao de acesso',
+      preheader: 'Entra no Der Dritte com um clique.',
+      bodyLines: ['Clica no botao para entrares no Der Dritte:'],
+      ctaLabel: 'Entrar',
+      fallbackText: 'Se o botao nao funcionar, copia esta ligacao para o teu navegador:',
+      footerIgnore: 'Se nao pediste esta ligacao, podes ignorar este email.',
+      footerTagline: 'Der Dritte &middot; Um amigo comum para melhor entendimento.',
+      footerLegal: 'Aviso legal',
+      footerPrivacy: 'Privacidade',
+      footerTerms: 'Termos',
+    },
+    email_change: {
+      subject: 'Confirma o teu novo email',
+      heading: 'Confirma o teu novo email',
+      preheader: 'Confirma o teu novo endereco de email para Der Dritte.',
+      bodyLines: ['Alteraste o teu endereco de email.', 'Confirma o novo endereco clicando no botao:'],
+      ctaLabel: 'Confirmar email',
+      fallbackText: 'Se o botao nao funcionar, copia esta ligacao para o teu navegador:',
+      footerIgnore: 'Se nao alteraste o teu email, entra em contacto connosco.',
+      footerTagline: 'Der Dritte &middot; Um amigo comum para melhor entendimento.',
+      footerLegal: 'Aviso legal',
+      footerPrivacy: 'Privacidade',
+      footerTerms: 'Termos',
+    },
+    invite: {
+      subject: 'Foste convidado para Der Dritte',
+      heading: 'Foste convidado.',
+      preheader: 'Alguem quer falar contigo atraves do Der Dritte.',
+      bodyLines: [
+        'Foste convidado a usar o Der Dritte - um companheiro neutro para conversas dificeis.',
+        'Clica no botao para aceitares o convite:',
+      ],
+      ctaLabel: 'Aceitar convite',
+      fallbackText: 'Se o botao nao funcionar, copia esta ligacao para o teu navegador:',
+      footerIgnore: 'Se nao estavas a espera deste convite, podes ignorar este email.',
+      footerTagline: 'Der Dritte &middot; Um amigo comum para melhor entendimento.',
+      footerLegal: 'Aviso legal',
+      footerPrivacy: 'Privacidade',
+      footerTerms: 'Termos',
+    },
+  },
+  tr: {
+    signup: {
+      subject: "Der Dritte'a hos geldin",
+      heading: 'Burada olmana sevindik.',
+      preheader: 'E-postani dogrula ve ilk arabuluculugunu baslat.',
+      bodyLines: [
+        'Ilk adimi attin - ve bu cogu zaman en zor olandir.',
+        'Der Dritte, konusmalar zorlastiginda yanindaki tarafsiz eslikcidir. Ne hakimdir ne terapist - iki tarafi da dinleyen sabirli bir dosttur.',
+        'Baslamak icin e-posta adresini dogrula:',
+      ],
+      ctaLabel: 'E-postayi dogrula',
+      fallbackText: 'Buton calismazsa bu baglantiyi tarayicina kopyala:',
+      footerIgnore: "Der Dritte'a kayit olmadiysan bu e-postayi gormezden gelebilirsin.",
+      footerTagline: 'Der Dritte &middot; Anlayis icin ortak bir dost.',
+      footerLegal: 'Yasal bildirim',
+      footerPrivacy: 'Gizlilik',
+      footerTerms: 'Kosullar',
+    },
+    recovery: {
+      subject: 'Sifreni sifirla',
+      heading: 'Sifreni sifirla',
+      preheader: 'Der Dritte sifreni sifirla.',
+      bodyLines: ['Sifre sifirlama talebinde bulundun.', 'Yeni bir sifre secmek icin asagidaki butona tikla:'],
+      ctaLabel: 'Sifreyi sifirla',
+      fallbackText: 'Buton calismazsa bu baglantiyi tarayicina kopyala:',
+      footerIgnore: 'Bu sifre sifirlama talebini sen yapmadiysan bu e-postayi gormezden gelebilirsin.',
+      footerTagline: 'Der Dritte &middot; Anlayis icin ortak bir dost.',
+      footerLegal: 'Yasal bildirim',
+      footerPrivacy: 'Gizlilik',
+      footerTerms: 'Kosullar',
+    },
+    magiclink: {
+      subject: 'Giris baglantin',
+      heading: 'Giris baglantin',
+      preheader: "Der Dritte'a tek tikla giris yap.",
+      bodyLines: ["Der Dritte'a giris yapmak icin butona tikla:"],
+      ctaLabel: 'Giris yap',
+      fallbackText: 'Buton calismazsa bu baglantiyi tarayicina kopyala:',
+      footerIgnore: 'Bu baglantiyi sen istemediysen bu e-postayi gormezden gelebilirsin.',
+      footerTagline: 'Der Dritte &middot; Anlayis icin ortak bir dost.',
+      footerLegal: 'Yasal bildirim',
+      footerPrivacy: 'Gizlilik',
+      footerTerms: 'Kosullar',
+    },
+    email_change: {
+      subject: 'Yeni e-postani dogrula',
+      heading: 'Yeni e-postani dogrula',
+      preheader: "Der Dritte icin yeni e-posta adresini dogrula.",
+      bodyLines: ['E-posta adresini degistirdin.', 'Yeni e-posta adresini butona tiklayarak dogrula:'],
+      ctaLabel: 'E-postayi dogrula',
+      fallbackText: 'Buton calismazsa bu baglantiyi tarayicina kopyala:',
+      footerIgnore: 'E-postani sen degistirmediysen lutfen bizimle iletisime gec.',
+      footerTagline: 'Der Dritte &middot; Anlayis icin ortak bir dost.',
+      footerLegal: 'Yasal bildirim',
+      footerPrivacy: 'Gizlilik',
+      footerTerms: 'Kosullar',
+    },
+    invite: {
+      subject: "Der Dritte'a davet edildin",
+      heading: 'Davet edildin.',
+      preheader: 'Birisi seninle Der Dritte uzerinden konusmak istiyor.',
+      bodyLines: [
+        'Der Dritte kullanman icin davet edildin - zor konusmalar icin tarafsiz bir eslikci.',
+        'Daveti kabul etmek icin butona tikla:',
+      ],
+      ctaLabel: 'Daveti kabul et',
+      fallbackText: 'Buton calismazsa bu baglantiyi tarayicina kopyala:',
+      footerIgnore: 'Bu daveti beklemiyorduysan bu e-postayi gormezden gelebilirsin.',
+      footerTagline: 'Der Dritte &middot; Anlayis icin ortak bir dost.',
+      footerLegal: 'Yasal bildirim',
+      footerPrivacy: 'Gizlilik',
+      footerTerms: 'Kosullar',
     },
   },
   ru: {

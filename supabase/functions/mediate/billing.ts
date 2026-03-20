@@ -8,6 +8,8 @@ const NO_CREDITS_MESSAGES: Record<SupportedLanguage, string> = {
   fr: "Tu n'as plus de credits de message.",
   it: 'Non hai piu crediti messaggio.',
   ru: 'У тебя не осталось сообщений.',
+  pt: 'Ja nao tens creditos de mensagem.',
+  tr: 'Artik hic mesaj kredin kalmadi.',
 };
 
 function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
