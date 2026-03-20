@@ -116,6 +116,38 @@ export const HIGH_RISK_PATTERNS = [
   /keeps humiliating me in front of others/i,
   /(he|she) controls my money/i,
   /i don'?t feel safe around (him|her)/i,
+
+  // ES
+  /me agarr[oó] la mu[ñn]eca/i,
+  /me empuj[oó] contra la (pared|puerta)/i,
+  /tengo miedo de volver a casa/i,
+  /me humilla delante de los dem[aá]s/i,
+  /(el|ella) controla mi dinero/i,
+  /no me siento segura? con (el|ella)/i,
+
+  // FR
+  /m'a attrap[eé] le poignet/i,
+  /m'a pouss[eé] contre le (mur|porte)/i,
+  /j'ai peur de rentrer chez moi/i,
+  /m'humilie devant les autres/i,
+  /(il|elle) contr[oô]le mon argent/i,
+  /je ne me sens pas en s[eé]curit[eé] avec (lui|elle)/i,
+
+  // IT
+  /mi ha afferrato il polso/i,
+  /mi ha spinto contro il (muro|porta)/i,
+  /ho paura di tornare a casa/i,
+  /mi umilia davanti agli altri/i,
+  /(lui|lei) controlla i miei soldi/i,
+  /non mi sento al sicuro con (lui|lei)/i,
+
+  // RU
+  /схватил[аи]? меня за запястье/i,
+  /толкнул[аи]? меня к стене/i,
+  /боюсь идти домой/i,
+  /унижает меня при других/i,
+  /(он|она) контролирует мои деньги/i,
+  /мне небезопасно рядом с (ним|ней)/i,
 ];
 
 // ---- Escalation Patterns ----

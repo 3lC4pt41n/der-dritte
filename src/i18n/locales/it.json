@@ -4,6 +4,7 @@
     "send": "Invia",
     "sending": "...",
     "back": "Indietro",
+    "ok": "OK",
     "logout": "Esci",
     "loading": "Caricamento...",
     "derDritte": "Der Dritte",
@@ -53,7 +54,8 @@
     "statusCompleted": "Completata",
     "statusUnknown": "Sconosciuto",
     "defaultRoomTitle": "Stanza di mediazione",
-    "defaultParticipant": "Partecipante"
+    "defaultParticipant": "Partecipante",
+    "roomCardHint": "Tocca per aprire la stanza"
   },
   "roomSetup": {
     "title": "Crea nuova stanza",
@@ -117,7 +119,11 @@
     "resumeRoom": "Riprendi",
     "pausing": "In pausa...",
     "resuming": "Ripresa...",
-    "viewAllEssences": "Visualizza tutte le essenze"
+    "viewAllEssences": "Visualizza tutte le essenze",
+    "referralTitle": "Supporto consigliato",
+    "referralDescription": "La stanza condivisa non si aprir\u00e0 per questa situazione. Der Dritte consiglia un contesto umano sicuro.",
+    "asyncTitle": "Stanza condivisa asincrona",
+    "asyncDescription": "La stanza condivisa si apre in differita. Non serve rispondere in tempo reale."
   },
   "chat": {
     "placeholder": "Il tuo messaggio...",
@@ -128,6 +134,8 @@
     "suggestions": "Suggerimenti per riformulare:",
     "mediatorTyping": "Der Dritte sta scrivendo...",
     "whatDidTheySay": "Cosa ha detto l'altra persona?",
+    "privateInputLabel": "Solo tu puoi vederlo",
+    "transparencyHint": "Der Dritte modera: ognuno vede i propri messaggi e le risposte del mediatore. I messaggi originali dell'altra persona non vengono mostrati direttamente.",
     "translating": "Traduzione in corso...",
     "translation": "Traduzione",
     "paraphraseHint": "L'altra persona intende:",
@@ -140,6 +148,10 @@
     "translatedMessage": "Tradotto",
     "showOriginal": "Mostra originale",
     "otherParticipantMessage": "Messaggio dall'altro partecipante",
+    "referralTitle": "Supporto consigliato",
+    "referralDescription": "La stanza condivisa non si aprir\u00e0 per questa situazione. Il passo successivo \u00e8 un contesto umano sicuro.",
+    "asyncTitle": "Stanza condivisa asincrona",
+    "asyncDescription": "Quando sarete entrambi pronti, la stanza condivisa si aprir\u00e0 in differita invece che in tempo reale.",
     "manualEssenceCta": "Proponi essenza",
     "manualEssenceLoading": "Generazione essenza...",
     "manualEssenceTitle": "Essenza richiesta",
@@ -164,7 +176,8 @@
     "understood": "Capito",
     "callError": "Le chiamate telefoniche non sono disponibili su questo dispositivo.",
     "hotlineNumber": "022327",
-    "violenceNumber": "1522"
+    "violenceNumber": "1522",
+    "needHelp": "Hai bisogno di aiuto?"
   },
   "paywall": {
     "title": "Pacchetti messaggi",
@@ -174,9 +187,9 @@
     "subscriptionActive": "Abbonamento attivo: {{plan}}",
     "tokensRemaining": "{{count}} messaggi rimanenti",
     "subscriptions": "Abbonamenti",
-    "subscriptionsHint": "Annullabile in qualsiasi momento. I messaggi vengono ricaricati mensilmente.",
+    "subscriptionsHint": "Annullabile ogni mese. Il tuo contingente si rinnova ogni mese.",
     "tokenPackages": "Pacchetti singoli",
-    "tokenPackagesHint": "Acquista una volta, nessun abbonamento necessario.",
+    "tokenPackagesHint": "Acquisto una tantum. Nessuna scadenza.",
     "messages": "Messaggi",
     "messagesPerMonth": "{{count}} messaggi / mese",
     "unlimitedMessages": "Messaggi illimitati",
@@ -285,7 +298,8 @@
     "myFeeling": "IL MIO SENTIMENTO",
     "myNeed": "IL MIO BISOGNO",
     "commonGround": "PUNTI IN COMUNE",
-    "nextStep": "PROSSIMO PASSO"
+    "nextStep": "PROSSIMO PASSO",
+    "safeFrameReason": "CONTESTO SICURO"
   },
   "relationshipPicker": {
     "title": "Di cosa si tratta?",
@@ -311,6 +325,9 @@
   "async": {
     "waitingForOther": "L'altra parte non ha ancora risposto.",
     "mediatorThinking": "Der Dritte sta riflettendo...",
+    "lessThanMinute": "< 1 min",
+    "minutesShort": "{{count}} min",
+    "hoursShort": "{{count}} h",
     "pauseButton": "Fare una pausa",
     "pauseConfirmTitle": "Fare una pausa?",
     "pauseConfirmBody": "Potete riprendere in qualsiasi momento.",

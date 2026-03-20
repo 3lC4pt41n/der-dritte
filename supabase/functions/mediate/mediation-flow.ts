@@ -771,7 +771,10 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     await extractPostConflictSummary(adminClient, roomId, context.recentMessageRows, messageText, parsedCurrent.cleanContent, 'en');
   }
 
-  triggerGfkEssenceGeneration(adminClient, roomId, 'after_shared', langCurrent, langOther).catch((err) =>
+  const langA = context.participantLangs.userA?.language ?? langCurrent;
+  const langB = context.participantLangs.userB?.language ?? langOther;
+
+  triggerGfkEssenceGeneration(adminClient, roomId, 'after_shared', langA, langB).catch((err) =>
     console.error('GFK essence generation (bilingual) failed:', err),
   );
 

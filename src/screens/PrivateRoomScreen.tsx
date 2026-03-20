@@ -29,6 +29,7 @@ import PrivateRoomStatus from '../components/PrivateRoomStatus';
 import TransferPreview from '../components/TransferPreview';
 import ReferralScreen from '../components/ReferralScreen';
 import { getEssenceCards, updateEssenceCardFields } from '../lib/db/essences';
+import { getCurrentLanguage } from '../i18n';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
@@ -37,10 +38,12 @@ interface Props {
 }
 
 const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
   const { room_id, thread_id } = route.params;
+  const currentLanguage = getCurrentLanguage();
+  const mediatorName = t('common.derDritte');
 
   const {
     messages,
@@ -166,7 +169,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
         await bootstrapPrivateGreetingRequest({
           roomId: room_id,
           threadId: thread_id,
-          language: i18n.language,
+          language: currentLanguage,
         });
       } catch (error) {
         console.error('Private bootstrap failed:', error);
@@ -182,7 +185,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     return () => {
       cancelled = true;
     };
-  }, [loading, isReadOnly, messages.length, room_id, thread_id, i18n.language]);
+  }, [currentLanguage, loading, isReadOnly, messages.length, room_id, thread_id]);
 
   const partnerJoined = roomState?.partner_joined ?? false;
   const myReady = roomState?.my_ready ?? false;
@@ -253,7 +256,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
         roomId: room_id,
         threadId: thread_id,
         scope: 'private',
-        language: i18n.language,
+        language: currentLanguage,
       });
 
       Alert.alert(t('chat.manualEssenceTitle'), t('chat.manualEssenceQueued'));
@@ -345,7 +348,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     return (
       <View style={[styles.messageRow, isUser && styles.userMessageRow, isMediator && styles.mediatorMessageRow]}>
         <View style={[styles.messageBubble, isUser && styles.userBubble, isMediator && styles.mediatorBubble]}>
-          {isMediator && <Text style={styles.senderName}>Der Dritte</Text>}
+          {isMediator && <Text style={styles.senderName}>{mediatorName}</Text>}
           <Text style={[styles.messageText, isUser && styles.userMessageText]}>{item.content}</Text>
         </View>
       </View>
@@ -365,19 +368,10 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       {(isReferralMode || isAsyncMode) && (
         <View style={styles.transitionBanner}>
           <Text style={styles.transitionBannerTitle}>
-            {isReferralMode
-              ? t('chat.referralTitle', { defaultValue: 'Weiterverweis empfohlen' })
-              : t('chat.asyncTitle', { defaultValue: 'Versetzter gemeinsamer Raum' })}
+            {isReferralMode ? t('chat.referralTitle') : t('chat.asyncTitle')}
           </Text>
           <Text style={styles.transitionBannerText}>
-            {isReferralMode
-              ? t('chat.referralDescription', {
-                  defaultValue:
-                    'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der naechste Schritt ist ein sicherer menschlicher Rahmen.',
-                })
-              : t('chat.asyncDescription', {
-                  defaultValue: 'Wenn ihr beide so weit seid, oeffnet sich der gemeinsame Raum versetzt statt in Echtzeit.',
-                })}
+            {isReferralMode ? t('chat.referralDescription') : t('chat.asyncDescription')}
           </Text>
         </View>
       )}
@@ -418,7 +412,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
               isMediatorTyping ? (
                 <View style={[styles.messageRow, styles.mediatorMessageRow]}>
                   <View style={[styles.messageBubble, styles.mediatorBubble, styles.typingBubble]}>
-                    <Text style={styles.senderName}>Der Dritte</Text>
+                    <Text style={styles.senderName}>{mediatorName}</Text>
                     <Text style={styles.typingText}>{t('chat.mediatorTyping')}</Text>
                   </View>
                 </View>

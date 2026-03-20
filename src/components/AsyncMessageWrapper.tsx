@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Text, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { getDateLocale } from '../i18n';
 import { colors, spacing } from '../theme';
 
 interface Props {
@@ -9,26 +10,34 @@ interface Props {
   children: React.ReactNode;
 }
 
-function formatRelativeTime(dateString: string): string {
-  const now = Date.now();
-  const then = new Date(dateString).getTime();
-  const diff = now - then;
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-
-  if (minutes < 1) return '< 1 min';
-  if (minutes < 60) return `${minutes} min`;
-  if (hours < 24) return `${hours}h`;
-
-  const date = new Date(dateString);
-  return date.toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-}
-
 const AsyncMessageWrapper: React.FC<Props> = ({ createdAt, isMediator, children }) => {
   const { t } = useTranslation();
   const [opacity] = useState(() => new Animated.Value(isMediator ? 0 : 1));
   const [showContent, setShowContent] = useState(!isMediator);
   const [showThinking, setShowThinking] = useState(isMediator);
+  const [now, setNow] = useState(() => Date.now());
+
+  const formatRelativeTime = (dateString: string): string => {
+    const then = new Date(dateString).getTime();
+    const diff = now - then;
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+
+    if (minutes < 1) return t('async.lessThanMinute');
+    if (minutes < 60) return t('async.minutesShort', { count: minutes });
+    if (hours < 24) return t('async.hoursShort', { count: hours });
+
+    const date = new Date(dateString);
+    return date.toLocaleString(getDateLocale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  };
+
+  useEffect(() => {
+    const refreshTimer = setInterval(() => {
+      setNow(Date.now());
+    }, 60000);
+
+    return () => clearInterval(refreshTimer);
+  }, []);
 
   useEffect(() => {
     if (!isMediator) return;

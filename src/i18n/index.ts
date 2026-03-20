@@ -43,14 +43,20 @@ export async function storeLanguage(lang: SupportedLanguage): Promise<void> {
   }
 }
 
+export function normalizeLanguage(language?: string | null): SupportedLanguage {
+  const candidate = language?.toLowerCase().split('-')[0];
+  if (candidate && candidate in SUPPORTED_LANGUAGES) {
+    return candidate as SupportedLanguage;
+  }
+
+  return 'de';
+}
+
 function getDeviceLanguage(): SupportedLanguage {
   try {
     const locales = getLocales();
     if (locales.length > 0) {
-      const deviceLang = locales[0].languageCode;
-      if (deviceLang && deviceLang in SUPPORTED_LANGUAGES) {
-        return deviceLang as SupportedLanguage;
-      }
+      return normalizeLanguage(locales[0].languageCode ?? locales[0].languageTag ?? null);
     }
   } catch {
     // Fallback
@@ -89,8 +95,12 @@ export const DATE_LOCALES: Record<SupportedLanguage, string> = {
   es: 'es-ES',
 };
 
+export function getCurrentLanguage(): SupportedLanguage {
+  return normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);
+}
+
 export function getDateLocale(): string {
-  return DATE_LOCALES[(i18n.language as SupportedLanguage) || 'de'] || 'de-DE';
+  return DATE_LOCALES[getCurrentLanguage()] || 'de-DE';
 }
 
 export default i18n;

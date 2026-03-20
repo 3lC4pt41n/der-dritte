@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTranslation } from 'react-i18next';
 import i18n, { getStoredLanguage } from './src/i18n';
 import { initPurchases, resetPurchasesUser } from './src/lib/purchases';
 import { supabase, syncProfileLanguage } from './src/lib/supabase';
@@ -23,26 +24,32 @@ initSentry();
 initAnalytics();
 
 function App() {
+  const { t } = useTranslation();
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
-    const loadBootstrapState = async () => {
+    const bootstrapPromise = (async () => {
       const [storedLanguage, onboardingState] = await Promise.all([getStoredLanguage(), AsyncStorage.getItem(ONBOARDING_KEY)]);
+
+      if (storedLanguage) {
+        await i18n.changeLanguage(storedLanguage);
+      }
 
       if (!cancelled) {
         setLanguageSelected(storedLanguage !== null);
         setOnboardingDone(onboardingState === 'true');
       }
-    };
 
-    void loadBootstrapState();
+      return storedLanguage;
+    })();
 
     // Init RevenueCat for current session (if any)
     const initCurrentSession = async () => {
       try {
+        const storedLanguage = await bootstrapPromise;
         const {
           data: { session },
         } = await supabase.auth.getSession();
@@ -50,7 +57,9 @@ function App() {
           setSentryUser(session.user.id, session.user.email);
           identifyUser(session.user.id, { email: session.user.email ?? '' });
           await initPurchases(session.user.id);
-          await syncProfileLanguage(i18n.language);
+          if (storedLanguage) {
+            await syncProfileLanguage(storedLanguage);
+          }
         }
       } catch (err) {
         console.error('RevenueCat init error:', err);
@@ -62,6 +71,8 @@ function App() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const storedLanguage = await bootstrapPromise;
+
       if (!session?.user) {
         clearSentryUser();
         resetAnalytics();
@@ -73,7 +84,9 @@ function App() {
       identifyUser(session.user.id, { email: session.user.email ?? '' });
       try {
         await initPurchases(session.user.id);
-        await syncProfileLanguage(i18n.language);
+        if (storedLanguage) {
+          await syncProfileLanguage(storedLanguage);
+        }
       } catch (error) {
         console.error('Post-auth init error:', error);
       }
@@ -96,9 +109,9 @@ function App() {
       <>
         <StatusBar style="dark" />
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingTitle}>Der Dritte</Text>
+          <Text style={styles.loadingTitle}>{t('common.derDritte')}</Text>
           <ActivityIndicator size="large" color="#6B8F71" />
-          <Text style={styles.loadingText}>Loading...</Text>
+          <Text style={styles.loadingText}>{t('common.loading')}</Text>
         </View>
       </>
     );

@@ -25,7 +25,7 @@ import type {
   IntensityTrail,
 } from './types.ts';
 import { resolveLanguage, checkRateLimit } from './essence-generator.ts';
-import { ERROR_MESSAGES } from './prompts/shared.ts';
+import { ERROR_MESSAGES, SHARED_ROOM_NOT_ACTIVE_MESSAGES } from './prompts/shared.ts';
 
 // ---- Types ----
 
@@ -204,10 +204,7 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
       req,
       {
         error: ERROR_MESSAGES[language].invalidAction,
-        mediator_message:
-          language === 'de'
-            ? 'Der gemeinsame Raum ist noch nicht aktiv. Bitte warte, bis beide Teilnehmer bereit sind.'
-            : 'The shared room is not yet active. Please wait until both participants are ready.',
+        mediator_message: SHARED_ROOM_NOT_ACTIVE_MESSAGES[language],
       },
       409,
     );

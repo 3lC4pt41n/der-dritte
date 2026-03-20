@@ -4,6 +4,7 @@
     "send": "Enviar",
     "sending": "...",
     "back": "Atr\u00e1s",
+    "ok": "OK",
     "logout": "Cerrar sesi\u00f3n",
     "loading": "Cargando...",
     "derDritte": "Der Dritte",
@@ -53,7 +54,8 @@
     "statusCompleted": "Completada",
     "statusUnknown": "Desconocido",
     "defaultRoomTitle": "Sala de mediaci\u00f3n",
-    "defaultParticipant": "Participante"
+    "defaultParticipant": "Participante",
+    "roomCardHint": "Toca para abrir la sala"
   },
   "roomSetup": {
     "title": "Crear nueva sala",
@@ -117,7 +119,11 @@
     "resumeRoom": "Reanudar sala",
     "pausing": "Pausando...",
     "resuming": "Reanudando...",
-    "viewAllEssences": "Ver todas las esencias"
+    "viewAllEssences": "Ver todas las esencias",
+    "referralTitle": "Acompa\u00f1amiento recomendado",
+    "referralDescription": "La sala compartida no se abrir\u00e1 para esta situaci\u00f3n. Der Dritte recomienda un marco humano seguro.",
+    "asyncTitle": "Sala compartida as\u00edncrona",
+    "asyncDescription": "La sala compartida se abre de forma as\u00edncrona. No hace falta responder en tiempo real."
   },
   "chat": {
     "placeholder": "Tu mensaje...",
@@ -128,6 +134,8 @@
     "suggestions": "Sugerencias para reformular:",
     "mediatorTyping": "Der Dritte est\u00e1 escribiendo...",
     "whatDidTheySay": "\u00bfQu\u00e9 dijo?",
+    "privateInputLabel": "Solo t\u00fa ves esto",
+    "transparencyHint": "Der Dritte modera: cada persona ve sus propios mensajes y las respuestas del mediador. Los mensajes originales de la otra persona no se muestran directamente.",
     "translating": "Traduciendo...",
     "translation": "Traducci\u00f3n",
     "paraphraseHint": "La otra persona quiere decir:",
@@ -140,6 +148,10 @@
     "translatedMessage": "Traducido",
     "showOriginal": "Mostrar original",
     "otherParticipantMessage": "Mensaje de la otra persona",
+    "referralTitle": "Acompa\u00f1amiento recomendado",
+    "referralDescription": "La sala compartida no se abrir\u00e1 para esta situaci\u00f3n. El siguiente paso es un marco humano seguro.",
+    "asyncTitle": "Sala compartida as\u00edncrona",
+    "asyncDescription": "Cuando ambos est\u00e9is listos, la sala compartida se abrir\u00e1 de forma as\u00edncrona en lugar de en tiempo real.",
     "manualEssenceCta": "Proponer esencia",
     "manualEssenceLoading": "Generando esencia...",
     "manualEssenceTitle": "Esencia solicitada",
@@ -164,7 +176,8 @@
     "understood": "Entendido",
     "callError": "Las llamadas telef\u00f3nicas no est\u00e1n disponibles en este dispositivo.",
     "hotlineNumber": "717003717",
-    "violenceNumber": "016"
+    "violenceNumber": "016",
+    "needHelp": "\u00bfNecesitas ayuda?"
   },
   "paywall": {
     "title": "Paquetes de mensajes",
@@ -174,9 +187,9 @@
     "subscriptionActive": "Suscripci\u00f3n activa: {{plan}}",
     "tokensRemaining": "{{count}} mensajes restantes",
     "subscriptions": "Suscripciones",
-    "subscriptionsHint": "Cancelable en cualquier momento. Los mensajes se recargan mensualmente.",
+    "subscriptionsHint": "Cancelable cada mes. Tu cupo se renueva cada mes.",
     "tokenPackages": "Paquetes individuales",
-    "tokenPackagesHint": "Compra \u00fanica, sin suscripci\u00f3n.",
+    "tokenPackagesHint": "Compra \u00fanica. Sin caducidad.",
     "messages": "Mensajes",
     "messagesPerMonth": "{{count}} mensajes / mes",
     "unlimitedMessages": "Mensajes ilimitados",
@@ -285,7 +298,8 @@
     "myFeeling": "MI SENTIMIENTO",
     "myNeed": "MI NECESIDAD",
     "commonGround": "PUNTOS EN COM\u00daN",
-    "nextStep": "PR\u00d3XIMO PASO"
+    "nextStep": "PR\u00d3XIMO PASO",
+    "safeFrameReason": "MARCO SEGURO"
   },
   "relationshipPicker": {
     "title": "¿De qué se trata?",
@@ -311,6 +325,9 @@
   "async": {
     "waitingForOther": "La otra parte aún no ha respondido.",
     "mediatorThinking": "Der Dritte está reflexionando...",
+    "lessThanMinute": "< 1 min",
+    "minutesShort": "{{count}} min",
+    "hoursShort": "{{count}} h",
     "pauseButton": "Hacer una pausa",
     "pauseConfirmTitle": "¿Hacer una pausa?",
     "pauseConfirmBody": "Podéis continuar en cualquier momento.",

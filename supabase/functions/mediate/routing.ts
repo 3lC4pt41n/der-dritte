@@ -6,7 +6,7 @@
 // ============================================================
 
 import type { MediationMode, RoomStatus, SupportedLanguage } from './types.ts';
-import { ERROR_MESSAGES } from './prompts/shared.ts';
+import { ERROR_MESSAGES, SHARED_ROOM_NOT_ACTIVE_MESSAGES } from './prompts/shared.ts';
 
 interface RouteSelectionInput {
   roomStatus: RoomStatus;
@@ -51,10 +51,7 @@ export function selectMediationMode(input: RouteSelectionInput): RouteSelectionR
         ok: false,
         status: 409,
         error: ERROR_MESSAGES[language].invalidAction,
-        mediatorMessage:
-          language === 'de'
-            ? 'Der gemeinsame Raum ist noch nicht aktiv. Bitte warte, bis beide Teilnehmenden bereit sind.'
-            : 'The shared room is not yet active. Please wait until both participants are ready.',
+        mediatorMessage: SHARED_ROOM_NOT_ACTIVE_MESSAGES[language],
       };
     }
 

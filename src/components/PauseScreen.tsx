@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { getDateLocale } from '../i18n';
 import { colors, spacing, radii, minTouchSize } from '../theme';
 
 interface Props {
@@ -15,7 +16,7 @@ const PauseScreen: React.FC<Props> = ({ pausedSince, onResume, loading }) => {
   const formatTime = (iso: string | null): string => {
     if (!iso) return '';
     const date = new Date(iso);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(getDateLocale(), { hour: '2-digit', minute: '2-digit' });
   };
 
   return (

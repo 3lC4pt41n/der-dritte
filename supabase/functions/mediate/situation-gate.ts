@@ -25,9 +25,25 @@ type PatternDef = { label: string; pattern: RegExp };
 
 const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
   { signal: 'power_imbalance', pattern: /\b(mobbing|kuendigung|abmahnung|mein chef|bullying|fired|hr|written up)\b/i },
+  {
+    signal: 'power_imbalance',
+    pattern: /(acoso|despido|mi jefe|harc[eè]lement|licencie(?:ment|r)|mon (chef|patron)|molestie|licenziamento|il mio capo|увольнен|увольнение|мой (шеф|начальник))/i,
+  },
   { signal: 'safety_control', pattern: /\b(angst|kontrolle|kontrolliert|ueberwacht|afraid|controlling|threatened)\b/i },
+  {
+    signal: 'safety_control',
+    pattern: /(miedo|me controla|me vigila|peur|me contr[oô]le|me surveille|paura|mi controlla|mi sorveglia|страх|контролирует|следит за мной)/i,
+  },
   { signal: 'financial_deception', pattern: /\b(betrug|konto|geld versteckt|hidden money|secret account|fraud)\b/i },
+  {
+    signal: 'financial_deception',
+    pattern: /(fraude|cuenta secreta|dinero escondido|compte secret|argent cach[eé]|frode|conto segreto|soldi nascosti|мошеннич|тайн(ый|ое) счет|скрыт(ый|ое) счет)/i,
+  },
   { signal: 'sexualized_dynamics', pattern: /\b(sexuell|intimitaet|koerper|sexual|intimacy|body)\b/i },
+  {
+    signal: 'sexualized_dynamics',
+    pattern: /(intimidad|sexualidad|cuerpo|intimit[eé]|sexuel(?:le)?|corps|intimit[aà]|sessual(?:e|it[aà])|corpo|интим|сексуал|тело)/i,
+  },
   {
     signal: 'isolation',
     pattern:
@@ -50,23 +66,55 @@ const COORDINATION_PATTERNS: PatternDef[] = [
     label: 'task_distribution',
     pattern: /\b(aufgaben|zustaendig|wer macht|wer holt|task|responsibility|chore|haushalt|household)\b/i,
   },
+  {
+    label: 'task_distribution_other',
+    pattern: /(tareas|responsabilidad|quien hace|casa|hogar|t[âa]ches|responsabilit[eé]|qui fait|m[eé]nage|compiti|responsabilit[aà]|chi fa|casa|задач|обязанност|кто делает|быт)/i,
+  },
   { label: 'scheduling', pattern: /\b(zeitplan|termin(?:e)?|kalender|plan|schedule|calendar|deadline|timing)\b/i },
+  {
+    label: 'scheduling_other',
+    pattern: /(horario|agenda|calendario|fecha l[ií]mite|planning|calendrier|horaire|scadenza|programma|calendario|расписан|календар|срок)/i,
+  },
   { label: 'misunderstanding', pattern: /\b(missverst|dachte du|ich dachte|misunderst|assumed|thought you would)\b/i },
+  {
+    label: 'misunderstanding_other',
+    pattern: /(malentendid|pens[eé] que|cre[ií] que|malentendu|je pensais que|j'ai cru|frainteso|pensavo che|credevo che|недопонял|я думал, что|мне казалось)/i,
+  },
   { label: 'process_org', pattern: /\b(ablauf|prozess|workflow|organisation|organize|struktur|structure)\b/i },
+  {
+    label: 'process_org_other',
+    pattern: /(proceso|organizaci[oó]n|estructura|processus|organisation|structure|processo|organizzazione|struttura|процесс|организац|структур)/i,
+  },
 ];
 
 const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
   { label: 'implicit_expect_de', pattern: /\b(fuer mich war klar|ich hab erwartet|selbstverstaendlich|nie besprochen|nie abgemacht)\b/i },
   { label: 'implicit_expect_en', pattern: /\b(i expected|i assumed|it was obvious|never discussed|never agreed|took for granted)\b/i },
+  {
+    label: 'implicit_expect_other',
+    pattern: /(yo esperaba|di por hecho|era obvio|nunca lo hablamos|je m'attendais|c'[ée]tait [ée]vident|on n'en a jamais parl[eé]|mi aspettavo|era ovvio|non ne abbiamo mai parlato|я ожидал|это было очевидно|мы этого не обсуждали)/i,
+  },
   { label: 'unspoken_de', pattern: /\b(haette wissen muessen|das versteht sich|ist doch klar)\b/i },
   { label: 'unspoken_en', pattern: /\b(should have known|goes without saying|it'?s obvious)\b/i },
+  {
+    label: 'unspoken_other',
+    pattern: /(tendr[ií]as que haberlo sabido|se sobreentiende|estaba claro|tu aurais d[uû] le savoir|cela allait de soi|avresti dovuto saperlo|era chiaro|ты должен был(а)? знать|это и так понятно)/i,
+  },
 ];
 
 const TRUST_BREAK_PATTERNS: PatternDef[] = [
   { label: 'trust_de', pattern: /\b(vertrauen\s*(gebrochen|verloren|zerstoert|weg)|gelogen|luege|hinter\s*meinem\s*ruecken|heimlich)\b/i },
   { label: 'trust_en', pattern: /\b(trust\s*(broken|lost|destroyed|gone)|lied|lying|behind\s*my\s*back|secretly)\b/i },
+  {
+    label: 'trust_other',
+    pattern: /(confianza rota|mentiste|a mis espaldas|en secreto|confiance bris[ée]e|tu as menti|dans mon dos|en cachette|fiducia distrutta|hai mentito|alle mie spalle|di nascosto|доверие разрушено|ты солгал|за моей спиной|тайком)/i,
+  },
   { label: 'deception_de', pattern: /\b(betrogen|taeusch(?:en|t)?|verschwieg(?:en|st|t)?|verheimlich(?:t|en|e)?)\b/i },
   { label: 'deception_en', pattern: /\b(deceived|cheated|withheld|hidden|concealed)\b/i },
+  {
+    label: 'deception_other',
+    pattern: /(enga[ñn]ad|ocultaste|escondiste|tromp[eé]|dissimul[eé]|cach[eé]|ingannat|nascosto|occultat|обманул|скрыл|утаил)/i,
+  },
 ];
 
 const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
@@ -75,8 +123,16 @@ const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
     pattern: /\b(unterschiedliche\s*(vorstellung|werte|prioritaet)|mir ist wichtig.*dir nicht|grundsaetzlich\s*anders)\b/i,
   },
   { label: 'values_en', pattern: /\b(different\s*(values|priorities|views)|matters to me.*not to you|fundamentally\s*different)\b/i },
+  {
+    label: 'values_other',
+    pattern: /(valores|prioridades|visi[oó]n distinta|me importa.*a ti no|valeurs|priorit[eé]s|fondamentalement diff[eé]rent|valori|priorit[aà]|fondamentalmente diverso|ценност|приоритет|принципиально по-разному)/i,
+  },
   { label: 'worldview_de', pattern: /\b(welt(?:anschauung|bild)|ueberzeugung|glaube|prinzip)\b/i },
   { label: 'worldview_en', pattern: /\b(worldview|belief|conviction|principle)\b/i },
+  {
+    label: 'worldview_other',
+    pattern: /(visi[oó]n del mundo|creencia|principio|vision du monde|croyance|principe|visione del mondo|convinzione|principio|мировоззрен|убеждени|принцип)/i,
+  },
 ];
 
 const LIFE_DESIGN_PATTERNS: PatternDef[] = [
@@ -90,20 +146,40 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
     pattern:
       /\b(life\s*plan|future\s*together|stay\s*together|go\s*separate|want\s*children|no\s*children|children\s*(yes|no)|move\s*abroad|relocate)\b/i,
   },
+  {
+    label: 'life_other',
+    pattern: /(plan de vida|futuro juntos|seguir juntos|tener hijos|no tener hijos|mudarnos|plan de vie|avenir ensemble|avoir des enfants|pas d'enfants|trasladarnos|progetto di vita|futuro insieme|avere figli|non avere figli|trasferirsi|план на жизнь|будущее вместе|хочу детей|не хочу детей|переехать)/i,
+  },
   { label: 'separation_de', pattern: /\b(trennung|scheidung|auseinander|will\s*nicht\s*mehr)\b/i },
   { label: 'separation_en', pattern: /\b(separation|divorce|break\s*up|can'?t\s*go\s*on)\b/i },
+  {
+    label: 'separation_other',
+    pattern: /(separaci[oó]n|divorcio|no quiero seguir|s[eé]paration|divorce|je ne peux plus continuer|separazione|divorzio|non voglio pi[uù]|расставан|развод|не могу больше так)/i,
+  },
 ];
 
 const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
   { label: 'time_de', pattern: /\b(keine\s*zeit|ueberfordert|ueberlastet|zu\s*viel|nicht\s*schaffen|burn\s*out)\b/i },
   { label: 'time_en', pattern: /\b(no\s*time|overwhelmed|overloaded|too\s*much|can'?t\s*manage|burn\s*out)\b/i },
+  {
+    label: 'time_other',
+    pattern: /(sin tiempo|agobiad[oa]|demasiado|no puedo con todo|pas le temps|submerg[eé]|trop de choses|non ci riesco|troppo|sopraffatt|нет времени|перегружен|слишком много|не справляюсь)/i,
+  },
   { label: 'money_de', pattern: /\b(kein\s*geld|finanziell|leisten|schulden|zu\s*teuer|budget)\b/i },
   { label: 'money_en', pattern: /\b(no\s*money|financial|afford|debt|too\s*expensive|budget)\b/i },
+  {
+    label: 'money_other',
+    pattern: /(sin dinero|econ[oó]mic|deuda|presupuesto|pas d'argent|financi[eè]r|dettes|budget|soldi|finanziari|debiti|bilancio|денег нет|финансов|долг|бюджет)/i,
+  },
   {
     label: 'support_de',
     pattern: /\b(keine\s*hilfe|allein\s*mit|brauchen\s*(eine|einen)\s*(nanny|hilfe|unterstuetzung)|keiner\s*hilft)\b/i,
   },
   { label: 'support_en', pattern: /\b(no\s*help|alone\s*with|need\s*(a\s*)?(nanny|help|support)|nobody\s*helps)\b/i },
+  {
+    label: 'support_other',
+    pattern: /(sin ayuda|estoy sola con|nadie ayuda|pas d'aide|je suis seule avec|personne n'aide|senza aiuto|sono sola con|nessuno aiuta|без помощи|я одна с|никто не помогает)/i,
+  },
 ];
 
 const CONFLICT_FRAME_BY_TYPE: Record<ConflictType, ConflictFrame> = {

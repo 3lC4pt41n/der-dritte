@@ -4,6 +4,7 @@
     "send": "Envoyer",
     "sending": "...",
     "back": "Retour",
+    "ok": "OK",
     "logout": "D\u00e9connexion",
     "loading": "Chargement...",
     "derDritte": "Der Dritte",
@@ -56,7 +57,8 @@
     "statusCompleted": "Termin\u00e9",
     "statusUnknown": "Inconnu",
     "defaultRoomTitle": "Salon de m\u00e9diation",
-    "defaultParticipant": "Participant"
+    "defaultParticipant": "Participant",
+    "roomCardHint": "Touchez pour ouvrir le salon"
   },
   "roomSetup": {
     "title": "Cr\u00e9er un nouveau salon",
@@ -120,7 +122,11 @@
     "resumeRoom": "Reprendre",
     "pausing": "Mise en pause...",
     "resuming": "Reprise...",
-    "viewAllEssences": "Voir toutes les essences"
+    "viewAllEssences": "Voir toutes les essences",
+    "referralTitle": "Accompagnement recommand\u00e9",
+    "referralDescription": "Le salon partag\u00e9 ne s'ouvrira pas pour cette situation. Der Dritte recommande un cadre humain sûr.",
+    "asyncTitle": "Salon partag\u00e9 asynchrone",
+    "asyncDescription": "Le salon partag\u00e9 s'ouvre en différé. Les réponses n'ont pas besoin d'arriver en temps réel."
   },
   "chat": {
     "placeholder": "Votre message...",
@@ -131,6 +137,8 @@
     "suggestions": "Suggestions de reformulation :",
     "mediatorTyping": "Der Dritte est en train d'\u00e9crire...",
     "whatDidTheySay": "Qu'a dit l'autre personne ?",
+    "privateInputLabel": "Seulement toi peux voir ceci",
+    "transparencyHint": "Der Dritte modère : chacun voit ses propres messages et les réponses du médiateur. Les messages bruts de l'autre personne ne sont pas affichés directement.",
     "translating": "Traduction en cours...",
     "translation": "Traduction",
     "paraphraseHint": "L\u2019autre personne veut dire\u00a0:",
@@ -143,6 +151,10 @@
     "translatedMessage": "Traduit",
     "showOriginal": "Afficher l'original",
     "otherParticipantMessage": "Message de l'autre participant",
+    "referralTitle": "Accompagnement recommand\u00e9",
+    "referralDescription": "Le salon partag\u00e9 ne s'ouvrira pas pour cette situation. La prochaine étape est un cadre humain sûr.",
+    "asyncTitle": "Salon partag\u00e9 asynchrone",
+    "asyncDescription": "Quand vous serez prêts tous les deux, le salon partagé s'ouvrira en différé plutôt qu'en temps réel.",
     "manualEssenceCta": "Proposer une essence",
     "manualEssenceLoading": "G\u00e9n\u00e9ration de l\u2019essence\u2026",
     "manualEssenceTitle": "Essence demand\u00e9e",
@@ -167,7 +179,8 @@
     "understood": "Compris",
     "callError": "Les appels t\u00e9l\u00e9phoniques ne sont pas disponibles sur cet appareil.",
     "hotlineNumber": "0972394050",
-    "violenceNumber": "3919"
+    "violenceNumber": "3919",
+    "needHelp": "Besoin d'aide ?"
   },
   "paywall": {
     "title": "Forfaits messages",
@@ -177,9 +190,9 @@
     "subscriptionActive": "Abonnement actif : {{plan}}",
     "tokensRemaining": "{{count}} messages restants",
     "subscriptions": "Abonnements",
-    "subscriptionsHint": "R\u00e9siliable \u00e0 tout moment. Les messages sont recharg\u00e9s mensuellement.",
+    "subscriptionsHint": "R\u00e9siliable chaque mois. Ton quota se renouvelle tous les mois.",
     "tokenPackages": "Forfaits uniques",
-    "tokenPackagesHint": "Achat unique, sans abonnement.",
+    "tokenPackagesHint": "Achat unique. Sans expiration.",
     "messages": "Messages",
     "messagesPerMonth": "{{count}} messages / mois",
     "unlimitedMessages": "Messages illimit\u00e9s",
@@ -288,7 +301,8 @@
     "myFeeling": "MON SENTIMENT",
     "myNeed": "MON BESOIN",
     "commonGround": "POINTS COMMUNS",
-    "nextStep": "PROCHAINE \u00c9TAPE"
+    "nextStep": "PROCHAINE \u00c9TAPE",
+    "safeFrameReason": "CADRE SÛR"
   },
   "relationshipPicker": {
     "title": "De quoi s'agit-il ?",
@@ -314,6 +328,9 @@
   "async": {
     "waitingForOther": "L'autre côté n'a pas encore répondu.",
     "mediatorThinking": "Der Dritte réfléchit...",
+    "lessThanMinute": "< 1 min",
+    "minutesShort": "{{count}} min",
+    "hoursShort": "{{count}} h",
     "pauseButton": "Faire une pause",
     "pauseConfirmTitle": "Faire une pause ?",
     "pauseConfirmBody": "Vous pouvez reprendre à tout moment.",

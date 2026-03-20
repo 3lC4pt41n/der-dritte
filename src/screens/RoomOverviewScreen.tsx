@@ -374,13 +374,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     if (isReferralMode) {
       return (
         <View style={styles.transitionNotice}>
-          <Text style={styles.transitionTitle}>{t('roomOverview.referralTitle', { defaultValue: 'Weiterverweis empfohlen' })}</Text>
-          <Text style={styles.transitionText}>
-            {t('roomOverview.referralDescription', {
-              defaultValue:
-                'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
-            })}
-          </Text>
+          <Text style={styles.transitionTitle}>{t('roomOverview.referralTitle')}</Text>
+          <Text style={styles.transitionText}>{t('roomOverview.referralDescription')}</Text>
         </View>
       );
     }
@@ -388,12 +383,8 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     if (isAsyncMode) {
       return (
         <View style={styles.transitionNotice}>
-          <Text style={styles.transitionTitle}>{t('roomOverview.asyncTitle', { defaultValue: 'Versetzter gemeinsamer Raum' })}</Text>
-          <Text style={styles.transitionText}>
-            {t('roomOverview.asyncDescription', {
-              defaultValue: 'Der gemeinsame Raum oeffnet versetzt. Antworten muessen nicht in Echtzeit erfolgen.',
-            })}
-          </Text>
+          <Text style={styles.transitionTitle}>{t('roomOverview.asyncTitle')}</Text>
+          <Text style={styles.transitionText}>{t('roomOverview.asyncDescription')}</Text>
         </View>
       );
     }
@@ -463,21 +454,10 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
           )}
           <View style={styles.lifecycleBox}>
             <Text style={styles.lifecycleTitle}>
-              {isPaused
-                ? t('roomOverview.pausedTitle')
-                : isReferralMode
-                  ? t('roomOverview.referralTitle', { defaultValue: 'Weiterverweis empfohlen' })
-                  : t('roomOverview.closedTitle')}
+              {isPaused ? t('roomOverview.pausedTitle') : isReferralMode ? t('roomOverview.referralTitle') : t('roomOverview.closedTitle')}
             </Text>
             <Text style={styles.lifecycleDescription}>
-              {isPaused
-                ? t('roomOverview.pausedDescription')
-                : isReferralMode
-                  ? t('roomOverview.referralDescription', {
-                      defaultValue:
-                        'Der gemeinsame Raum wird fuer diesen Fall nicht geoeffnet. Der Dritte empfiehlt einen sicheren menschlichen Rahmen.',
-                    })
-                  : t('roomOverview.closedDescription')}
+              {isPaused ? t('roomOverview.pausedDescription') : isReferralMode ? t('roomOverview.referralDescription') : t('roomOverview.closedDescription')}
             </Text>
           </View>
           <View style={styles.lifecycleActions}>
