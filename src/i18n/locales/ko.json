@@ -15,7 +15,10 @@
     "chatMessage": "채팅 화면을 올바르게 표시할 수 없습니다. 바로 다시 시도할 수 있습니다.",
     "retry": "다시 시도"
   },
-  "languagePicker": { "title": "언어 선택", "subtitle": "앱과 중재에 사용할 언어를 선택하세요" },
+  "languagePicker": {
+    "title": "언어 선택",
+    "subtitle": "앱과 중재에 사용할 언어를 선택하세요"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "이해를 위한 공동의 친구",
@@ -35,7 +38,9 @@
     "forgotPassword": "비밀번호를 잊으셨나요?",
     "resetEnterEmail": "먼저 이메일 주소를 입력해 주세요.",
     "resetSentTitle": "이메일을 보냈습니다",
-    "resetSentMessage": "비밀번호 재설정 링크를 보냈습니다. 받은편지함을 확인해 주세요."
+    "resetSentMessage": "비밀번호 재설정 링크를 보냈습니다. 받은편지함을 확인해 주세요.",
+    "signupSentTitle": "거의 다 됐어요!",
+    "signupSentMessage": "확인 이메일을 보냈습니다. 받은편지함(스팸 폴더도)을 확인하고 링크를 클릭하여 계정을 활성화하세요."
   },
   "home": {
     "title": "Der Dritte",

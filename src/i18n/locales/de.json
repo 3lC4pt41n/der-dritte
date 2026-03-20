@@ -35,7 +35,9 @@
     "forgotPassword": "Passwort vergessen?",
     "resetEnterEmail": "Bitte gib zuerst deine E-Mail-Adresse ein.",
     "resetSentTitle": "E-Mail gesendet",
-    "resetSentMessage": "Wir haben dir einen Link zum Zurücksetzen deines Passworts geschickt. Bitte prüfe dein Postfach."
+    "resetSentMessage": "Wir haben dir einen Link zum Zurücksetzen deines Passworts geschickt. Bitte prüfe dein Postfach.",
+    "signupSentTitle": "Fast geschafft!",
+    "signupSentMessage": "Wir haben dir eine Bestätigungs-E-Mail geschickt. Bitte prüfe dein Postfach (auch den Spam-Ordner) und klicke auf den Link, um dein Konto zu aktivieren."
   },
   "home": {
     "title": "Der Dritte",

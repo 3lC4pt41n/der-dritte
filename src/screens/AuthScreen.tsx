@@ -99,6 +99,7 @@ const AuthScreen = () => {
         });
         if (signUpError) throw signUpError;
         track('signup_success');
+        Alert.alert(t('auth.signupSentTitle'), t('auth.signupSentMessage'));
       }
     } catch (err: unknown) {
       captureAuthError(err, {

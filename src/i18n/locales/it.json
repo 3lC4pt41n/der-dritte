@@ -35,7 +35,9 @@
     "forgotPassword": "Password dimenticata?",
     "resetEnterEmail": "Per favore, inserisci prima il tuo indirizzo e-mail.",
     "resetSentTitle": "E-mail inviata",
-    "resetSentMessage": "Ti abbiamo inviato un link per reimpostare la password. Controlla la tua casella di posta."
+    "resetSentMessage": "Ti abbiamo inviato un link per reimpostare la password. Controlla la tua casella di posta.",
+    "signupSentTitle": "Quasi fatto!",
+    "signupSentMessage": "Ti abbiamo inviato un'email di conferma. Controlla la tua casella di posta (anche la cartella spam) e clicca sul link per attivare il tuo account."
   },
   "home": {
     "title": "Der Dritte",

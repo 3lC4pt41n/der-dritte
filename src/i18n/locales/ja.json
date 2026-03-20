@@ -15,7 +15,10 @@
     "chatMessage": "チャット画面を正しく表示できませんでした。すぐに再試行できます。",
     "retry": "もう一度試す"
   },
-  "languagePicker": { "title": "言語を選択", "subtitle": "アプリとメディエーションの言語を選んでください" },
+  "languagePicker": {
+    "title": "言語を選択",
+    "subtitle": "アプリとメディエーションの言語を選んでください"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "理解のための共有の友人",
@@ -35,7 +38,9 @@
     "forgotPassword": "パスワードを忘れましたか？",
     "resetEnterEmail": "まずメールアドレスを入力してください。",
     "resetSentTitle": "メールを送信しました",
-    "resetSentMessage": "パスワード再設定用のリンクを送信しました。受信箱を確認してください。"
+    "resetSentMessage": "パスワード再設定用のリンクを送信しました。受信箱を確認してください。",
+    "signupSentTitle": "あと少しです！",
+    "signupSentMessage": "確認メールを送信しました。受信トレイ（迷惑メールフォルダも）を確認して、リンクをクリックしてアカウントを有効にしてください。"
   },
   "home": {
     "title": "Der Dritte",

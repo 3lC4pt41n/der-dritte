@@ -38,7 +38,9 @@
     "forgotPassword": "Şifreni mi unuttun?",
     "resetEnterEmail": "Lütfen önce e-posta adresini gir.",
     "resetSentTitle": "E-posta gönderildi",
-    "resetSentMessage": "Şifreni sıfırlaman için bir bağlantı gönderdik. Lütfen gelen kutunu kontrol et."
+    "resetSentMessage": "Şifreni sıfırlaman için bir bağlantı gönderdik. Lütfen gelen kutunu kontrol et.",
+    "signupSentTitle": "Neredeyse tamam!",
+    "signupSentMessage": "Sana bir onay e-postası gönderdik. Gelen kutunu (ve spam klasörünü) kontrol et ve hesabını etkinleştirmek için bağlantıya tıkla."
   },
   "home": {
     "title": "Der Dritte",

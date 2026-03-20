@@ -38,7 +38,9 @@
     "forgotPassword": "忘记密码？",
     "resetEnterEmail": "请先输入你的电子邮箱地址。",
     "resetSentTitle": "邮件已发送",
-    "resetSentMessage": "我们已经向你发送了密码重置链接。请检查收件箱。"
+    "resetSentMessage": "我们已经向你发送了密码重置链接。请检查收件箱。",
+    "signupSentTitle": "快完成了！",
+    "signupSentMessage": "我们已向你发送了一封确认邮件。请检查你的收件箱（包括垃圾邮件文件夹），然后点击链接激活你的账户。"
   },
   "home": {
     "title": "Der Dritte",
