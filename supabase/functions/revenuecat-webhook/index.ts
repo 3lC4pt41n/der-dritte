@@ -177,6 +177,7 @@ async function handleConsumablePurchase(
     rc_event_type: event.type,
   });
 
+  // eslint-disable-next-line no-console
   console.log(`[webhook] Minted ${amount} purchased tokens → ${userId} (${productId})`);
 }
 
@@ -197,6 +198,7 @@ async function handleSubscriptionStart(
       .update({ has_unlimited_access: true, updated_at: new Date().toISOString() })
       .eq('user_id', userId);
 
+    // eslint-disable-next-line no-console
     console.log(`[webhook] Unlimited access ON → ${userId} (${productId})`);
   } else {
     await sb
@@ -208,6 +210,7 @@ async function handleSubscriptionStart(
       })
       .eq('user_id', userId);
 
+    // eslint-disable-next-line no-console
     console.log(`[webhook] subscription_balance=${sub.balance} → ${userId} (${productId})`);
   }
 
@@ -234,6 +237,7 @@ async function handleSubscriptionExpiration(
     : { subscription_balance: 0, updated_at: new Date().toISOString() };
 
   await sb.from('user_tokens').update(updates).eq('user_id', userId);
+  // eslint-disable-next-line no-console
   console.log(`[webhook] Subscription expired → ${userId} (${productId})`);
 }
 
@@ -275,6 +279,7 @@ Deno.serve(async (req: Request) => {
       return jsonResp({ error: 'No event in payload' }, 400);
     }
 
+    // eslint-disable-next-line no-console
     console.log(`[webhook] ${event.type} | product=${event.product_id} | user=${event.app_user_id}`);
 
     // Skip anonymous users
@@ -313,6 +318,7 @@ Deno.serve(async (req: Request) => {
 
       case 'CANCELLATION':
         // User cancelled but subscription is still active until expiry – do nothing
+        // eslint-disable-next-line no-console
         console.log(`[webhook] Cancellation noted (active until expiry) → ${userId}`);
         break;
 
@@ -325,6 +331,7 @@ Deno.serve(async (req: Request) => {
         break;
 
       default:
+        // eslint-disable-next-line no-console
         console.log(`[webhook] Unhandled event: ${event.type}`);
     }
 
