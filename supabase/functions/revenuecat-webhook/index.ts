@@ -1,0 +1,336 @@
+// ============================================================
+// DER DRITTE – RevenueCat Webhook Handler
+// ============================================================
+// Processes purchase events from RevenueCat and mints/manages
+// message tokens in the user_tokens ledger.
+//
+// Required Supabase Secrets:
+//   REVENUECAT_WEBHOOK_SECRET – shared secret for Authorization header
+//   SUPABASE_SERVICE_ROLE_KEY – auto-set by Supabase
+//   SUPABASE_URL             – auto-set by Supabase
+// ============================================================
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// ---------------------------------------------------------------------------
+// Product → token mapping
+// ---------------------------------------------------------------------------
+
+const CONSUMABLE_PRODUCTS: Record<string, number> = {
+  messages_starter: 30,
+  messages_standard: 150,
+  messages_intensiv: 500,
+};
+
+const SUBSCRIPTION_PRODUCTS: Record<string, { balance: number; unlimited: boolean }> = {
+  sub_basis: { balance: 150, unlimited: false },
+  sub_premium: { balance: 0, unlimited: true },
+};
+
+// Map store-specific product IDs → RevenueCat product IDs
+const STORE_TO_RC: Record<string, string> = {
+  // Google Play (with and without base plan)
+  sub_basis_monthly: 'sub_basis',
+  sub_premium_monthly: 'sub_premium',
+  // Apple App Store
+  'com.derdritte.messages.starter': 'messages_starter',
+  'com.derdritte.messages.standard': 'messages_standard',
+  'com.derdritte.messages.intensiv': 'messages_intensiv',
+  'com.derdritte.sub.basis': 'sub_basis',
+  'com.derdritte.sub.premium': 'sub_premium',
+};
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+interface RevenueCatEvent {
+  type: string;
+  app_user_id: string;
+  original_app_user_id?: string;
+  product_id: string;
+  entitlement_ids?: string[];
+  store?: string;
+  environment?: string;
+  period_type?: string;
+  transaction_id?: string;
+  original_transaction_id?: string;
+  [key: string]: unknown;
+}
+
+interface RevenueCatWebhookPayload {
+  api_version: string;
+  event: RevenueCatEvent;
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+/** Resolve a store product ID to our canonical RC product ID. */
+function resolveProductId(rawProductId: string): string | null {
+  // Direct match (RC product ID)
+  if (CONSUMABLE_PRODUCTS[rawProductId] !== undefined) return rawProductId;
+  if (SUBSCRIPTION_PRODUCTS[rawProductId] !== undefined) return rawProductId;
+
+  // Strip Google base-plan suffix: "sub_basis_monthly:basis-monthly" → "sub_basis_monthly"
+  const baseId = rawProductId.split(':')[0];
+  if (STORE_TO_RC[baseId]) return STORE_TO_RC[baseId];
+
+  // Full ID lookup (Apple)
+  if (STORE_TO_RC[rawProductId]) return STORE_TO_RC[rawProductId];
+
+  return null;
+}
+
+function getAdminClient() {
+  return createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+}
+
+function isValidUuid(s: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+}
+
+function jsonResp(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Ensure user_tokens row exists
+// ---------------------------------------------------------------------------
+
+async function ensureRow(sb: ReturnType<typeof createClient>, userId: string) {
+  await sb
+    .from('user_tokens')
+    .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true });
+}
+
+// ---------------------------------------------------------------------------
+// Log a token_transaction
+// ---------------------------------------------------------------------------
+
+async function logTransaction(
+  sb: ReturnType<typeof createClient>,
+  userId: string,
+  type: 'purchase' | 'subscription' | 'refund',
+  amount: number,
+  meta: Record<string, unknown>,
+) {
+  // Get current effective balance for balance_after
+  const { data } = await sb
+    .from('user_tokens')
+    .select('purchased_balance, subscription_balance')
+    .eq('user_id', userId)
+    .single();
+
+  const balanceAfter = data
+    ? (data.purchased_balance ?? 0) + (data.subscription_balance ?? 0)
+    : 0;
+
+  await sb.from('token_transactions').insert({
+    user_id: userId,
+    type,
+    amount,
+    balance_after: balanceAfter,
+    metadata: meta,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Event handlers
+// ---------------------------------------------------------------------------
+
+async function handleConsumablePurchase(
+  sb: ReturnType<typeof createClient>,
+  userId: string,
+  productId: string,
+  event: RevenueCatEvent,
+) {
+  const amount = CONSUMABLE_PRODUCTS[productId];
+  if (!amount) return;
+
+  await ensureRow(sb, userId);
+
+  // Atomically increment purchased_balance via RPC
+  const { error } = await sb.rpc('mint_purchased_tokens', {
+    p_user_id: userId,
+    p_amount: amount,
+  });
+
+  if (error) {
+    console.error('[webhook] mint_purchased_tokens failed:', error);
+    throw new Error(`Failed to mint ${amount} tokens for ${userId}`);
+  }
+
+  await logTransaction(sb, userId, 'purchase', amount, {
+    product_id: productId,
+    store: event.store,
+    transaction_id: event.transaction_id,
+    environment: event.environment,
+    rc_event_type: event.type,
+  });
+
+  console.log(`[webhook] Minted ${amount} purchased tokens → ${userId} (${productId})`);
+}
+
+async function handleSubscriptionStart(
+  sb: ReturnType<typeof createClient>,
+  userId: string,
+  productId: string,
+  event: RevenueCatEvent,
+) {
+  const sub = SUBSCRIPTION_PRODUCTS[productId];
+  if (!sub) return;
+
+  await ensureRow(sb, userId);
+
+  if (sub.unlimited) {
+    await sb
+      .from('user_tokens')
+      .update({ has_unlimited_access: true, updated_at: new Date().toISOString() })
+      .eq('user_id', userId);
+
+    console.log(`[webhook] Unlimited access ON → ${userId} (${productId})`);
+  } else {
+    await sb
+      .from('user_tokens')
+      .update({
+        subscription_balance: sub.balance,
+        last_refill_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', userId);
+
+    console.log(`[webhook] subscription_balance=${sub.balance} → ${userId} (${productId})`);
+  }
+
+  await logTransaction(sb, userId, 'subscription', sub.unlimited ? 0 : sub.balance, {
+    product_id: productId,
+    store: event.store,
+    transaction_id: event.transaction_id,
+    environment: event.environment,
+    rc_event_type: event.type,
+    unlimited: sub.unlimited,
+  });
+}
+
+async function handleSubscriptionExpiration(
+  sb: ReturnType<typeof createClient>,
+  userId: string,
+  productId: string,
+) {
+  const sub = SUBSCRIPTION_PRODUCTS[productId];
+  if (!sub) return;
+
+  const updates = sub.unlimited
+    ? { has_unlimited_access: false, updated_at: new Date().toISOString() }
+    : { subscription_balance: 0, updated_at: new Date().toISOString() };
+
+  await sb.from('user_tokens').update(updates).eq('user_id', userId);
+  console.log(`[webhook] Subscription expired → ${userId} (${productId})`);
+}
+
+// ---------------------------------------------------------------------------
+// Main handler
+// ---------------------------------------------------------------------------
+
+Deno.serve(async (req: Request) => {
+  // CORS preflight
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', {
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'authorization, content-type',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      },
+    });
+  }
+
+  if (req.method !== 'POST') {
+    return jsonResp({ error: 'Method not allowed' }, 405);
+  }
+
+  // Verify authorization
+  const secret = Deno.env.get('REVENUECAT_WEBHOOK_SECRET');
+  if (secret) {
+    const auth = req.headers.get('authorization') ?? '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : auth;
+    if (token !== secret) {
+      console.warn('[webhook] Unauthorized request');
+      return jsonResp({ error: 'Unauthorized' }, 401);
+    }
+  }
+
+  try {
+    const { event } = (await req.json()) as RevenueCatWebhookPayload;
+
+    if (!event) {
+      return jsonResp({ error: 'No event in payload' }, 400);
+    }
+
+    console.log(`[webhook] ${event.type} | product=${event.product_id} | user=${event.app_user_id}`);
+
+    // Skip anonymous users
+    const userId = event.app_user_id;
+    if (!userId || userId.startsWith('$RCAnonymousID:') || !isValidUuid(userId)) {
+      return jsonResp({ ok: true, skipped: true, reason: 'unresolvable_user' });
+    }
+
+    // Resolve product
+    const productId = resolveProductId(event.product_id);
+    if (!productId) {
+      console.warn(`[webhook] Unknown product: ${event.product_id}`);
+      return jsonResp({ ok: true, skipped: true, reason: 'unknown_product' });
+    }
+
+    const sb = getAdminClient();
+    const isConsumable = CONSUMABLE_PRODUCTS[productId] !== undefined;
+    const isSub = SUBSCRIPTION_PRODUCTS[productId] !== undefined;
+
+    switch (event.type) {
+      // --- Purchases ---
+      case 'INITIAL_PURCHASE':
+      case 'NON_RENEWING_PURCHASE':
+        if (isConsumable) await handleConsumablePurchase(sb, userId, productId, event);
+        if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
+        break;
+
+      // --- Subscription lifecycle ---
+      case 'RENEWAL':
+        if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
+        break;
+
+      case 'PRODUCT_CHANGE':
+        if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
+        break;
+
+      case 'CANCELLATION':
+        // User cancelled but subscription is still active until expiry – do nothing
+        console.log(`[webhook] Cancellation noted (active until expiry) → ${userId}`);
+        break;
+
+      case 'EXPIRATION':
+        if (isSub) await handleSubscriptionExpiration(sb, userId, productId);
+        break;
+
+      case 'BILLING_ISSUE':
+        console.warn(`[webhook] Billing issue → ${userId} (${productId})`);
+        break;
+
+      default:
+        console.log(`[webhook] Unhandled event: ${event.type}`);
+    }
+
+    return jsonResp({ ok: true });
+  } catch (err) {
+    console.error('[webhook] Error:', err);
+    return jsonResp({ error: 'Internal server error', message: (err as Error).message }, 500);
+  }
+});
