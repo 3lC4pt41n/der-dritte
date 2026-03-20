@@ -64,6 +64,8 @@ export const SELF_CLARIFICATION_PATTERNS = [
   /지금 가장 필요한 건|내게 가장 중요한 건|먼저 필요한 건/i,
   /对我来说最重要的是|我最需要的是|首先我需要的是/i,
   /yang paling aku butuhkan|yang paling penting bagiku|hal pertama yang kubutuhkan/i,
+  /بیشتر از همه به این نیاز دارم|برای من مهم.?ترین چیز این است|اولین چیزی که لازم دارم/i,
+  /مجھے سب سے زیادہ یہ چاہیے|میرے لیے سب سے اہم یہ ہے|پہلی چیز جو مجھے چاہیے/i,
 ];
 
 export function hasSelfClarificationSignals(userCorpus: string): boolean {
@@ -139,6 +141,8 @@ function shouldNudgeReadiness({
     /내 경계|내 한계/i,
     /我需要|对我很重要|我想要|我的界限|我的需求/i,
     /aku butuh|yang penting bagiku|aku ingin|batasanku|kebutuhanku/i,
+    /من نیاز دارم|برای من مهم است|من می.?خواهم|مرز من|نیاز من/i,
+    /مجھے ضرورت ہے|میرے لیے اہم ہے|میں چاہتا ہوں|میں چاہتی ہوں|میری حد|میری ضرورت/i,
   ];
 
   // Strong escalation signals where nudging transition would feel premature.
@@ -171,6 +175,10 @@ function shouldNudgeReadiness({
     /你总是|你从来都不/i,
     /aku benci kamu|diam|tutup mulut/i,
     /kamu selalu|kamu nggak pernah|kamu tidak pernah/i,
+    /ازت متنفرم|خفه شو|ساکت شو/i,
+    /تو همیشه|تو هیچ.?وقت/i,
+    /مجھے تم سے نفرت ہے|چپ رہو|خاموش ہو جاؤ/i,
+    /تم ہمیشہ|آپ ہمیشہ|تم کبھی بھی نہیں/i,
   ];
 
   // Hesitation signals where a readiness nudge would skip over shame, fear, or ambivalence.
@@ -223,6 +231,10 @@ function shouldNudgeReadiness({
     /我害怕|我觉得羞愧/i,
     /aku tidak tahu|aku nggak bisa sekarang|aku tidak bisa sekarang/i,
     /aku takut|aku malu/i,
+    /نمی.?دانم|الان نمی.?توانم/i,
+    /می.?ترسم|خجالت می.?کشم/i,
+    /مجھے نہیں معلوم|میں ابھی نہیں کر سکتا|میں ابھی نہیں کر سکتی/i,
+    /مجھے ڈر لگ رہا ہے|مجھے شرمندگی ہو رہی ہے/i,
   ];
 
   const clarityHits = clarityPatterns.reduce((acc, pattern) => acc + (pattern.test(userCorpus) ? 1 : 0), 0);
@@ -343,6 +355,20 @@ export const DEEP_PROCESS_PATTERNS = [
   /(berpisah|perceraian|cerai)/i,
   /(bimbang|ragu|tidak yakin)/i,
 
+  // FA
+  /(خیانت|رابطه پنهانی|بی.?وفایی)/i,
+  /(شرم|تحقیر|خجالت)/i,
+  /(صمیمیت|جسمی|جنسی)/i,
+  /(جدایی|طلاق|جدا زندگی کردن)/i,
+  /(دو دل|مردد|مطمئن نیستم)/i,
+
+  // UR
+  /(دھوکا|بے وفائی|خیانت)/i,
+  /(شرم|ذلت|رسوائی)/i,
+  /(قربت|جسمانی|جنسی)/i,
+  /(علیحدگی|طلاق)/i,
+  /(تذبذب|یقین نہیں|پکا نہیں)/i,
+
   // RU
   /(измен|предательств|неверност)/i,
   /(стыд|позор)/i,
@@ -432,6 +458,16 @@ export const DEEP_HOLD_TOPICS = [
   /(?:malu|terhina|dipermalukan)/i,
   /(?:intim|seksual|tubuh)/i,
   /(?:berpisah|perceraian|cerai|pindah rumah)/i,
+  // FA
+  /(?:خیانت|بی.?وفایی|رابطه پنهانی)/i,
+  /(?:شرم|تحقیر|خجالت)/i,
+  /(?:صمیمیت|جنسی|بدن)/i,
+  /(?:جدایی|طلاق|ترک خانه)/i,
+  // UR
+  /(?:دھوکا|خیانت|بے وفائی)/i,
+  /(?:شرم|ذلت|رسوائی)/i,
+  /(?:قربت|جنسی|جسم)/i,
+  /(?:علیحدگی|طلاق|گھر چھوڑنا)/i,
   // RU
   /(?:предательство|измен[аы]|неверность|роман)/i,
   /(?:стыд|унижение|стыдно)/i,
