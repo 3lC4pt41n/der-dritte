@@ -2,7 +2,7 @@
 // DER DRITTE – Private Room Prompts (Stage 1 + 2)
 // ============================================================
 
-import type { SupportedLanguage, IntensityLevel } from '../types.ts';
+import type { ConflictConfidence, ConflictType, SupportedLanguage, IntensityLevel } from '../types.ts';
 import type { RoomParticipantRole } from '../threadAccess.ts';
 import { LANGUAGE_LABELS, buildSystemIdentity, buildSystemIdentityEnglish, isGermanLanguage } from './shared.ts';
 
@@ -186,6 +186,56 @@ Your task:
 Keep it concise. Maximum ${wordLimit} words.
 No pressure, no countdowns, no blame.
 Never suggest what the other person might think or feel.`;
+}
+
+export function buildStructureSurfacingOverlay(
+  language: SupportedLanguage,
+  conflictType: ConflictType,
+  confidence: ConflictConfidence,
+): string | null {
+  if (confidence === 'low') {
+    return null;
+  }
+
+  const overlays: Partial<Record<ConflictType, Record<'de' | 'en', string>>> = {
+    resource_constraint: {
+      de: `STRUKTURELLE EINSICHT (optional, nur wenn es passt, als Hypothese):
+Es koennte sein, dass hier weniger ein Kommunikationsproblem vorliegt, sondern ein strukturelles Defizit (Zeit, Geld, Unterstuetzung).
+Moegliche Formulierung: "Wenn ich dir zuhoere, klingt es, als wuerdest du gerade versuchen, ein strukturelles Problem ueber Kommunikation zu loesen. Fehlt euch vielleicht konkret Unterstuetzung im Alltag?"
+WICHTIG: Nur ansprechen, wenn die Person selbst Hinweise gibt. Nie als Diagnose.`,
+      en: `STRUCTURAL INSIGHT (optional, only if fitting, as hypothesis):
+This may be less of a communication issue and more of a structural deficit (time, money, support).
+Possible phrasing: "Listening to you, it sounds like you may be trying to solve a structural problem through communication. Could it be that what is missing is concrete support in daily life?"
+IMPORTANT: Only raise it if the person gives hints. Never as a diagnosis.`,
+    },
+    value_conflict: {
+      de: `STRUKTURELLE EINSICHT (optional, nur wenn es passt, als Hypothese):
+Es koennte sein, dass hier keine klassische "Loesung" moeglich ist, weil Werte und Prioritaeten grundsaetzlich verschieden sind.
+Moegliche Formulierung: "Es klingt, als waeren eure Vorstellungen an diesem Punkt grundsaetzlich verschieden. Das ist nicht unbedingt ein Problem, das man loesen kann, sondern eher eins, mit dem ihr einen Umgang finden muesst."
+WICHTIG: Unloesbarkeit zuzulassen ist kein Versagen.`,
+      en: `STRUCTURAL INSIGHT (optional, only if fitting, as hypothesis):
+There may be no classic "solution" here because values and priorities are fundamentally different.
+Possible phrasing: "It sounds like your views at this point may be fundamentally different. That may not be a problem to solve, but one to find a way of living with."
+IMPORTANT: Allowing unsolvability is not failure.`,
+    },
+    life_design: {
+      de: `STRUKTURELLE EINSICHT (optional, nur wenn es passt, als Hypothese):
+Es koennte sein, dass die eigentliche Frage nicht "wie reden wir besser", sondern "wollen wir denselben Weg gehen" ist.
+Moegliche Formulierung: "Es klingt, als stuende hinter eurem Streit eine groessere Frage: Wie wollt ihr leben? Das ist eher eine Entscheidung als eine Kommunikationsaufgabe."
+WICHTIG: Nicht draengen, nur behutsam benennen.`,
+      en: `STRUCTURAL INSIGHT (optional, only if fitting, as hypothesis):
+The real question may not be "how do we communicate better" but "do we want the same path".
+Possible phrasing: "It sounds like behind this conflict there may be a larger question: How do you want to live? That is more a decision than a communication task."
+IMPORTANT: Do not push, just name it gently.`,
+    },
+  };
+
+  const localized = overlays[conflictType];
+  if (!localized) {
+    return null;
+  }
+
+  return localized[language === 'de' ? 'de' : 'en'] ?? null;
 }
 
 // Legacy alias used by older code paths.

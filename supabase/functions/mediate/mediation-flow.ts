@@ -3,8 +3,14 @@
 // ============================================================
 
 import type {
+  ConflictConfidence,
+  ConflictFrame,
+  ConflictType,
   EdgeSupabaseClient,
   IntensityAssessment,
+  IntensityLevel,
+  IntensityTrail,
+  IntensityTrend,
   MediationMode,
   RelationshipType,
   SupportedLanguage,
@@ -17,6 +23,7 @@ import { isPrivateMode } from './routing.ts';
 import { buildSingleLanguagePrompt, buildBilingualPrompts } from './stage-routing.ts';
 import { persistSingleMediatorMessage, persistBilingualMediatorMessages } from './message-persistence.ts';
 import { buildTransferPreviewPrompt } from './prompts/private.ts';
+import { buildDiagnosticOutcomePrompt } from './prompts/diagnostic.ts';
 import { buildSafeFrameReferralPrompt } from './prompts/referral.ts';
 import { buildPausePrompt, buildSharedReferralPrompt } from './prompts/shared-exit.ts';
 import {
@@ -26,7 +33,7 @@ import {
   getParticipantLanguages,
   triggerGfkEssenceGeneration,
 } from './essence-generator.ts';
-import { assessIntensity, evaluateTransition, transitionModePriority } from './situation-gate.ts';
+import { assessIntensity, computeIntensityTrail, evaluateTransition, transitionModePriority } from './situation-gate.ts';
 import type { SharedBridgePromptOptions } from './prompts/shared.ts';
 import { evaluateSharedExit } from './shared-exit-gate.ts';
 
@@ -41,8 +48,16 @@ export interface MediationTurnLog {
   asymmetry_flag: 'none' | 'suspected' | 'confirmed';
   essence_card_created: boolean;
   transition_mode?: TransitionMode;
-  intensity_level?: 'low' | 'medium' | 'high' | 'critical';
+  intensity_level?: IntensityLevel;
   intensity_signals?: string[];
+  conflict_type?: ConflictType;
+  conflict_confidence?: ConflictConfidence;
+  frame_selected?: ConflictFrame;
+  intensity_trend?: IntensityTrend;
+  intensity_peak?: IntensityLevel;
+  sustained_high_turns?: number;
+  structure_surfaced?: boolean;
+  diagnostic_delivered?: boolean;
   shielded?: boolean;
   exit_reason?: 'stagnation' | 'escalation_loop' | 'referral_needed';
 }
@@ -58,6 +73,7 @@ export function logMediationTurn(log: MediationTurnLog): void {
 const PROMPT_VERSIONS: Record<MediationMode, string> = {
   PRIVATE_INTAKE: 'private_intake:v2.1',
   PRIVATE_PREPARE_SHARED: 'private_prepare:v2.1',
+  DIAGNOSTIC_OUTCOME: 'diagnostic_outcome:v1.0',
   PRIVATE_CLARIFY: 'private_clarify:v2.1',
   SHARED_BRIDGE: 'shared_bridge:v2.1',
   DEESCALATE_REWRITE: 'deescalate:v2.1',
@@ -119,6 +135,82 @@ function isShieldedAsync(transitionMode: TransitionMode | null, intensityAssessm
   return transitionMode === 'ASYNC_SHARED' && intensityAssessment?.level === 'high';
 }
 
+function resolveCurrentTurn(scope: 'private' | 'shared', context: ConversationContextResult, previousTrail: IntensityTrail | null): number {
+  const scopeTurn = scope === 'private' ? context.privateUserMessageCount + 1 : context.sharedMessageCount + 1;
+  const lastTurn = previousTrail?.history[previousTrail.history.length - 1]?.turn ?? 0;
+  return Math.max(scopeTurn, lastTurn + 1);
+}
+
+function buildIntensityState(
+  scope: 'private' | 'shared',
+  context: ConversationContextResult,
+  relationshipType: RelationshipType,
+  messageText: string,
+  previousTrail: IntensityTrail | null,
+): { assessment: IntensityAssessment; trail: IntensityTrail } {
+  const assessment = assessIntensity(relationshipType, context.recentMessageRows, messageText);
+  const trail = computeIntensityTrail(
+    previousTrail,
+    assessment.level,
+    assessment.weightedScore,
+    resolveCurrentTurn(scope, context, previousTrail),
+  );
+  return { assessment, trail };
+}
+
+function getTurnLogMetadata(
+  intensityAssessment: IntensityAssessment | null,
+  intensityTrail: IntensityTrail | null,
+  structureSurfaced = false,
+  diagnosticDelivered = false,
+): Pick<
+  MediationTurnLog,
+  | 'asymmetry_flag'
+  | 'conflict_type'
+  | 'conflict_confidence'
+  | 'frame_selected'
+  | 'intensity_trend'
+  | 'intensity_peak'
+  | 'sustained_high_turns'
+  | 'structure_surfaced'
+  | 'diagnostic_delivered'
+> {
+  return {
+    asymmetry_flag: intensityAssessment?.asymmetry_detected ? 'suspected' : 'none',
+    conflict_type: intensityAssessment?.conflict_classification.primary,
+    conflict_confidence: intensityAssessment?.conflict_classification.confidence,
+    frame_selected: intensityAssessment?.conflict_classification.frame,
+    intensity_trend: intensityTrail?.trend,
+    intensity_peak: intensityTrail?.peak,
+    sustained_high_turns: intensityTrail?.sustained_high_turns,
+    structure_surfaced: structureSurfaced,
+    ...(diagnosticDelivered ? { diagnostic_delivered: true } : {}),
+  };
+}
+
+function shouldDeliverDiagnosticOutcome(
+  scope: 'private' | 'shared',
+  effectiveMode: MediationMode,
+  transitionMode: TransitionMode | null,
+  intensityAssessment: IntensityAssessment,
+  diagnosticDelivered: boolean,
+): boolean {
+  if (scope !== 'private' || effectiveMode !== 'PRIVATE_PREPARE_SHARED' || diagnosticDelivered) {
+    return false;
+  }
+
+  if (transitionMode === 'SAFE_FRAME_REFERRAL') {
+    return false;
+  }
+
+  const conflictClassification = intensityAssessment.conflict_classification;
+  return conflictClassification.confidence !== 'low' && conflictClassification.primary !== 'coordination';
+}
+
+function wasDiagnosticAlreadyDeliveredInThread(context: ConversationContextResult): boolean {
+  return context.recentMessageRows.some((row) => row.sender_type === 'mediator' && row.metadata?.mode === 'DIAGNOSTIC_OUTCOME');
+}
+
 function getBridgePromptOptions(
   transitionMode: TransitionMode | null,
   intensityAssessment: IntensityAssessment | null,
@@ -137,6 +229,9 @@ function getBridgePromptOptions(
       wordLimit: 120,
       intensityLevel,
       transitionMode: resolvedTransitionMode,
+      conflictFrame: intensityAssessment?.conflict_classification.frame,
+      conflictType: intensityAssessment?.conflict_classification.primary,
+      conflictConfidence: intensityAssessment?.conflict_classification.confidence,
     };
   }
 
@@ -152,6 +247,9 @@ function getBridgePromptOptions(
       wordLimit,
       intensityLevel,
       transitionMode: resolvedTransitionMode,
+      conflictFrame: intensityAssessment?.conflict_classification.frame,
+      conflictType: intensityAssessment?.conflict_classification.primary,
+      conflictConfidence: intensityAssessment?.conflict_classification.confidence,
     };
   }
 
@@ -162,6 +260,9 @@ function getBridgePromptOptions(
       wordLimit: 220,
       intensityLevel,
       transitionMode: resolvedTransitionMode,
+      conflictFrame: intensityAssessment?.conflict_classification.frame,
+      conflictType: intensityAssessment?.conflict_classification.primary,
+      conflictConfidence: intensityAssessment?.conflict_classification.confidence,
     };
   }
 
@@ -171,6 +272,9 @@ function getBridgePromptOptions(
     wordLimit: 170,
     intensityLevel,
     transitionMode: resolvedTransitionMode,
+    conflictFrame: intensityAssessment?.conflict_classification.frame,
+    conflictType: intensityAssessment?.conflict_classification.primary,
+    conflictConfidence: intensityAssessment?.conflict_classification.confidence,
   };
 }
 
@@ -178,18 +282,17 @@ async function persistTransitionDecision(
   adminClient: EdgeSupabaseClient,
   roomId: string,
   existingTransitionMode: TransitionMode | null,
-  existingIntensityAssessment: IntensityAssessment | null,
   transitionDecision: TransitionDecision,
-): Promise<{ transitionMode: TransitionMode; intensityAssessment: IntensityAssessment }> {
+): Promise<{ transitionMode: TransitionMode; intensityAssessment: IntensityAssessment; intensityTrail: IntensityTrail }> {
   const shouldReplace = transitionModePriority(transitionDecision.mode) >= transitionModePriority(existingTransitionMode);
   const nextTransitionMode = shouldReplace ? transitionDecision.mode : (existingTransitionMode ?? transitionDecision.mode);
-  const nextIntensityAssessment = shouldReplace
-    ? transitionDecision.intensity_assessment
-    : (existingIntensityAssessment ?? transitionDecision.intensity_assessment);
+  const nextIntensityAssessment = transitionDecision.intensity_assessment;
+  const nextIntensityTrail = transitionDecision.intensity_trail;
 
   const updatePayload: Record<string, unknown> = {
     transition_mode: nextTransitionMode,
     intensity_assessment: nextIntensityAssessment,
+    intensity_trail: nextIntensityTrail,
   };
 
   if (transitionDecision.mode === 'SAFE_FRAME_REFERRAL') {
@@ -204,13 +307,50 @@ async function persistTransitionDecision(
   return {
     transitionMode: nextTransitionMode,
     intensityAssessment: nextIntensityAssessment,
+    intensityTrail: nextIntensityTrail,
   };
+}
+
+async function persistIntensityState(
+  adminClient: EdgeSupabaseClient,
+  roomId: string,
+  intensityAssessment: IntensityAssessment,
+  intensityTrail: IntensityTrail,
+  diagnosticDelivered = false,
+): Promise<void> {
+  const updatePayload: Record<string, unknown> = {
+    intensity_assessment: intensityAssessment,
+    intensity_trail: intensityTrail,
+    ...(diagnosticDelivered ? { diagnostic_delivered: true } : {}),
+  };
+
+  let { error } = await adminClient.from('rooms').update(updatePayload).eq('id', roomId);
+
+  if (
+    diagnosticDelivered &&
+    error &&
+    (`${error.code ?? ''}` === '42703' || `${error.message ?? ''}`.toLowerCase().includes('diagnostic_delivered'))
+  ) {
+    console.warn('rooms.diagnostic_delivered is not available yet. Persisting intensity state without the diagnostic flag.');
+    ({ error } = await adminClient
+      .from('rooms')
+      .update({
+        intensity_assessment: intensityAssessment,
+        intensity_trail: intensityTrail,
+      })
+      .eq('id', roomId));
+  }
+
+  if (error) {
+    console.error('Room intensity update failed:', error);
+  }
 }
 
 async function persistSharedExitReferral(
   adminClient: EdgeSupabaseClient,
   roomId: string,
   intensityAssessment: IntensityAssessment | null,
+  intensityTrail: IntensityTrail | null,
 ): Promise<void> {
   const { error } = await adminClient
     .from('rooms')
@@ -218,6 +358,7 @@ async function persistSharedExitReferral(
       status: 'closed',
       transition_mode: 'SAFE_FRAME_REFERRAL',
       ...(intensityAssessment ? { intensity_assessment: intensityAssessment } : {}),
+      ...(intensityTrail ? { intensity_trail: intensityTrail } : {}),
     })
     .eq('id', roomId);
 
@@ -239,6 +380,8 @@ interface RunSingleLanguageFlowParams {
   relationshipType: RelationshipType;
   roomTransitionMode: TransitionMode | null;
   roomIntensityAssessment: IntensityAssessment | null;
+  roomIntensityTrail: IntensityTrail | null;
+  diagnosticDelivered: boolean;
 }
 
 export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams): Promise<{
@@ -261,9 +404,18 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     relationshipType,
     roomTransitionMode,
     roomIntensityAssessment,
+    roomIntensityTrail,
+    diagnosticDelivered,
   } = params;
   const conversationMessages = [...context.conversationMessages, { role: 'user' as const, content: messageText }];
-  const promptIntensityAssessment = roomIntensityAssessment ?? assessIntensity(relationshipType, context.recentMessageRows, messageText);
+  const { assessment: promptIntensityAssessment, trail: promptIntensityTrail } = buildIntensityState(
+    scope,
+    context,
+    relationshipType,
+    messageText,
+    roomIntensityTrail,
+  );
+  const diagnosticAlreadyDelivered = diagnosticDelivered || wasDiagnosticAlreadyDeliveredInThread(context);
   const bridgeOptions = scope === 'shared' ? getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment) : undefined;
 
   if (scope === 'shared') {
@@ -283,7 +435,9 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
         exitAssessment.suggestedAction === 'referral' ? 'SAFE_FRAME_REFERRAL' : roomTransitionMode;
 
       if (exitAssessment.suggestedAction === 'referral') {
-        await persistSharedExitReferral(adminClient, roomId, promptIntensityAssessment);
+        await persistSharedExitReferral(adminClient, roomId, promptIntensityAssessment, promptIntensityTrail);
+      } else {
+        await persistIntensityState(adminClient, roomId, promptIntensityAssessment, promptIntensityTrail);
       }
 
       await persistSingleMediatorMessage({
@@ -301,11 +455,11 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
         mode: 'SHARED_BRIDGE',
         prompt_version: 'shared_exit_gate:v2.0',
         safety_flag: 'none',
-        asymmetry_flag: promptIntensityAssessment.asymmetry_detected ? 'suspected' : 'none',
         essence_card_created: false,
         transition_mode: nextTransitionMode ?? undefined,
         intensity_level: promptIntensityAssessment.level,
         intensity_signals: promptIntensityAssessment.signals,
+        ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
         shielded: isShieldedAsync(nextTransitionMode, promptIntensityAssessment),
         exit_reason: exitAssessment.reason,
       });
@@ -318,7 +472,11 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     }
   }
 
-  const { prompt: systemPrompt, effectiveMode } = buildSingleLanguagePrompt({
+  const {
+    prompt: systemPrompt,
+    effectiveMode,
+    structureSurfaced,
+  } = buildSingleLanguagePrompt({
     mode,
     language,
     relationshipType,
@@ -328,50 +486,75 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     privateUserMessageCount: context.privateUserMessageCount,
     recentMessages: context.recentMessageRows,
     latestUserMessage: messageText,
+    conflictClassification: promptIntensityAssessment.conflict_classification,
+    diagnosticDelivered: diagnosticAlreadyDelivered,
     bridgeOptions,
   });
 
   let activeSystemPrompt = systemPrompt;
   let activeMaxTokens = effectiveMode === 'DEESCALATE_REWRITE' ? 200 : (bridgeOptions?.maxTokens ?? 400);
   let transitionMode = roomTransitionMode;
-  let intensityAssessment = roomIntensityAssessment ?? promptIntensityAssessment;
+  let intensityAssessment = promptIntensityAssessment;
+  let intensityTrail = promptIntensityTrail;
+  let activeMode: MediationMode = effectiveMode;
+  let usedStructureSurfacing = structureSurfaced;
+  let usedTransferPreview = false;
+  let deliveredDiagnostic = false;
 
   if (scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED') {
     const transitionDecision = evaluateTransition(
       relationshipType,
       context.recentMessageRows,
       messageText,
-      context.privateUserMessageCount,
+      context.privateUserMessageCount + 1,
       null,
+      roomIntensityTrail,
     );
 
     if (transitionDecision) {
-      const persistedTransition = await persistTransitionDecision(
-        adminClient,
-        roomId,
-        roomTransitionMode,
-        roomIntensityAssessment,
-        transitionDecision,
-      );
+      const persistedTransition = await persistTransitionDecision(adminClient, roomId, roomTransitionMode, transitionDecision);
       transitionMode = persistedTransition.transitionMode;
       intensityAssessment = persistedTransition.intensityAssessment;
+      intensityTrail = persistedTransition.intensityTrail;
 
       if (transitionDecision.mode === 'SAFE_FRAME_REFERRAL') {
         activeSystemPrompt = buildSafeFrameReferralPrompt(language, transitionDecision.intensity_assessment.signals);
         activeMaxTokens = transitionDecision.prompt_overrides.max_tokens ?? 300;
+        usedStructureSurfacing = false;
       } else {
-        const transferModeNote =
-          transitionDecision.mode === 'ASYNC_SHARED'
-            ? language === 'de'
-              ? '\n\nKONTEXT: Der gemeinsame Raum wird nicht sofort live geoeffnet. Er startet versetzt, nachdem beide Seiten ihren privaten Raum abgeschlossen haben.'
-              : '\n\nCONTEXT: The shared room will not open live immediately. It starts asynchronously once both sides have completed their private room.'
-            : language === 'de'
-              ? '\n\nKONTEXT: Wenn die Person zustimmt, kann der gemeinsame Raum als naechster Schritt live vorbereitet werden.'
-              : '\n\nCONTEXT: If the person agrees, the shared room can be prepared as the next live step.';
-        activeSystemPrompt = `${buildTransferPreviewPrompt(language)}${transferModeNote}`;
-        activeMaxTokens = transitionDecision.prompt_overrides.max_tokens ?? 300;
+        if (!structureSurfaced) {
+          usedTransferPreview = true;
+          const transferModeNote =
+            transitionDecision.mode === 'ASYNC_SHARED'
+              ? language === 'de'
+                ? '\n\nKONTEXT: Der gemeinsame Raum wird nicht sofort live geoeffnet. Er startet versetzt, nachdem beide Seiten ihren privaten Raum abgeschlossen haben.'
+                : '\n\nCONTEXT: The shared room will not open live immediately. It starts asynchronously once both sides have completed their private room.'
+              : language === 'de'
+                ? '\n\nKONTEXT: Wenn die Person zustimmt, kann der gemeinsame Raum als naechster Schritt live vorbereitet werden.'
+                : '\n\nCONTEXT: If the person agrees, the shared room can be prepared as the next live step.';
+          activeSystemPrompt = `${buildTransferPreviewPrompt(language)}${transferModeNote}`;
+          activeMaxTokens = transitionDecision.prompt_overrides.max_tokens ?? 300;
+        }
       }
     }
+  }
+
+  if (shouldDeliverDiagnosticOutcome(scope, effectiveMode, transitionMode, intensityAssessment, diagnosticAlreadyDelivered)) {
+    const conflictClassification = intensityAssessment.conflict_classification;
+    activeSystemPrompt = buildDiagnosticOutcomePrompt(language, {
+      conflictType: conflictClassification.primary,
+      secondaryType: conflictClassification.secondary,
+      confidence: conflictClassification.confidence,
+      frame: conflictClassification.frame,
+      intensityLevel: intensityAssessment.level,
+      intensityTrend: intensityTrail.trend,
+      asymmetryDetected: intensityAssessment.asymmetry_detected,
+    });
+    activeMaxTokens = 500;
+    activeMode = 'DIAGNOSTIC_OUTCOME';
+    usedStructureSurfacing = false;
+    usedTransferPreview = false;
+    deliveredDiagnostic = true;
   }
 
   const temperature = effectiveMode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
@@ -381,25 +564,29 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   await persistSingleMediatorMessage({
     adminClient,
     threadId,
-    mode: effectiveMode,
+    mode: activeMode,
     content: mediatorContent,
     hasEssenceContext: context.hasEssenceContext,
     hasConcreteStep: effectiveMode === 'SHARED_BRIDGE' ? (hasConcreteStep ?? true) : undefined,
   });
 
-  if (isPrivateMode(effectiveMode)) {
+  if (!(scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED' && !deliveredDiagnostic)) {
+    await persistIntensityState(adminClient, roomId, intensityAssessment, intensityTrail, deliveredDiagnostic);
+  }
+
+  if (isPrivateMode(activeMode)) {
     await extractPrivateEssence(adminClient, roomId, userId, context.recentMessageRows, language);
   }
 
   if (scope === 'shared') {
-    await extractSharedEssence(adminClient, roomId, context.recentMessageRows, messageText, mediatorContent, effectiveMode, language);
+    await extractSharedEssence(adminClient, roomId, context.recentMessageRows, messageText, mediatorContent, activeMode, language);
   }
 
-  if (scope === 'shared' && effectiveMode === 'DEESCALATE_REWRITE') {
+  if (scope === 'shared' && activeMode === 'DEESCALATE_REWRITE') {
     await extractPostConflictSummary(adminClient, roomId, context.recentMessageRows, messageText, mediatorContent, language);
   }
 
-  const gfkTriggerPhase: 'after_private' | 'after_shared' | null = isPrivateMode(effectiveMode)
+  const gfkTriggerPhase: 'after_private' | 'after_shared' | null = isPrivateMode(activeMode)
     ? 'after_private'
     : scope === 'shared'
       ? 'after_shared'
@@ -425,26 +612,23 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   logMediationTurn({
     room_id: roomId,
     scope,
-    mode: effectiveMode,
-    prompt_version: PROMPT_VERSIONS[effectiveMode] ?? `${effectiveMode}:unknown`,
+    mode: activeMode,
+    prompt_version: PROMPT_VERSIONS[activeMode] ?? `${activeMode}:unknown`,
     safety_flag: 'none',
-    asymmetry_flag: intensityAssessment?.asymmetry_detected ? 'suspected' : 'none',
     essence_card_created: essenceCardCreated,
     transition_mode: transitionMode ?? undefined,
     intensity_level: intensityAssessment?.level,
     intensity_signals: intensityAssessment?.signals,
+    ...getTurnLogMetadata(intensityAssessment ?? null, intensityTrail, usedStructureSurfacing, deliveredDiagnostic),
     shielded: isShieldedAsync(transitionMode, intensityAssessment ?? null),
   });
 
   return {
     mediator_message: mediatorContent,
-    suggested_rewrites: effectiveMode === 'DEESCALATE_REWRITE' ? extractRewrites(mediatorContent) : undefined,
+    suggested_rewrites: activeMode === 'DEESCALATE_REWRITE' ? extractRewrites(mediatorContent) : undefined,
     transition_mode: transitionMode ?? undefined,
     intensity_assessment: intensityAssessment ?? null,
-    transfer_preview:
-      scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED' && transitionMode !== 'SAFE_FRAME_REFERRAL'
-        ? mediatorContent
-        : null,
+    transfer_preview: usedTransferPreview && transitionMode !== 'SAFE_FRAME_REFERRAL' ? mediatorContent : null,
   };
 }
 
@@ -458,6 +642,7 @@ interface RunBilingualFlowParams {
   relationshipType: RelationshipType;
   roomTransitionMode: TransitionMode | null;
   roomIntensityAssessment: IntensityAssessment | null;
+  roomIntensityTrail: IntensityTrail | null;
 }
 
 export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<{
@@ -467,8 +652,8 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   transition_mode?: TransitionMode;
   intensity_assessment?: IntensityAssessment | null;
 }> {
-  const { adminClient, roomId, threadId, mode, messageText, context, relationshipType, roomTransitionMode, roomIntensityAssessment } =
-    params;
+  // Diagnostic outcomes are private-only. Shared rooms are the only bilingual path in the current architecture.
+  const { adminClient, roomId, threadId, mode, messageText, context, relationshipType, roomTransitionMode, roomIntensityTrail } = params;
 
   if (!context.currentParticipant || !context.otherParticipant) {
     throw new Error('Bilingual flow requires both current and other participant.');
@@ -477,7 +662,13 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   const conversationMessages = [...context.conversationMessages, { role: 'user' as const, content: messageText }];
   const langCurrent = context.currentParticipant.language;
   const langOther = context.otherParticipant.language;
-  const promptIntensityAssessment = roomIntensityAssessment ?? assessIntensity(relationshipType, context.recentMessageRows, messageText);
+  const { assessment: promptIntensityAssessment, trail: promptIntensityTrail } = buildIntensityState(
+    'shared',
+    context,
+    relationshipType,
+    messageText,
+    roomIntensityTrail,
+  );
 
   const bridgeOptions = getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment);
 
@@ -501,7 +692,9 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
       exitAssessment.suggestedAction === 'referral' ? 'SAFE_FRAME_REFERRAL' : roomTransitionMode;
 
     if (exitAssessment.suggestedAction === 'referral') {
-      await persistSharedExitReferral(adminClient, roomId, promptIntensityAssessment);
+      await persistSharedExitReferral(adminClient, roomId, promptIntensityAssessment, promptIntensityTrail);
+    } else {
+      await persistIntensityState(adminClient, roomId, promptIntensityAssessment, promptIntensityTrail);
     }
 
     await persistBilingualMediatorMessages({
@@ -523,11 +716,11 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
       mode: 'SHARED_BRIDGE',
       prompt_version: 'shared_exit_gate:v2.0',
       safety_flag: 'none',
-      asymmetry_flag: promptIntensityAssessment.asymmetry_detected ? 'suspected' : 'none',
       essence_card_created: false,
       transition_mode: nextTransitionMode ?? undefined,
       intensity_level: promptIntensityAssessment.level,
       intensity_signals: promptIntensityAssessment.signals,
+      ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
       shielded: isShieldedAsync(nextTransitionMode, promptIntensityAssessment),
       exit_reason: exitAssessment.reason,
     });
@@ -573,6 +766,8 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     hasConcreteStep: mode === 'SHARED_BRIDGE' ? hasConcreteStep : undefined,
   });
 
+  await persistIntensityState(adminClient, roomId, promptIntensityAssessment, promptIntensityTrail);
+
   await extractSharedEssence(adminClient, roomId, context.recentMessageRows, messageText, parsedCurrent.cleanContent, mode, 'en');
 
   if (mode === 'DEESCALATE_REWRITE') {
@@ -590,11 +785,11 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     mode,
     prompt_version: PROMPT_VERSIONS[mode] ?? `${mode}:unknown`,
     safety_flag: 'none',
-    asymmetry_flag: roomIntensityAssessment?.asymmetry_detected ? 'suspected' : 'none',
     essence_card_created: true,
     transition_mode: roomTransitionMode ?? undefined,
     intensity_level: promptIntensityAssessment.level,
     intensity_signals: promptIntensityAssessment.signals,
+    ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
     shielded: isShieldedAsync(roomTransitionMode, promptIntensityAssessment),
   });
 

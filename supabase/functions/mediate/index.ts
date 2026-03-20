@@ -49,6 +49,8 @@ serve(async (req: Request) => {
       relationshipType,
       transitionMode,
       intensityAssessment,
+      intensityTrail,
+      diagnosticDelivered,
     } = validated;
     language = validated.language;
 
@@ -167,6 +169,8 @@ serve(async (req: Request) => {
         relationshipType,
         roomTransitionMode: transitionMode,
         roomIntensityAssessment: intensityAssessment,
+        roomIntensityTrail: intensityTrail,
+        diagnosticDelivered,
       });
 
       return jsonResponse(req, singleLanguageResponse);
@@ -182,6 +186,7 @@ serve(async (req: Request) => {
       relationshipType,
       roomTransitionMode: transitionMode,
       roomIntensityAssessment: intensityAssessment,
+      roomIntensityTrail: intensityTrail,
     });
 
     return jsonResponse(req, bilingualResponse);

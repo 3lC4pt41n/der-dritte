@@ -3,6 +3,13 @@
 // ============================================================
 
 import type {
+  ConflictClassification,
+  ConflictFrame,
+  ConflictType,
+  ConflictConfidence,
+  IntensityTrail,
+  IntensityTrailEntry,
+  IntensityTrend,
   RelationshipType,
   SafetyEscalation,
   ThreadMessageRow,
@@ -13,6 +20,8 @@ import type {
 import { countEscalationHits, checkEscalation } from './safety.ts';
 import { buildUserCorpus, hasDeepProcessSignals, hasSelfClarificationSignals } from './stage-routing.ts';
 import { INTENSITY_LEVEL_ORDER, RELATIONSHIP_PRESETS } from './relationship-presets.ts';
+
+type PatternDef = { label: string; pattern: RegExp };
 
 const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
   { signal: 'power_imbalance', pattern: /\b(mobbing|kuendigung|abmahnung|mein chef|bullying|fired|hr|written up)\b/i },
@@ -36,10 +45,93 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
   },
 ];
 
+const COORDINATION_PATTERNS: PatternDef[] = [
+  {
+    label: 'task_distribution',
+    pattern: /\b(aufgaben|zustaendig|wer macht|wer holt|task|responsibility|chore|haushalt|household)\b/i,
+  },
+  { label: 'scheduling', pattern: /\b(zeitplan|termin(?:e)?|kalender|plan|schedule|calendar|deadline|timing)\b/i },
+  { label: 'misunderstanding', pattern: /\b(missverst|dachte du|ich dachte|misunderst|assumed|thought you would)\b/i },
+  { label: 'process_org', pattern: /\b(ablauf|prozess|workflow|organisation|organize|struktur|structure)\b/i },
+];
+
+const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
+  { label: 'implicit_expect_de', pattern: /\b(fuer mich war klar|ich hab erwartet|selbstverstaendlich|nie besprochen|nie abgemacht)\b/i },
+  { label: 'implicit_expect_en', pattern: /\b(i expected|i assumed|it was obvious|never discussed|never agreed|took for granted)\b/i },
+  { label: 'unspoken_de', pattern: /\b(haette wissen muessen|das versteht sich|ist doch klar)\b/i },
+  { label: 'unspoken_en', pattern: /\b(should have known|goes without saying|it'?s obvious)\b/i },
+];
+
+const TRUST_BREAK_PATTERNS: PatternDef[] = [
+  { label: 'trust_de', pattern: /\b(vertrauen\s*(gebrochen|verloren|zerstoert|weg)|gelogen|luege|hinter\s*meinem\s*ruecken|heimlich)\b/i },
+  { label: 'trust_en', pattern: /\b(trust\s*(broken|lost|destroyed|gone)|lied|lying|behind\s*my\s*back|secretly)\b/i },
+  { label: 'deception_de', pattern: /\b(betrogen|taeusch(?:en|t)?|verschwieg(?:en|st|t)?|verheimlich(?:t|en|e)?)\b/i },
+  { label: 'deception_en', pattern: /\b(deceived|cheated|withheld|hidden|concealed)\b/i },
+];
+
+const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
+  {
+    label: 'values_de',
+    pattern: /\b(unterschiedliche\s*(vorstellung|werte|prioritaet)|mir ist wichtig.*dir nicht|grundsaetzlich\s*anders)\b/i,
+  },
+  { label: 'values_en', pattern: /\b(different\s*(values|priorities|views)|matters to me.*not to you|fundamentally\s*different)\b/i },
+  { label: 'worldview_de', pattern: /\b(welt(?:anschauung|bild)|ueberzeugung|glaube|prinzip)\b/i },
+  { label: 'worldview_en', pattern: /\b(worldview|belief|conviction|principle)\b/i },
+];
+
+const LIFE_DESIGN_PATTERNS: PatternDef[] = [
+  {
+    label: 'life_de',
+    pattern:
+      /\b(lebensentwurf|zukunftsplan|zusammen\s*bleiben|getrennte\s*wege|ich\s*will\s*kinder|keine\s*kinder|kinderfrage|umziehen|auswandern)\b/i,
+  },
+  {
+    label: 'life_en',
+    pattern:
+      /\b(life\s*plan|future\s*together|stay\s*together|go\s*separate|want\s*children|no\s*children|children\s*(yes|no)|move\s*abroad|relocate)\b/i,
+  },
+  { label: 'separation_de', pattern: /\b(trennung|scheidung|auseinander|will\s*nicht\s*mehr)\b/i },
+  { label: 'separation_en', pattern: /\b(separation|divorce|break\s*up|can'?t\s*go\s*on)\b/i },
+];
+
+const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
+  { label: 'time_de', pattern: /\b(keine\s*zeit|ueberfordert|ueberlastet|zu\s*viel|nicht\s*schaffen|burn\s*out)\b/i },
+  { label: 'time_en', pattern: /\b(no\s*time|overwhelmed|overloaded|too\s*much|can'?t\s*manage|burn\s*out)\b/i },
+  { label: 'money_de', pattern: /\b(kein\s*geld|finanziell|leisten|schulden|zu\s*teuer|budget)\b/i },
+  { label: 'money_en', pattern: /\b(no\s*money|financial|afford|debt|too\s*expensive|budget)\b/i },
+  {
+    label: 'support_de',
+    pattern: /\b(keine\s*hilfe|allein\s*mit|brauchen\s*(eine|einen)\s*(nanny|hilfe|unterstuetzung)|keiner\s*hilft)\b/i,
+  },
+  { label: 'support_en', pattern: /\b(no\s*help|alone\s*with|need\s*(a\s*)?(nanny|help|support)|nobody\s*helps)\b/i },
+];
+
+const CONFLICT_FRAME_BY_TYPE: Record<ConflictType, ConflictFrame> = {
+  coordination: 'A',
+  expectation_gap: 'A',
+  trust_break: 'C',
+  power_asymmetry: 'B',
+  value_conflict: 'C',
+  life_design: 'C',
+  resource_constraint: 'A',
+};
+
+const CONFLICT_TYPE_PRIORITY: ConflictType[] = [
+  'power_asymmetry',
+  'trust_break',
+  'life_design',
+  'value_conflict',
+  'resource_constraint',
+  'expectation_gap',
+  'coordination',
+];
+
 export interface TransitionGateMessage {
   sender_type: string;
   content: string;
 }
+
+type ConflictHitMap = Record<ConflictType, string[]>;
 
 function mapScoreToIntensity(score: number): IntensityLevel {
   if (score >= 7) return 'critical';
@@ -68,34 +160,51 @@ function buildTransitionDecision(
   relationshipType: RelationshipType,
   privateUserMessageCount: number,
   assessment: IntensityAssessment,
+  trail: IntensityTrail,
 ): Pick<TransitionDecision, 'mode' | 'reason' | 'prompt_overrides'> {
   const preset = RELATIONSHIP_PRESETS[relationshipType];
   const reasonParts: string[] = [relationshipType, assessment.level];
+  const peakWasHigh = trail.peak === 'high' || trail.peak === 'critical';
+  const treatMediumAsHigh = trail.trend === 'escalating' && assessment.level === 'medium';
+  const effectiveLevel = treatMediumAsHigh ? 'high' : assessment.level;
 
   if (assessment.deep_process_active) reasonParts.push('deep_process');
   if (assessment.asymmetry_detected) reasonParts.push('asymmetry');
   if (assessment.escalation_trail_count > 0) reasonParts.push(`escalation:${assessment.escalation_trail_count}`);
+  if (assessment.conflict_classification.primary) reasonParts.push(`conflict:${assessment.conflict_classification.primary}`);
+  reasonParts.push(`trend:${trail.trend}`);
+  reasonParts.push(`peak:${trail.peak}`);
+  if (trail.sustained_high_turns > 0) reasonParts.push(`sustained_high:${trail.sustained_high_turns}`);
   reasonParts.push(`private_turns:${privateUserMessageCount}`);
 
-  if (meetsIntensityThreshold(assessment.level, preset.referralThreshold)) {
+  if (meetsIntensityThreshold(effectiveLevel, preset.referralThreshold)) {
     return {
       mode: 'SAFE_FRAME_REFERRAL',
       reason: `${reasonParts.join('|')}|referral_threshold:${preset.referralThreshold}`,
-      prompt_overrides: buildPromptOverrides('SAFE_FRAME_REFERRAL', assessment.level),
+      prompt_overrides: buildPromptOverrides('SAFE_FRAME_REFERRAL', effectiveLevel),
     };
   }
 
-  if (assessment.level === 'high') {
+  if (trail.sustained_high_turns >= 3 && effectiveLevel !== 'critical') {
+    return {
+      mode: 'SAFE_FRAME_REFERRAL',
+      reason: `${reasonParts.join('|')}|sustained_high`,
+      prompt_overrides: buildPromptOverrides('SAFE_FRAME_REFERRAL', effectiveLevel),
+    };
+  }
+
+  if (effectiveLevel === 'high') {
     return {
       mode: 'ASYNC_SHARED',
-      reason: `${reasonParts.join('|')}|shielded_async`,
-      prompt_overrides: buildPromptOverrides('ASYNC_SHARED', assessment.level),
+      reason: `${reasonParts.join('|')}|${treatMediumAsHigh ? 'preemptive_escalation' : 'shielded_async'}`,
+      prompt_overrides: buildPromptOverrides('ASYNC_SHARED', effectiveLevel),
     };
   }
 
-  if (assessment.level === 'medium') {
+  if (effectiveLevel === 'medium') {
     const allowLive =
       !assessment.asymmetry_detected &&
+      !peakWasHigh &&
       (relationshipType === 'work' || relationshipType === 'friends') &&
       preset.allowedSharedModes.includes('LIVE_SHARED');
 
@@ -103,16 +212,21 @@ function buildTransitionDecision(
       mode: allowLive ? 'LIVE_SHARED' : 'ASYNC_SHARED',
       reason: allowLive
         ? `${reasonParts.join('|')}|medium intensity, no asymmetry, non-intimate relationship`
-        : `${reasonParts.join('|')}|medium intensity with asymmetry or intimate relationship`,
-      prompt_overrides: buildPromptOverrides(allowLive ? 'LIVE_SHARED' : 'ASYNC_SHARED', assessment.level),
+        : `${reasonParts.join('|')}|medium intensity with asymmetry, cooldown, or intimate relationship`,
+      prompt_overrides: buildPromptOverrides(allowLive ? 'LIVE_SHARED' : 'ASYNC_SHARED', effectiveLevel),
     };
   }
 
-  const lowMode = preset.allowedSharedModes.includes('LIVE_SHARED') ? 'LIVE_SHARED' : 'ASYNC_SHARED';
+  const lowMode = peakWasHigh || !preset.allowedSharedModes.includes('LIVE_SHARED') ? 'ASYNC_SHARED' : 'LIVE_SHARED';
   return {
     mode: lowMode,
-    reason: lowMode === 'LIVE_SHARED' ? reasonParts.join('|') : `${reasonParts.join('|')}|live_not_allowed_for_relationship`,
-    prompt_overrides: buildPromptOverrides(lowMode, assessment.level),
+    reason:
+      lowMode === 'LIVE_SHARED'
+        ? reasonParts.join('|')
+        : peakWasHigh
+          ? `${reasonParts.join('|')}|cooldown_after_peak`
+          : `${reasonParts.join('|')}|live_not_allowed_for_relationship`,
+    prompt_overrides: buildPromptOverrides(lowMode, effectiveLevel),
   };
 }
 
@@ -120,6 +234,159 @@ function collectAsymmetrySignals(userCorpus: string): string[] {
   return ASYMMETRY_PATTERNS.filter(({ pattern }) => pattern.test(userCorpus))
     .map(({ signal }) => signal)
     .slice(0, 3);
+}
+
+function collectPatternHits(userCorpus: string, patterns: PatternDef[]): string[] {
+  return patterns.filter(({ pattern }) => pattern.test(userCorpus)).map(({ label }) => label);
+}
+
+function getConflictHits(userCorpus: string, asymmetrySignals: string[]): ConflictHitMap {
+  return {
+    coordination: collectPatternHits(userCorpus, COORDINATION_PATTERNS),
+    expectation_gap: collectPatternHits(userCorpus, EXPECTATION_GAP_PATTERNS),
+    trust_break: collectPatternHits(userCorpus, TRUST_BREAK_PATTERNS),
+    power_asymmetry: [...asymmetrySignals],
+    value_conflict: collectPatternHits(userCorpus, VALUE_CONFLICT_PATTERNS),
+    life_design: collectPatternHits(userCorpus, LIFE_DESIGN_PATTERNS),
+    resource_constraint: collectPatternHits(userCorpus, RESOURCE_CONSTRAINT_PATTERNS),
+  };
+}
+
+function compareConflictTypes(a: ConflictType, b: ConflictType, hits: ConflictHitMap): number {
+  const hitDelta = hits[b].length - hits[a].length;
+  if (hitDelta !== 0) {
+    return hitDelta;
+  }
+
+  return CONFLICT_TYPE_PRIORITY.indexOf(a) - CONFLICT_TYPE_PRIORITY.indexOf(b);
+}
+
+function classifyConfidence(primaryHits: number, secondary: ConflictType | null): ConflictConfidence {
+  if (primaryHits >= 3 || (primaryHits >= 2 && secondary === null)) {
+    return 'high';
+  }
+
+  if (primaryHits >= 2) {
+    return 'medium';
+  }
+
+  return 'low';
+}
+
+function collectEvidence(primary: ConflictType, secondary: ConflictType | null, hits: ConflictHitMap): string[] {
+  const orderedTypes = [primary, secondary, ...CONFLICT_TYPE_PRIORITY].filter(
+    (type, index, all): type is ConflictType => typeof type === 'string' && all.indexOf(type) === index,
+  );
+
+  return orderedTypes.flatMap((type) => hits[type]).slice(0, 5);
+}
+
+export function classifyConflict(userCorpus: string, asymmetrySignals: string[]): ConflictClassification {
+  const hits = getConflictHits(userCorpus, asymmetrySignals);
+
+  if (asymmetrySignals.length >= 2) {
+    const secondary = CONFLICT_TYPE_PRIORITY.filter((type) => type !== 'power_asymmetry').sort((a, b) =>
+      compareConflictTypes(a, b, hits),
+    )[0];
+    const secondaryType = secondary && hits[secondary].length > 0 ? secondary : null;
+
+    return {
+      primary: 'power_asymmetry',
+      secondary: secondaryType,
+      confidence: classifyConfidence(asymmetrySignals.length, secondaryType),
+      evidence: collectEvidence('power_asymmetry', secondaryType, hits),
+      frame: 'B',
+    };
+  }
+
+  const rankedTypes = [...CONFLICT_TYPE_PRIORITY].sort((a, b) => compareConflictTypes(a, b, hits));
+  const primary = rankedTypes[0];
+  const primaryHits = hits[primary].length;
+
+  if (primaryHits === 0) {
+    return {
+      primary: 'coordination',
+      secondary: null,
+      confidence: 'low',
+      evidence: [],
+      frame: CONFLICT_FRAME_BY_TYPE.coordination,
+    };
+  }
+
+  const secondary = rankedTypes.find((type) => type !== primary && hits[type].length > 0) ?? null;
+
+  return {
+    primary,
+    secondary,
+    confidence: classifyConfidence(primaryHits, secondary),
+    evidence: collectEvidence(primary, secondary, hits),
+    frame: CONFLICT_FRAME_BY_TYPE[primary],
+  };
+}
+
+function resolveTrailTurn(previousTrail: IntensityTrail | null, currentTurn: number): number {
+  const lastTurn = previousTrail?.history[previousTrail.history.length - 1]?.turn ?? 0;
+  return Math.max(currentTurn, lastTurn + 1);
+}
+
+export function computeTrend(recent: IntensityTrailEntry[]): IntensityTrend {
+  if (recent.length < 2) return 'stable';
+
+  const mid = Math.floor(recent.length / 2);
+  const firstHalf = recent.slice(0, mid);
+  const secondHalf = recent.slice(mid);
+
+  if (firstHalf.length === 0 || secondHalf.length === 0) {
+    return 'stable';
+  }
+
+  const avgFirst = firstHalf.reduce((sum, entry) => sum + entry.score, 0) / firstHalf.length;
+  const avgSecond = secondHalf.reduce((sum, entry) => sum + entry.score, 0) / secondHalf.length;
+  const delta = avgSecond - avgFirst;
+
+  if (delta >= 1.5) return 'escalating';
+  if (delta <= -1.5) return 'deescalating';
+  return 'stable';
+}
+
+export function computeIntensityTrail(
+  previousTrail: IntensityTrail | null,
+  currentLevel: IntensityLevel,
+  currentScore: number,
+  currentTurn: number,
+): IntensityTrail {
+  const history = [
+    ...(previousTrail?.history ?? []),
+    {
+      turn: resolveTrailTurn(previousTrail, currentTurn),
+      level: currentLevel,
+      score: currentScore,
+    },
+  ];
+
+  const peak = history.reduce<IntensityLevel>(
+    (maxLevel, entry) => (INTENSITY_LEVEL_ORDER[entry.level] > INTENSITY_LEVEL_ORDER[maxLevel] ? entry.level : maxLevel),
+    'low',
+  );
+  const recent = history.slice(-5);
+  const trend = computeTrend(recent);
+
+  let sustainedHighTurns = 0;
+  for (let index = history.length - 1; index >= 0; index -= 1) {
+    if (history[index].level === 'high' || history[index].level === 'critical') {
+      sustainedHighTurns += 1;
+      continue;
+    }
+
+    break;
+  }
+
+  return {
+    history,
+    trend,
+    peak,
+    sustained_high_turns: sustainedHighTurns,
+  };
 }
 
 export function assessIntensity(
@@ -168,6 +435,7 @@ export function assessIntensity(
   }
 
   const asymmetrySignals = collectAsymmetrySignals(userCorpus);
+  const conflictClassification = classifyConflict(userCorpus, asymmetrySignals);
   rawScore += asymmetrySignals.length;
   signals.push(...asymmetrySignals);
 
@@ -180,6 +448,7 @@ export function assessIntensity(
     deep_process_active: deepProcessActive && !hasSelfClarification,
     asymmetry_detected: asymmetrySignals.length > 0,
     escalation_trail_count: escalationTrailCount + (currentEscalation ? 1 : 0),
+    conflict_classification: conflictClassification,
     rawScore,
     weightedScore,
   };
@@ -191,19 +460,22 @@ export function evaluateTransition(
   latestUserMessage: string,
   privateUserMessageCount: number,
   currentSafetyResult: SafetyEscalation | null,
+  previousTrail: IntensityTrail | null = null,
 ): TransitionDecision | null {
   if (currentSafetyResult) {
     return null;
   }
 
   const assessment = assessIntensity(relationshipType, recentMessages, latestUserMessage);
-  const transition = buildTransitionDecision(relationshipType, privateUserMessageCount, assessment);
+  const trail = computeIntensityTrail(previousTrail, assessment.level, assessment.weightedScore, privateUserMessageCount);
+  const transition = buildTransitionDecision(relationshipType, privateUserMessageCount, assessment, trail);
 
   return {
     mode: transition.mode,
     reason: transition.reason,
     prompt_overrides: transition.prompt_overrides,
     intensity_assessment: assessment,
+    intensity_trail: trail,
   };
 }
 

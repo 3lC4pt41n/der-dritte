@@ -22,6 +22,7 @@ import type {
   RelationshipType,
   TransitionMode,
   IntensityAssessment,
+  IntensityTrail,
 } from './types.ts';
 import { resolveLanguage, checkRateLimit } from './essence-generator.ts';
 import { ERROR_MESSAGES } from './prompts/shared.ts';
@@ -47,6 +48,8 @@ export interface ValidatedRequest {
   relationshipType: RelationshipType;
   transitionMode: TransitionMode | null;
   intensityAssessment: IntensityAssessment | null;
+  intensityTrail: IntensityTrail | null;
+  diagnosticDelivered: boolean;
 }
 
 // ---- Auth ----
@@ -158,11 +161,27 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
   }
 
   // Room status
-  const { data: roomRecord, error: roomLookupError } = await ctx.adminClient
+  // DB MIGRATION REQUIRED:
+  // ALTER TABLE rooms ADD COLUMN IF NOT EXISTS diagnostic_delivered boolean DEFAULT false;
+  let roomLookup = await ctx.adminClient
     .from('rooms')
-    .select('status, relationship_type, transition_mode, intensity_assessment')
+    .select('status, relationship_type, transition_mode, intensity_assessment, intensity_trail, diagnostic_delivered')
     .eq('id', room_id)
     .single();
+
+  if (
+    roomLookup.error &&
+    (`${roomLookup.error.code ?? ''}` === '42703' || `${roomLookup.error.message ?? ''}`.toLowerCase().includes('diagnostic_delivered'))
+  ) {
+    console.warn('rooms.diagnostic_delivered is not available yet. Falling back to legacy room metadata lookup.');
+    roomLookup = await ctx.adminClient
+      .from('rooms')
+      .select('status, relationship_type, transition_mode, intensity_assessment, intensity_trail')
+      .eq('id', room_id)
+      .single();
+  }
+
+  const { data: roomRecord, error: roomLookupError } = roomLookup;
 
   if (roomLookupError || !roomRecord) {
     console.error('Room status lookup failed:', roomLookupError);
@@ -174,6 +193,8 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     relationship_type?: RelationshipType | null;
     transition_mode?: TransitionMode | null;
     intensity_assessment?: IntensityAssessment | null;
+    intensity_trail?: IntensityTrail | null;
+    diagnostic_delivered?: boolean | null;
   };
   const roomStatus = typedRoomRecord.status;
 
@@ -209,6 +230,8 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     relationshipType: typedRoomRecord.relationship_type ?? 'partner',
     transitionMode: typedRoomRecord.transition_mode ?? null,
     intensityAssessment: typedRoomRecord.intensity_assessment ?? null,
+    intensityTrail: typedRoomRecord.intensity_trail ?? null,
+    diagnosticDelivered: typedRoomRecord.diagnostic_delivered ?? false,
   };
 }
 
