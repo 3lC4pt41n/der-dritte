@@ -2,6 +2,7 @@
 // DER DRITTE – Mediation Flow Execution
 // ============================================================
 
+import { captureException } from '../_shared/sentry.ts';
 import type {
   AssistantMessagePhase,
   ConflictConfidence,
@@ -35,6 +36,7 @@ import {
   triggerGfkEssenceGeneration,
 } from './essence-generator.ts';
 import { assessIntensity, computeIntensityTrail, evaluateTransition, transitionModePriority } from './situation-gate.ts';
+import { ERROR_MESSAGES } from './prompts/shared.ts';
 import type { SharedBridgePromptOptions } from './prompts/shared.ts';
 import { evaluateSharedExit } from './shared-exit-gate.ts';
 
@@ -135,6 +137,10 @@ function getLastConcreteStep(context: ConversationContextResult): boolean {
 
 function isShieldedAsync(transitionMode: TransitionMode | null, intensityAssessment: IntensityAssessment | null): boolean {
   return transitionMode === 'ASYNC_SHARED' && intensityAssessment?.level === 'high';
+}
+
+function buildMediatorLlmFallback(scope: 'private' | 'shared', language: SupportedLanguage): string {
+  return scope === 'shared' ? buildPausePrompt(language) : ERROR_MESSAGES[language].internalErrorMessage;
 }
 
 function resolveCurrentTurn(scope: 'private' | 'shared', context: ConversationContextResult, previousTrail: IntensityTrail | null): number {
@@ -577,7 +583,34 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   }
 
   const temperature = effectiveMode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
-  const mediatorMessage = await enforceOutputRules(activeSystemPrompt, conversationMessages, language, temperature, activeMaxTokens);
+  let mediatorMessage: string;
+  let llmFallbackUsed = false;
+
+  try {
+    mediatorMessage = await enforceOutputRules(activeSystemPrompt, conversationMessages, language, temperature, activeMaxTokens);
+  } catch (error) {
+    llmFallbackUsed = true;
+    console.error('Primary mediator generation failed, using safe fallback.', {
+      roomId,
+      threadId,
+      scope,
+      mode: activeMode,
+      language,
+    });
+    captureException(error, {
+      functionName: 'runSingleLanguageFlow',
+      extra: {
+        roomId,
+        threadId,
+        scope,
+        mode: activeMode,
+        language,
+        llmFallbackUsed: true,
+      },
+    });
+    mediatorMessage = buildMediatorLlmFallback(scope, language);
+  }
+
   const { cleanContent: mediatorContent, hasConcreteStep } = extractConcreteStepMarker(mediatorMessage);
 
   await persistSingleMediatorMessage({
@@ -586,7 +619,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     mode: activeMode,
     content: mediatorContent,
     hasEssenceContext: context.hasEssenceContext,
-    hasConcreteStep: effectiveMode === 'SHARED_BRIDGE' ? (hasConcreteStep ?? true) : undefined,
+    hasConcreteStep: effectiveMode === 'SHARED_BRIDGE' ? (llmFallbackUsed ? false : (hasConcreteStep ?? true)) : undefined,
   });
 
   if (!(scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED' && !deliveredDiagnostic)) {
@@ -763,13 +796,42 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   const temperature = mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
   const maxTokens = mode === 'DEESCALATE_REWRITE' ? 200 : (bridgeOptions?.maxTokens ?? 400);
 
-  const [validatedCurrent, validatedOther] = await Promise.all([
-    enforceOutputRules(promptCurrent, conversationMessages, langCurrent, temperature, maxTokens),
-    enforceOutputRules(promptOther, conversationMessages, langOther, temperature, maxTokens),
-  ]);
+  let validatedCurrent: string;
+  let validatedOther: string;
+  let llmFallbackUsed = false;
+
+  try {
+    [validatedCurrent, validatedOther] = await Promise.all([
+      enforceOutputRules(promptCurrent, conversationMessages, langCurrent, temperature, maxTokens),
+      enforceOutputRules(promptOther, conversationMessages, langOther, temperature, maxTokens),
+    ]);
+  } catch (error) {
+    llmFallbackUsed = true;
+    console.error('Bilingual mediator generation failed, using safe fallback.', {
+      roomId,
+      threadId,
+      mode,
+      langCurrent,
+      langOther,
+    });
+    captureException(error, {
+      functionName: 'runBilingualFlow',
+      extra: {
+        roomId,
+        threadId,
+        mode,
+        langCurrent,
+        langOther,
+        llmFallbackUsed: true,
+      },
+    });
+    validatedCurrent = buildPausePrompt(langCurrent);
+    validatedOther = buildPausePrompt(langOther);
+  }
+
   const parsedCurrent = extractConcreteStepMarker(validatedCurrent);
   const parsedOther = extractConcreteStepMarker(validatedOther);
-  const hasConcreteStep = parsedCurrent.hasConcreteStep ?? parsedOther.hasConcreteStep ?? true;
+  const hasConcreteStep = llmFallbackUsed ? false : (parsedCurrent.hasConcreteStep ?? parsedOther.hasConcreteStep ?? true);
 
   await persistBilingualMediatorMessages({
     adminClient,
