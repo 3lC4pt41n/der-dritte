@@ -47,10 +47,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   // expressions like "ich kann nicht mehr" are typical entry frustration and not a
   // crisis signal. We skip distress_pause in that case and let the normal mediation
   // flow handle it with empathy. Acute safety and structural abuse are never gated.
-  const matchedDistressPattern =
-    rawDistressPattern && userMessageCount >= DISTRESS_MIN_MESSAGE_COUNT
-      ? rawDistressPattern
-      : null;
+  const matchedDistressPattern = rawDistressPattern && userMessageCount >= DISTRESS_MIN_MESSAGE_COUNT ? rawDistressPattern : null;
 
   if (rawDistressPattern && userMessageCount < DISTRESS_MIN_MESSAGE_COUNT) {
     console.info(
