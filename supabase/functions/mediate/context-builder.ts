@@ -3,6 +3,7 @@
 // ============================================================
 
 import type {
+  AssistantMessagePhase,
   EdgeSupabaseClient,
   MediationMode,
   SupportedLanguage,
@@ -17,6 +18,7 @@ import { LANGUAGE_LABELS, ESSENCE_LABELS } from './prompts/shared.ts';
 export interface ConversationMessage {
   role: 'user' | 'assistant';
   content: string;
+  phase?: AssistantMessagePhase;
 }
 
 interface BuildConversationContextParams {
@@ -63,10 +65,18 @@ export async function buildConversationContext(params: BuildConversationContextP
   const sharedMessageCount = recentMessageRows.length;
   const privateUserMessageCount = recentMessageRows.filter((row) => row.sender_type === 'user').length;
 
-  const conversationMessages: ConversationMessage[] = [...recentMessageRows].reverse().map((row) => ({
-    role: row.sender_type === 'user' ? 'user' : 'assistant',
-    content: row.content,
-  }));
+  const conversationMessages: ConversationMessage[] = [...recentMessageRows].reverse().map((row) =>
+    row.sender_type === 'user'
+      ? {
+          role: 'user',
+          content: row.content,
+        }
+      : {
+          role: 'assistant',
+          content: row.content,
+          phase: row.metadata?.phase ?? 'final_answer',
+        },
+  );
 
   let participantLangs: ParticipantLanguages = {
     userA: null,
@@ -161,6 +171,7 @@ export async function buildConversationContext(params: BuildConversationContextP
       conversationMessages.splice(1, 0, {
         role: 'assistant',
         content: LANGUAGE_LABELS[essenceLanguage].acknowledge,
+        phase: 'final_answer',
       });
       hasEssenceContext = true;
     }

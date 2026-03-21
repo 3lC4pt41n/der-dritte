@@ -29,12 +29,26 @@ async function importModule(filePath) {
   return mod.default && typeof mod.default === 'object' ? mod.default : mod;
 }
 
-test('normalizeModel falls back from legacy gpt-5.4 aliases to supported gpt-5', async () => {
+test('normalizeModel falls back from gpt-5.4 snapshot names to the documented gpt-5.4 alias', async () => {
   const { normalizeModel } = await importModule(llmPath);
 
-  assert.equal(normalizeModel(undefined), 'gpt-5');
-  assert.equal(normalizeModel(''), 'gpt-5');
-  assert.equal(normalizeModel('gpt-5.4'), 'gpt-5');
-  assert.equal(normalizeModel('gpt-5.4-2026-03-05'), 'gpt-5');
+  assert.equal(normalizeModel(undefined), 'gpt-5.4');
+  assert.equal(normalizeModel(''), 'gpt-5.4');
+  assert.equal(normalizeModel('gpt-5.4'), 'gpt-5.4');
+  assert.equal(normalizeModel('gpt-5.4-2026-03-05'), 'gpt-5.4');
   assert.equal(normalizeModel('gpt-5.1'), 'gpt-5.1');
+});
+
+test('buildResponsesInput preserves assistant phase for GPT-5.4 conversation replay', async () => {
+  const { buildResponsesInput } = await importModule(llmPath);
+
+  const input = buildResponsesInput([
+    { role: 'user', content: 'Ich brauche Hilfe.' },
+    { role: 'assistant', content: 'Erzaehl mir mehr.', phase: 'final_answer' },
+  ]);
+
+  assert.deepEqual(input, [
+    { role: 'user', content: 'Ich brauche Hilfe.' },
+    { role: 'assistant', content: 'Erzaehl mir mehr.', phase: 'final_answer' },
+  ]);
 });

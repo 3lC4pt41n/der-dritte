@@ -4,6 +4,8 @@
 
 import type { EdgeSupabaseClient, MediationMode, SupportedLanguage } from './types.ts';
 
+const DEFAULT_ASSISTANT_PHASE = 'final_answer' as const;
+
 interface SingleMessageParams {
   adminClient: EdgeSupabaseClient;
   threadId: string;
@@ -27,6 +29,7 @@ export async function persistSingleMediatorMessage(params: SingleMessageParams):
   const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep } = params;
 
   const metadata: Record<string, unknown> = { mode };
+  metadata.phase = DEFAULT_ASSISTANT_PHASE;
   if (language) metadata.language = language;
   if (bilingual) metadata.bilingual = true;
   if (typeof hasConcreteStep === 'boolean') {
@@ -82,6 +85,7 @@ export async function persistBilingualMediatorMessages(params: BilingualMessages
       target_user_id: currentUserId,
       metadata: {
         mode,
+        phase: DEFAULT_ASSISTANT_PHASE,
         language: currentLanguage,
         bilingual: true,
         ...(typeof hasConcreteStep === 'boolean' ? { has_concrete_step: hasConcreteStep } : {}),
@@ -95,6 +99,7 @@ export async function persistBilingualMediatorMessages(params: BilingualMessages
       target_user_id: otherUserId,
       metadata: {
         mode,
+        phase: DEFAULT_ASSISTANT_PHASE,
         language: otherLanguage,
         bilingual: true,
         ...(typeof hasConcreteStep === 'boolean' ? { has_concrete_step: hasConcreteStep } : {}),

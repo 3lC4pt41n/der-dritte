@@ -3,6 +3,7 @@
 // ============================================================
 
 import type {
+  AssistantMessagePhase,
   ConflictConfidence,
   ConflictFrame,
   ConflictType,
@@ -82,6 +83,7 @@ const PROMPT_VERSIONS: Record<MediationMode, string> = {
 interface LlmConversationMessage {
   role: 'user' | 'assistant';
   content: string;
+  phase?: AssistantMessagePhase;
 }
 
 async function enforceOutputRules(

@@ -54,6 +54,7 @@ export type ConflictType =
 export type ConflictFrame = 'A' | 'B' | 'C';
 export type ConflictConfidence = 'low' | 'medium' | 'high';
 export type IntensityTrend = 'escalating' | 'stable' | 'deescalating';
+export type AssistantMessagePhase = 'final_answer' | 'commentary';
 
 export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
 
@@ -125,6 +126,7 @@ export interface ThreadMessageRow {
     bilingual?: boolean;
     language?: SupportedLanguage;
     has_concrete_step?: boolean;
+    phase?: AssistantMessagePhase;
   } | null;
 }
 
