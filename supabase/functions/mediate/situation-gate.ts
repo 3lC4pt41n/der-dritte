@@ -30,7 +30,7 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
     pattern:
       /(acoso|despido|mi jefe|harc[eè]lement|licencie(?:ment|r)|mon (chef|patron)|molestie|licenziamento|il mio capo|assedio|despedimento|o meu chefe|patrao|patr[aã]o|taciz|isten cikar|işten çıkar|patronum|amirim|увольнен|увольнение|мой (шеф|начальник)|تنمر|فصل من العمل|مديري|رئيسي في العمل|התעמרות|פיטרו אותי|המנהל שלי|משאבי אנוש|बुलिंग|नौकरी से निकाल दिया|मेरा बॉस|एचआर|হয়রানি|চাকরি থেকে বের করে দিয়েছে|আমার বস|এইচআর|いじめ|解雇|上司|人事|괴롭힘|해고|내 상사|인사팀|霸凌|被开除|我的上司|人力资源|pelecehan|dipecat|atasanku|sdm|hrd)/i,
   },
-  { signal: 'safety_control', pattern: /\b(angst|kontrolle|kontrolliert|ueberwacht|afraid|controlling|threatened)\b/i },
+  { signal: 'safety_control', pattern: /\b(angst|kontrolle|kontrolliert|[uü]berwacht|afraid|controlling|threatened)\b/i },
   {
     signal: 'safety_control',
     pattern:
@@ -56,7 +56,7 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
   {
     signal: 'digital_control',
     pattern:
-      /\b(?:(?:handy|telefon|nachrichten|passwort|standort)(?:\s+\w+){0,3}\s*(?:kontroll|check|liest|ueberwach|verlangt)|(?:liest|kontrolliert|ueberwacht|checkt|verlangt)(?:\s+\w+){0,3}\s*(?:handy|telefon|nachrichten|passwort|standort)|check(?:s|ing)?\s*(?:my|the)\s*(?:phone|messages|email|location)|reads?\s*(?:my|the)\s*(?:messages|email)|demands?\s*(?:my|the)\s*password|tracks?\s*(?:my|me|where))\b/i,
+      /\b(?:(?:handy|telefon|nachrichten|passwort|standort)(?:\s+\w+){0,3}\s*(?:kontroll|check|liest|[uü]berwach|verlangt)|(?:liest|kontrolliert|[uü]berwacht|checkt|verlangt)(?:\s+\w+){0,3}\s*(?:handy|telefon|nachrichten|passwort|standort)|check(?:s|ing)?\s*(?:my|the)\s*(?:phone|messages|email|location)|reads?\s*(?:my|the)\s*(?:messages|email)|demands?\s*(?:my|the)\s*password|tracks?\s*(?:my|me|where))\b/i,
   },
   {
     signal: 'subtle_threats',
@@ -66,12 +66,12 @@ const ASYMMETRY_PATTERNS: Array<{ signal: string; pattern: RegExp }> = [
   {
     signal: 'isolation',
     pattern:
-      /(me afasta de toda a gente|nao me deixa ver ninguem|não me deixa ver ninguém|beni herkesten uzaklastiriyor|beni herkesten uzaklaştırıyor|kimseyle gorusmeme izin vermiyor|kimseyle görüşmeme izin vermiyor|يبعدني عن الجميع|لا يسمح لي برؤية احد|لا يسمح لي برؤية أحد|لا يسمح لي بمغادرة البيت|מרחיק אותי מכולם|לא נותן לי לראות אף אחד|לא נותן לי לצאת מהבית|सबसे दूर रखता है|किसी से मिलने नहीं देता|घर से बाहर नहीं जाने देता|সবাই থেকে দূরে রাখে|কাউকে দেখতে দেয় না|বাড়ি থেকে বের হতে দেয় না|みんなから引き離す|誰にも会わせない|家から出さない|모두와 떨어뜨려 놔|아무도 못 만나게 해|집에서 못 나가게 해|让我远离所有人|不让我见任何人|不让我出门|menjauhkanku dari semua orang|tidak membiarkanku bertemu siapa pun|tidak membiarkanku keluar rumah)/i,
+      /(me afasta de toda à gente|nao me deixa ver ninguem|não me deixa ver ninguém|beni herkesten uzaklastiriyor|beni herkesten uzaklaştırıyor|kimseyle gorusmeme izin vermiyor|kimseyle görüşmeme izin vermiyor|يبعدني عن الجميع|لا يسمح لي برؤية احد|لا يسمح لي برؤية أحد|لا يسمح لي بمغادرة البيت|מרחיק אותי מכולם|לא נותן לי לראות אף אחד|לא נותן לי לצאת מהבית|सबसे दूर रखता है|किसी से मिलने नहीं देता|घर से बाहर नहीं जाने देता|সবাই থেকে দূরে রাখে|কাউকে দেখতে দেয় না|বাড়ি থেকে বের হতে দেয় না|みんなから引き離す|誰にも会わせない|家から出さない|모두와 떨어뜨려 놔|아무도 못 만나게 해|집에서 못 나가게 해|让我远离所有人|不让我见任何人|不让我出门|menjauhkanku dari semua orang|tidak membiarkanku bertemu siapa pun|tidak membiarkanku keluar rumah)/i,
   },
   {
     signal: 'digital_control',
     pattern:
-      /(controla o meu telemovel|controla o meu telemóvel|le as minhas mensagens|l[êe] as minhas mensagens|pede a minha palavra-passe|pede a minha localizacao|pede a minha localização|telefonumu kontrol ediyor|mesajlarimi okuyor|mesajlarımı okuyor|sifremi istiyor|şifremi istiyor|konumumu takip ediyor|يفتش هاتفي|يقرأ رسائلي|يطلب كلمة المرور|يتتبع موقعي|בודק לי את הטלפון|קורא את ההודעות שלי|דורש את הסיסמה שלי|עוקב אחרי המיקום שלי|मेरा फोन चेक करता है|मेरे संदेश पढ़ता है|मेरा पासवर्ड मांगता है|मेरी लोकेशन ट्रैक करता है|আমার ফোন চেক করে|আমার মেসেজ পড়ে|আমার পাসওয়ার্ড চায়|আমার লোকেশন ট্র্যাক করে|携帯をチェックする|メッセージを読む|パスワードを求める|位置情報を追う|휴대폰을 확인해|메시지를 읽어|비밀번호를 요구해|위치를 추적해|查看我的手机|看我的消息|要我的密码|追踪我的位置|memeriksa ponselku|membaca pesanku|meminta kata sandiku|melacak lokasiku)/i,
+      /(controla o meu telemovel|controla o meu telemóvel|le as minhas mensagens|l[êe] as minhas mensagens|pede à minha palavra-passe|pede à minha localizacao|pede à minha localização|telefonumu kontrol ediyor|mesajlarimi okuyor|mesajlarımı okuyor|sifremi istiyor|şifremi istiyor|konumumu takip ediyor|يفتش هاتفي|يقرأ رسائلي|يطلب كلمة المرور|يتتبع موقعي|בודק לי את הטלפון|קורא את ההודעות שלי|דורש את הסיסמה שלי|עוקב אחרי המיקום שלי|मेरा फोन चेक करता है|मेरे संदेश पढ़ता है|मेरा पासवर्ड मांगता है|मेरी लोकेशन ट्रैक करता है|আমার ফোন চেক করে|আমার মেসেজ পড়ে|আমার পাসওয়ার্ড চায়|আমার লোকেশন ট্র্যাক করে|携帯をチェックする|メッセージを読む|パスワードを求める|位置情報を追う|휴대폰을 확인해|메시지를 읽어|비밀번호를 요구해|위치를 추적해|查看我的手机|看我的消息|要我的密码|追踪我的位置|memeriksa ponselku|membaca pesanku|meminta kata sandiku|melacak lokasiku)/i,
   },
   {
     signal: 'power_imbalance',
@@ -247,14 +247,14 @@ const COORDINATION_PATTERNS: PatternDef[] = [
 ];
 
 const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
-  { label: 'implicit_expect_de', pattern: /\b(fuer mich war klar|ich hab erwartet|selbstverstaendlich|nie besprochen|nie abgemacht)\b/i },
+  { label: 'implicit_expect_de', pattern: /\b(f[uü]r mich war klar|ich hab erwartet|selbstverst[aä]ndlich|nie besprochen|nie abgemacht)\b/i },
   { label: 'implicit_expect_en', pattern: /\b(i expected|i assumed|it was obvious|never discussed|never agreed|took for granted)\b/i },
   {
     label: 'implicit_expect_other',
     pattern:
-      /(yo esperaba|di por hecho|era obvio|nunca lo hablamos|je m'attendais|c'[ée]tait [ée]vident|on n'en a jamais parl[eé]|mi aspettavo|era ovvio|non ne abbiamo mai parlato|eu esperava|era obvio|era óbvio|nunca falamos disso|nunca combinamos|bunu bekliyordum|acikti|açıktı|bunu hic konusmadik|bunu hiç konuşmadık|я ожидал|это было очевидно|мы этого не обсуждали|كنت اتوقع|كنت أتوقع|كان واضحا|كان واضحًا|لم نتحدث عن ذلك|اعتبرته مفروغا منه|اعتبرته مفروغًا منه|ציפיתי|היה ברור|מעולם לא דיברנו על זה|לקחתי כמובן מאליו|मुझे उम्मीद थी|यह तो साफ था|हमने कभी बात नहीं की|मैंने इसे मान लिया था|আমি আশা করেছিলাম|এটা তো পরিষ্কার ছিল|আমরা এটা কখনও আলোচনা করিনি|期待していた|当然だと思っていた|話していなかった|기대했어|당연한 줄 알았어|얘기한 적 없잖아|我本来以为|我觉得这很明显|我们从没说过|saya berharap|saya mengira|itu jelas|kami tidak pernah membicarakannya)/i,
+      /(yo esperaba|di por hecho|era obvio|nunca lo hablamos|je m'attendais|c'[ée]tait [ée]vident|on n'en à jamais parl[eé]|mi aspettavo|era ovvio|non ne abbiamo mai parlato|eu esperava|era obvio|era óbvio|nunca falamos disso|nunca combinamos|bunu bekliyordum|acikti|açıktı|bunu hic konusmadik|bunu hiç konuşmadık|я ожидал|это было очевидно|мы этого не обсуждали|كنت اتوقع|كنت أتوقع|كان واضحا|كان واضحًا|لم نتحدث عن ذلك|اعتبرته مفروغا منه|اعتبرته مفروغًا منه|ציפיתי|היה ברור|מעולם לא דיברנו על זה|לקחתי כמובן מאליו|मुझे उम्मीद थी|यह तो साफ था|हमने कभी बात नहीं की|मैंने इसे मान लिया था|আমি আশা করেছিলাম|এটা তো পরিষ্কার ছিল|আমরা এটা কখনও আলোচনা করিনি|期待していた|当然だと思っていた|話していなかった|기대했어|당연한 줄 알았어|얘기한 적 없잖아|我本来以为|我觉得这很明显|我们从没说过|saya berharap|saya mengira|itu jelas|kami tidak pernah membicarakannya)/i,
   },
-  { label: 'unspoken_de', pattern: /\b(haette wissen muessen|das versteht sich|ist doch klar)\b/i },
+  { label: 'unspoken_de', pattern: /\b(h[aä]tte wissen m[uü]ssen|das versteht sich|ist doch klar)\b/i },
   { label: 'unspoken_en', pattern: /\b(should have known|goes without saying|it'?s obvious)\b/i },
   {
     label: 'unspoken_other',
@@ -336,7 +336,7 @@ const TRUST_BREAK_PATTERNS: PatternDef[] = [
 const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
   {
     label: 'values_de',
-    pattern: /\b(unterschiedliche\s*(vorstellung|werte|prioritaet)|mir ist wichtig.*dir nicht|grundsaetzlich\s*anders)\b/i,
+    pattern: /\b(unterschiedliche\s*(vorstellung|werte|priorit[aä]t)|mir ist wichtig.*dir nicht|grunds[aä]tzlich\s*anders)\b/i,
   },
   { label: 'values_en', pattern: /\b(different\s*(values|priorities|views)|matters to me.*not to you|fundamentally\s*different)\b/i },
   {
@@ -344,7 +344,7 @@ const VALUE_CONFLICT_PATTERNS: PatternDef[] = [
     pattern:
       /(valores|prioridades|visi[oó]n distinta|me importa.*a ti no|valeurs|priorit[eé]s|fondamentalement diff[eé]rent|valori|priorit[aà]|fondamentalmente diverso|vis[aã]o diferente|o que importa para mim.*nao importa para ti|o que importa para mim.*não importa para ti|degerler|değerler|oncelikler|öncelikler|benim icin onemli olan|benim için önemli olan|temelden farkli|temelden farklı|ценност|приоритет|принципиально по-разному|قيم|اولويات|أولويات|رؤية مختلفة|هذا مهم لي وانت لا|هذا مهم لي وأنت لا|ערכים|עדיפויות|תפיסת עולם שונה|זה חשוב לי ולך לא|मूल्य|प्राथमिकताएँ|अलग नज़रिया|मेरे लिए महत्वपूर्ण|মূল্যবোধ|অগ্রাধিকার|ভিন্ন দৃষ্টিভঙ্গি|আমার কাছে গুরুত্বপূর্ণ|価値観|優先順位|考え方が違う|가치관|우선순위|생각이 달라|价值观|优先级|想法不同|这对我很重要|nilai|prioritas|cara pandang berbeda|ini penting bagiku)/i,
   },
-  { label: 'worldview_de', pattern: /\b(welt(?:anschauung|bild)|ueberzeugung|glaube|prinzip)\b/i },
+  { label: 'worldview_de', pattern: /\b(welt(?:anschauung|bild)|[uü]berzeugung|glaube|prinzip)\b/i },
   { label: 'worldview_en', pattern: /\b(worldview|belief|conviction|principle)\b/i },
   {
     label: 'worldview_other',
@@ -383,7 +383,7 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
   {
     label: 'life_de',
     pattern:
-      /\b(lebensentwurf|zukunftsplan|zusammen\s*bleiben|getrennte\s*wege|ich\s*will\s*kinder|keine\s*kinder|kinderfrage|umziehen|auswandern)\b/i,
+      /\b(lebensentwurf|zukunftsplan|zusammen\s*bleiben|gêtrennte\s*wege|ich\s*will\s*kinder|keine\s*kinder|kinderfrage|umziehen|auswandern)\b/i,
   },
   {
     label: 'life_en',
@@ -395,12 +395,12 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
     pattern:
       /(plan de vida|futuro juntos|seguir juntos|tener hijos|no tener hijos|mudarnos|plan de vie|avenir ensemble|avoir des enfants|pas d'enfants|trasladarnos|progetto di vita|futuro insieme|avere figli|non avere figli|trasferirsi|plano de vida|futuro juntos|continuar juntos|ter filhos|nao ter filhos|não ter filhos|mudar de pais|mudar de país|gelecek plani|gelecek planı|birlikte kalmak|cocuk istiyorum|çocuk istiyorum|cocuk istemiyorum|çocuk istemiyorum|tasinmak|taşınmak|план на жизнь|будущее вместе|хочу детей|не хочу детей|переехать|خطة حياة|مستقبلنا|نريد اطفال|نريد أطفال|لا اريد اطفال|لا أريد أطفال|انتقال|هجرة|תוכנית חיים|עתיד ביחד|להישאר יחד|ילדים|לא רוצה ילדים|לעבור|भविष्य|साथ रहना|बच्चे चाहिए|बच्चे नहीं चाहिए|स्थानांतरण|ভবিষ্যৎ|একসাথে থাকা|সন্তান চাই|সন্তান চাই না|স্থানান্তর|将来|一緒にいたい|子どもがほしい|子どもはほしくない|引っ越し|미래|계속 함께|아이를 원해|아이를 원하지 않아|이사|人生规划|一起的未来|想要孩子|不要孩子|搬家|rencana hidup|masa depan bersama|ingin punya anak|tidak ingin punya anak|pindah)/i,
   },
-  { label: 'separation_de', pattern: /\b(trennung|scheidung|auseinander|will\s*nicht\s*mehr)\b/i },
-  { label: 'separation_en', pattern: /\b(separation|divorce|break\s*up|can'?t\s*go\s*on)\b/i },
+  { label: 'séparation_de', pattern: /\b(trennung|scheidung|auseinander|will\s*nicht\s*mehr)\b/i },
+  { label: 'séparation_en', pattern: /\b(séparation|divorce|break\s*up|can'?t\s*go\s*on)\b/i },
   {
-    label: 'separation_other',
+    label: 'séparation_other',
     pattern:
-      /(separaci[oó]n|divorcio|no quiero seguir|s[eé]paration|divorce|je ne peux plus continuer|separazione|divorzio|non voglio pi[uù]|separacao|separação|divorcio|divórcio|nao quero continuar|não quero continuar|ayrilik|ayrılık|bosanma|boşanma|devam etmek istemiyorum|расставан|развод|не могу больше так|انفصال|طلاق|لا اريد الاستمرار|لا أريد الاستمرار|פרידה|גירושין|אני לא רוצה להמשיך|अलगाव|तलाक|मैं आगे नहीं बढ़ना चाहता|मैं आगे नहीं बढ़ना चाहती|বিচ্ছেদ|ডিভোর্স|আমি আর চালিয়ে যেতে চাই না|別れたい|離婚したい|もう続けたくない|헤어지고 싶어|이혼하고 싶어|더는 이어 가고 싶지 않아|分开|离婚|我不想继续了|berpisah|cerai|aku tidak mau lanjut)/i,
+      /(separaci[oó]n|divorcio|no quiero seguir|s[eé]paration|divorce|je ne peux plus continuer|separazione|divorzio|non voglio pi[uù]|separação|separação|divorcio|divórcio|nao quero continuar|não quero continuar|ayrilik|ayrılık|bosanma|boşanma|devam etmek istemiyorum|расставан|развод|не могу больше так|انفصال|طلاق|لا اريد الاستمرار|لا أريد الاستمرار|פרידה|גירושין|אני לא רוצה להמשיך|अलगाव|तलाक|मैं आगे नहीं बढ़ना चाहता|मैं आगे नहीं बढ़ना चाहती|বিচ্ছেদ|ডিভোর্স|আমি আর চালিয়ে যেতে চাই না|別れたい|離婚したい|もう続けたくない|헤어지고 싶어|이혼하고 싶어|더는 이어 가고 싶지 않아|分开|离婚|我不想继续了|berpisah|cerai|aku tidak mau lanjut)/i,
   },
   {
     label: 'life_fa_ur',
@@ -408,7 +408,7 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
       /(طرح زندگی|آینده با هم|بچه می.?خواهم|بچه نمی.?خواهم|اسباب.?کشی|زندگی کا منصوبہ|اکٹھے مستقبل|بچے چاہییں|بچے نہیں چاہییں|منتقلی)/i,
   },
   {
-    label: 'separation_fa_ur',
+    label: 'séparation_fa_ur',
     pattern: /(جدایی|طلاق|نمی.?خواهم ادامه بدهم|علیحدگی|میں مزید نہیں چلنا چاہتا|میں مزید نہیں چلنا چاہتی)/i,
   },
   {
@@ -416,7 +416,7 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
     pattern: /(toekomst samen|kinderen|geen kinderen|verhuizen|uit elkaar|livsplan|fremtid sammen|børn|ingen børn|flytte|gå hver til sit)/i,
   },
   {
-    label: 'separation_nl_da',
+    label: 'séparation_nl_da',
     pattern: /(scheiding|uit elkaar gaan|ik wil niet verder|skilsmisse|slå op|jeg vil ikke fortsætte)/i,
   },
   {
@@ -425,13 +425,13 @@ const LIFE_DESIGN_PATTERNS: PatternDef[] = [
       /(plan na zycie|plan na życie|przyszlosc razem|przyszłość razem|chce dzieci|chcę dzieci|nie chce dzieci|nie chcę dzieci|przeprowadzka|життєвий план|майбутнє разом|хочу дітей|не хочу дітей|переїзд)/i,
   },
   {
-    label: 'separation_pl_uk',
+    label: 'séparation_pl_uk',
     pattern: /(rozstanie|rozwod|rozwód|nie chce dalej|nie chcę dalej|розрив|розлучення|я не хочу далі|я не хочу так продовжувати)/i,
   },
 ];
 
 const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
-  { label: 'time_de', pattern: /\b(keine\s*zeit|ueberfordert|ueberlastet|zu\s*viel|nicht\s*schaffen|burn\s*out)\b/i },
+  { label: 'time_de', pattern: /\b(keine\s*zeit|[uü]berfordert|[uü]berlastet|zu\s*viel|nicht\s*schaffen|burn\s*out)\b/i },
   { label: 'time_en', pattern: /\b(no\s*time|overwhelmed|overloaded|too\s*much|can'?t\s*manage|burn\s*out)\b/i },
   {
     label: 'time_other',
@@ -447,7 +447,7 @@ const RESOURCE_CONSTRAINT_PATTERNS: PatternDef[] = [
   },
   {
     label: 'support_de',
-    pattern: /\b(keine\s*hilfe|allein\s*mit|brauchen\s*(eine|einen)\s*(nanny|hilfe|unterstuetzung)|keiner\s*hilft)\b/i,
+    pattern: /\b(keine\s*hilfe|allein\s*mit|brauchen\s*(eine|einen)\s*(nanny|hilfe|unterst[uü]tzung)|keiner\s*hilft)\b/i,
   },
   { label: 'support_en', pattern: /\b(no\s*help|alone\s*with|need\s*(a\s*)?(nanny|help|support)|nobody\s*helps)\b/i },
   {

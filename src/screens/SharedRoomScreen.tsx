@@ -29,6 +29,8 @@ import AsyncMessageWrapper from '../components/AsyncMessageWrapper';
 import { getRoom, pauseRoom, resumeRoom } from '../lib/db/rooms';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCurrentLanguage } from '../i18n';
+import RoomTabBar, { type RoomTab } from '../components/RoomTabBar';
+import EssencePanel from '../components/EssencePanel';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
@@ -107,6 +109,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     scope: 'shared',
   });
 
+  const [activeTab, setActiveTab] = useState<RoomTab>('chat');
   const [suggestions, setSuggestions] = useState<MediatorSuggestion[]>([]);
   const [manualEssenceLoading, setManualEssenceLoading] = useState(false);
   const flatListRef = useRef<FlatList<Message>>(null);
@@ -366,7 +369,10 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
         </View>
       )}
       {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => dismissSafetyBanner(latestSafetyMessageId)} />}
-      {loading ? (
+      <RoomTabBar activeTab={activeTab} onTabChange={setActiveTab} />
+      {activeTab === 'essences' ? (
+        <EssencePanel roomId={room_id} threadId={thread_id} scope="shared" currentUserId={currentUserId ?? undefined} isReadOnly={isReadOnly} />
+      ) : loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand} />
         </View>

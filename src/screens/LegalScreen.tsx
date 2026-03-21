@@ -1,23 +1,16 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { RootStackParamList } from '../types';
+import { getCurrentLanguage } from '../i18n';
 
 const LEGAL_BASE_URL = process.env.EXPO_PUBLIC_LEGAL_BASE_URL ?? 'https://3lc4pt41n.github.io/der_dritte/legal';
 
-type LegalScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Legal'>;
-
 const LegalScreen = () => {
   const { t } = useTranslation();
-  const navigation = useNavigation<LegalScreenNavigationProp>();
 
-  const openLegalPage = (path: string, title: string) => {
-    navigation.navigate('LegalWebView', {
-      url: `${LEGAL_BASE_URL}/${path}`,
-      title,
-    });
+  const openLegalPage = (path: string) => {
+    const lang = getCurrentLanguage();
+    void Linking.openURL(`${LEGAL_BASE_URL}/${path}?lang=${lang}`);
   };
 
   return (
@@ -27,7 +20,7 @@ const LegalScreen = () => {
       <TouchableOpacity
         testID="legal-privacy-button"
         style={styles.linkCard}
-        onPress={() => openLegalPage('privacy.html', t('legal.privacy'))}
+        onPress={() => openLegalPage('privacy.html')}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={t('legal.privacy')}
@@ -39,7 +32,7 @@ const LegalScreen = () => {
       <TouchableOpacity
         testID="legal-terms-button"
         style={styles.linkCard}
-        onPress={() => openLegalPage('terms.html', t('legal.terms'))}
+        onPress={() => openLegalPage('terms.html')}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={t('legal.terms')}
@@ -51,7 +44,7 @@ const LegalScreen = () => {
       <TouchableOpacity
         testID="legal-impressum-button"
         style={styles.linkCard}
-        onPress={() => openLegalPage('impressum.html', t('legal.impressum'))}
+        onPress={() => openLegalPage('impressum.html')}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={t('legal.impressum')}

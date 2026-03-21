@@ -193,37 +193,73 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   }, [threadId]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToMessages(threadId, (newMessage) => {
-      if (newMessage.target_user_id && (!currentUserId || newMessage.target_user_id !== currentUserId)) {
-        return;
-      }
+    let cancelled = false;
 
-      setMessages((prev) => {
-        if (prev.some((msg) => msg.id === newMessage.id)) return prev;
-
-        const optimisticIndex = prev.findIndex(
-          (msg) =>
-            msg.id.startsWith('temp-') &&
-            msg.sender_type === 'user' &&
-            msg.sender_user_id === newMessage.sender_user_id &&
-            msg.content === newMessage.content,
-        );
-
-        if (optimisticIndex !== -1) {
-          const next = [...prev];
-          next[optimisticIndex] = newMessage;
-          return next;
+    const unsubscribe = subscribeToMessages(
+      threadId,
+      (newMessage) => {
+        if (newMessage.target_user_id && (!currentUserId || newMessage.target_user_id !== currentUserId)) {
+          return;
         }
 
-        return [...prev, newMessage];
-      });
+        setMessages((prev) => {
+          if (prev.some((msg) => msg.id === newMessage.id)) return prev;
 
-      if (newMessage.sender_type === 'mediator') {
-        setIsMediatorTyping(false);
-      }
-    });
+          const optimisticIndex = prev.findIndex(
+            (msg) =>
+              msg.id.startsWith('temp-') &&
+              msg.sender_type === 'user' &&
+              msg.sender_user_id === newMessage.sender_user_id &&
+              msg.content === newMessage.content,
+          );
 
-    return () => unsubscribe();
+          if (optimisticIndex !== -1) {
+            const next = [...prev];
+            next[optimisticIndex] = newMessage;
+            return next;
+          }
+
+          return [...prev, newMessage];
+        });
+
+        if (newMessage.sender_type === 'mediator') {
+          setIsMediatorTyping(false);
+        }
+      },
+      // Once the realtime subscription is confirmed active, re-fetch messages
+      // to close any gap between the initial load and subscription activation.
+      // This prevents missed messages when the INSERT fires before the channel
+      // is fully subscribed (race condition).
+      async () => {
+        if (cancelled) return;
+        try {
+          const freshMessages = await getMessages(threadId);
+          if (!cancelled) {
+            setMessages((prev) => {
+              // Merge: keep all existing messages (including optimistic ones)
+              // and add any that were missed during the subscription gap.
+              const existingIds = new Set(prev.map((m) => m.id));
+              const missed = freshMessages.filter((m) => !existingIds.has(m.id));
+              if (missed.length === 0) return prev;
+              const merged = [...prev.filter((m) => !m.id.startsWith('temp-')), ...missed];
+              // Re-merge any optimistic messages that haven't been confirmed yet
+              const confirmedIds = new Set(merged.map((m) => m.id));
+              const pendingOptimistic = prev.filter((m) => m.id.startsWith('temp-') && !confirmedIds.has(m.id));
+              return [...merged, ...pendingOptimistic].sort(
+                (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+              );
+            });
+          }
+        } catch (error) {
+          console.warn('Failed to re-fetch messages after subscription activated:', error);
+        }
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [threadId, currentUserId]);
 
   const readOnlyReason: ReadOnlyReason | null = useMemo(() => {

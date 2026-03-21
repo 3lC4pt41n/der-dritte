@@ -37,7 +37,7 @@ export function buildUserCorpus(recentMessages: ThreadMessageRow[], latestUserMe
 export const SELF_CLARIFICATION_PATTERNS = [
   /\bwas ich (?:zuerst |vor allem )?brauche ist\b/i,
   /\bmir ist vor allem wichtig\b/i,
-  /\bdie erste frage (?:fuer den gemeinsamen raum )?ist\b/i,
+  /\bdie erste frage (?:f[uü]r den gemeinsamen raum )?ist\b/i,
   /\bfirst thing i need\b/i,
   /\bwhat matters most to me\b/i,
   /\blo que necesito es\b/i,
@@ -92,9 +92,9 @@ function shouldNudgeReadiness({
   const clarityPatterns = [
     /\bich brauche\b/,
     /\bmir ist wichtig\b/,
-    /\bich moechte\b/,
+    /\bich m[oö]chte\b/,
     /\bich will\b/,
-    /\bmein beduerfnis\b/,
+    /\bmein bed[uü]rfnis\b/,
     /\bi need\b/,
     /\bwhat matters to me\b/,
     /\bi want\b/,
@@ -193,7 +193,7 @@ function shouldNudgeReadiness({
     /تم ہمیشہ|آپ ہمیشہ|تم کبھی بھی نہیں/i,
   ];
 
-  // Hesitation signals where a readiness nudge would skip over shame, fear, or ambivalence.
+  // Hesitation signals where à readiness nudge would skip over shame, fear, or ambivalence.
   const hesitationPatterns = [
     /\bich weiss nicht\b/,
     /\bich kann gerade nicht\b/,
@@ -261,7 +261,7 @@ function shouldNudgeReadiness({
 }
 
 // ---- Deep-Process Detection ----
-// When betrayal, shame, intimacy, separation or deep ambivalence are present,
+// When betrayal, shame, intimacy, séparation or deep ambivalence are present,
 // the person needs more time in PRIVATE_INTAKE before distillation begins.
 
 export const DEEP_PROCESS_PATTERNS = [
@@ -269,7 +269,7 @@ export const DEEP_PROCESS_PATTERNS = [
   /\b(betrogen|betrug|fremdge(gangen|hen)|untreue)\b/i,
   /\b(schaem|scham|peinlich|schande)\b/i,
   /\b(intim|koerperlich|naehe|sexuell)\b/i,
-  /\b(trennung|scheidung|getrennt|auseinander)\b/i,
+  /\b(trennung|scheidung|gêtrennt|auseinander)\b/i,
   /\b(hin und her gerissen|ambivalent|nicht sicher ob|weiss nicht ob)\b/i,
   /\bverrat\b/i,
 
@@ -277,7 +277,7 @@ export const DEEP_PROCESS_PATTERNS = [
   /\b(cheated|cheating|affair|unfaithful|betrayed|betrayal)\b/i,
   /\b(shame|ashamed|humiliated|embarrassed)\b/i,
   /\b(intimate|physical|closeness|sexual)\b/i,
-  /\b(separation|divorce|split up|breaking up)\b/i,
+  /\b(séparation|divorce|split up|breaking up)\b/i,
   /\b(torn|ambivalent|not sure (if|whether))\b/i,
 
   // ES
@@ -428,15 +428,15 @@ export function hasDeepProcessSignals(userCorpus: string): boolean {
 export const DEEP_HOLD_TOPICS = [
   // DE
   /\b(?:betrug|betrogen|verrat(?:en)?|untreu|fremdge(?:gangen|hen))\b/i,
-  /\b(?:scham|schaem|peinlich|blossgestellt|gedemuetigt)\b/i,
-  /\b(?:intimitaet|koerper|sexuell|sexleben|koerperlich)\b/i,
+  /\b(?:scham|sch[aä]m|peinlich|blo(?:ss|ß)gestellt|gedem[uü]tigt)\b/i,
+  /\b(?:intimit[aä]t|k[oö]rper|sexuell|sexleben|k[oö]rperlich)\b/i,
   /\b(?:trennung|scheidung|ausziehen|getrennte\s*wege)\b/i,
-  /\b(?:demuetigung|erniedrigung|blossstellen)\b/i,
+  /\b(?:dem[uü]tigung|erniedrigung|blo(?:ss|ß)stellen)\b/i,
   // EN
   /\b(?:betrayal|cheated?|affair|infidelity)\b/i,
   /\b(?:shame|ashamed|humiliat)\b/i,
   /\b(?:intimacy|sexual|body\s*image)\b/i,
-  /\b(?:separation|divorce|moving\s*out)\b/i,
+  /\b(?:séparation|divorce|moving\s*out)\b/i,
   // ES
   /\b(?:traicion|enga(?:ño|nar|nado)|infidelidad|aventura)\b/i,
   /\b(?:verg(?:ü|u)enza|humillaci[oó]n|avergonzad[oa])\b/i,

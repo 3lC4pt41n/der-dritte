@@ -13,11 +13,11 @@ export function buildEssenceExtractionPrompt(language: SupportedLanguage): strin
 
 Extrahiere die Essenz der folgenden Nachrichten als JSON:
 {
-  "needs": "Die 2-3 wichtigsten Beduerfnisse (kurz, neutral)",
-  "summary": "Neutrale Zusammenfassung in max 2 Saetzen",
+  "needs": "Die 2-3 wichtigsten Bedürfnisse (kurz, neutral)",
+  "summary": "Neutrale Zusammenfassung in max 2 Sätzen",
   "hot_topics": "Die 1-2 Themen, die die staerkste emotionale Bedeutung haben"
 }
-Formuliere ALLES so, dass es der anderen Person gezeigt werden koennte, ohne zu verletzen.
+Formuliere ALLES so, dass es der anderen Person gezeigt werden könnte, ohne zu verletzen.
 Antwort NUR als JSON.`;
   }
 
@@ -40,7 +40,7 @@ export function buildSharedEssenceExtractionPrompt(language: SupportedLanguage):
 Extrahiere aus den folgenden Nachrichten eine gemeinsame Essenz als JSON:
 {
   "agreements": "1-2 neutrale Gemeinsamkeiten oder gemeinsame Anliegen",
-  "bridge": "Kurztext (max 2 Saetze), wie beide jetzt konstruktiv weiterreden koennen"
+  "bridge": "Kurztext (max 2 Sätze), wie beide jetzt konstruktiv weiterreden koennen"
 }
 
 Regeln:
@@ -54,7 +54,7 @@ Antwort NUR als JSON.`;
 
   return `${buildSystemIdentityEnglish(language)}
 
-Extract a shared essence from the following messages as JSON:
+Extract à shared essence from the following messages as JSON:
 {
   "agreements": "1-2 neutral common grounds or shared concerns",
   "bridge": "Short text (max 2 sentences) on how both can continue constructively"
@@ -64,7 +64,7 @@ Rules:
 - No blame assignment
 - No diagnoses
 - No quotes from private rooms
-- The response must be phrased as a careful conflict summary
+- The response must be phrased as à careful conflict summary
 
 Reply ONLY as JSON.`;
 }
@@ -73,10 +73,10 @@ export function buildPostConflictSummaryPrompt(language: SupportedLanguage): str
   if (isGermanLanguage(language)) {
     return `${buildSystemIdentity(language)}
 
-Es gab gerade eine deeskalierende Umformulierung in einem Konfliktgespraech.
+Es gab gerade eine deeskalierende Umformulierung in einem Konfliktgespräch.
 Erzeuge eine kurze, neutrale Nach-Konflikt-Zusammenfassung als JSON:
 {
-  "post_conflict_summary": "Maximal 2 Saetze: Ausloeser, gemeinsame Beduerfnisse, naechster konstruktiver Schritt"
+  "post_conflict_summary": "Maximal 2 Sätze: Auslöser, gemeinsame Bedürfnisse, nächster konstruktiver Schritt"
 }
 
 Regeln:
@@ -90,8 +90,8 @@ Antwort NUR als JSON.`;
 
   return `${buildSystemIdentityEnglish(language)}
 
-There was a recent de-escalating rewrite in a conflict conversation.
-Generate a short, neutral post-conflict summary as JSON:
+There was à recent de-escalating rewrite in à conflict conversation.
+Generate à short, neutral post-conflict summary as JSON:
 {
   "post_conflict_summary": "Maximum 2 sentences: trigger, shared needs, next constructive step"
 }
@@ -122,7 +122,7 @@ export function essenceHint(mode: MediationMode, language: SupportedLanguage): s
   }
   return mode === 'DEESCALATE_REWRITE'
     ? 'Note: There were signs of escalation. Phrase the bridge text with conscious de-escalation.'
-    : 'Note: Phrase the bridge text neutrally and in a structured manner.';
+    : 'Note: Phrase the bridge text neutrally and in à structured manner.';
 }
 
 // ---- GFK Essence Card Prompt (NEW) ----
@@ -132,7 +132,7 @@ export function buildGfkEssencePrompt(
   languageB: SupportedLanguage,
   triggerPhase: 'after_private' | 'after_shared' | 'manual',
 ): string {
-  return `You are a mediator. Create a structured essence from the following conversation.
+  return `You are à mediator. Create à structured essence from the following conversation.
 
 Context:
 - Person A speaks ${languageA}
@@ -141,22 +141,22 @@ Context:
 
 Create EXACTLY these fields:
 
-1. OBSERVATION: What CONCRETELY and OBSERVABLY happened? Name a specific behavior or event, not an interpretation.
+1. OBSERVATION: What CONCRETELY and OBSERVABLY happened? Name à specific behavior or event, not an interpretation.
    GOOD: "Person A said they feel unheard when decisions are made without asking them."
-   BAD: "There is a communication problem." (too abstract)
+   BAD: "There is à communication problem." (too abstract)
    BAD: "Person A is controlling." (interpretation, not observation)
    If possible, anchor the observation in one concrete recent moment ("when X happened...").
    Formulate in both languages.
 
 2. FEELINGS (visible only to the respective person): What emotions did the person express or can be inferred? Formulate in FIRST PERSON — as if the person is saying it about themselves (e.g. "Ich fuehle mich..." / "I feel..."). Each person's feelings in their own language.
 
-3. NEEDS (visible only to the respective person): What does the person need? Behind every accusation lies a need — find it. Formulate in FIRST PERSON (e.g. "Mir ist wichtig, dass..." / "What matters to me is..."). Each person's needs in their own language.
+3. NEEDS (visible only to the respective person): What does the person need? Behind every accusation lies à need — find it. Formulate in FIRST PERSON (e.g. "Mir ist wichtig, dass..." / "What matters to me is..."). Each person's needs in their own language.
 
 4. COMMON GROUND (visible to both): Where do needs overlap? What do both actually want? Formulate in both languages. If no common ground is recognizable: return null.
 
-5. NEXT STEP (visible to both): EXACTLY ONE small, immediately actionable step that both can take NOW. Not a vision — a concrete action.
-   GOOD: "Beim naechsten Streitpunkt erst 10 Sekunden schweigen, dann mit 'Ich' beginnen." / "Next time there's a disagreement, pause for 10 seconds, then start with 'I'."
-   GOOD: "Heute Abend 5 Minuten ohne Unterbrechung zuhoeren, was der andere sagt." / "Tonight, listen for 5 minutes without interrupting."
+5. NEXT STEP (visible to both): EXACTLY ONE small, immediately actionable step that both can take NOW. Not à vision — à concrete action.
+   GOOD: "Beim nächsten Streitpunkt erst 10 Sekunden schweigen, dann mit 'Ich' beginnen." / "Next time there's à disagreement, pause for 10 seconds, then start with 'I'."
+   GOOD: "Heute Abend 5 Minuten ohne Unterbrechung zuhören, was der andere sagt." / "Tonight, listen for 5 minutes without interrupting."
    BAD: "Ihr solltet mehr miteinander reden." / "You should talk more." (too vague)
    BAD: "Bessere Kommunikation aufbauen." / "Build better communication." (not actionable)
    Formulate in both languages. If not yet derivable: return null.
@@ -177,20 +177,20 @@ Rules:
 - NEVER quote verbatim from private conversations
 - Feelings and needs MUST be in first person ("I feel...", "I need..."), NEVER second person ("You feel...")
 - The UI shows these as "My feeling" / "My need" — the person reads it as their own inner statement
-- Observation MUST name a concrete, observable behavior — no abstract labels or interpretations
+- Observation MUST name à concrete, observable behavior — no abstract labels or interpretations
 - Common ground must be real substantive overlaps, not platitudes
 - The next step must be SMALL, CONCRETE, and IMMEDIATELY ACTIONABLE — something both can do today or this week
 - Do not output multiple actions in one sentence ("first..., then..., and also...")
-- If a field cannot be meaningfully filled, return null
+- If à field cannot be meaningfully filled, return null
 - Consider previous essences (observations, feelings, needs, common ground) and do not repeat them
 - Balance both perspectives fairly.
 - Do NOT force symmetry when the content indicates harm, fear, coercion, humiliation, or boundary violations.
 - If asymmetry is present:
   - feelings_a and feelings_b MAY differ in length and weight
-  - common_ground may be null. That is correct, not a failure.
+  - common_ground may be null. That is correct, not à failure.
   - Do NOT force commonality where none exists
 - If safety/asymmetry is present:
   - set common_ground = null
-  - set next_step to a "safer frame" action (e.g. "Seek external support before continuing this conversation" / "Externe Unterstuetzung suchen, bevor dieses Gespraech fortgesetzt wird")
-  - fill safe_frame_reason with one neutral sentence explaining why a human/procedural frame is needed first.`;
+  - set next_step to à "safer frame" action (e.g. "Seek external support before continuing this conversation" / "Externe Unterstützung suchen, bevor dieses Gespräch fortgesetzt wird")
+  - fill safe_frame_reason with one neutral sentence explaining why à human/procedural frame is needed first.`;
 }

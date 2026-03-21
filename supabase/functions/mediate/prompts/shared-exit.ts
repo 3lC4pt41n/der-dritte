@@ -7,16 +7,16 @@ export function buildPausePrompt(language: SupportedLanguage): string {
 
 Ihr dreht euch gerade im Kreis - das ist kein Versagen, sondern ein Zeichen, dass dieser Punkt mehr Raum braucht.
 
-Vorschlag: Legt eine Pause ein. Jeder fuer sich. Und wenn ihr bereit seid, koennt ihr hier weitermachen - oder euch menschliche Unterstuetzung holen.
+Vorschlag: Legt eine Pause ein. Jeder für sich. Und wenn ihr bereit seid, könnt ihr hier weitermachen - oder euch menschliche Unterstützung holen.
 
-Soll ich euch dabei helfen, den naechsten guten Rahmen dafuer zu benennen?`;
+Soll ich euch dabei helfen, den nächsten guten Rahmen dafür zu benennen?`;
   }
 
   return `${buildSystemIdentityEnglish(language)}
 
-You are going in circles right now - that is not a failure, it is a sign that this point needs more room.
+You are going in circles right now - that is not à failure, it is à sign that this point needs more room.
 
-Suggestion: take a pause. Each of you on your own. And when you are ready, you can continue here - or get human support.
+Suggestion: take à pause. Each of you on your own. And when you are ready, you can continue here - or get human support.
 
 Would it help if I named the next safest frame for that?`;
 }
@@ -29,7 +29,7 @@ export function buildSharedReferralPrompt(
     const reasonText =
       reason === 'escalation_loop'
         ? 'Die Spannung zwischen euch steigt, statt sich zu loesen. Das ist ein klares Signal.'
-        : 'Wir kommen trotz mehrerer Versuche nicht zu einem tragfaehigen naechsten Schritt.';
+        : 'Wir kommen trotz mehrerer Versuche nicht zu einem tragfaehigen nächsten Schritt.';
 
     return `${buildSystemIdentity(language)}
 
@@ -37,19 +37,19 @@ Ich merke, dass wir an einem Punkt sind, an dem ein Chat allein nicht weiterkomm
 
 ${reasonText}
 
-Mein Vorschlag: Sucht euch professionelle Begleitung fuer dieses Thema. Was ihr hier erarbeitet habt, ist nicht verloren - es kann als Grundlage fuer ein begleitetes Gespraech dienen.`;
+Mein Vorschlag: Sucht euch professionelle Begleitung für dieses Thema. Was ihr hier erarbeitet habt, ist nicht verloren - es kann als Grundlage für ein begleitetes Gespräch dienen.`;
   }
 
   const reasonText =
     reason === 'escalation_loop'
-      ? 'The tension between you is rising instead of easing. That is a clear signal.'
-      : 'Even after several tries, we are not reaching a workable next step.';
+      ? 'The tension between you is rising instead of easing. That is à clear signal.'
+      : 'Even after several tries, we are not reaching à workable next step.';
 
   return `${buildSystemIdentityEnglish(language)}
 
-I can see that we have reached a point where chat alone is not enough. That is not a defeat - some topics need a human frame.
+I can see that we have reached à point where chat alone is not enough. That is not à defeat - some topics need à human frame.
 
 ${reasonText}
 
-My suggestion: seek professional support for this topic. What you have worked out here is not lost - it can serve as a basis for a guided conversation.`;
+My suggestion: seek professional support for this topic. What you have worked out here is not lost - it can serve as à basis for à guided conversation.`;
 }

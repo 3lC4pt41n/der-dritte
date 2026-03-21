@@ -64,7 +64,11 @@ export async function saveMediatorMessage(threadId: string, content: string, met
 
 // ---- Realtime Subscription fuer neue Nachrichten ----
 
-export function subscribeToMessages(threadId: string, onMessage: (message: Message) => void) {
+export function subscribeToMessages(
+  threadId: string,
+  onMessage: (message: Message) => void,
+  onSubscribed?: () => void,
+) {
   const channel = supabase
     .channel(`messages:${threadId}`)
     .on(
@@ -79,7 +83,14 @@ export function subscribeToMessages(threadId: string, onMessage: (message: Messa
         onMessage(payload.new as Message);
       },
     )
-    .subscribe();
+    .subscribe((status) => {
+      // Once the subscription is confirmed active, notify the caller so it can
+      // re-fetch messages to close any gap between the initial load and the
+      // moment the realtime channel became live.
+      if (status === 'SUBSCRIBED' && onSubscribed) {
+        onSubscribed();
+      }
+    });
 
   return () => {
     supabase.removeChannel(channel);
