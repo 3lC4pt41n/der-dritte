@@ -394,7 +394,13 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
       {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => dismissSafetyBanner(latestSafetyMessageId)} />}
       <RoomTabBar activeTab={activeTab} onTabChange={setActiveTab} />
       {activeTab === 'essences' ? (
-        <EssencePanel roomId={room_id} threadId={thread_id} scope="private" currentUserId={currentUserId ?? undefined} isReadOnly={isReadOnly} />
+        <EssencePanel
+          roomId={room_id}
+          threadId={thread_id}
+          scope="private"
+          currentUserId={currentUserId ?? undefined}
+          isReadOnly={isReadOnly}
+        />
       ) : loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand} />

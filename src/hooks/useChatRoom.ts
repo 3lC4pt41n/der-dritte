@@ -245,9 +245,7 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
               // Re-merge any optimistic messages that haven't been confirmed yet
               const confirmedIds = new Set(merged.map((m) => m.id));
               const pendingOptimistic = prev.filter((m) => m.id.startsWith('temp-') && !confirmedIds.has(m.id));
-              return [...merged, ...pendingOptimistic].sort(
-                (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-              );
+              return [...merged, ...pendingOptimistic].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
             });
           }
         } catch (error) {

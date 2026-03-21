@@ -28,9 +28,7 @@ export default function RoomTabBar({ activeTab, onTabChange }: RoomTabBarProps) 
         accessibilityState={{ selected: activeTab === 'chat' }}
         accessibilityLabel={t('roomTabs.chat')}
       >
-        <Text style={[styles.tabText, activeTab === 'chat' && styles.activeTabText]}>
-          {t('roomTabs.chat')}
-        </Text>
+        <Text style={[styles.tabText, activeTab === 'chat' && styles.activeTabText]}>{t('roomTabs.chat')}</Text>
       </TouchableOpacity>
       <TouchableOpacity
         style={[styles.tab, activeTab === 'essences' && styles.activeTab]}
@@ -39,9 +37,7 @@ export default function RoomTabBar({ activeTab, onTabChange }: RoomTabBarProps) 
         accessibilityState={{ selected: activeTab === 'essences' }}
         accessibilityLabel={t('roomTabs.essences')}
       >
-        <Text style={[styles.tabText, activeTab === 'essences' && styles.activeTabText]}>
-          {t('roomTabs.essences')}
-        </Text>
+        <Text style={[styles.tabText, activeTab === 'essences' && styles.activeTabText]}>{t('roomTabs.essences')}</Text>
       </TouchableOpacity>
     </View>
   );

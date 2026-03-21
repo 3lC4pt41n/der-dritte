@@ -247,7 +247,10 @@ const COORDINATION_PATTERNS: PatternDef[] = [
 ];
 
 const EXPECTATION_GAP_PATTERNS: PatternDef[] = [
-  { label: 'implicit_expect_de', pattern: /\b(f[uü]r mich war klar|ich hab erwartet|selbstverst[aä]ndlich|nie besprochen|nie abgemacht)\b/i },
+  {
+    label: 'implicit_expect_de',
+    pattern: /\b(f[uü]r mich war klar|ich hab erwartet|selbstverst[aä]ndlich|nie besprochen|nie abgemacht)\b/i,
+  },
   { label: 'implicit_expect_en', pattern: /\b(i expected|i assumed|it was obvious|never discussed|never agreed|took for granted)\b/i },
   {
     label: 'implicit_expect_other',

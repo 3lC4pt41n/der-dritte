@@ -200,20 +200,15 @@ export async function callLLM(system: string, messages: ConversationMessage[], t
 
       // Detect truncation: if the response was cut off due to max_output_tokens,
       // retry once with a 50% higher token budget to avoid mid-sentence cutoff.
-      const wasMaxTokensTruncated =
-        data.status === 'incomplete' &&
-        data.incomplete_details?.reason === 'max_output_tokens';
+      const wasMaxTokensTruncated = data.status === 'incomplete' && data.incomplete_details?.reason === 'max_output_tokens';
 
       if (wasMaxTokensTruncated && attempt < LLM_MAX_RETRIES) {
         const expandedTokens = Math.round(maxTokens * 1.5);
-        console.warn(
-          `LLM response truncated at ${maxTokens} tokens (attempt ${attempt + 1}), ` +
-            `retrying with ${expandedTokens} tokens`,
-        );
-        captureException(
-          new Error(`LLM output truncated at ${maxTokens} max_output_tokens`),
-          { functionName: 'callLLM', extra: { maxTokens, expandedTokens, attempt: attempt + 1 } },
-        );
+        console.warn(`LLM response truncated at ${maxTokens} tokens (attempt ${attempt + 1}), ` + `retrying with ${expandedTokens} tokens`);
+        captureException(new Error(`LLM output truncated at ${maxTokens} max_output_tokens`), {
+          functionName: 'callLLM',
+          extra: { maxTokens, expandedTokens, attempt: attempt + 1 },
+        });
         // Rebuild payload with higher token budget for the retry
         const expandedPayload = JSON.stringify({
           model,

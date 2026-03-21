@@ -40,10 +40,7 @@ export default function EssencePanel({ roomId, threadId, scope, currentUserId, i
     setLoading(true);
     setError(null);
     try {
-      const [loadedEssences, loadedCards] = await Promise.all([
-        getEssences(roomId),
-        getEssenceCards(roomId),
-      ]);
+      const [loadedEssences, loadedCards] = await Promise.all([getEssences(roomId), getEssenceCards(roomId)]);
       setEssences(loadedEssences);
       setGfkCards(loadedCards);
     } catch (err) {
@@ -80,9 +77,7 @@ export default function EssencePanel({ roomId, threadId, scope, currentUserId, i
   // Deduplicate legacy essences: keep newest version per kind + scope
   const latestEssences = useMemo(() => {
     const seen = new Map<string, Essence>();
-    const sorted = [...essences].sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-    );
+    const sorted = [...essences].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     for (const e of sorted) {
       const key = `${e.kind}:${e.user_id ?? 'shared'}`;
       if (!seen.has(key)) {
@@ -118,10 +113,7 @@ export default function EssencePanel({ roomId, threadId, scope, currentUserId, i
     () => (currentUserId ? filteredEssences.filter((e) => e.user_id === currentUserId) : []),
     [filteredEssences, currentUserId],
   );
-  const sharedEssences = useMemo(
-    () => filteredEssences.filter((e) => e.user_id === null),
-    [filteredEssences],
-  );
+  const sharedEssences = useMemo(() => filteredEssences.filter((e) => e.user_id === null), [filteredEssences]);
 
   const handleRequestManualEssence = async () => {
     setManualLoading(true);
@@ -214,9 +206,7 @@ export default function EssencePanel({ roomId, threadId, scope, currentUserId, i
           accessibilityRole="button"
           accessibilityLabel={t('chat.manualEssenceCta')}
         >
-          <Text style={styles.manualButtonText}>
-            {manualLoading ? t('chat.manualEssenceLoading') : t('chat.manualEssenceCta')}
-          </Text>
+          <Text style={styles.manualButtonText}>{manualLoading ? t('chat.manualEssenceLoading') : t('chat.manualEssenceCta')}</Text>
         </TouchableOpacity>
       )}
     </ScrollView>
