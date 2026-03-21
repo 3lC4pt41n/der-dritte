@@ -114,12 +114,7 @@ function extractResponseText(data: ResponsesApiResponse): string | null {
   return contentParts.join('\n\n');
 }
 
-export async function callLLM(
-  system: string,
-  messages: ConversationMessage[],
-  temperature = 0.4,
-  maxTokens = 500,
-): Promise<string> {
+export async function callLLM(system: string, messages: ConversationMessage[], temperature = 0.4, maxTokens = 500): Promise<string> {
   // GPT-5.4 in the Responses API rejects temperature, so prompting and reasoning effort
   // are the primary control surfaces here.
   void temperature;
