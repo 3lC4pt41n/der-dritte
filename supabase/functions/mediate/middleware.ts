@@ -52,6 +52,11 @@ export interface ValidatedRequest {
   diagnosticDelivered: boolean;
 }
 
+const ROOM_METADATA_SELECT = 'status, relationship_type, transition_mode, intensity_assessment, intensity_trail, diagnostic_delivered';
+const ROOM_METADATA_SELECT_WITHOUT_DIAGNOSTIC = 'status, relationship_type, transition_mode, intensity_assessment, intensity_trail';
+const ROOM_METADATA_SELECT_LEGACY = 'status, relationship_type, transition_mode, intensity_assessment';
+const ROOM_METADATA_SELECT_MINIMAL = 'status';
+
 // ---- Auth ----
 
 export function authenticateRequest(req: Request): AuthenticatedContext | Response {
@@ -161,25 +166,7 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
   }
 
   // Room status
-  // DB MIGRATION REQUIRED:
-  // ALTER TABLE rooms ADD COLUMN IF NOT EXISTS diagnostic_delivered boolean DEFAULT false;
-  let roomLookup = await ctx.adminClient
-    .from('rooms')
-    .select('status, relationship_type, transition_mode, intensity_assessment, intensity_trail, diagnostic_delivered')
-    .eq('id', room_id)
-    .single();
-
-  if (
-    roomLookup.error &&
-    (`${roomLookup.error.code ?? ''}` === '42703' || `${roomLookup.error.message ?? ''}`.toLowerCase().includes('diagnostic_delivered'))
-  ) {
-    console.warn('rooms.diagnostic_delivered is not available yet. Falling back to legacy room metadata lookup.');
-    roomLookup = await ctx.adminClient
-      .from('rooms')
-      .select('status, relationship_type, transition_mode, intensity_assessment, intensity_trail')
-      .eq('id', room_id)
-      .single();
-  }
+  const roomLookup = await loadRoomMetadata(ctx.adminClient, room_id);
 
   const { data: roomRecord, error: roomLookupError } = roomLookup;
 
@@ -233,6 +220,39 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
 }
 
 // ---- Helpers ----
+
+function isMissingColumnError(error: { code?: string | null; message?: string | null } | null, column: string): boolean {
+  if (!error) {
+    return false;
+  }
+
+  return `${error.code ?? ''}` === '42703' || `${error.message ?? ''}`.toLowerCase().includes(column.toLowerCase());
+}
+
+async function loadRoomMetadata(adminClient: EdgeSupabaseClient, roomId: string) {
+  let roomLookup = await adminClient.from('rooms').select(ROOM_METADATA_SELECT).eq('id', roomId).single();
+
+  if (isMissingColumnError(roomLookup.error, 'diagnostic_delivered')) {
+    console.warn('rooms.diagnostic_delivered is not available yet. Falling back to room metadata lookup without the diagnostic flag.');
+    roomLookup = await adminClient.from('rooms').select(ROOM_METADATA_SELECT_WITHOUT_DIAGNOSTIC).eq('id', roomId).single();
+  }
+
+  if (isMissingColumnError(roomLookup.error, 'intensity_trail')) {
+    console.warn('rooms.intensity_trail is not available yet. Falling back to legacy room metadata lookup.');
+    roomLookup = await adminClient.from('rooms').select(ROOM_METADATA_SELECT_LEGACY).eq('id', roomId).single();
+  }
+
+  if (
+    isMissingColumnError(roomLookup.error, 'relationship_type') ||
+    isMissingColumnError(roomLookup.error, 'transition_mode') ||
+    isMissingColumnError(roomLookup.error, 'intensity_assessment')
+  ) {
+    console.warn('rooms metadata columns are only partially available. Falling back to minimal room status lookup.');
+    roomLookup = await adminClient.from('rooms').select(ROOM_METADATA_SELECT_MINIMAL).eq('id', roomId).single();
+  }
+
+  return roomLookup;
+}
 
 function getRateLimitMessage(language: SupportedLanguage): string {
   const messages: Record<SupportedLanguage, string> = {
