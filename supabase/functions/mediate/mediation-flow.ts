@@ -265,8 +265,8 @@ function getBridgePromptOptions(
   if (resolvedTransitionMode === 'SAFE_FRAME_REFERRAL') {
     return {
       bridgeStrategy: 'frame_only',
-      maxTokens: 300,
-      wordLimit: 120,
+      maxTokens: 500,
+      wordLimit: 180,
       intensityLevel,
       transitionMode: resolvedTransitionMode,
       conflictFrame: intensityAssessment?.conflict_classification.frame,
@@ -277,8 +277,8 @@ function getBridgePromptOptions(
 
   if (resolvedTransitionMode === 'ASYNC_SHARED') {
     const bridgeStrategy = intensityLevel === 'low' ? 'standard' : 'two_step';
-    const wordLimit = intensityLevel === 'low' ? 170 : 220;
-    const maxTokens = intensityLevel === 'low' ? 400 : 550;
+    const wordLimit = intensityLevel === 'low' ? 220 : 300;
+    const maxTokens = intensityLevel === 'low' ? 600 : 800;
 
     return {
       bridgeStrategy,
@@ -296,8 +296,8 @@ function getBridgePromptOptions(
   if (intensityLevel === 'medium' || intensityLevel === 'high') {
     return {
       bridgeStrategy: 'two_step',
-      maxTokens: 550,
-      wordLimit: 220,
+      maxTokens: 800,
+      wordLimit: 300,
       intensityLevel,
       transitionMode: resolvedTransitionMode,
       conflictFrame: intensityAssessment?.conflict_classification.frame,
@@ -308,8 +308,8 @@ function getBridgePromptOptions(
 
   return {
     bridgeStrategy: 'standard',
-    maxTokens: 400,
-    wordLimit: 170,
+    maxTokens: 600,
+    wordLimit: 220,
     intensityLevel,
     transitionMode: resolvedTransitionMode,
     conflictFrame: intensityAssessment?.conflict_classification.frame,
@@ -517,7 +517,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   });
 
   let activeSystemPrompt = systemPrompt;
-  let activeMaxTokens = effectiveMode === 'DEESCALATE_REWRITE' ? 200 : (bridgeOptions?.maxTokens ?? 400);
+  let activeMaxTokens = effectiveMode === 'DEESCALATE_REWRITE' ? 400 : (bridgeOptions?.maxTokens ?? 600);
   let transitionMode = roomTransitionMode;
   let intensityAssessment = promptIntensityAssessment;
   let intensityTrail = promptIntensityTrail;

@@ -161,6 +161,10 @@
     "partnerJoinedTitle": "The other person just joined",
     "partnerJoinedMessage": "You can now both use your private rooms and prepare for the shared room."
   },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Essences"
+  },
   "essence": {
     "needs": "Needs",
     "summary": "Summary",

@@ -161,6 +161,10 @@
     "partnerJoinedTitle": "Die andere Person ist da",
     "partnerJoinedMessage": "Ihr koennt jetzt beide im privaten Raum starten und euch auf den gemeinsamen Raum vorbereiten."
   },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Essenzen"
+  },
   "essence": {
     "needs": "Bedürfnisse",
     "summary": "Zusammenfassung",

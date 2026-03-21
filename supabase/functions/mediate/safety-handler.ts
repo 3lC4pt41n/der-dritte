@@ -17,6 +17,13 @@ import {
 } from './safety.ts';
 import { logMediationTurn } from './mediation-flow.ts';
 
+/** Minimum number of user messages in the thread before distress_pause
+ *  triggers. Early expressions of exhaustion or overwhelm are common when
+ *  someone first enters mediation and are not crisis indicators. Acute
+ *  safety (hotline_referral) and structural abuse (human_referral) are
+ *  never gated. */
+const DISTRESS_MIN_MESSAGE_COUNT = 3;
+
 interface HandleSafetyIfNeededParams {
   req: Request;
   adminClient: EdgeSupabaseClient;
@@ -26,13 +33,31 @@ interface HandleSafetyIfNeededParams {
   scope: 'private' | 'shared';
   language: SupportedLanguage;
   messageText: string;
+  /** Number of user messages already in this thread (before current message). */
+  userMessageCount?: number;
 }
 
 export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): Promise<Response | null> {
-  const { req, adminClient, roomId, threadId, userId, scope, language, messageText } = params;
+  const { req, adminClient, roomId, threadId, userId, scope, language, messageText, userMessageCount = 0 } = params;
   const matchedSafetyPattern = checkSafetyPatterns(messageText);
   const matchedHighRiskPattern = matchedSafetyPattern ? null : checkHighRiskPatterns(messageText);
-  const matchedDistressPattern = matchedSafetyPattern || matchedHighRiskPattern ? null : checkDistressPatterns(messageText);
+  const rawDistressPattern = matchedSafetyPattern || matchedHighRiskPattern ? null : checkDistressPatterns(messageText);
+
+  // Distress is context-dependent: in early messages (< DISTRESS_MIN_MESSAGE_COUNT),
+  // expressions like "ich kann nicht mehr" are typical entry frustration and not a
+  // crisis signal. We skip distress_pause in that case and let the normal mediation
+  // flow handle it with empathy. Acute safety and structural abuse are never gated.
+  const matchedDistressPattern =
+    rawDistressPattern && userMessageCount >= DISTRESS_MIN_MESSAGE_COUNT
+      ? rawDistressPattern
+      : null;
+
+  if (rawDistressPattern && userMessageCount < DISTRESS_MIN_MESSAGE_COUNT) {
+    console.info(
+      `Distress pattern matched ("${rawDistressPattern}") but suppressed: ` +
+        `only ${userMessageCount} user message(s) in thread (min ${DISTRESS_MIN_MESSAGE_COUNT}).`,
+    );
+  }
 
   if (!matchedSafetyPattern && !matchedHighRiskPattern && !matchedDistressPattern) {
     return null;

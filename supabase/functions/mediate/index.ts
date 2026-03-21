@@ -86,6 +86,23 @@ serve(async (req: Request) => {
       });
     }
 
+    // Load user message count BEFORE safety check — needed for context-aware
+    // distress detection (distress_pause should not trigger on early messages).
+    let userMessageCount = 0;
+    {
+      const { count, error: messageCountError } = await adminClient
+        .from('messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('thread_id', thread_id)
+        .eq('sender_type', 'user');
+
+      if (messageCountError) {
+        console.error('User message count could not be loaded:', messageCountError);
+      } else {
+        userMessageCount = count ?? 0;
+      }
+    }
+
     const safetyResponse = await handleSafetyIfNeeded({
       req,
       adminClient,
@@ -95,23 +112,12 @@ serve(async (req: Request) => {
       scope,
       language,
       messageText,
+      userMessageCount,
     });
     if (safetyResponse) return safetyResponse;
 
-    let privateUserMessageCount = 0;
-    if (scope === 'private') {
-      const { count, error: privateMessageCountError } = await adminClient
-        .from('messages')
-        .select('id', { count: 'exact', head: true })
-        .eq('thread_id', thread_id)
-        .eq('sender_type', 'user');
-
-      if (privateMessageCountError) {
-        console.error('Private message count could not be loaded:', privateMessageCountError);
-      } else {
-        privateUserMessageCount = count ?? 0;
-      }
-    }
+    // Reuse the already-loaded count for private scope
+    const privateUserMessageCount = scope === 'private' ? userMessageCount : 0;
 
     const { data: recentMessageRows } = await adminClient
       .from('messages')

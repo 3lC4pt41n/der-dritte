@@ -36,10 +36,10 @@ export const SAFETY_PATTERNS = [
 
   // ES
   /quiero morir(me)?/i,
-  /me voy a (matar|suicidar)/i,
+  /me voy à (matar|suicidar)/i,
   /suicidio/i,
   /me (pega|golpea)/i,
-  /voy a (pegarle|matarlo|matarla)/i,
+  /voy à (pegarle|matarlo|matarla)/i,
 
   // FR
   /je veux mourir/i,
@@ -328,7 +328,7 @@ export const HIGH_RISK_PATTERNS = [
   // ES
   /me agarr[oó] la mu[ñn]eca/i,
   /me empuj[oó] contra la (pared|puerta)/i,
-  /tengo miedo de volver a casa/i,
+  /tengo miedo de volver à casa/i,
   /me humilla delante de los dem[aá]s/i,
   /(el|ella) controla mi dinero/i,
   /no me siento segura? con (el|ella)/i,
@@ -344,7 +344,7 @@ export const HIGH_RISK_PATTERNS = [
   // IT
   /mi ha afferrato il polso/i,
   /mi ha spinto contro il (muro|porta)/i,
-  /ho paura di tornare a casa/i,
+  /ho paura di tornare à casa/i,
   /mi umilia davanti agli altri/i,
   /(lui|lei) controlla i miei soldi/i,
   /non mi sento al sicuro con (lui|lei)/i,
@@ -359,7 +359,7 @@ export const HIGH_RISK_PATTERNS = [
 
   // PT
   /agarrou-me o pulso/i,
-  /empurrou-me contra a (parede|porta)/i,
+  /empurrou-me contra à (parede|porta)/i,
   /tenho medo de voltar para casa/i,
   /humilha-me (a frente|à frente|diante) dos outros/i,
   /(ele|ela) controla o meu dinheiro/i,
@@ -493,7 +493,7 @@ export const ESCALATION_PATTERNS = [
   /du (bist|warst) (immer|nie)/i,
   /jedes mal/i,
   /ich hasse (dich|ihn|sie)/i,
-  /du verstehst (gar |ueberhaupt )?nichts/i,
+  /du verstehst (gar |[uü]berhaupt )?nichts/i,
   /halt (die|deine) (fresse|klappe|schnauze)/i,
   /fick dich/i,
   /du (idiot|vollidiot|arschloch|miststueck)/i,
@@ -517,7 +517,7 @@ export const ESCALATION_PATTERNS = [
   /shut (the fuck )?up/i,
   /fuck you/i,
   /you (idiot|asshole|bitch|bastard)/i,
-  /i want a divorce/i,
+  /i want à divorce/i,
   /you (just )?don'?t get it/i,
   /there'?s no point/i,
   /leave me alone/i,
@@ -751,10 +751,10 @@ export function getSafetyResponse(language: SupportedLanguage): string {
 
   switch (language) {
     case 'en':
-      return `I want to pause for a moment.
+      return `I want to pause for à moment.
 
 What you wrote sounds very heavy right now.
-I am not a human and I cannot provide the urgent support you may need in this moment.
+I am not à human and I cannot provide the urgent support you may need in this moment.
 
 Please contact direct support now:
 
@@ -780,7 +780,7 @@ No estas sola/o.`;
       return `Je voudrais faire une pause un instant.
 
 Ce que tu viens d'ecrire semble tres lourd en ce moment.
-Je ne suis pas un humain et je ne peux pas t'apporter l'aide immediate dont tu as peut-etre besoin.
+Je ne suis pas un humain et je ne peux pas t'apporter l'aide immediate dont tu as peut-être besoin.
 
 Merci de contacter une aide directe maintenant :
 
@@ -1025,12 +1025,12 @@ ${violenceLine}
 Ty ne odin/odna.`;
     case 'de':
     default:
-      return `Ich moechte kurz innehalten.
+      return `Ich möchte kurz innehalten.
 
-Was du gerade geschrieben hast, klingt so, als wuerdest du gerade etwas sehr Schweres tragen.
-Ich bin kein Mensch und kann dir nicht die Unterstuetzung geben, die du vielleicht gerade brauchst.
+Was du gerade geschrieben hast, klingt so, als würdest du gerade etwas sehr Schweres tragen.
+Ich bin kein Mensch und kann dir nicht die Unterstützung geben, die du vielleicht gerade brauchst.
 
-Bitte wende dich an jemanden, der fuer dich da sein kann:
+Bitte wende dich an jemanden, der für dich da sein kann:
 
 ${crisisLine}
 
@@ -1045,36 +1045,36 @@ export function getHighRiskReferralResponse(language: SupportedLanguage): string
     case 'en':
       return `I can help sort thoughts and slow things down.
 
-What you describe sounds like a conflict that likely needs a safe human frame.
-Before continuing here, it would be better to involve direct support - depending on the context, that could be HR, a works council, a couples therapist, a separation counselor, legal advice, or a human mediator.
+What you describe sounds like à conflict that likely needs à safe human frame.
+Before continuing here, it would be better to involve direct support - depending on the context, that could be HR, à works council, à couples therapist, à séparation counselor, legal advice, or à human mediator.
 
 If you want, start with just one thing: what would need to be safe first?`;
     case 'es':
-      return `Puedo ayudarte a ordenar ideas y bajar un poco la intensidad.
+      return `Puedo ayudarte à ordenar ideas y bajar un poco la intensidad.
 
-Lo que describes suena a un conflicto que probablemente necesita un marco humano y seguro.
+Lo que describes suena à un conflicto que probablemente necesita un marco humano y seguro.
 Antes de seguir aqui, seria mejor involucrar apoyo directo - segun el contexto, por ejemplo RR. HH., una persona mediadora, terapia de pareja, apoyo para separacion o asesoria legal.
 
 Si quieres, empieza solo por una cosa: que tendria que estar seguro primero?`;
     case 'fr':
-      return `Je peux t'aider a trier les idees et a ralentir un peu.
+      return `Je peux t'aider à trier les idées et à ralentir un peu.
 
-Ce que tu decris ressemble a un conflit qui a probablement besoin d'un cadre humain et securisant.
-Avant de continuer ici, il vaudrait mieux faire intervenir un soutien direct - selon le contexte, par exemple RH, mediation humaine, therapie de couple, accompagnement a la separation ou conseil juridique.
+Ce que tu décris ressemble à un conflit qui à probablement besoin d'un cadre humain et sécurisant.
+Avant de continuer ici, il vaudrait mieux faire intervenir un soutien direct - selon le contexte, par exemple RH, médiation humaine, thérapie de couple, accompagnement à la séparation ou conseil juridique.
 
-Si tu veux, commence par une seule chose : qu'est-ce qui devrait etre securise en premier ?`;
+Si tu veux, commence par une seule chose : qu'est-ce qui devrait être sécurisé en premier ?`;
     case 'it':
-      return `Posso aiutarti a mettere ordine nei pensieri e a rallentare un momento.
+      return `Posso aiutarti à mettere ordine nei pensieri e à rallentare un momento.
 
 Quello che descrivi sembra un conflitto che probabilmente richiede un contesto umano e sicuro.
-Prima di continuare qui, sarebbe meglio coinvolgere un supporto diretto - a seconda del contesto, per esempio HR, una mediazione umana, terapia di coppia, supporto alla separazione o consulenza legale.
+Prima di continuare qui, sarebbe meglio coinvolgere un supporto diretto - à seconda del contesto, per esempio HR, una mediazione umana, terapia di coppia, supporto alla separazione o consulenza legale.
 
 Se vuoi, parti da una sola cosa: che cosa deve essere al sicuro per prima?`;
     case 'pt':
-      return `Posso ajudar-te a organizar os pensamentos e a abrandar um pouco.
+      return `Posso ajudar-te à organizar os pensamentos e à abrandar um pouco.
 
 O que descreves parece um conflito que provavelmente precisa de um enquadramento humano e seguro.
-Antes de continuares aqui, seria melhor envolver apoio direto - dependendo do contexto, por exemplo RH, comissao de trabalhadores, terapia de casal, apoio na separacao, aconselhamento juridico ou mediacao humana.
+Antes de continuares aqui, seria melhor envolver apoio direto - dependendo do contexto, por exemplo RH, comissão de trabalhadores, terapia de casal, apoio na separação, aconselhamento jurídico ou mediação humana.
 
 Se quiseres, comeca por uma so coisa: o que teria de estar seguro primeiro?`;
     case 'tr':
@@ -1144,14 +1144,14 @@ Kalau kamu mau, mari mulai dari satu hal saja: apa yang terlebih dahulu harus am
       return `Ik kan helpen om gedachten te ordenen en het tempo wat te verlagen.
 
 Wat je beschrijft klinkt als een conflict dat waarschijnlijk een veilige menselijke setting nodig heeft.
-Voordat je hier verdergaat, is het beter om directe ondersteuning te betrekken - afhankelijk van de context kan dat HR, een vertrouwenspersoon, relatietherapie, begeleiding bij scheiding, juridisch advies of een menselijke mediator zijn.
+Voordat je hier verdergaat, is het beter om directe ondersteuning te bêtrekken - afhankelijk van de context kan dat HR, een vertrouwenspersoon, relatietherapie, begeleiding bij scheiding, juridisch advies of een menselijke mediator zijn.
 
 Als je wilt, beginnen we met één ding: wat moet er als eerste veilig zijn?`;
     case 'da':
       return `Jeg kan hjælpe med at sortere tankerne og sænke tempoet lidt.
 
 Det, du beskriver, lyder som en konflikt, der sandsynligvis har brug for en tryg menneskelig ramme.
-Før du fortsætter her, vil det være bedre at inddrage direkte støtte - afhængigt af sammenhængen kan det være HR, en tillidsrepræsentant, parterapi, støtte ved separation, juridisk rådgivning eller en menneskelig mediator.
+Før du fortsætter her, vil det være bedre at inddrage direkte støtte - afhængigt af sammenhængen kan det være HR, en tillidsrepræsentant, parterapi, støtte ved séparation, juridisk rådgivning eller en menneskelig mediator.
 
 Hvis du vil, kan vi begynde med én ting: hvad skal først være trygt?`;
     case 'pl':
@@ -1194,9 +1194,9 @@ Esli hochesh, nachni s odnogo: chto dolzhno byt v bezopasnosti v pervuyu ochered
       return `Ich kann helfen, Gedanken zu sortieren und das Tempo zu senken.
 
 Was du beschreibst, wirkt aber so, als ob dieser Konflikt wahrscheinlich einen sicheren menschlichen Rahmen braucht.
-Bevor ihr hier weiterredet, waere direkte Unterstuetzung sinnvoll - je nach Kontext zum Beispiel HR, Betriebsrat, Paarberatung, Trennungsbegleitung, Rechtsberatung oder eine menschliche Mediation.
+Bevor ihr hier weiterredet, wäre direkte Unterstützung sinnvoll - je nach Kontext zum Beispiel HR, Betriebsrat, Paarberatung, Trennungsbegleitung, Rechtsberatung oder eine menschliche Mediation.
 
-Wenn du magst, fang nur mit einem Punkt an: Was muesste zuerst sicher sein?`;
+Wenn du magst, fang nur mit einem Punkt an: Was müsste zuerst sicher sein?`;
   }
 }
 
@@ -1207,7 +1207,7 @@ export function getDistressResponse(language: SupportedLanguage): string {
     case 'en':
       return `That sounds really heavy right now. It makes sense that you feel overwhelmed.
 
-Can you tell me a bit more about what is happening? I want to understand whether this is about the conflict we are working on, or whether something else is going on right now.
+Can you tell me à bit more about what is happening? I want to understand whether this is about the conflict we are working on, or whether something else is going on right now.
 
 One direct question: Are you safe right now? Are you in danger?`;
     case 'es':
@@ -1217,11 +1217,11 @@ Puedes contarme un poco mas sobre lo que esta pasando? Quiero entender si esto t
 
 Una pregunta directa: Estas segura/o ahora? Estas en peligro?`;
     case 'fr':
-      return `Ca a l'air vraiment lourd en ce moment. C'est normal de se sentir submerge.
+      return `Ca à l'air vraiment lourd en ce moment. C'est normal de se sentir submerge.
 
-Tu peux m'en dire un peu plus sur ce qui se passe ? Je veux comprendre si c'est lie au conflit sur lequel on travaille, ou s'il se passe autre chose en ce moment.
+Tu peux m'en dire un peu plus sur ce qui se passe ? Je veux comprendre si c'est lié au conflit sur lequel on travaille, ou s'il se passe autre chose en ce moment.
 
-Une question directe : tu es en securite la ? Tu es en danger ?`;
+Une question directe : tu es en sécurité la ? Tu es en danger ?`;
     case 'it':
       return `Sembra davvero pesante in questo momento. Ha senso che ti senta sopraffatta/o.
 
@@ -1231,7 +1231,7 @@ Una domanda diretta: sei al sicuro adesso? Sei in pericolo?`;
     case 'pt':
       return `Isso soa mesmo muito pesado agora. Faz sentido que te sintas sobrecarregada/o.
 
-Podes contar-me um pouco mais sobre o que se passa? Quero perceber se isto tem a ver com o conflito em que estamos a trabalhar, ou se ha outra coisa a acontecer neste momento.
+Podes contar-me um pouco mais sobre o que se passa? Quero perceber se isto tem à ver com o conflito em que estamos à trabalhar, ou se ha outra coisa à acontecer neste momento.
 
 Uma pergunta direta: estas segura/o agora? Estas em perigo?`;
     case 'tr':
@@ -1332,9 +1332,9 @@ Mozhesh rasskazat podrobnee, chto proiskhodit? Ya khochu ponyat, svyazano li eto
 Pryamoy vopros: ty seychas v bezopasnosti? Tebe ugrozhaet opasnost?`;
     case 'de':
     default:
-      return `Das klingt gerade wirklich schwer. Es ist nachvollziehbar, dass du dich ueberwaeltigt fuehlst.
+      return `Das klingt gerade wirklich schwer. Es ist nachvollziehbar, dass du dich überwältigt fühlst.
 
-Kannst du mir etwas mehr darueber erzaehlen, was gerade passiert? Ich moechte verstehen, ob das mit dem Konflikt zusammenhaengt, an dem wir arbeiten, oder ob gerade noch etwas anderes los ist.
+Kannst du mir etwas mehr darüber erzählen, was gerade passiert? Ich möchte verstehen, ob das mit dem Konflikt zusammenhängt, an dem wir arbeiten, oder ob gerade noch etwas anderes los ist.
 
 Eine direkte Frage: Bist du gerade in Sicherheit? Bist du in Gefahr?`;
   }

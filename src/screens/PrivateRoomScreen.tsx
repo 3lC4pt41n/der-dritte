@@ -30,6 +30,8 @@ import TransferPreview from '../components/TransferPreview';
 import ReferralScreen from '../components/ReferralScreen';
 import { getEssenceCards, updateEssenceCardFields } from '../lib/db/essences';
 import { getCurrentLanguage } from '../i18n';
+import RoomTabBar, { type RoomTab } from '../components/RoomTabBar';
+import EssencePanel from '../components/EssencePanel';
 
 type PrivateRoomScreenRouteProp = RouteProp<RootStackParamList, 'PrivateRoom'>;
 
@@ -53,6 +55,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     loadError,
     sending,
     isMediatorTyping,
+    currentUserId,
     readOnlyReason,
     isReadOnly,
     showSafetyBanner,
@@ -65,6 +68,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     scope: 'private',
   });
 
+  const [activeTab, setActiveTab] = useState<RoomTab>('chat');
   const flatListRef = useRef<FlatList<Message>>(null);
   const bootstrapRequestedRef = useRef(false);
   const previousPartnerJoinedRef = useRef<boolean | null>(null);
@@ -388,7 +392,10 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
         </View>
       )}
       {showSafetyBanner && latestSafetyMessageId && <SafetyBanner onDismiss={() => dismissSafetyBanner(latestSafetyMessageId)} />}
-      {loading ? (
+      <RoomTabBar activeTab={activeTab} onTabChange={setActiveTab} />
+      {activeTab === 'essences' ? (
+        <EssencePanel roomId={room_id} threadId={thread_id} scope="private" currentUserId={currentUserId ?? undefined} isReadOnly={isReadOnly} />
+      ) : loading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand} />
         </View>

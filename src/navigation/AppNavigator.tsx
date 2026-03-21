@@ -23,7 +23,6 @@ import SharedRoomScreen from '../screens/SharedRoomScreen';
 import PaywallScreen from '../screens/PaywallScreen';
 import PasswordResetScreen from '../screens/PasswordResetScreen';
 import LegalScreen from '../screens/LegalScreen';
-import LegalWebViewScreen from '../screens/LegalWebViewScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LanguagePickerScreen from '../screens/LanguagePickerScreen';
 import EssenceTimelineScreen from '../screens/EssenceTimelineScreen';
@@ -136,11 +135,6 @@ export default function AppNavigator() {
           <Stack.Screen name="Auth" component={AuthScreen} options={{ headerShown: false }} />
         )}
         <Stack.Screen name="Legal" component={LegalScreen} options={{ title: t('nav.legal') }} />
-        <Stack.Screen
-          name="LegalWebView"
-          component={LegalWebViewScreen}
-          options={({ route }) => ({ title: (route.params as { title?: string })?.title ?? t('nav.legal') })}
-        />
       </Stack.Navigator>
     </NavigationContainer>
   );

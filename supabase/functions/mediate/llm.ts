@@ -31,6 +31,8 @@ interface ResponsesApiOutputItem {
 interface ResponsesApiResponse {
   output_text?: string | null;
   output?: ResponsesApiOutputItem[];
+  status?: string; // 'completed' | 'incomplete' | 'failed'
+  incomplete_details?: { reason?: string } | null;
 }
 
 function summarizeApiUrl(apiUrl: string): string {
@@ -194,6 +196,61 @@ export async function callLLM(system: string, messages: ConversationMessage[], t
           },
         });
         throw err;
+      }
+
+      // Detect truncation: if the response was cut off due to max_output_tokens,
+      // retry once with a 50% higher token budget to avoid mid-sentence cutoff.
+      const wasMaxTokensTruncated =
+        data.status === 'incomplete' &&
+        data.incomplete_details?.reason === 'max_output_tokens';
+
+      if (wasMaxTokensTruncated && attempt < LLM_MAX_RETRIES) {
+        const expandedTokens = Math.round(maxTokens * 1.5);
+        console.warn(
+          `LLM response truncated at ${maxTokens} tokens (attempt ${attempt + 1}), ` +
+            `retrying with ${expandedTokens} tokens`,
+        );
+        captureException(
+          new Error(`LLM output truncated at ${maxTokens} max_output_tokens`),
+          { functionName: 'callLLM', extra: { maxTokens, expandedTokens, attempt: attempt + 1 } },
+        );
+        // Rebuild payload with higher token budget for the retry
+        const expandedPayload = JSON.stringify({
+          model,
+          instructions: system,
+          input: buildResponsesInput(messages),
+          reasoning: { effort: reasoningEffort },
+          max_output_tokens: expandedTokens,
+        });
+        // Replace the payload for the next attempt by overwriting the outer
+        // loop variable via a one-shot retry (we can't reassign const, so
+        // we do a direct recursive-style fetch here).
+        clearTimeout(timeout);
+        const retryController = new AbortController();
+        const retryTimeout = setTimeout(() => retryController.abort(), LLM_TIMEOUT_MS);
+        try {
+          const retryRes = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: expandedPayload,
+            signal: retryController.signal,
+          });
+          clearTimeout(retryTimeout);
+          if (retryRes.ok) {
+            const retryData = (await retryRes.json()) as ResponsesApiResponse;
+            const retryContent = extractResponseText(retryData);
+            if (retryContent) {
+              return retryContent;
+            }
+          }
+        } catch {
+          clearTimeout(retryTimeout);
+        }
+        // If the expanded retry also failed, return the original truncated
+        // content rather than losing the message entirely.
       }
 
       return content;

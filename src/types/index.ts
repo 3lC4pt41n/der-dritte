@@ -165,7 +165,6 @@ export type RootStackParamList = {
   Auth: undefined;
   Home: undefined;
   Legal: undefined;
-  LegalWebView: { url: string; title: string };
   Settings: undefined;
   LanguagePicker: undefined;
   Paywall: undefined;
