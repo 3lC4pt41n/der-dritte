@@ -158,6 +158,38 @@ function buildIntensityState(
   return { assessment, trail };
 }
 
+function isMissingRoomColumnError(error: { code?: string | null; message?: string | null } | null, column: string): boolean {
+  if (!error) {
+    return false;
+  }
+
+  return `${error.code ?? ''}` === '42703' || `${error.message ?? ''}`.toLowerCase().includes(column.toLowerCase());
+}
+
+async function updateRoomWithColumnFallback(
+  adminClient: EdgeSupabaseClient,
+  roomId: string,
+  updatePayload: Record<string, unknown>,
+  contextLabel: string,
+) {
+  const nextPayload: Record<string, unknown> = { ...updatePayload };
+  let { error } = await adminClient.from('rooms').update(nextPayload).eq('id', roomId);
+
+  if (isMissingRoomColumnError(error, 'diagnostic_delivered') && 'diagnostic_delivered' in nextPayload) {
+    console.warn(`rooms.diagnostic_delivered is not available yet. Retrying ${contextLabel} without the diagnostic flag.`);
+    delete nextPayload.diagnostic_delivered;
+    ({ error } = await adminClient.from('rooms').update(nextPayload).eq('id', roomId));
+  }
+
+  if (isMissingRoomColumnError(error, 'intensity_trail') && 'intensity_trail' in nextPayload) {
+    console.warn(`rooms.intensity_trail is not available yet. Retrying ${contextLabel} without intensity trail persistence.`);
+    delete nextPayload.intensity_trail;
+    ({ error } = await adminClient.from('rooms').update(nextPayload).eq('id', roomId));
+  }
+
+  return error;
+}
+
 function getTurnLogMetadata(
   intensityAssessment: IntensityAssessment | null,
   intensityTrail: IntensityTrail | null,
@@ -299,7 +331,7 @@ async function persistTransitionDecision(
     updatePayload.status = 'closed';
   }
 
-  const { error } = await adminClient.from('rooms').update(updatePayload).eq('id', roomId);
+  const error = await updateRoomWithColumnFallback(adminClient, roomId, updatePayload, 'room transition update');
   if (error) {
     console.error('Room transition update failed:', error);
   }
@@ -324,22 +356,7 @@ async function persistIntensityState(
     ...(diagnosticDelivered ? { diagnostic_delivered: true } : {}),
   };
 
-  let { error } = await adminClient.from('rooms').update(updatePayload).eq('id', roomId);
-
-  if (
-    diagnosticDelivered &&
-    error &&
-    (`${error.code ?? ''}` === '42703' || `${error.message ?? ''}`.toLowerCase().includes('diagnostic_delivered'))
-  ) {
-    console.warn('rooms.diagnostic_delivered is not available yet. Persisting intensity state without the diagnostic flag.');
-    ({ error } = await adminClient
-      .from('rooms')
-      .update({
-        intensity_assessment: intensityAssessment,
-        intensity_trail: intensityTrail,
-      })
-      .eq('id', roomId));
-  }
+  const error = await updateRoomWithColumnFallback(adminClient, roomId, updatePayload, 'room intensity update');
 
   if (error) {
     console.error('Room intensity update failed:', error);
@@ -352,15 +369,17 @@ async function persistSharedExitReferral(
   intensityAssessment: IntensityAssessment | null,
   intensityTrail: IntensityTrail | null,
 ): Promise<void> {
-  const { error } = await adminClient
-    .from('rooms')
-    .update({
+  const error = await updateRoomWithColumnFallback(
+    adminClient,
+    roomId,
+    {
       status: 'closed',
       transition_mode: 'SAFE_FRAME_REFERRAL',
       ...(intensityAssessment ? { intensity_assessment: intensityAssessment } : {}),
       ...(intensityTrail ? { intensity_trail: intensityTrail } : {}),
-    })
-    .eq('id', roomId);
+    },
+    'shared exit referral update',
+  );
 
   if (error) {
     console.error('Shared exit referral update failed:', error);
