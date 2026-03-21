@@ -8,7 +8,7 @@ import type { SupportedLanguage } from './types.ts';
 const LLM_TIMEOUT_MS = 30_000;
 const LLM_MAX_RETRIES = 2;
 const DEFAULT_OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses';
-const DEFAULT_OPENAI_MODEL = 'gpt-5.4-2026-03-05';
+const DEFAULT_OPENAI_MODEL = 'gpt-5';
 type ReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh';
 type ConversationRole = 'user' | 'assistant';
 const DEFAULT_REASONING_EFFORT: ReasoningEffort = 'medium';
@@ -59,6 +59,22 @@ function normalizeReasoningEffort(value: string | null | undefined): ReasoningEf
   }
 }
 
+export function normalizeModel(value: string | null | undefined): string {
+  const normalized = (value ?? '').trim();
+
+  if (!normalized) {
+    return DEFAULT_OPENAI_MODEL;
+  }
+
+  // Legacy internal GPT-5.4 aliases/snapshots are not valid API model names.
+  // Fall back to the documented GPT-5 alias so deployed secrets do not hard-fail.
+  if (/^gpt-5\.4(?:$|-)/i.test(normalized)) {
+    return DEFAULT_OPENAI_MODEL;
+  }
+
+  return normalized;
+}
+
 function normalizeConversationRole(role: string): ConversationRole {
   return role === 'assistant' ? 'assistant' : 'user';
 }
@@ -101,7 +117,7 @@ export async function callLLM(
 
   const apiUrl = Deno.env.get('LLM_API_URL') || DEFAULT_OPENAI_RESPONSES_URL;
   const apiKey = Deno.env.get('LLM_API_KEY');
-  const model = Deno.env.get('LLM_MODEL') || DEFAULT_OPENAI_MODEL;
+  const model = normalizeModel(Deno.env.get('LLM_MODEL'));
   const reasoningEffort = normalizeReasoningEffort(Deno.env.get('LLM_REASONING_EFFORT'));
 
   if (!apiKey) {
