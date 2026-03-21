@@ -3,15 +3,20 @@
 // ============================================================
 
 import { captureException } from '../_shared/sentry.ts';
-import type { SupportedLanguage } from './types.ts';
+import type { AssistantMessagePhase, SupportedLanguage } from './types.ts';
 
 const LLM_TIMEOUT_MS = 30_000;
 const LLM_MAX_RETRIES = 2;
 const DEFAULT_OPENAI_RESPONSES_URL = 'https://api.openai.com/v1/responses';
-const DEFAULT_OPENAI_MODEL = 'gpt-5';
+const DEFAULT_OPENAI_MODEL = 'gpt-5.4';
 type ReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'xhigh';
-type ConversationRole = 'user' | 'assistant';
 const DEFAULT_REASONING_EFFORT: ReasoningEffort = 'medium';
+
+interface ConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  phase?: AssistantMessagePhase;
+}
 
 interface ResponsesApiOutputTextContent {
   type?: string;
@@ -66,8 +71,8 @@ export function normalizeModel(value: string | null | undefined): string {
     return DEFAULT_OPENAI_MODEL;
   }
 
-  // Legacy internal GPT-5.4 aliases/snapshots are not valid API model names.
-  // Fall back to the documented GPT-5 alias so deployed secrets do not hard-fail.
+  // Use the documented model alias when older snapshot-style names are still configured
+  // in secrets or local env.
   if (/^gpt-5\.4(?:$|-)/i.test(normalized)) {
     return DEFAULT_OPENAI_MODEL;
   }
@@ -75,15 +80,19 @@ export function normalizeModel(value: string | null | undefined): string {
   return normalized;
 }
 
-function normalizeConversationRole(role: string): ConversationRole {
-  return role === 'assistant' ? 'assistant' : 'user';
-}
-
-function buildResponsesInput(messages: { role: string; content: string }[]) {
-  return messages.map((message) => ({
-    role: normalizeConversationRole(message.role),
-    content: [{ type: 'input_text', text: message.content }],
-  }));
+export function buildResponsesInput(messages: ConversationMessage[]) {
+  return messages.map((message) =>
+    message.role === 'assistant'
+      ? {
+          role: 'assistant' as const,
+          content: message.content,
+          phase: message.phase ?? 'final_answer',
+        }
+      : {
+          role: 'user' as const,
+          content: message.content,
+        },
+  );
 }
 
 function extractResponseText(data: ResponsesApiResponse): string | null {
@@ -107,7 +116,7 @@ function extractResponseText(data: ResponsesApiResponse): string | null {
 
 export async function callLLM(
   system: string,
-  messages: { role: string; content: string }[],
+  messages: ConversationMessage[],
   temperature = 0.4,
   maxTokens = 500,
 ): Promise<string> {

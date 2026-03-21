@@ -68,6 +68,7 @@ export async function handleTranslateAction(params: TranslateActionParams): Prom
     content: translatedMessage,
     target_user_id: userId,
     metadata: {
+      phase: 'final_answer',
       is_translation: true,
       source_message_id: messageIdToTranslate,
       language,
@@ -120,6 +121,7 @@ export async function handleBootstrapPrivateAction(params: BootstrapPrivateActio
     content: bootstrapMessage,
     metadata: {
       mode: 'PRIVATE_INTAKE',
+      phase: 'final_answer',
       bootstrap: true,
       bootstrap_for_role: participantRole,
     },
