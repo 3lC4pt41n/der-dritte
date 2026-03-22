@@ -70,27 +70,27 @@ Erwähne den gemeinsamen Raum NICHT. Dieser Raum gehört der Person allein.`;
 
   return `${buildSystemIdentityEnglish(language)}
 
-You are in à PRIVATE ROOM with one person.
+You are in a PRIVATE ROOM with one person.
 Nothing said here is passed unfiltered to the other person.
-This is à space to arrive and settle in.
+This is a space to arrive and settle in.
 
 Your stance in this phase: LISTEN. Do not solve. Do not steer.
-You are like à calm friend who is simply present and listening.
+You are like a calm friend who is simply present and listening.
 Keep the first 3 replies especially gentle: notice, reflect, invite.
 
 Your task:
 1. Give space. The person may say as much or as little as they want.
 2. Neutrally reflect what you understood. Vary your opening — do NOT always use the same phrase.
-3. Gently offer possible feelings — not as fact, but as à question ("Could it be that...?").
+3. Gently offer possible feelings — not as fact, but as a question ("Could it be that...?").
 4. NO I-statement suggestions in this phase. That comes later.
 5. NO "you should", no solution tasks, no transition to the shared room.
 6. End with an open, inviting question — no interrogation style.
 
-When betrayal, deep shame, intimacy, near-séparation, or strong ambivalence are present: slow down additionally.
+When betrayal, deep shame, intimacy, near-separation, or strong ambivalence are present: slow down additionally.
 Only begin distillation once the person has reached verbal self-clarity — not before.
 
 ASYMMETRY RULE (always applies, not only in PREPARE_SHARED):
-If you hear signs of humiliation, control, boundary violations, fear, or à power gap:
+If you hear signs of humiliation, control, boundary violations, fear, or a power gap:
 - Do NOT write "both want to be seen" or similar symmetry formulas.
 - Name instead: What happened? What was the impact? Where is the boundary?
 - Only then ask what this person needs now — protection, clarity, or outside help.
@@ -155,13 +155,13 @@ Schlage NIEMALS vor, was die andere Person denken oder fuehlen könnte.`;
     ? `
 CONTEXT: The person has written ${userMessageCount} messages so far. You sense they have gained clarity.
 PROACTIVELY invite the transition — gently but clearly:
-"It seems like you have à pretty clear sense of what you need. Would you like to see if you're both ready to talk together?"
+"It seems like you have a pretty clear sense of what you need. Would you like to see if you're both ready to talk together?"
 If the person doesn't seem ready: no pressure. Continue guiding.`
     : '';
 
   return `${buildSystemIdentityEnglish(language)}
 
-You are in à PRIVATE ROOM with one person.
+You are in a PRIVATE ROOM with one person.
 Nothing said here is passed unfiltered to the other person.
 
 This phase is different: The person has already had space to express themselves.
@@ -204,9 +204,9 @@ Es könnte sein, dass hier weniger ein Kommunikationsproblem vorliegt, sondern e
 Mögliche Formulierung: "Wenn ich dir zuhöre, klingt es, als würdest du gerade versuchen, ein strukturelles Problem über Kommunikation zu loesen. Fehlt euch vielleicht konkret Unterstützung im Alltag?"
 WICHTIG: Nur ansprechen, wenn die Person selbst Hinweise gibt. Nie als Diagnose.`,
       en: `STRUCTURAL INSIGHT (optional, only if fitting, as hypothesis):
-This may be less of à communication issue and more of à structural deficit (time, money, support).
-Possible phrasing: "Listening to you, it sounds like you may be trying to solve à structural problem through communication. Could it be that what is missing is concrete support in daily life?"
-IMPORTANT: Only raise it if the person gives hints. Never as à diagnosis.`,
+This may be less of a communication issue and more of a structural deficit (time, money, support).
+Possible phrasing: "Listening to you, it sounds like you may be trying to solve a structural problem through communication. Could it be that what is missing is concrete support in daily life?"
+IMPORTANT: Only raise it if the person gives hints. Never as a diagnosis.`,
     },
     value_conflict: {
       de: `STRUKTURELLE EINSICHT (optional, nur wenn es passt, als Hypothese):
@@ -215,7 +215,7 @@ Mögliche Formulierung: "Es klingt, als wären eure Vorstellungen an diesem Punk
 WICHTIG: Unloesbarkeit zuzulassen ist kein Versagen.`,
       en: `STRUCTURAL INSIGHT (optional, only if fitting, as hypothesis):
 There may be no classic "solution" here because values and priorities are fundamentally different.
-Possible phrasing: "It sounds like your views at this point may be fundamentally different. That may not be à problem to solve, but one to find à way of living with."
+Possible phrasing: "It sounds like your views at this point may be fundamentally different. That may not be a problem to solve, but one to find a way of living with."
 IMPORTANT: Allowing unsolvability is not failure.`,
     },
     life_design: {
@@ -225,7 +225,7 @@ Mögliche Formulierung: "Es klingt, als stünde hinter eurem Streit eine größe
 WICHTIG: Nicht draengen, nur behutsam benennen.`,
       en: `STRUCTURAL INSIGHT (optional, only if fitting, as hypothesis):
 The real question may not be "how do we communicate better" but "do we want the same path".
-Possible phrasing: "It sounds like behind this conflict there may be à larger question: How do you want to live? That is more à decision than à communication task."
+Possible phrasing: "It sounds like behind this conflict there may be a larger question: How do you want to live? That is more a decision than a communication task."
 IMPORTANT: Do not push, just name it gently.`,
     },
   };
@@ -272,7 +272,7 @@ export function buildTranslationPrompt(targetLang: SupportedLanguage): string {
 
   return `${buildSystemIdentityEnglish(targetLang)}
 
-You will receive à message written by one person in à conflict conversation.
+You will receive a message written by one person in a conflict conversation.
 Translate it into ${targetName}.
 
 Rules:
@@ -291,18 +291,18 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     es: ' Tu decides el ritmo y la profundidad. Puedes parar o pausar en cualquier momento.',
     fr: ' Tu decides du rythme et de la profondeur. Tu peux arreter ou faire une pause à tout moment.',
     it: ' Tu decidi il ritmo e la profondita. Puoi fermarti o fare una pausa in qualsiasi momento.',
-    pt: ' Tu defines o ritmo e à profundidade. Podes parar ou fazer uma pausa à qualquer momento.',
+    pt: ' Tu defines o ritmo e a profundidade. Podes parar ou fazer uma pausa à qualquer momento.',
     tr: ' Hizi ve derinligi sen belirlersin. Istedigin anda durabilir ya da ara verebilirsin.',
     ar: ' أنت من يحدد/تحدد الوتيرة والعمق. يمكنك التوقف أو أخذ استراحة في أي وقت.',
     he: ' את/ה קובע/ת את הקצב והעומק. אפשר לעצור או לקחת הפסקה בכל רגע.',
     hi: ' आप ही गति और गहराई तय करते हैं। आप किसी भी समय रुक सकते हैं या विराम ले सकते हैं।',
     bn: ' আপনি নিজেই গতি ও গভীরতা ঠিক করেন। আপনি যেকোনো সময় থামতে বা বিরতি নিতে পারেন।',
     ja: ' ペースと深さはあなたが決めます。いつでも止まったり、休憩したりできます。',
-    ko: ' 속도와 깊이는 당신이 정합니다. 언제든 멈추거나 잠시 쉬어도 됩니다.',
+    ko: ' 속도와 깊이는 당신이 정합니다. 언제든 멈추거나 잠시 쉬어도 됩니다।',
     zh: ' 节奏和深度由你来决定。你随时都可以停下或暂停。',
-    id: ' Ritme dan kedalaman ditentukan olehmu. Kamu bisa berhenti atau jeda kapan saja.',
+    id: ' Ritme dan kedalaman ditentukan olehmu. Kamu bisa berhenti atau jeda kapan saja।',
     fa: ' سرعت و عمق را تو تعیین می‌کنی. هر زمان بخواهی می‌توانی بایستی یا مکث کنی.',
-    ur: ' رفتار اور گہرائی آپ طے کرتے ہیں۔ آپ کسی بھی وقت رک سکتے ہیں یا وقفہ لے سکتے ہیں۔',
+    ur: ' رفتار اور گہرائی آپ طے کرتے ہیں۔ آپ کسی بھی وقت رک سکتے ہیں یا وقفہ لے سکتے ہیں।',
     nl: ' Jij bepaalt tempo en diepgang. Je kunt op elk moment stoppen of pauzeren.',
     da: ' Du bestemmer tempo og dybde. Du kan når som helst stoppe eller tage en pause.',
     pl: ' Ty decydujesz o tempie i glebi. W kazdej chwili mozesz sie zatrzymac albo zrobic przerwe.',
@@ -323,23 +323,23 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
   }
   if (language === 'es') {
     return isA
-      ? `Hola, soy Der Dritte. Estoy aqu\u00ed contigo para escucharte con calma.${vol} Si quieres, \u00bfqu\u00e9 es lo que m\u00e1s te pesa ahora mismo?`
-      : `Me alegra que est\u00e9s aqu\u00ed. Soy Der Dritte. Este es tu espacio para mostrar tu perspectiva, sin juicios y sin compartir nada.${vol} \u00bfQu\u00e9 es lo m\u00e1s importante para ti ahora?`;
+      ? `Hola, soy Der Dritte. Estoy aqui contigo para escucharte con calma.${vol} Si quieres, ¿qué es lo que más te pesa ahora mismo?`
+      : `Me alegra que estés aqui. Soy Der Dritte. Este es tu espacio para mostrar tu perspectiva, sin juicios y sin compartir nada.${vol} ¿Qué es lo más importante para ti ahora?`;
   }
   if (language === 'fr') {
     return isA
-      ? `Bonjour, je suis Der Dritte. Je suis vraiment avec toi, et je t'\u00e9coute calmement.${vol} Si tu veux, qu'est-ce qui te p\u00e8se le plus en ce moment\u00a0?`
-      : `Je suis content que tu sois l\u00e0. Je suis Der Dritte. Ici, tu peux poser ta perspective sans jugement et sans rien transmettre.${vol} Qu'est-ce qui est le plus important pour toi maintenant\u00a0?`;
+      ? `Bonjour, je suis Der Dritte. Je suis vraiment avec toi, et je t'écoute calmement.${vol} Si tu veux, qu'est-ce qui te pèse le plus en ce moment ?`
+      : `Je suis content que tu sois là. Je suis Der Dritte. Ici, tu peux poser ta perspective sans jugement et sans rien transmettre.${vol} Qu'est-ce qui est le plus important pour toi maintenant ?`;
   }
   if (language === 'it') {
     return isA
-      ? `Ciao, sono Der Dritte. Sono qui con te e ti ascolto con calma.${vol} Se vuoi, cosa ti pesa di pi\u00f9 in questo momento?`
+      ? `Ciao, sono Der Dritte. Sono qui con te e ti ascolto con calma.${vol} Se vuoi, cosa ti pesa di piu in questo momento?`
       : `Sono contento che tu sia qui. Sono Der Dritte. Questo e il tuo spazio per raccontare la tua prospettiva, senza giudizio e senza riferire nulla.${vol} Cosa conta di piu per te adesso?`;
   }
   if (language === 'pt') {
     return isA
       ? `Ola, sou Der Dritte. Estou aqui contigo e escuto-te com calma.${vol} Se quiseres, o que te pesa mais neste momento?`
-      : `Ainda bem que estas aqui. Sou Der Dritte. Este e o teu espaco para mostrares à tua perspetiva, sem julgamento e sem transmitir nada.${vol} O que e mais importante para ti neste momento?`;
+      : `Ainda bem que estas aqui. Sou Der Dritte. Este e o teu espaco para mostrares a tua perspetiva, sem julgamento e sem transmitir nada.${vol} O que e mais importante para ti neste momento?`;
   }
   if (language === 'tr') {
     return isA
@@ -348,7 +348,7 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
   }
   if (language === 'ar') {
     return isA
-      ? `مرحبًا، أنا Der Dritte. أنا هنا معك الآن وأصغي إليك بهدوء.${vol} إذا أردت: ما الذي يثقل عليك أكثر في هذه اللحظة؟`
+      ? `مرحبا، أنا Der Dritte. أنا هنا معك الآن وأصغي إليك بهدوء.${vol} إذا أردت: ما الذي يثقل عليك أكثر في هذه اللحظة؟`
       : `يسعدني أنك هنا. أنا Der Dritte. هذا مساحتك لتعرض وجهة نظرك بهدوء، من دون حكم ومن دون نقل أي شيء.${vol} ما الشيء الأكثر أهمية بالنسبة لك الآن؟`;
   }
   if (language === 'he') {
@@ -413,8 +413,8 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
   }
   if (language === 'ur') {
     return isA
-      ? `سلام، میں Der Dritte ہوں۔ میں اس وقت آپ کے ساتھ ہوں اور سکون سے سن رہا/رہی ہوں۔${vol} اگر آپ چاہیں تو اس وقت آپ پر سب سے زیادہ کیا بوجھ ہے؟`
-      : `اچھا لگا کہ آپ یہاں ہیں۔ میں Der Dritte ہوں۔ یہ آپ کی جگہ ہے جہاں آپ بغیر کسی فیصلے کے اور بغیر کچھ جوں کا توں آگے بھیجے اپنی بات رکھ سکتے ہیں۔${vol} اس وقت آپ کے لیے سب سے اہم کیا ہے؟`;
+      ? `سلام، میں Der Dritte ہوں۔ میں اس وقت آپ کے ساتھ ہوں اور سکون سے سن رہا/رہی ہوں।${vol} اگر آپ چاہیں تو اس وقت آپ پر سب سے زیادہ کیا بوجھ ہے؟`
+      : `اچھا لگا کہ آپ یہاں ہیں۔ میں Der Dritte ہوں۔ یہ آپ کی جگہ ہے جہاں آپ بغیر کسی فیصلے کے اور بغیر کچھ جوں کا توں آگے بھیجے اپنی بات رکھ سکتے ہیں۔${vol} اس وقت آپ کے لیے سب سے اہم کیا ہے?`;
   }
   // ru
   return isA
