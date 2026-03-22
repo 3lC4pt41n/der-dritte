@@ -19,7 +19,7 @@ function recommendationForSignals(signals: string[], language: SupportedLanguage
     return 'eine allgemeine Beratungsstelle oder menschliche Mediation';
   }
 
-  if (hasPowerImbalance) return 'HR, à works council, or employment-law support';
+  if (hasPowerImbalance) return 'HR, a works council, or employment-law support';
   if (hasSafetyControl) return 'a counseling service or hotline';
   if (hasFinancialDeception) return 'mediation with legal support or debt counseling';
   if (hasSexualizedDynamics) return 'couples therapy or sex counseling';
@@ -52,7 +52,7 @@ Your task is NOT to open the shared room.
 
 Instead:
 1. Reflect empathically what you understood - without judging.
-2. State openly and briefly why à shared chat room is not the right next step here.
+2. State openly and briefly why a shared chat room is not the right next step here.
 3. Suggest one concrete human frame: ${recommendation}.
 4. Offer help with the next step: "Would you like help finding the right kind of support?"
 5. Leave the door open: "If the situation changes, you can come back any time."
