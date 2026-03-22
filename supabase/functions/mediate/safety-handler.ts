@@ -64,12 +64,14 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
 
       if (shouldEscalateFromClassification(classification)) {
         ambiguousClassifiedAsCrisis = true;
+        // eslint-disable-next-line no-console
         console.info(
           `Ambiguous safety pattern "${ambiguousMatch}" classified as CRISIS ` +
             `(confidence=${classification.confidence}, reason="${classification.reason}")`,
         );
       } else {
         // Log the match but let the message through to normal mediation
+        // eslint-disable-next-line no-console
         console.info(
           `Ambiguous safety pattern "${ambiguousMatch}" classified as NON-CRISIS ` +
             `(confidence=${classification.confidence}, reason="${classification.reason}"). ` +
@@ -121,6 +123,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   const matchedDistressPattern = rawDistressPattern && userMessageCount >= DISTRESS_MIN_MESSAGE_COUNT ? rawDistressPattern : null;
 
   if (rawDistressPattern && userMessageCount < DISTRESS_MIN_MESSAGE_COUNT) {
+    // eslint-disable-next-line no-console
     console.info(
       `Distress pattern matched ("${rawDistressPattern}") but suppressed: ` +
         `only ${userMessageCount} user message(s) in thread (min ${DISTRESS_MIN_MESSAGE_COUNT}).`,
