@@ -855,9 +855,9 @@
       <div class="footer-inner">
         <p>&copy; 2025 Der Dritte</p>
         <div class="footer-links">
-          <a href="#" data-i18n="footer_privacy">Datenschutz</a>
-          <a href="#" data-i18n="footer_terms">Nutzungsbedingungen</a>
-          <a href="#" data-i18n="footer_imprint">Impressum</a>
+          <a href="legal/privacy.html?lang=de" data-i18n="footer_privacy" class="legal-link" data-legal="privacy">Datenschutz</a>
+          <a href="legal/terms.html?lang=de" data-i18n="footer_terms" class="legal-link" data-legal="terms">Nutzungsbedingungen</a>
+          <a href="legal/impressum.html?lang=de" data-i18n="footer_imprint" class="legal-link" data-legal="impressum">Impressum</a>
           <a href="mailto:timergenthaler@gmail.com" data-i18n="footer_contact">Kontakt</a>
         </div>
       </div>
@@ -894,6 +894,10 @@
             o.classList.toggle('active', o.getAttribute('data-lang') === l);
           });
           localStorage.setItem('dd_lang', l);
+          document.querySelectorAll('.legal-link').forEach(function (a) {
+            var page = a.getAttribute('data-legal');
+            a.href = 'legal/' + page + '.html?lang=' + l;
+          });
           var t = {
             de: 'Der Dritte – Ein gemeinsamer digitaler Freund zur Verständigung',
             en: 'Der Dritte – A shared digital friend for understanding',
