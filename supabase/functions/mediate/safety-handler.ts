@@ -1,11 +1,18 @@
 // ============================================================
-// DER DRITTE – Safety Intervention Handler
+// DER DRITTE – Safety Intervention Handler (v3: two-stage)
+// ============================================================
+// v3 introduces a two-stage safety gate:
+//   Stage 1: Unambiguous regex patterns → immediate hotline_referral
+//   Stage 2: Ambiguous regex patterns → LLM classifier → hotline_referral or pass-through
+// This eliminates false positives like "ich will nicht mehr deine Projektmanagerin sein"
+// while preserving instant response for genuine crisis signals.
 // ============================================================
 
 import { jsonResponse } from '../_shared/cors.ts';
 import type { EdgeSupabaseClient, SafetyAlertDelivery, SafetyEscalation, SupportedLanguage } from './types.ts';
 import {
-  checkSafetyPatterns,
+  checkUnambiguousSafetyPatterns,
+  checkAmbiguousSafetyPatterns,
   checkHighRiskPatterns,
   checkDistressPatterns,
   getSafetyResponse,
@@ -15,6 +22,7 @@ import {
   deliverSafetyAlert,
   clipSafetyExcerpt,
 } from './safety.ts';
+import { classifyAmbiguousSafetyMatch, shouldEscalateFromClassification } from './safety-classifier.ts';
 import { logMediationTurn } from './mediation-flow.ts';
 
 /** Minimum number of user messages in the thread before distress_pause
@@ -39,7 +47,70 @@ interface HandleSafetyIfNeededParams {
 
 export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): Promise<Response | null> {
   const { req, adminClient, roomId, threadId, userId, scope, language, messageText, userMessageCount = 0 } = params;
-  const matchedSafetyPattern = checkSafetyPatterns(messageText);
+
+  // ── Stage 1: Unambiguous safety patterns → immediate hotline_referral ──
+  const unambiguousMatch = checkUnambiguousSafetyPatterns(messageText);
+
+  // ── Stage 2: Ambiguous safety patterns → LLM classifier gate ──
+  let ambiguousMatch: string | null = null;
+  let ambiguousClassifiedAsCrisis = false;
+
+  if (!unambiguousMatch) {
+    ambiguousMatch = checkAmbiguousSafetyPatterns(messageText);
+
+    if (ambiguousMatch) {
+      // Run the LLM safety classifier to disambiguate
+      const classification = await classifyAmbiguousSafetyMatch(messageText, ambiguousMatch);
+
+      if (shouldEscalateFromClassification(classification)) {
+        ambiguousClassifiedAsCrisis = true;
+        console.info(
+          `Ambiguous safety pattern "${ambiguousMatch}" classified as CRISIS ` +
+            `(confidence=${classification.confidence}, reason="${classification.reason}")`,
+        );
+      } else {
+        // Log the match but let the message through to normal mediation
+        console.info(
+          `Ambiguous safety pattern "${ambiguousMatch}" classified as NON-CRISIS ` +
+            `(confidence=${classification.confidence}, reason="${classification.reason}"). ` +
+            `Passing through to normal mediation.`,
+        );
+
+        // Log a soft safety incident for monitoring/analytics (no alert, no user-facing action)
+        await adminClient
+          .from('safety_incidents')
+          .insert({
+            room_id: roomId,
+            thread_id: threadId,
+            user_id: userId,
+            scope,
+            language,
+            matched_pattern: ambiguousMatch,
+            message_excerpt: clipSafetyExcerpt(messageText),
+            metadata: {
+              source: 'regex+llm_classifier',
+              escalation: 'none',
+              classifier_result: {
+                crisis: classification.crisis,
+                confidence: classification.confidence,
+                reason: classification.reason,
+              },
+            },
+            alert_status: 'skipped',
+            alert_attempted_at: new Date().toISOString(),
+          })
+          .then(({ error }) => {
+            if (error) console.error('Failed to log soft safety incident:', error);
+          });
+
+        // Return null → message flows through to normal mediation
+        return null;
+      }
+    }
+  }
+
+  // ── Remaining checks: high-risk (structural abuse) and distress ──
+  const matchedSafetyPattern = unambiguousMatch ?? (ambiguousClassifiedAsCrisis ? ambiguousMatch : null);
   const matchedHighRiskPattern = matchedSafetyPattern ? null : checkHighRiskPatterns(messageText);
   const rawDistressPattern = matchedSafetyPattern || matchedHighRiskPattern ? null : checkDistressPatterns(messageText);
 
@@ -50,7 +121,6 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   const matchedDistressPattern = rawDistressPattern && userMessageCount >= DISTRESS_MIN_MESSAGE_COUNT ? rawDistressPattern : null;
 
   if (rawDistressPattern && userMessageCount < DISTRESS_MIN_MESSAGE_COUNT) {
-    // eslint-disable-next-line no-console
     console.info(
       `Distress pattern matched ("${rawDistressPattern}") but suppressed: ` +
         `only ${userMessageCount} user message(s) in thread (min ${DISTRESS_MIN_MESSAGE_COUNT}).`,
@@ -77,7 +147,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   let alertDelivery: SafetyAlertDelivery = 'skipped';
   let safetyIncidentId: string | null = null;
   const baseSafetyMetadata = {
-    source: 'regex',
+    source: ambiguousClassifiedAsCrisis ? 'regex+llm_classifier' : 'regex',
     escalation,
   };
   const alertAttemptedAt = shouldRaiseHotlineAlert ? null : new Date().toISOString();
@@ -169,7 +239,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
     room_id: roomId,
     scope,
     mode: scope === 'private' ? 'PRIVATE_INTAKE' : 'SHARED_BRIDGE',
-    prompt_version: 'safety_short_circuit:v2.1',
+    prompt_version: 'safety_short_circuit:v3.0',
     safety_flag: escalation,
     asymmetry_flag: 'none',
     essence_card_created: false,
