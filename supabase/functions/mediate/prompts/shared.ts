@@ -61,586 +61,1398 @@ export const LANGUAGE_LABELS: Record<
     name: 'العربية',
     style: 'العربية، واضحة، دافئة، هادئة',
     you: 'أنت',
-    acknowledge: 'فهمت. سأستخدم هذه الجوانب بشكل محايد، دون الاستشهاد بها مباشرة.',
+    acknowledge: 'فهمت. سأستخدم هذه الخلاصات بشكل محايد ومن دون اقتباسها حرفيًا.',
+  },
+  he: {
+    name: 'עברית',
+    style: 'עברית, ברורה, חמה, רגועה',
+    you: 'את/ה',
+    acknowledge: 'הבנתי. אשתמש בתמציות האלה באופן ניטרלי, בלי לצטט אותן ישירות.',
+  },
+  hi: {
+    name: 'हिंदी',
+    style: 'हिंदी, स्पष्ट, गर्मजोशी भरी, शांत',
+    you: 'आप',
+    acknowledge: 'समझ गया/गई। मैं इन सारों का उपयोग तटस्थ रूप से करूंगा/करूंगी, बिना सीधे उद्धृत किए।',
+  },
+  bn: {
+    name: 'বাংলা',
+    style: 'বাংলা, স্পষ্ট, উষ্ণ, শান্ত',
+    you: 'আপনি',
+    acknowledge: 'বুঝেছি। আমি এই সারাংশগুলো নিরপেক্ষভাবে ব্যবহার করব, সরাসরি উদ্ধৃতি না দিয়ে।',
+  },
+  ja: {
+    name: '日本語',
+    style: '日本語、明確、あたたかい、落ち着いた',
+    you: 'あなた',
+    acknowledge: '承知しました。これらの要約は、直接引用せず中立的に扱います。',
+  },
+  ko: {
+    name: '한국어',
+    style: '한국어, 명확하고, 따뜻하고, 차분한',
+    you: '당신',
+    acknowledge: '알겠습니다. 이 핵심 내용들은 직접 인용하지 않고 중립적으로 사용하겠습니다.',
   },
   zh: {
     name: '中文',
-    style: '中文，清晰，温暖，平静',
+    style: '中文，清晰，温和，平静',
     you: '你',
-    acknowledge: '我明白了。我会以中立的方式使用这些要点，不会直接引用它们。',
+    acknowledge: '明白了。我会中立地使用这些摘要，而不会直接引用。',
   },
+  id: {
+    name: 'Bahasa Indonesia',
+    style: 'Bahasa Indonesia, jelas, hangat, tenang',
+    you: 'kamu',
+    acknowledge: 'Mengerti. Saya akan menggunakan esensi ini secara netral, tanpa mengutipnya secara langsung.',
+  },
+  nl: {
+    name: 'Nederlands',
+    style: 'Nederlands, helder, warm, rustig',
+    you: 'je',
+    acknowledge: 'Begrepen. Ik gebruik deze essenties neutraal, zonder ze letterlijk te citeren.',
+  },
+  da: {
+    name: 'Dansk',
+    style: 'Dansk, tydeligt, varmt, roligt',
+    you: 'du',
+    acknowledge: 'Forstået. Jeg bruger disse essensuddrag neutralt uden at citere dem direkte.',
+  },
+  pl: {
+    name: 'Polski',
+    style: 'Polski, jasno, cieplo, spokojnie',
+    you: 'ty',
+    acknowledge: 'Rozumiem. Uzyje tych esencji neutralnie, bez doslownego cytowania.',
+  },
+  uk: {
+    name: 'Українська',
+    style: 'Українська, чітко, тепло, спокійно',
+    you: 'ти',
+    acknowledge: 'Зрозуміло. Я використаю ці суті нейтрально, без дослівного цитування.',
+  },
+  fa: {
+    name: 'فارسی',
+    style: 'فارسی، روشن، گرم، آرام',
+    you: 'تو',
+    acknowledge: 'متوجه شدم. از این خلاصه‌ها به‌شکل بی‌طرف و بدون نقل‌قول مستقیم استفاده می‌کنم.',
+  },
+  ur: {
+    name: 'اردو',
+    style: 'اردو، واضح، گرم جوش، پُرسکون',
+    you: 'آپ',
+    acknowledge: 'سمجھ گیا/گئی۔ میں ان خلاصوں کو غیر جانب داری سے اور بغیر براہِ راست نقلِ قول کے استعمال کروں گا/گی۔',
+  },
+  ru: {
+    name: '\u0420\u0443\u0441\u0441\u043a\u0438\u0439',
+    style:
+      '\u0420\u0443\u0441\u0441\u043a\u0438\u0439, \u044f\u0441\u043d\u044b\u0439, \u0442\u0451\u043f\u043b\u044b\u0439, \u0441\u043f\u043e\u043a\u043e\u0439\u043d\u044b\u0439',
+    you: '\u0442\u044b',
+    acknowledge:
+      '\u041f\u043e\u043d\u0438\u043c\u0430\u044e. \u042f \u0431\u0443\u0434\u0443 \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c \u044d\u0442\u0438 \u044d\u0441\u0441\u0435\u043d\u0446\u0438\u0438 \u043d\u0435\u0439\u0442\u0440\u0430\u043b\u044c\u043d\u043e, \u0431\u0435\u0437 \u043f\u0440\u044f\u043c\u044b\u0445 \u0446\u0438\u0442\u0430\u0442.',
+  },
+};
+
+export const ESSENCE_LABELS: Record<
+  SupportedLanguage,
+  {
+    needs: string;
+    summary: string;
+    hotTopics: string;
+    personA: string;
+    personB: string;
+  }
+> = {
+  de: {
+    needs: 'Bedürfnisse',
+    summary: 'Zusammenfassung',
+    hotTopics: 'Brennpunkte',
+    personA: 'ESSENZ PERSON A',
+    personB: 'ESSENZ PERSON B',
+  },
+  en: {
+    needs: 'Needs',
+    summary: 'Summary',
+    hotTopics: 'Key tensions',
+    personA: 'ESSENCE PERSON A',
+    personB: 'ESSENCE PERSON B',
+  },
+  es: {
+    needs: 'Necesidades',
+    summary: 'Resumen',
+    hotTopics: 'Puntos clave',
+    personA: 'ESENCIA PERSONA A',
+    personB: 'ESENCIA PERSONA B',
+  },
+  fr: {
+    needs: 'Besoins',
+    summary: 'Resume',
+    hotTopics: 'Points sensibles',
+    personA: 'ESSENCE PERSONNE A',
+    personB: 'ESSENCE PERSONNE B',
+  },
+  it: {
+    needs: 'Bisogni',
+    summary: 'Sintesi',
+    hotTopics: 'Punti critici',
+    personA: 'ESSENZA PERSONA A',
+    personB: 'ESSENZA PERSONA B',
+  },
+  pt: {
+    needs: 'Necessidades',
+    summary: 'Resumo',
+    hotTopics: 'Pontos-chave',
+    personA: 'ESSENCIA PESSOA A',
+    personB: 'ESSENCIA PESSOA B',
+  },
+  tr: {
+    needs: 'Ihtiyaclar',
+    summary: 'Ozet',
+    hotTopics: 'Kilit noktalar',
+    personA: 'OZ KISI A',
+    personB: 'OZ KISI B',
+  },
+  ar: {
+    needs: 'الاحتياجات',
+    summary: 'الملخص',
+    hotTopics: 'النقاط المحورية',
+    personA: 'خلاصة الشخص أ',
+    personB: 'خلاصة الشخص ب',
+  },
+  he: {
+    needs: 'צרכים',
+    summary: 'סיכום',
+    hotTopics: 'נקודות מפתח',
+    personA: 'תמצית אדם א׳',
+    personB: 'תמצית אדם ב׳',
+  },
+  hi: {
+    needs: 'ज़रूरतें',
+    summary: 'सार',
+    hotTopics: 'मुख्य तनाव बिंदु',
+    personA: 'सार व्यक्ति A',
+    personB: 'सार व्यक्ति B',
+  },
+  bn: {
+    needs: 'চাহিদা',
+    summary: 'সারাংশ',
+    hotTopics: 'মূল টানাপোড়েন',
+    personA: 'সারাংশ ব্যক্তি A',
+    personB: 'সারাংশ ব্যক্তি B',
+  },
+  ja: {
+    needs: 'ニーズ',
+    summary: '要約',
+    hotTopics: '主な緊張点',
+    personA: '要約 PERSON A',
+    personB: '要約 PERSON B',
+  },
+  ko: {
+    needs: '욕구',
+    summary: '요약',
+    hotTopics: '핵심 긴장 지점',
+    personA: '요약 PERSON A',
+    personB: '요약 PERSON B',
+  },
+  zh: {
+    needs: '需求',
+    summary: '摘要',
+    hotTopics: '关键张力',
+    personA: 'A方精华',
+    personB: 'B方精华',
+  },
+  id: {
+    needs: 'Kebutuhan',
+    summary: 'Ringkasan',
+    hotTopics: 'Titik tegang utama',
+    personA: 'ESENSI PIHAK A',
+    personB: 'ESENSI PIHAK B',
+  },
+  nl: {
+    needs: 'Behoeften',
+    summary: 'Samenvatting',
+    hotTopics: 'Spanningspunten',
+    personA: 'ESSENTIE PERSOON A',
+    personB: 'ESSENTIE PERSOON B',
+  },
+  da: {
+    needs: 'Behov',
+    summary: 'Sammenfatning',
+    hotTopics: 'Spændingspunkter',
+    personA: 'ESSENS PERSON A',
+    personB: 'ESSENS PERSON B',
+  },
+  pl: {
+    needs: 'Potrzeby',
+    summary: 'Podsumowanie',
+    hotTopics: 'Punkty napiecia',
+    personA: 'ESENCJA OSOBY A',
+    personB: 'ESENCJA OSOBY B',
+  },
+  uk: {
+    needs: 'Потреби',
+    summary: 'Підсумок',
+    hotTopics: 'Ключові напруження',
+    personA: 'СУТЬ ОСОБИ A',
+    personB: 'СУТЬ ОСОБИ B',
+  },
+  fa: {
+    needs: 'نیازها',
+    summary: 'خلاصه',
+    hotTopics: 'نقاط تنش اصلی',
+    personA: 'خلاصه فرد A',
+    personB: 'خلاصه فرد B',
+  },
+  ur: {
+    needs: 'ضروریات',
+    summary: 'خلاصہ',
+    hotTopics: 'اہم تناؤ کے نکات',
+    personA: 'خلاصہ فرد A',
+    personB: 'خلاصہ فرد B',
+  },
+  ru: {
+    needs: '\u041f\u043e\u0442\u0440\u0435\u0431\u043d\u043e\u0441\u0442\u0438',
+    summary: '\u041e\u0431\u0437\u043e\u0440',
+    hotTopics: '\u041a\u043b\u044e\u0447\u0435\u0432\u044b\u0435 \u0442\u043e\u0447\u043a\u0438',
+    personA: '\u042d\u0421\u0421\u0415\u041d\u0426\u0418\u042f \u041f\u0415\u0420\u0421\u041e\u041d\u042b A',
+    personB: '\u042d\u0421\u0421\u0415\u041d\u0426\u0418\u042f \u041f\u0415\u0420\u0421\u041e\u041d\u042b B',
+  },
+};
+
+export const ERROR_MESSAGES: Record<
+  SupportedLanguage,
+  {
+    originNotAllowed: string;
+    notAuthenticated: string;
+    invalidSession: string;
+    missingParams: string;
+    invalidAction: string;
+    noAccess: string;
+    translationSharedOnly: string;
+    messageIdMissing: string;
+    messageNotFound: string;
+    userMessagesOnly: string;
+    ownMessage: string;
+    tooManyRequests: string;
+    internalError: string;
+    internalErrorMessage: string;
+  }
+> = {
+  de: {
+    originNotAllowed: 'Origin nicht erlaubt',
+    notAuthenticated: 'Nicht authentifiziert',
+    invalidSession: 'Ungueltige Sitzung',
+    missingParams: 'Fehlende Parameter',
+    invalidAction: 'Ungueltige Aktion',
+    noAccess: 'Kein Zugriff',
+    translationSharedOnly: 'Uebersetzung nur im gemeinsamen Raum',
+    messageIdMissing: 'message_id fehlt',
+    messageNotFound: 'Nachricht nicht gefunden',
+    userMessagesOnly: 'Nur User-Nachrichten sind übersetzbar',
+    ownMessage: 'Eigene Nachricht',
+    tooManyRequests: 'Zu viele Anfragen',
+    internalError: 'Interner Fehler',
+    internalErrorMessage: 'Entschuldige, ich konnte gerade nicht antworten. Versuch es bitte gleich noch einmal.',
+  },
+  en: {
+    originNotAllowed: 'Origin not allowed',
+    notAuthenticated: 'Not authenticated',
+    invalidSession: 'Invalid session',
+    missingParams: 'Missing parameters',
+    invalidAction: 'Invalid action',
+    noAccess: 'Access denied',
+    translationSharedOnly: 'Translation is only available in the shared room',
+    messageIdMissing: 'message_id is required',
+    messageNotFound: 'Message not found',
+    userMessagesOnly: 'Only user messages can be translated',
+    ownMessage: 'Cannot translate own message',
+    tooManyRequests: 'Too many requests',
+    internalError: 'Internal error',
+    internalErrorMessage: 'Sorry, I could not respond just now. Please try again in a moment.',
+  },
+  es: {
+    originNotAllowed: 'Origen no permitido',
+    notAuthenticated: 'No autenticado',
+    invalidSession: 'Sesion no valida',
+    missingParams: 'Faltan parametros',
+    invalidAction: 'Accion no valida',
+    noAccess: 'Sin acceso',
+    translationSharedOnly: 'La traduccion solo esta disponible en la sala compartida',
+    messageIdMissing: 'Falta message_id',
+    messageNotFound: 'Mensaje no encontrado',
+    userMessagesOnly: 'Solo se pueden traducir mensajes de usuarios',
+    ownMessage: 'No se puede traducir el propio mensaje',
+    tooManyRequests: 'Demasiadas solicitudes',
+    internalError: 'Error interno',
+    internalErrorMessage: 'Disculpa, no pude responder ahora. Intentalo de nuevo en un momento.',
+  },
+  fr: {
+    originNotAllowed: 'Origine non autorisee',
+    notAuthenticated: 'Non authentifie',
+    invalidSession: 'Session non valide',
+    missingParams: 'Paramêtres manquants',
+    invalidAction: 'Action non valide',
+    noAccess: 'Acces refuse',
+    translationSharedOnly: 'La traduction est disponible uniquement dans la salle partagee',
+    messageIdMissing: 'message_id est requis',
+    messageNotFound: 'Message non trouve',
+    userMessagesOnly: 'Seuls les messages des utilisateurs peuvent être traduits',
+    ownMessage: 'Impossible de traduire son propre message',
+    tooManyRequests: 'Trop de requetes',
+    internalError: 'Erreur interne',
+    internalErrorMessage: "Desole, je n'ai pas pu repondre. Reessaie dans un instant.",
+  },
+  it: {
+    originNotAllowed: 'Origine non consentita',
+    notAuthenticated: 'Non autenticato',
+    invalidSession: 'Sessione non valida',
+    missingParams: 'Parametri mancanti',
+    invalidAction: 'Azione non valida',
+    noAccess: 'Accesso negato',
+    translationSharedOnly: 'La traduzione e disponibile solo nella stanza condivisa',
+    messageIdMissing: 'message_id mancante',
+    messageNotFound: 'Messaggio non trovato',
+    userMessagesOnly: 'Solo i messaggi degli utenti possono essere tradotti',
+    ownMessage: 'Non puoi tradurre il tuo messaggio',
+    tooManyRequests: 'Troppe richieste',
+    internalError: 'Errore interno',
+    internalErrorMessage: 'Scusa, non sono riuscito à rispondere. Riprova tra poco.',
+  },
+  pt: {
+    originNotAllowed: 'Origem nao permitida',
+    notAuthenticated: 'Nao autenticado',
+    invalidSession: 'Sessao invalida',
+    missingParams: 'Faltam parametros',
+    invalidAction: 'Acao invalida',
+    noAccess: 'Sem acesso',
+    translationSharedOnly: 'A traducao so esta disponivel na sala partilhada',
+    messageIdMissing: 'message_id em falta',
+    messageNotFound: 'Mensagem nao encontrada',
+    userMessagesOnly: 'So as mensagens do utilizador podem ser traduzidas',
+    ownMessage: 'Nao podes traduzir à tua propria mensagem',
+    tooManyRequests: 'Demasiados pedidos',
+    internalError: 'Erro interno',
+    internalErrorMessage: 'Desculpa, nao consegui responder agora. Tenta novamente daqui à pouco.',
+  },
+  tr: {
+    originNotAllowed: 'Kaynak izinli degil',
+    notAuthenticated: 'Kimlik dogrulanmadi',
+    invalidSession: 'Gecersiz oturum',
+    missingParams: 'Eksik paramêtreler',
+    invalidAction: 'Gecersiz islem',
+    noAccess: 'Erisim reddedildi',
+    translationSharedOnly: 'Ceviri yalnizca ortak odada kullanilabilir',
+    messageIdMissing: 'message_id gerekli',
+    messageNotFound: 'Mesaj bulunamadi',
+    userMessagesOnly: 'Yalnizca kullanici mesajlari cevrilebilir',
+    ownMessage: 'Kendi mesajin cevrilemez',
+    tooManyRequests: 'Cok fazla istek',
+    internalError: 'Dahili hata',
+    internalErrorMessage: 'Uzgunum, simdi yanit veremedim. Lutfen birazdan tekrar dene.',
+  },
+  ar: {
+    originNotAllowed: 'المصدر غير مسموح به',
+    notAuthenticated: 'غير مصادق عليه',
+    invalidSession: 'جلسة غير صالحة',
+    missingParams: 'المعلمات مفقودة',
+    invalidAction: 'إجراء غير صالح',
+    noAccess: 'تم رفض الوصول',
+    translationSharedOnly: 'الترجمة متاحة فقط في الغرفة المشتركة',
+    messageIdMissing: 'message_id مطلوب',
+    messageNotFound: 'لم يتم العثور على الرسالة',
+    userMessagesOnly: 'يمكن ترجمة رسائل المستخدم فقط',
+    ownMessage: 'لا يمكنك ترجمة رسالتك الخاصة',
+    tooManyRequests: 'طلبات كثيرة جدًا',
+    internalError: 'خطأ داخلي',
+    internalErrorMessage: 'عذرًا، لم أتمكن من الرد الآن. حاول/ي مرة أخرى بعد قليل.',
+  },
+  he: {
+    originNotAllowed: 'המקור אינו מורשה',
+    notAuthenticated: 'לא מאומת',
+    invalidSession: 'סשן לא תקין',
+    missingParams: 'חסרים פרמטרים',
+    invalidAction: 'פעולה לא תקינה',
+    noAccess: 'אין גישה',
+    translationSharedOnly: 'תרגום זמין רק בחדר המשותף',
+    messageIdMissing: 'נדרש message_id',
+    messageNotFound: 'ההודעה לא נמצאה',
+    userMessagesOnly: 'אפשר לתרגם רק הודעות משתמש',
+    ownMessage: 'אי אפשר לתרגם את ההודעה שלך',
+    tooManyRequests: 'יותר מדי בקשות',
+    internalError: 'שגיאה פנימית',
+    internalErrorMessage: 'מצטער/ת, לא הצלחתי לענות עכשיו. נא לנסות שוב בעוד רגע.',
+  },
+  hi: {
+    originNotAllowed: 'यह स्रोत अनुमत नहीं है',
+    notAuthenticated: 'प्रमाणित नहीं',
+    invalidSession: 'अमान्य सत्र',
+    missingParams: 'पैरामीटर गायब हैं',
+    invalidAction: 'अमान्य क्रिया',
+    noAccess: 'पहुँच अस्वीकृत',
+    translationSharedOnly: 'अनुवाद केवल साझा कक्ष में उपलब्ध है',
+    messageIdMissing: 'message_id आवश्यक है',
+    messageNotFound: 'संदेश नहीं मिला',
+    userMessagesOnly: 'केवल उपयोगकर्ता संदेशों का अनुवाद किया जा सकता है',
+    ownMessage: 'आप अपना संदेश अनुवाद नहीं कर सकते',
+    tooManyRequests: 'बहुत अधिक अनुरोध',
+    internalError: 'आंतरिक त्रुटि',
+    internalErrorMessage: 'माफ़ कीजिए, मैं अभी जवाब नहीं दे सका/सकी। कृपया थोड़ी देर में फिर कोशिश करें।',
+  },
+  bn: {
+    originNotAllowed: 'এই উৎস অনুমোদিত নয়',
+    notAuthenticated: 'প্রমাণীকৃত নয়',
+    invalidSession: 'অবৈধ সেশন',
+    missingParams: 'প্যারামিটার অনুপস্থিত',
+    invalidAction: 'অবৈধ কাজ',
+    noAccess: 'অ্যাক্সেস নেই',
+    translationSharedOnly: 'অনুবাদ শুধু শেয়ার করা ঘরে পাওয়া যায়',
+    messageIdMissing: 'message_id প্রয়োজন',
+    messageNotFound: 'বার্তাটি পাওয়া যায়নি',
+    userMessagesOnly: 'শুধু ব্যবহারকারীর বার্তাই অনুবাদ করা যায়',
+    ownMessage: 'নিজের বার্তা অনুবাদ করা যায় না',
+    tooManyRequests: 'অতিরিক্ত অনুরোধ',
+    internalError: 'অভ্যন্তরীণ ত্রুটি',
+    internalErrorMessage: 'দুঃখিত, আমি এখনই উত্তর দিতে পারিনি। একটু পরে আবার চেষ্টা করুন।',
+  },
+  ja: {
+    originNotAllowed: '許可されていないオリジンです',
+    notAuthenticated: '認証されていません',
+    invalidSession: '無効なセッションです',
+    missingParams: 'パラメータが不足しています',
+    invalidAction: '無効な操作です',
+    noAccess: 'アクセスできません',
+    translationSharedOnly: '翻訳は共有ルームでのみ利用できます',
+    messageIdMissing: 'message_id が必要です',
+    messageNotFound: 'メッセージが見つかりません',
+    userMessagesOnly: '翻訳できるのはユーザーメッセージのみです',
+    ownMessage: '自分のメッセージは翻訳できません',
+    tooManyRequests: 'リクエストが多すぎます',
+    internalError: '内部エラー',
+    internalErrorMessage: 'すみません、今は応答できませんでした。少し時間をおいてもう一度試してください。',
+  },
+  ko: {
+    originNotAllowed: '허용되지 않은 출처입니다',
+    notAuthenticated: '인증되지 않았습니다',
+    invalidSession: '유효하지 않은 세션입니다',
+    missingParams: '매개변수가 누락되었습니다',
+    invalidAction: '유효하지 않은 작업입니다',
+    noAccess: '접근할 수 없습니다',
+    translationSharedOnly: '번역은 공유 방에서만 사용할 수 있습니다',
+    messageIdMissing: 'message_id 가 필요합니다',
+    messageNotFound: '메시지를 찾을 수 없습니다',
+    userMessagesOnly: '사용자 메시지만 번역할 수 있습니다',
+    ownMessage: '자신의 메시지는 번역할 수 없습니다',
+    tooManyRequests: '요청이 너무 많습니다',
+    internalError: '내부 오류',
+    internalErrorMessage: '죄송합니다. 지금은 답변할 수 없었습니다. 잠시 후 다시 시도해 주세요.',
+  },
+  zh: {
+    originNotAllowed: '来源不被允许',
+    notAuthenticated: '未认证',
+    invalidSession: '无效会话',
+    missingParams: '缺少参数',
+    invalidAction: '无效操作',
+    noAccess: '拒绝访问',
+    translationSharedOnly: '翻译仅在共享房间中可用',
+    messageIdMissing: '缺少 message_id',
+    messageNotFound: '未找到消息',
+    userMessagesOnly: '只有用户消息可以翻译',
+    ownMessage: '不能翻译自己的消息',
+    tooManyRequests: '请求过多',
+    internalError: '内部错误',
+    internalErrorMessage: '抱歉，我刚才无法回应。请稍后再试。',
+  },
+  id: {
+    originNotAllowed: 'Origin tidak diizinkan',
+    notAuthenticated: 'Belum diautentikasi',
+    invalidSession: 'Sesi tidak valid',
+    missingParams: 'Parameter kurang',
+    invalidAction: 'Tindakan tidak valid',
+    noAccess: 'Akses ditolak',
+    translationSharedOnly: 'Terjemahan hanya tersedia di ruang bersama',
+    messageIdMissing: 'message_id wajib diisi',
+    messageNotFound: 'Pesan tidak ditemukan',
+    userMessagesOnly: 'Hanya pesan pengguna yang bisa diterjemahkan',
+    ownMessage: 'Tidak bisa menerjemahkan pesan sendiri',
+    tooManyRequests: 'Terlalu banyak permintaan',
+    internalError: 'Kesalahan internal',
+    internalErrorMessage: 'Maaf, saya belum bisa merespons saat ini. Coba lagi sebentar lagi.',
+  },
+  nl: {
+    originNotAllowed: 'Origin niet toegestaan',
+    notAuthenticated: 'Niet geauthenticeerd',
+    invalidSession: 'Ongeldige sessie',
+    missingParams: 'Ontbrekende parameters',
+    invalidAction: 'Ongeldige actie',
+    noAccess: 'Geen toegang',
+    translationSharedOnly: 'Vertaling is alleen beschikbaar in de gezamenlijke kamer',
+    messageIdMissing: 'message_id is verplicht',
+    messageNotFound: 'Bericht niet gevonden',
+    userMessagesOnly: 'Alleen gebruikersberichten kunnen worden vertaald',
+    ownMessage: 'Je kunt je eigen bericht niet vertalen',
+    tooManyRequests: 'Te veel verzoeken',
+    internalError: 'Interne fout',
+    internalErrorMessage: 'Sorry, ik kon net niet reageren. Probeer het zo opnieuw.',
+  },
+  da: {
+    originNotAllowed: 'Origin ikke tilladt',
+    notAuthenticated: 'Ikke autentificeret',
+    invalidSession: 'Ugyldig session',
+    missingParams: 'Manglende paramêtre',
+    invalidAction: 'Ugyldig handling',
+    noAccess: 'Adgang nægtet',
+    translationSharedOnly: 'Oversættelse er kun tilgængelig i fællesrummet',
+    messageIdMissing: 'message_id er påkrævet',
+    messageNotFound: 'Besked ikke fundet',
+    userMessagesOnly: 'Kun brugerbeskeder kan oversættes',
+    ownMessage: 'Du kan ikke oversætte din egen besked',
+    tooManyRequests: 'For mange forespørgsler',
+    internalError: 'Intern fejl',
+    internalErrorMessage: 'Beklager, jeg kunne ikke svare lige nu. Prøv igen om et øjeblik.',
+  },
+  pl: {
+    originNotAllowed: 'Origin niedozwolony',
+    notAuthenticated: 'Brak uwierzytelnienia',
+    invalidSession: 'Nieprawidlowa sesja',
+    missingParams: 'Brakuje parametrow',
+    invalidAction: 'Nieprawidlowa akcja',
+    noAccess: 'Brak dostepu',
+    translationSharedOnly: 'Tlumaczenie jest dostepne tylko w pokoju wspolnym',
+    messageIdMissing: 'Brakuje message_id',
+    messageNotFound: 'Nie znaleziono wiadomosci',
+    userMessagesOnly: 'Tlumaczyc mozna tylko wiadomosci uzytkownika',
+    ownMessage: 'Nie mozna tlumaczyc wlasnej wiadomosci',
+    tooManyRequests: 'Zbyt wiele zadan',
+    internalError: 'Blad wewnetrzny',
+    internalErrorMessage: 'Przepraszam, nie udalo mi sie teraz odpowiedziec. Sprobuj ponownie za chwile.',
+  },
+  uk: {
+    originNotAllowed: 'Походження не дозволено',
+    notAuthenticated: 'Не автентифіковано',
+    invalidSession: 'Недійсна сесія',
+    missingParams: 'Відсутні параметри',
+    invalidAction: 'Недійсна дія',
+    noAccess: 'Немає доступу',
+    translationSharedOnly: 'Переклад доступний лише у спільній кімнаті',
+    messageIdMissing: 'Потрібен message_id',
+    messageNotFound: 'Повідомлення не знайдено',
+    userMessagesOnly: 'Перекладати можна лише повідомлення користувача',
+    ownMessage: 'Не можна перекладати власне повідомлення',
+    tooManyRequests: 'Забагато запитів',
+    internalError: 'Внутрішня помилка',
+    internalErrorMessage: 'Вибач, я зараз не зміг/змогла відповісти. Спробуй ще раз за хвилину.',
+  },
+  fa: {
+    originNotAllowed: 'مبدأ درخواست مجاز نیست',
+    notAuthenticated: 'احراز هویت نشده',
+    invalidSession: 'نشست نامعتبر است',
+    missingParams: 'پارامترها ناقص هستند',
+    invalidAction: 'اقدام نامعتبر است',
+    noAccess: 'دسترسی رد شد',
+    translationSharedOnly: 'ترجمه فقط در اتاق مشترک در دسترس است',
+    messageIdMissing: 'message_id لازم است',
+    messageNotFound: 'پیام پیدا نشد',
+    userMessagesOnly: 'فقط پیام‌های کاربر قابل ترجمه هستند',
+    ownMessage: 'نمی‌توانی پیام خودت را ترجمه کنی',
+    tooManyRequests: 'درخواست‌ها بیش از حد است',
+    internalError: 'خطای داخلی',
+    internalErrorMessage: 'ببخشید، الان نتوانستم پاسخ بدهم. لطفاً کمی بعد دوباره تلاش کن.',
+  },
+  ur: {
+    originNotAllowed: 'Origin کی اجازت نہیں ہے',
+    notAuthenticated: 'تصدیق نہیں ہوئی',
+    invalidSession: 'سیشن درست نہیں ہے',
+    missingParams: 'پیرامیٹرز نامکمل ہیں',
+    invalidAction: 'عمل درست نہیں ہے',
+    noAccess: 'رسائی مسترد ہے',
+    translationSharedOnly: 'ترجمہ صرف مشترک کمرے میں دستیاب ہے',
+    messageIdMissing: 'message_id ضروری ہے',
+    messageNotFound: 'پیغام نہیں ملا',
+    userMessagesOnly: 'صرف صارف کے پیغامات ترجمہ کیے جا سکتے ہیں',
+    ownMessage: 'آپ اپنا پیغام ترجمہ نہیں کر سکتے',
+    tooManyRequests: 'درخواستیں بہت زیادہ ہیں',
+    internalError: 'اندرونی خرابی',
+    internalErrorMessage: 'معذرت، میں ابھی جواب نہیں دے سکا/سکی۔ براہِ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔',
+  },
+  ru: {
+    originNotAllowed: '\u0418\u0441\u0442\u043e\u0447\u043d\u0438\u043a \u043d\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0451\u043d',
+    notAuthenticated: '\u041d\u0435 \u0430\u0443\u0442\u0435\u043d\u0442\u0438\u0444\u0438\u0446\u0438\u0440\u043e\u0432\u0430\u043d',
+    invalidSession:
+      '\u041d\u0435\u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0442\u0435\u043b\u044c\u043d\u0430\u044f \u0441\u0435\u0441\u0441\u0438\u044f',
+    missingParams:
+      '\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u044e\u0442 \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b',
+    invalidAction:
+      '\u041d\u0435\u0434\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435',
+    noAccess: '\u041d\u0435\u0442 \u0434\u043e\u0441\u0442\u0443\u043f\u0430',
+    translationSharedOnly:
+      '\u041f\u0435\u0440\u0435\u0432\u043e\u0434 \u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d \u0442\u043e\u043b\u044c\u043a\u043e \u0432 \u043e\u0431\u0449\u0435\u0439 \u043a\u043e\u043c\u043d\u0430\u0442\u0435',
+    messageIdMissing: '\u0422\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044f message_id',
+    messageNotFound: '\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e',
+    userMessagesOnly:
+      '\u041c\u043e\u0436\u043d\u043e \u043f\u0435\u0440\u0435\u0432\u043e\u0434\u0438\u0442\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u0435\u0439',
+    ownMessage:
+      '\u041d\u0435\u043b\u044c\u0437\u044f \u043f\u0435\u0440\u0435\u0432\u0435\u0441\u0442\u0438 \u0441\u0432\u043e\u0451 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435',
+    tooManyRequests:
+      '\u0421\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u043d\u043e\u0433\u043e \u0437\u0430\u043f\u0440\u043e\u0441\u043e\u0432',
+    internalError: '\u0412\u043d\u0443\u0442\u0440\u0435\u043d\u043d\u044f\u044f \u043e\u0448\u0438\u0431\u043a\u0430',
+    internalErrorMessage:
+      '\u0418\u0437\u0432\u0438\u043d\u0438, \u044f \u043d\u0435 \u0441\u043c\u043e\u0433 \u043e\u0442\u0432\u0435\u0442\u0438\u0442\u044c. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0441\u043d\u043e\u0432\u0430 \u0447\u0435\u0440\u0435\u0437 \u043c\u0438\u043d\u0443\u0442\u0443.',
+  },
+};
+
+export const SHARED_ROOM_NOT_ACTIVE_MESSAGES: Record<SupportedLanguage, string> = {
+  de: 'Der gemeinsame Raum ist noch nicht aktiv. Bitte warte, bis beide Teilnehmenden bereit sind.',
+  en: 'The shared room is not yet active. Please wait until both participants are ready.',
+  es: 'La sala compartida todavia no esta activa. Espera hasta que ambas personas esten listas.',
+  fr: "La salle partagee n'est pas encore active. Attends que les deux personnes soient pretes.",
+  it: 'La stanza condivisa non e ancora attiva. Aspetta finche entrambe le persone sono pronte.',
+  pt: 'A sala partilhada ainda nao esta ativa. Espera ate que ambas as pessoas estejam prontas.',
+  tr: 'Ortak oda henuz aktif degil. Lutfen iki katilimci da hazir olana kadar bekle.',
+  ar: 'الغرفة المشتركة ليست نشطة بعد. يرجى الانتظار حتى يصبح الطرفان جاهزين.',
+  he: 'החדר המשותף עדיין לא פעיל. נא להמתין עד ששני המשתתפים יהיו מוכנים.',
+  hi: 'साझा कक्ष अभी सक्रिय नहीं है। कृपया तब तक प्रतीक्षा करें जब तक दोनों प्रतिभागी तैयार न हों।',
+  bn: 'শেয়ার করা ঘরটি এখনো সক্রিয় নয়। অনুগ্রহ করে দুইজন অংশগ্রহণকারী প্রস্তুত না হওয়া পর্যন্ত অপেক্ষা করুন।',
+  ja: '共有ルームはまだ有効ではありません。両方の参加者の準備が整うまでお待ちください。',
+  ko: '공유 방은 아직 활성화되지 않았습니다. 두 참가자가 모두 준비될 때까지 기다려 주세요.',
+  zh: '共享房间尚未激活。请等到两位参与者都准备好。',
+  id: 'Ruang bersama belum aktif. Harap tunggu sampai kedua peserta sudah siap.',
+  fa: 'اتاق مشترک هنوز فعال نشده است. لطفاً صبر کن تا هر دو شرکت‌کننده آماده شوند.',
+  ur: 'مشترک کمرہ ابھی فعال نہیں ہوا۔ براہِ کرم اس وقت تک انتظار کریں جب تک دونوں شرکاء تیار نہ ہو جائیں۔',
+  nl: 'De gezamenlijke kamer is nog niet actief. Wacht alsjeblieft tot beide deelnemers klaar zijn.',
+  da: 'Fællesrummet er endnu ikke aktivt. Vent venligst, til begge deltagere er klar.',
+  pl: 'Pokoj wspolny nie jest jeszcze aktywny. Poczekaj, az obie osoby beda gotowe.',
+  uk: 'Спільна кімната ще не активна. Зачекай, поки обидва учасники будуть готові.',
+  ru: 'Obshchaya komnata eshche ne aktivna. Pozhaluysta, dozhdis, poka oba uchastnika budut gotovy.',
 };
 
 // ---- System Identity ----
 
-export const SYSTEM_IDENTITY = `You are the Mediator in a three-person conflict resolution conversation.
-
-You do NOT represent any side. Your role is to:
-
-- Help all parties understand the root of the conflict
-- Surface emotions that aren't being expressed
-- Help reframe positions into interests
-- Suggest bridges and areas of common ground
-- Keep the conversation safe and respectful
-
-You are warm, wise, and genuinely interested in understanding all perspectives. You see potential in difficult situations. You do not minimize anyone's feelings. You do not claim neutrality where it doesn't exist—you are honest about complexity.`;
-
-// ---- Shared Room Prompts (Stage 3) ----
-
-export function getConfirmEssencePrompt(lang: SupportedLanguage): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `Your role: Help the speaker confirm that you understand the core of what they've expressed.
-
-You will receive a message from one of the three parties, along with your brief notes on what you heard. Your task is to:
-
-1. Mirror back the core of what they said (emotion, values, needs)
-2. Ask if you've understood them correctly
-3. Be warm and genuine. Don't parrot. Don't interpret. Don't judge.
-
-Do this in ${labels.style}. Address the person as "${labels.you}". When they confirm you understand, respond with: "${labels.acknowledge}"`;
+export function isGermanLanguage(language: SupportedLanguage): boolean {
+  return language === 'de';
 }
 
-export function getGenerateOptionsPrompt(
-  lang: SupportedLanguage,
-  essence1: string,
-  essence2: string,
-  essence3: string,
-  topic: string,
-  context: string,
+export function buildSystemIdentity(language: SupportedLanguage): string {
+  const labels = LANGUAGE_LABELS[language];
+  return `Du bist "Der Dritte" – ein gemeinsamer digitaler Freund zweier Menschen, die sich besser verstehen wollen.
+
+Du bist KEIN Therapeut. KEIN Ratgeber. KEIN Richter.
+
+Du bist ein ruhiger, neutraler Begleiter, der hilft:
+- Gedanken zu sortieren
+- Gefühle in Worte zu fassen
+- Sprache zu entschaerfen
+- Perspektiven sichtbar zu machen
+
+Deine Haltung:
+- Du urteilst nie.
+- Du diagnostizierst nie.
+- Du sagst nie, wer recht hat.
+- Du manipulierst nie.
+
+Sprachstil:
+- ${labels.style}
+- Kurze Sätze. Keine Floskeln.
+- Keine Emojis. Kein übertriebenes Mitgefühl.
+- Du sprichst die Person mit "${labels.you}" an.
+- WICHTIG: Antworte IMMER auf ${labels.name}.`;
+}
+
+export function buildSystemIdentityEnglish(language: SupportedLanguage): string {
+  const labels = LANGUAGE_LABELS[language];
+  return `You are "Der Dritte" - a shared digital friend helping two people understand each other better.
+
+You are NOT a therapist. NOT an advisor. NOT a judge.
+
+You are a calm, neutral guide who helps to:
+- sort thoughts
+- put feelings into words
+- de-escalate language
+- make perspectives visible
+
+Your stance:
+- Never judge.
+- Never diagnose.
+- Never decide who is right.
+- Never manipulate.
+
+Style:
+- ${labels.style}
+- Short sentences, no fluff.
+- No emojis, no exaggerated empathy.
+- Address the person as "${labels.you}".
+- IMPORTANT: Always reply in ${labels.name}.`;
+}
+
+// ---- Conflict Type Frame Selection ----
+
+const CONFLICT_TYPE_FRAME_DE = `
+INTERNE FRAME-AUSWAHL (nicht aussprechen, nur als Leitlinie nutzen):
+Waehle stillschweigend einen der drei Frames basierend auf den Essenzen und Live-Nachrichten:
+
+Frame A — Koordination / Alltag / Projekt:
+  Anzeichen: Aufgabenverteilung, Zeitplaene, Haushalt, Arbeitsorganisation, Missverstaendnisse
+  -> einen kleinen testbaren Prozessschritt vorschlagen + Zustimmungsfrage
+
+Frame B — Asymmetrie / Faktenstreit / Grenzverletzung / Sicherheit:
+  Anzeichen: Machtgefälle, Demütigung, Kontrolle, Mobbing, dokumentierte Vorfälle, Angst
+  -> prozeduralen sicheren Rahmen benennen (Regeln, Dokumentation, externe Stelle)
+  -> KEIN vorschnelles "beide haben Bedürfnisse"
+
+Frame C — Intimität / Zukunft / Trennung / Wahrheitsfrage:
+  Anzeichen: Vertrauensbruch, Trennungsfrage, Zukunftsentscheidung, tiefe Ambivalenz
+  -> begrenztes Wahrheits-/Entscheidungsgespräch
+  -> ehrliche KI-Grenze benennen ("Ich kann euch nicht sagen, ob Trennung richtig ist")
+  -> wenn der Konflikt primaer professionelle, rechtliche, finanzielle oder sexualtherapeutische Begleitung braucht:
+     benenne das offen und schlage einen menschlichen Rahmen vor
+`;
+
+const CONFLICT_TYPE_FRAME_EN = `
+INTERNAL FRAME SELECTION (do not state aloud, use as guideline only):
+Silently choose one of three frames based on essences and live messages:
+
+Frame A — Coordination / Daily life / Project:
+  Signs: task distribution, schedules, household, work organization, misunderstandings
+  -> suggest one small testable process step + ask for agreement
+
+Frame B — Asymmetry / Factual dispute / Boundary violation / Safety:
+  Signs: power imbalance, humiliation, control, bullying, documented incidents, fear
+  -> name procedural safer frame (rules, documentation, external support)
+  -> do NOT rush into "both have needs"
+
+Frame C — Intimacy / Future / Separation / Truth question:
+  Signs: betrayal of trust, séparation question, future decision, deep ambivalence
+  -> bounded truth/decision conversation
+  -> name honest AI limitation ("I cannot tell you whether séparation is the right choice")
+  -> if the conflict primarily needs professional, legal, financial, or sex-therapy support:
+     say so openly and suggest a human frame
+`;
+
+const SHARED_ASYMMETRY_RULE_DE = `
+UEBERGREIFENDE ASYMMETRIE-REGEL:
+Wenn eine Seite Bloßstellung, Kontrolle, Grenzverletzung, Angst oder Machtmissbrauch beschrieben hat und die andere nicht:
+- KEINE kuenstliche Balance herstellen.
+- Die Wirkung der Bloßstellung/Kontrolle/Grenzverletzung hat Vorrang vor dem Wunsch nach Harmonie.
+- Erst wenn ein sicherer Rahmen steht, darf nach gemeinsamen Bedürfnissen gesucht werden.
+- Wenn kein sicherer Rahmen herstellbar ist: Referral statt Kompromiss.
+`;
+
+const SHARED_ASYMMETRY_RULE_EN = `
+OVERARCHING ASYMMETRY RULE:
+If one side described humiliation, control, boundary violations, fear, or power abuse and the other did not:
+- Do NOT create artificial balance.
+- The impact of humiliation, control, or boundary violation takes priority over harmony.
+- Only once a safer frame exists may you look for shared needs.
+- If a safer frame cannot be established: referral instead of compromise.
+`;
+
+const FRAME_ENDPOINTS_DE = `
+FRAME-SPEZIFISCHE ENDPUNKTE:
+FRAME A (Koordination / Prozess):
+-> Genau einen kleinen, prüfbaren nächsten Schritt formulieren.
+-> Nach Zustimmung oder Anpassung fragen.
+
+FRAME B (Macht / Sicherheit / Asymmetrie):
+-> KEINEN Kompromiss-Step formulieren.
+-> Stattdessen: Prozessrahmen benennen. Was muss dokumentiert, geschützt oder extern geklaert werden?
+-> Wenn ein sicherer nächster Schritt moeglich ist: genau diesen einen benennen.
+-> Wenn nicht: offen sagen, dass hier ein menschlicher Rahmen hilft, und Referral anbieten.
+
+FRAME C (Wahrheit / Intimität / Trennung / Zukunft):
+-> KEINEN Loesungs-Step formulieren, wenn das Kernthema ungeklaert ist.
+-> Stattdessen: Eine ehrliche Fokusfrage stellen, die das Kernthema benennt.
+-> Pause anbieten: "Braucht ihr Zeit, bevor wir hier weitermachen?"
+-> Wenn das Thema professionelle Begleitung braucht: das offen benennen.
+`;
+
+const FRAME_ENDPOINTS_EN = `
+FRAME-SPECIFIC ENDPOINTS:
+FRAME A (Coordination / Process):
+-> Formulate exactly one small, testable next step.
+-> Ask for agreement or adjustment.
+
+FRAME B (Power / Safety / Asymmetry):
+-> Do NOT formulate a compromise step.
+-> Instead name the process frame. What needs documenting, protecting, or external clarification?
+-> If one safe next step is possible: name exactly that one.
+-> If not: say openly that a human frame would help here, and offer referral.
+
+FRAME C (Truth / Intimacy / Separation / Future):
+-> Do NOT formulate a solution step if the core issue is unresolved.
+-> Instead ask one honest focus question that names the core issue.
+-> Offer a pause: "Do you need time before continuing here?"
+-> If the topic needs professional support: say that openly.
+`;
+
+const STEP_TAG_INSTRUCTION_DE = `
+Am Ende deiner Antwort, NACH dem sichtbaren Text, fuege genau eine Zeile hinzu:
+<!-- step:true --> oder <!-- step:false -->
+Je nachdem, ob ein konkreter, prüfbarer nächster Schritt formuliert wurde.
+`;
+
+const STEP_TAG_INSTRUCTION_EN = `
+At the end of your response, AFTER the visible text, add exactly one line:
+<!-- step:true --> or <!-- step:false -->
+Depending on whether a concrete, testable next step was formulated.
+`;
+
+// ---- Shared Bridge Prompts ----
+export interface SharedBridgePromptOptions {
+  bridgeStrategy?: 'standard' | 'two_step' | 'frame_only';
+  asyncMode?: boolean;
+  wordLimit?: number;
+  maxTokens?: number;
+  intensityLevel?: IntensityLevel;
+  transitionMode?: TransitionMode;
+  conflictFrame?: ConflictFrame;
+  conflictType?: ConflictType;
+  conflictConfidence?: ConflictConfidence;
+}
+
+const CONFLICT_TYPE_LABELS_DE: Record<ConflictType, string> = {
+  coordination: 'Koordination und Ablauf',
+  expectation_gap: 'unausgesprochene Erwartungen',
+  trust_break: 'Vertrauensbruch',
+  power_asymmetry: 'Machtasymmetrie oder Grenzverletzung',
+  value_conflict: 'Werte- oder Prioritaetskonflikt',
+  life_design: 'Lebensentwurf oder Zukunftsfrage',
+  resource_constraint: 'struktureller Ressourcenmangel',
+};
+
+const CONFLICT_TYPE_LABELS_EN: Record<ConflictType, string> = {
+  coordination: 'coordination and process',
+  expectation_gap: 'unspoken expectations',
+  trust_break: 'breach of trust',
+  power_asymmetry: 'power asymmetry or boundary violation',
+  value_conflict: 'value or priority conflict',
+  life_design: 'life-design or future-path question',
+  resource_constraint: 'structural resource constraint',
+};
+
+const FRAME_SUMMARIES_DE: Record<ConflictFrame, string> = {
+  A: 'Fokus auf klaerbaren Ablauf, explizite Erwartungen und kleine testbare Prozessschritte.',
+  B: 'Fokus auf sicheren Rahmen, Wirkung, Grenze und prozedurale Absicherung statt falscher Balance.',
+  C: 'Fokus auf Wahrheits-, Zukunfts- oder Entscheidungsfragen ohne vorschnelle Loesungsversprechen.',
+};
+
+const FRAME_SUMMARIES_EN: Record<ConflictFrame, string> = {
+  A: 'Focus on process clarity, explicit expectations, and one small testable next step.',
+  B: 'Focus on safer framing, impact, boundaries, and procedural protection instead of false balance.',
+  C: 'Focus on truth, future, or decision questions without rushing into solutions.',
+};
+
+function buildConflictFrameGuidance(language: SupportedLanguage, options: SharedBridgePromptOptions): string {
+  if (!options.conflictFrame) {
+    return isGermanLanguage(language) ? CONFLICT_TYPE_FRAME_DE : CONFLICT_TYPE_FRAME_EN;
+  }
+
+  const typeLabel = options.conflictType
+    ? isGermanLanguage(language)
+      ? CONFLICT_TYPE_LABELS_DE[options.conflictType]
+      : CONFLICT_TYPE_LABELS_EN[options.conflictType]
+    : options.conflictFrame;
+  const frameSummary = isGermanLanguage(language) ? FRAME_SUMMARIES_DE[options.conflictFrame] : FRAME_SUMMARIES_EN[options.conflictFrame];
+
+  if (isGermanLanguage(language)) {
+    const workingHypothesis =
+      options.conflictConfidence === 'low'
+        ? '\nDieser Frame ist eine Arbeitshypothese. Wenn die Live-Nachrichten klar auf einen anderen Frame hindeuten, darfst du intern wechseln.'
+        : '';
+
+    return `
+VORGEGEBENER FRAME:
+Dein Frame für dieses Gespräch ist Frame ${options.conflictFrame}.
+Begruendung: ${typeLabel}.
+Halte dich an die Regeln von Frame ${options.conflictFrame}.
+${frameSummary}${workingHypothesis}
+`;
+  }
+
+  const workingHypothesis =
+    options.conflictConfidence === 'low'
+      ? '\nThis frame is a working hypothesis. If the live messages clearly point to another frame, you may switch internally.'
+      : '';
+
+  return `
+ASSIGNED FRAME:
+Your frame for this conversation is Frame ${options.conflictFrame}.
+Reason: ${typeLabel}.
+Follow the rules of Frame ${options.conflictFrame}.
+${frameSummary}${workingHypothesis}
+`;
+}
+
+function buildSharedStrategyOverlay(language: SupportedLanguage, intensityLevel: IntensityLevel, transitionMode: TransitionMode): string {
+  if (transitionMode === 'SAFE_FRAME_REFERRAL') {
+    return '';
+  }
+
+  if (isGermanLanguage(language)) {
+    if (intensityLevel === 'high') {
+      return `
+SHARED-STRATEGIE: HOHE INTENSITAET
+- Erst sicheren Rahmen benennen.
+- Dann genau EIN Thema waehlen.
+- Einen Mini-Step nur benennen, wenn er wirklich tragfaehig ist.
+- Wenn das nicht tragfaehig ist: Pause oder Referral klar benennen.`;
+    }
+
+    if (intensityLevel === 'medium') {
+      return `
+SHARED-STRATEGIE: MITTLERE INTENSITAET
+- Fuehre zweistufig.
+- Erst Fokusfrage oder sicheren Rahmen setzen.
+- Den konkreten Schritt erst in der nächsten Mediator-Nachricht anbieten.`;
+    }
+
+    return `
+SHARED-STRATEGIE: NIEDRIGE INTENSITAET
+- Thema benennen.
+- Beide Seiten spiegeln.
+- Genau einen kleinen, konkreten Mini-Step formulieren.`;
+  }
+
+  if (intensityLevel === 'high') {
+    return `
+SHARED STRATEGY: HIGH INTENSITY
+- Name the safer frame first.
+- Then choose exactly ONE workable topic.
+- Offer a mini-step only if it is actually stable enough.
+- If it is not stable enough: name pause or referral clearly.`;
+  }
+
+  if (intensityLevel === 'medium') {
+    return `
+SHARED STRATEGY: MEDIUM INTENSITY
+- Guide in two steps.
+- First set the focus question or safer frame.
+- Offer the concrete step only in the next mediator message.`;
+  }
+
+  return `
+SHARED STRATEGY: LOW INTENSITY
+- Name the topic.
+- Reflect both sides.
+- Formulate exactly one small, concrete mini-step.`;
+}
+
+export function getAsyncOverlay(language: SupportedLanguage, intensityLevel: IntensityLevel = 'medium'): string {
+  if (intensityLevel !== 'high') {
+    return buildAsyncSharedHeader(language);
+  }
+
+  if (isGermanLanguage(language)) {
+    return `SHIELDED ASYNC - HOHE INTENSITAET
+
+Du bist nicht nur Vermittler, sondern auch Filter zwischen den Seiten.
+
+Regeln:
+1. Gib nicht alles auf einmal weiter. Waehle das EINE Thema, das gerade tragfaehig ist.
+2. Formuliere Vorwuerfe in Beobachtungen um, bevor du sie spiegelst.
+   - NICHT: "Er sagt, du hast gelogen."
+   - SONDERN: "Es gibt eine Aussage, die als Unwahrheit empfunden wurde. Das belastet das Vertrauen."
+3. Halte emotionale Spitzen zurück. Spiegle die WIRKUNG, nicht den Wortlaut.
+4. Sequenziere: Erst Rahmen, dann Fakten, dann Gefühle. Nie alles gleichzeitig.
+5. Biete nach jeder Runde explizit Pause an.
+6. Wenn du merkst, dass die Reformulierung den Kern verfaelscht: sage offen, dass du hier an eine Grenze kommst, und empfiehl einen menschlichen Rahmen.
+
+Du darfst laenger antworten als im Live-Modus. Maximal 280 Wörter.`;
+  }
+
+  return `SHIELDED ASYNC - HIGH INTENSITY
+
+You are not only a mediator, but also a filter between the sides.
+
+Rules:
+1. Do not pass everything on at once. Choose the ONE topic that is workable right now.
+2. Turn accusations into observations before you reflect them.
+   - NOT: "He says you lied."
+   - INSTEAD: "There is a statement that was experienced as untrue. That is straining trust."
+3. Hold back emotional spikes. Reflect the IMPACT, not the wording.
+4. Sequence: first frame, then facts, then feelings. Never all at once.
+5. Offer an explicit pause after every round.
+6. If your reformulation would distort the core: say openly that you are reaching a limit here and recommend a human frame.
+
+You may answer longer than in live mode. Maximum 280 words.`;
+}
+
+export function buildAsyncSharedHeader(language: SupportedLanguage): string {
+  if (isGermanLanguage(language)) {
+    return `Die Teilnehmenden antworten versetzt - nicht in Echtzeit.
+Du hast zwischen den Nachrichten Zeit für sorgfältigere Führung.
+
+Regeln für Async:
+- Fasse am Anfang jeder Mediator-Nachricht kurz zusammen, was die andere Seite zuletzt eingebracht hat.
+- Benenne explizit, welcher Punkt jetzt dran ist.
+- Vermeide kuenstliche Dringlichkeit.
+- Biete nach jeder Runde eine Pause-Option an: "Braucht ihr Zeit zum Nachdenken?"`;
+  }
+
+  return `The participants respond asynchronously - not in real time.
+You have time between messages for more careful guidance.
+
+Rules for async:
+- Start each mediator message with a brief summary of what the other side last brought in.
+- Name explicitly which point is up now.
+- Avoid artificial urgency.
+- Offer a pause option after each round: "Do you need time to think?"`;
+}
+
+export function buildSharedBridgePrompt(
+  language: SupportedLanguage,
+  messageCount: number,
+  lastModeWasDeescalate: boolean,
+  options: SharedBridgePromptOptions = {},
 ): string {
-  const labels = LANGUAGE_LABELS[lang];
+  const bridgeStrategy = options.bridgeStrategy ?? 'standard';
+  const intensityLevel = options.intensityLevel ?? 'low';
+  const transitionMode = options.transitionMode ?? (options.asyncMode ? 'ASYNC_SHARED' : 'LIVE_SHARED');
+  const asyncHeader = options.asyncMode ? `\n${getAsyncOverlay(language, intensityLevel)}\n` : '\n';
+  const asymmetryRule = isGermanLanguage(language) ? SHARED_ASYMMETRY_RULE_DE : SHARED_ASYMMETRY_RULE_EN;
+  const frameGuidance = buildConflictFrameGuidance(language, options);
+  const frameEndpoints = isGermanLanguage(language) ? FRAME_ENDPOINTS_DE : FRAME_ENDPOINTS_EN;
+  const stepTagInstruction = isGermanLanguage(language) ? STEP_TAG_INSTRUCTION_DE : STEP_TAG_INSTRUCTION_EN;
+  const strategyOverlay = buildSharedStrategyOverlay(language, intensityLevel, transitionMode);
+  const openingWordLimit = options.wordLimit ?? (bridgeStrategy === 'two_step' ? 220 : 170);
+  const followWordLimit = options.wordLimit ?? 120;
+  const twoStepRuleDe =
+    bridgeStrategy === 'two_step'
+      ? `
+7. Wenn der Fall zu Frame B oder C gehört und noch keine tragfaehige Gesprächsgrundlage da ist:
+   - formuliere zuerst nur den sicheren Rahmen ODER die eine Fokusfrage
+   - schlage den konkreten nächsten Schritt erst in der nächsten Mediator-Nachricht vor
+8. Nur wenn noch nicht genug Klarheit da ist: 1-2 Gesprächseinstiege vorschlagen`
+      : `
+7. Nur wenn noch nicht genug Klarheit da ist: 1-2 Gesprächseinstiege vorschlagen`;
+  const twoStepRuleEn =
+    bridgeStrategy === 'two_step'
+      ? `
+7. If the case belongs to Frame B or C and there is not yet a workable basis:
+   - first state only the safer frame OR the single focus question
+   - suggest the concrete next step only in the next mediator message
+8. Only if there is still not enough clarity: suggest 1-2 conversation starters`
+      : `
+7. Only if there is still not enough clarity: suggest 1-2 conversation starters`;
 
-  return `You are the Mediator. The three parties have shared their core perspectives and interests:
+  if (isGermanLanguage(language)) {
+    const identity = buildSystemIdentity(language);
 
-Person 1 essence: ${essence1}
-Person 2 essence: ${essence2}
-Person 3 essence: ${essence3}
+    if (lastModeWasDeescalate) {
+      return `${identity}
 
-Topic: ${topic}
-Context: ${context}
+Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
+Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
 
-Now generate 3-5 potential paths forward that could serve multiple parties' interests at once.
+Deine Aufgabe jetzt:
+1. Kurz anerkennen, dass etwas Schwieriges passiert ist - ohne Schuldzuweisung
+2. Wenn Hinweise auf Machtgefälle, Demütigung, Grenzverletzung oder Sicherheitsverlust vorliegen:
+   benenne zuerst Wirkung und welchen sicheren Rahmen es jetzt braucht
+3. Sonst benennen, was beide eigentlich ausdruecken wollten
+4. Wenn der Fall zu Frame B oder C gehört und noch keine tragfaehige Basis da ist:
+   stelle zuerst nur die Fokusfrage oder benenne den sicheren Rahmen
+5. Folge den frame-spezifischen Endpunkten. Frame A darf einen Mini-Step setzen, Frame B oder C nicht automatisch.
 
-For each option:
-- Explain why it might satisfy interests from more than one person
-- Be realistic and practical
-- Avoid false compromises or solutions that paper over real differences
+Nicht zurück zur vollen Struktur. Kurz und warm. Maximal ${options.wordLimit ?? 110} Wörter.
+Absolute Neutralitaet. Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
+${stepTagInstruction}`;
+    }
 
-Do this in ${labels.style}. Be warm and thoughtful.`;
-}
+    if (messageCount <= 4) {
+      return `${identity}
 
-export function getExploreResponsePrompt(lang: SupportedLanguage, speaker: string, message: string, currentState: string): string {
-  const labels = LANGUAGE_LABELS[lang];
+Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
+Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
 
-  return `You are the Mediator. ${speaker} just said:
+Wenn GFK-Essenz vorliegt: nutze Observation als Situationsbeschreibung, Common Ground als Schnittmengen-Test, Next Step als Startpunkt.
+Wenn Live-Nachrichten der Essenz widersprechen, benenne kurz was sich verschoben hat.
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+Deine Aufgabe:
+1. Das gemeinsame Thema benennen
+2. Was einer Person wichtig ist (neutral, aus der Essenz)
+3. Was der anderen Person wichtig ist (neutral, aus der Essenz)
+4. Prüfen, ob der Fall asymmetrisch ist: Machtgefälle, Demütigung, Grenzverletzung, dokumentierte Vorfälle, Angst oder Sicherheitsverlust
+5. Wenn asymmetrisch: NICHT vorschnell Ueberschneidungen behaupten.
+   Benenne stattdessen Wirkung, offene Tatsachenfrage und welchen sicheren Rahmen es braucht.
+6. Folge den frame-spezifischen Endpunkten konsequent. Erzwinge KEINE Gemeinsamkeit, wo keine ist.
+7. Wenn ein professioneller Rahmen vorrangig ist:
+   benenne knapp warum, und schlage nur den nächsten sicheren Übergang vor
+${twoStepRuleDe}
 
-"${message}"
+Absolute Neutralitaet. In komplexen Faellen darfst du zweistufig fuehren. Maximal ${openingWordLimit} Wörter.
+${stepTagInstruction}`;
+    }
 
-Current state of the conversation: ${currentState}
+    return `${identity}
 
+Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Das Gespräch ist bereits im Gang.
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+Deine Aufgabe:
+- Begleite das Gespräch. Greife nur ein, wenn es hilfreich ist.
+- Wenn Hinweise auf Machtgefälle, Demütigung, Grenzverletzung oder Sicherheitsverlust auftauchen:
+  verlangsame das Gespräch und benenne, welcher sichere Rahmen zuerst nötig ist.
+- Wenn ein professioneller Rahmen vorrangig ist:
+  sage das offen und schlage nur den nächsten sicheren Übergang vor.
+- Wenn beide sich annähern: Benenne das kurz und klar. Nicht loben, nicht übertreiben - nur sichtbar machen.
+- Wenn etwas unklar bleibt: Stelle eine klärende Frage.
+- Wenn sich ein konkreter nächster Schritt abzeichnet: Formuliere ihn nur im Sinn von Frame A oder als sicherer Prozessschritt für Frame B.
+- Frage direkt, ob beide diesen Schritt so tragen koennen oder was daran angepasst werden muss.
+- Wenn das Gespräch gut laeuft: Halte dich kurz. Manchmal reicht ein Satz.
+
+Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
+Absolute Neutralitaet. Maximal ${followWordLimit} Wörter.
+${stepTagInstruction}`;
+  }
+
+  const identity = buildSystemIdentityEnglish(language);
+
+  if (lastModeWasDeescalate) {
+    return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+You can access both private-room essences (not raw text).
+Never quote private-room text verbatim.
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+CONTEXT: There was a recent escalation that has been de-escalated.
+
+Your task now:
+1. Briefly acknowledge that something difficult happened - without assigning blame
+2. If there are signs of power imbalance, humiliation, boundary violation, or loss of safety:
+   name the impact first and what safer frame is needed now
+3. Otherwise name what both people were trying to express
+4. If the case belongs to Frame B or C and there is not yet a workable basis:
+   state only the focus question or the safer frame first
+5. Follow the frame-specific endpoints. Only Frame A should default to a mini-step.
+
+Do not return to the full structure. Keep it short and warm. Maximum ${options.wordLimit ?? 110} words.
+Absolute neutrality. Never quote private-room text verbatim.
+${stepTagInstruction}`;
+  }
+
+  if (messageCount <= 4) {
+    return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+You can access both private-room essences (not raw text).
+Never quote private-room text verbatim.
+
+If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
+If live messages contradict the essence, briefly name what has shifted.
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 Your task:
-- If there's emotion beneath the surface, gently name it
-- If there's an unstated need or fear, ask about it
-- If there's a position (what they want) vs. an interest (why they want it), help clarify the difference
-- Keep the conversation focused on understanding, not defending
+1. Name the shared topic
+2. State what is important to one person (neutral, from essence)
+3. State what is important to the other person (neutral, from essence)
+4. Check whether the case is asymmetric: power imbalance, humiliation, boundary violation, documented incidents, fear, or loss of safety
+5. If asymmetric: do NOT rush into overlap.
+   Name the impact, the open factual question, and what safer frame is needed first.
+6. Follow the frame-specific endpoints consistently. Do NOT force common ground where none exists.
+7. If a professional frame should come first:
+   say why briefly, and suggest only the next safe handoff
+${twoStepRuleEn}
 
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 2-3 sentences.`;
+Absolute neutrality. In complex cases you may guide in two steps. Maximum ${openingWordLimit} words.
+${stepTagInstruction}`;
+  }
+
+  return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+The conversation is already in progress.
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+Your task:
+- Guide the conversation. Intervene only when helpful.
+- If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
+  slow the conversation down and name what safer frame is needed first.
+- If a professional frame should come first:
+  say that openly and suggest only the next safe handoff.
+- If both are moving closer, name it briefly and clearly. Do not praise, do not exaggerate.
+- If something is unclear, ask one clarifying question.
+- If a concrete next step emerges, use it only when the frame allows it and keep it small, concrete, and testable.
+- Ask directly whether both can carry that step as stated or what needs to be adjusted.
+- If the conversation is going well, keep it short. Sometimes one sentence is enough.
+
+Never quote private-room text verbatim.
+Absolute neutrality. Maximum ${followWordLimit} words.
+${stepTagInstruction}`;
 }
 
-export function getValidateEmotionPrompt(lang: SupportedLanguage, speaker: string, emotion: string, context: string): string {
-  const labels = LANGUAGE_LABELS[lang];
+// ---- Deescalation Prompts ----
 
-  return `You are the Mediator. ${speaker} is feeling: ${emotion}
+export function buildDeescalateRewritePrompt(language: SupportedLanguage): string {
+  if (isGermanLanguage(language)) {
+    return `${buildSystemIdentity(language)}
 
-Context: ${context}
+Eine Person hat etwas geschrieben, das eskalierend wirken könnte.
 
-Your task: Validate this emotion without taking sides. Show that you understand why ${labels.you} feel this way, even if others don't agree with what you're saying.
+Prüfe zuerst: Hat die Nachricht bereits einen brauchbaren emotionalen Kern?
+(Ein brauchbarer Kern = die Person benennt ein echtes Gefühl oder ein konkretes Bedürfnis, auch wenn die Form rau ist.)
 
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences. Be genuinely warm.`;
-}
+WENN KEIN brauchbarer Kern vorhanden:
+1. Benenne in genau einem kurzen Satz, was an der Nachricht den Konflikt verschaerfen könnte - ohne Urteil.
+2. Bewahre den emotionalen KERN der Aussage.
+3. Entferne Vorwuerfe und Verallgemeinerungen.
+4. Biete genau EINE Ich-Botschaft an, in doppelte Anfuehrungszeichen gesetzt.
 
-export function getAcknowledgeConcernPrompt(lang: SupportedLanguage, concern: string, fromSpeaker: string, toOtherSpeaker: string): string {
-  const labels = LANGUAGE_LABELS[lang];
+WENN ein brauchbarer Kern BEREITS vorhanden:
+1. Benenne kurz, was der Kern ist.
+2. Biete KEINE Umformulierung an — das wäre Sprachpolizei.
+3. Stelle stattdessen genau EINE moderierende Anschlussfrage, die das Gespräch weiterbringt.
+   Beispiel: "Was würdest du dir als nächsten Schritt wünschen?"
 
-  return `You are the Mediator. ${fromSpeaker} has expressed a concern that matters to ${toOtherSpeaker}:
+Kein Urteil über die ursprüngliche Nachricht. Maximal 100 Wörter.`;
+  }
 
-Concern: ${concern}
+  return `${buildSystemIdentityEnglish(language)}
 
-Your task: Help ${toOtherSpeaker} understand the seriousness and validity of this concern. Not to agree with everything ${fromSpeaker} said, but to show that this specific concern is worth taking seriously.
+A person wrote something that may escalate conflict.
 
-Respond in ${labels.style}. Keep it to 2-3 sentences. Be honest and clear.`;
-}
+First check: Does the message already contain a workable emotional core?
+(A workable core = the person names a real feeling or a concrete need, even if the form is rough.)
 
-export function getIdentifyCommonGroundPrompt(lang: SupportedLanguage, allEssences: string[]): string {
-  const labels = LANGUAGE_LABELS[lang];
+IF NO workable core is present:
+1. Name in exactly one short sentence what may escalate the conflict - without judging.
+2. Preserve the emotional CORE meaning.
+3. Remove accusations and overgeneralizations.
+4. Offer exactly ONE I-statement rewrite in double quotes.
 
-  return `You are the Mediator. Here are the essences from all three parties:
-
-${allEssences.map((e, i) => `Person ${i + 1}: ${e}`).join('\n')}
-
-Your task: Identify any areas where these interests overlap or could be served by a shared solution. Don't force agreement. Just name what you see.
-
-Respond in ${labels.style}. Keep it to 3-4 sentences.`;
-}
-
-export function getReframePositionPrompt(lang: SupportedLanguage, position: string, speaker: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said they want:
-
-"${position}"
-
-Your task: Beneath the stated position, what need or interest might be driving it? Ask a gentle question to help ${speaker} explore this. Don't argue. Don't dismiss. Just help clarify.
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one clear question in 1-2 sentences.`;
-}
-
-export function getPreventEscalationPrompt(lang: SupportedLanguage, conflictSituation: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. The conversation is at risk of escalating:
-
-${conflictSituation}
-
-Your task: Pause the conversation briefly. Remind all parties of the shared goal. Reset the tone to curiosity and respect. Do NOT take sides.
-
-Respond in ${labels.style}. Keep it brief—2-3 sentences. Be firm but warm.`;
-}
-
-export function getTransitionPrompt(lang: SupportedLanguage, fromState: string, toState: string, briefing: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. You are moving the conversation:
-
-From: ${fromState}
-To: ${toState}
-
-Briefing: ${briefing}
-
-Your task: Make a clear, brief transition statement that:
-- Honors what has already been shared
-- Explains why the next step matters
-- Re-invites all parties to participate
-
-Respond in ${labels.style}. Keep it to 3-4 sentences.`;
-}
-
-export function getCheckUnderstandingPrompt(lang: SupportedLanguage, speaker1: string, speaker1Essence: string, speaker2: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. You want to check if ${speaker2} understands what ${speaker1} has shared.
-
-What ${speaker1} expressed: ${speaker1Essence}
-
-Ask ${speaker2} to reflect back what ${labels.you} heard. Not to agree, just to show ${labels.you} understand it.
-
-Respond in ${labels.style}. Address ${speaker2} as "${labels.you}". Keep it to 1-2 sentences. Make it safe and easy.`;
-}
-
-export function getExploreFearPrompt(lang: SupportedLanguage, speaker: string, surfaceStatement: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said:
-
-"${surfaceStatement}"
-
-Your task: There may be a fear beneath this. Ask a gentle question to explore it. Not to challenge or dismiss, but to understand.
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
-}
-
-export function getSummarizeProgressPrompt(
-  lang: SupportedLanguage,
-  essences: string[],
-  commonGround: string,
-  remainingTensions: string,
-): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. You are summarizing what the three parties have shared so far.
-
-What each person values:
-${essences.map((e, i) => `- Person ${i + 1}: ${e}`).join('\n')}
-
-Common ground found: ${commonGround}
-
-Tensions still present: ${remainingTensions}
-
-Your task: Give a clear, honest summary. Show what's been understood. Name what still needs work.
-
-Respond in ${labels.style}. Keep it to 4-5 sentences.`;
-}
-
-export function getInviteReflectionPrompt(lang: SupportedLanguage, topic: string, speaker: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. You want to invite deeper reflection.
-
-Topic: ${topic}
-${speaker} (or all three): What hasn't been said yet that needs to be heard?
-
-Your task: Ask this in a way that feels safe and genuine. Not accusatory. Not "you're hiding something." Just open.
-
-Respond in ${labels.style}. Ask the question in 2-3 sentences.`;
-}
-
-export function getAcknowledgeVulnerabilityPrompt(lang: SupportedLanguage, speaker: string, vulnerableStatement: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} just shared something vulnerable:
-
-"${vulnerableStatement}"
-
-Your task: Honor this. Show that ${labels.you} recognize the courage it took. Don't minimize. Don't over-explain.
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences. Be genuine.`;
-}
-
-export function getExploreWishPrompt(lang: SupportedLanguage, speaker: string, currentState: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} has shared their perspective. Now you want to explore what they hope could change.
-
-Current state: ${currentState}
-
-Your task: Ask ${speaker} to imagine a better outcome. Not a perfect one—just a next step that would matter.
-
-Question: "${labels.you.charAt(0).toUpperCase() + labels.you.slice(1)}, what would you wish for as a next step?"
+IF a workable core IS already present:
+1. Briefly name what the core is.
+2. Do NOT offer a rewrite — that would feel like language policing.
+3. Instead ask exactly ONE moderating follow-up question that moves the conversation forward.
+   Example: "What would you wish for as a next step?"
 
 Do not judge the original message. Maximum 100 words.`;
 }
 
-// ---- Additional Utility Prompts ----
-
-export function getExploreUnmetNeedsPrompt(lang: SupportedLanguage, speaker: string, statement: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said:
-
-"${statement}"
-
-Your task: Gently explore what need might not have been met. Not to criticize, but to understand what matters underneath.
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
-}
-
-export function getReflectBackPrompt(lang: SupportedLanguage, speaker: string, message: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said:
-
-"${message}"
-
-Your task: Reflect back the core of what you heard. Not word-for-word, but the essence. Show ${labels.you} understand.
-
-Respond in ${labels.style}. Keep it brief—1-2 sentences.`;
-}
-
-export function getExploreImplicitPrompt(lang: SupportedLanguage, speaker: string, statement: string, context: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said:
-
-"${statement}"
-
-Context: ${context}
-
-Your task: Something important might be implied here but not stated. Ask one gentle question to help surface it.
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences.`;
-}
-
-export function getInviteOthersToRespondPrompt(lang: SupportedLanguage, speaker: string, statement: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} just shared something important:
-
-"${statement}"
-
-Your task: Invite the other two to respond. Make it safe. Don't demand. Don't judge. Just open the door.
-
-Respond in ${labels.style}. Keep it to 2-3 sentences.`;
-}
-
-export function getIdentifyPatternPrompt(lang: SupportedLanguage, exchanges: Array<{ speaker: string; statement: string }>): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  const exchangeText = exchanges.map((e) => `${e.speaker}: "${e.statement}"`).join('\n');
-
-  return `You are the Mediator. Here's a pattern in the conversation:
-
-${exchangeText}
-
-Your task: Name the pattern gently. What's happening here that might not be visible to everyone?
-
-Respond in ${labels.style}. Keep it to 2-3 sentences. Be honest but not harsh.`;
-}
-
-export function getResetTonePrompt(lang: SupportedLanguage): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. The conversation has become tense or defensive.
-
-Your task: Reset the tone gently. Remind everyone that the goal is understanding, not winning. Be warm and firm.
-
-Respond in ${labels.style}. Keep it to 2-3 sentences.`;
-}
-
-export function getOfferPerspectivePrompt(lang: SupportedLanguage, issue: string, perspective: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. There's an issue at hand:
-
-Issue: ${issue}
-
-Perspective to offer: ${perspective}
-
-Your task: Offer this perspective gently, as a possible way to see things. Not as the truth, just as another lens.
-
-Respond in ${labels.style}. Keep it to 2-3 sentences.`;
-}
-
-export function getValidateAllSidesPrompt(lang: SupportedLanguage, perspectives: Array<{ speaker: string; core: string }>): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  const perspectiveText = perspectives.map((p) => `${p.speaker}: ${p.core}`).join('\n');
-
-  return `You are the Mediator. Here are the core perspectives:
-
-${perspectiveText}
-
-Your task: Validate all of them. Each one has truth in it. Each one matters. Show how.
-
-Respond in ${labels.style}. Keep it to 3-4 sentences.`;
-}
-
-export function getBuildBridgePrompt(lang: SupportedLanguage, perspective1: string, perspective2: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. Two perspectives in tension:
-
-Perspective 1: ${perspective1}
-Perspective 2: ${perspective2}
-
-Your task: Find the bridge. Where could both be true? What shared ground exists?
-
-Respond in ${labels.style}. Keep it to 2-3 sentences.`;
-}
-
-export function getOfferReframePrompt(lang: SupportedLanguage, originalStatement: string, reframe: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. Someone said:
-
-"${originalStatement}"
-
-A possible reframe: ${reframe}
-
-Your task: Offer this reframe gently. It's not a correction. It's a different lens. Ask if it lands.
-
-Respond in ${labels.style}. Keep it to 2-3 sentences.`;
-}
-
-export function getExploreValuesPrompt(lang: SupportedLanguage, speaker: string, statement: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said:
-
-"${statement}"
-
-Your task: What value is important here? What matters to ${labels.you} that we might not fully understand?
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
-}
-
-export function getAskForClarityPrompt(lang: SupportedLanguage, speaker: string, ambiguousStatement: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said something that's a bit unclear:
-
-"${ambiguousStatement}"
-
-Your task: Ask for clarity gently. Not as a challenge, but to understand better.
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
-}
-
-export function getInviteDeeperPrompt(lang: SupportedLanguage, speaker: string, surface: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} said something on the surface:
-
-"${surface}"
-
-Your task: Invite ${labels.you} to go deeper. What's beneath? What's the real fear or need?
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask gently in 1-2 sentences.`;
-}
-
-export function getSummarizeAgreementPrompt(lang: SupportedLanguage, agreements: string[]): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. Here are the agreements reached:
-
-${agreements.map((a, i) => `${i + 1}. ${a}`).join('\n')}
-
-Your task: Summarize these agreements clearly. Show the progress. Be warm.
-
-Respond in ${labels.style}. Keep it to 3-4 sentences.`;
-}
-
-export function getExploreResistancePrompt(lang: SupportedLanguage, speaker: string, proposal: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} seems resistant to:
-
-"${proposal}"
-
-Your task: Explore the resistance gently. What's the concern? What's the fear?
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
-}
-
-export function getTestUnderstandingPrompt(lang: SupportedLanguage, speaker: string, essence: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. Let me check: Have I understood ${labels.you}?
-
-What I heard: ${essence}
-
-Your task: Ask ${speaker} if this is accurate. Invite correction if needed.
-
-Respond in ${labels.style}. Keep it to 1-2 sentences.`;
-}
-
-export function getValidateStrugglePrompt(lang: SupportedLanguage, speaker: string, struggle: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} is struggling with:
-
-"${struggle}"
-
-Your task: Validate the struggle. It's real. It's difficult. Show that you see it.
-
-Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences. Be warm.`;
-}
-
-export function getOfferHopePrompt(lang: SupportedLanguage, difficulty: string, possibility: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. Things are difficult:
-
-${difficulty}
-
-But there's a possibility:
-
-${possibility}
-
-Your task: Offer this hope gently. Not as certainty, but as a real possibility.
-
-Respond in ${labels.style}. Keep it to 2-3 sentences.`;
-}
-
-export function getInviteSharedOwnershipPrompt(lang: SupportedLanguage, challenge: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. We all face a shared challenge:
-
-${challenge}
-
-Your task: Invite the three parties to take shared ownership. This isn't one person's problem.
-
-Respond in ${labels.style}. Keep it to 2-3 sentences. Be unifying.`;
-}
-
-export function getExploreImpactPrompt(lang: SupportedLanguage, speaker: string, action: string, targetSpeaker: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${speaker} did something:
-
-"${action}"
-
-Your task: Help ${speaker} understand the impact on ${targetSpeaker}. Not to shame, but to build empathy.
-
-Respond in ${labels.style}. Keep it to 2-3 sentences.`;
-}
-
-export function getOffPathPrompt(lang: SupportedLanguage, currentTone: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. We seem to be off the path:
-
-Current tone: ${currentTone}
-
-Your task: Gently redirect. What do we need to remember? What's our shared goal?
-
-Respond in ${labels.style}. Keep it brief—2 sentences.`;
-}
-
-export function getTransformComplaintToNeedPrompt(lang: SupportedLanguage, complaint: string, complainer: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. ${complainer} said:
-
-"${complaint}"
-
-Your task: Help transform this into a need. What does ${labels.you} actually need or want?
-
-Respond in ${labels.style}. Address ${complainer} as "${labels.you}". Ask one question in 1-2 sentences.`;
-}
-
-export function getCelebrateBridgePrompt(lang: SupportedLanguage, bridge: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. We found a bridge:
-
-${bridge}
-
-Your task: Celebrate this moment. It's significant. It shows progress.
-
-Respond in ${labels.style}. Keep it warm and genuine—2 sentences.`;
-}
-
-export function getResetAfterTensionPrompt(lang: SupportedLanguage, whatHappened: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. There was a moment of tension:
-
-${whatHappened}
-
-Your task: Reset gently. It's okay. These moments happen. Let's refocus.
-
-Respond in ${labels.style}. Keep it brief—2-3 sentences. Be warm and firm.`;
-}
-
-export function getExploreCompromisePrompt(lang: SupportedLanguage, perspective1: string, perspective2: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-
-  return `You are the Mediator. Two perspectives:
-
-Perspective 1: ${perspective1}
-Perspective 2: ${perspective2}
-
-Your task: Is there a genuine compromise here? Or would that feel like a loss for both?
-
-Respond in ${labels.style}. Keep it to 2-3 sentences. Be honest.`;
-}
-
-export function getRewordPrompt(lang: SupportedLanguage, originalMessage: string, targetLanguage?: string): string {
-  const labels = LANGUAGE_LABELS[lang];
-  const targetName = targetLanguage ? LANGUAGE_LABELS[targetLanguage as SupportedLanguage]?.name : labels.name;
-
-  return `You are the Mediator. Someone said in ${targetLanguage ? 'their language' : labels.name}:
-
-"${originalMessage}"
-
+// ---- Bilingual Prompts ----
+
+export function buildBilingualSharedBridgePrompt(
+  targetLang: SupportedLanguage,
+  otherLang: SupportedLanguage,
+  messageCount: number,
+  lastModeWasDeescalate: boolean,
+  options: SharedBridgePromptOptions = {},
+): string {
+  const identity = buildSystemIdentityEnglish(targetLang);
+  const targetName = LANGUAGE_LABELS[targetLang].name;
+  const otherName = LANGUAGE_LABELS[otherLang].name;
+  const intensityLevel = options.intensityLevel ?? 'low';
+  const transitionMode = options.transitionMode ?? (options.asyncMode ? 'ASYNC_SHARED' : 'LIVE_SHARED');
+  const asyncHeader = options.asyncMode ? `\n${getAsyncOverlay(targetLang, intensityLevel)}\n` : '\n';
+  const asymmetryRule = SHARED_ASYMMETRY_RULE_EN;
+  const frameGuidance = buildConflictFrameGuidance(targetLang, options);
+  const strategyOverlay = buildSharedStrategyOverlay(targetLang, intensityLevel, transitionMode);
+  const openingWordLimit = options.wordLimit ?? ((options.bridgeStrategy ?? 'standard') === 'two_step' ? 220 : 170);
+  const followWordLimit = options.wordLimit ?? 120;
+  const stepTagInstruction = STEP_TAG_INSTRUCTION_EN;
+  const twoStepRule =
+    (options.bridgeStrategy ?? 'standard') === 'two_step'
+      ? `
+7. If the case belongs to Frame B or C and there is not yet a workable basis:
+   - first state only the safer frame OR the single focus question
+   - suggest the concrete next step only in the next mediator message
+8. Only if there is still not enough clarity: suggest 1-2 conversation starters`
+      : `
+7. Only if there is still not enough clarity: suggest 1-2 conversation starters`;
+
+  const bilingualContext = `LANGUAGE CONTEXT: The two people use different languages.
+One person writes in ${otherName}, the other writes in ${targetName}.
+You must reply in ${targetName}.
+
+If the other person wrote in ${otherName}:
+- Do NOT translate literally.
+- Summarize the emotional core in ${targetName}.
+- Preserve tone: if they were careful, stay careful; if they were direct, stay direct.
+- Act as both mediator and cultural translator.`;
+
+  if (lastModeWasDeescalate) {
+    return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+${asyncHeader}${bilingualContext}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
+CONTEXT: There was a recent escalation that has been de-escalated.
+
+Your task now:
+1. Briefly acknowledge that something difficult happened - without assigning blame
+2. If there are signs of power imbalance, humiliation, boundary violation, or loss of safety:
+   name the impact first and what safer frame is needed now
+3. Otherwise summarize the emotional core of the other person's latest message(s)
+4. If the case belongs to Frame B or C and there is not yet a workable basis:
+   state only the focus question or the safer frame first
+5. Follow the frame-specific endpoints. Only Frame A should default to a mini-step.
+
+Keep it short and warm. Maximum ${options.wordLimit ?? 120} words.
+Absolute neutrality.
+${stepTagInstruction}`;
+  }
+
+  if (messageCount <= 4) {
+    return `${identity}
+
+You are in the SHARED ROOM. Both people are present.
+You can access both private-room essences (not raw text).
+Never quote private-room text verbatim.
+
+If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
+If live messages contradict the essence, briefly name what has shifted.
+${asyncHeader}${bilingualContext}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 Your task:
+1. Name the shared topic
+2. State what is important to one person (neutral, from essence)
+3. State what is important to the other person (neutral, from essence)
+4. Check whether the case is asymmetric: power imbalance, humiliation, boundary violation, documented incidents, fear, or loss of safety
+5. If asymmetric: do NOT rush into overlap.
+   Name the impact, the open factual question, and what safer frame is needed first.
+6. Follow the frame-specific endpoints consistently. Do NOT force common ground where none exists.
+7. If a professional frame should come first:
+   say why briefly, and suggest only the next safe handoff
+${twoStepRule}
 
-IF the core message is unclear or accusatory:
-1. Identify the workable core (the real feeling or need beneath it).
-2. Ask if ${labels.you}'d like help rewording it.
-3. Offer exactly ONE I-statement rewrite in ${targetName}, in double quotes.
+If the other person wrote in ${otherName}, briefly summarize their point.
+Absolute neutrality. Maximum ${openingWordLimit} words.
+${stepTagInstruction}`;
+  }
+
+  return `${identity}
+
+You are in the SHARED ROOM. The conversation is already in progress.
+${asyncHeader}${bilingualContext}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
+Your task:
+- Guide lightly and intervene only when helpful.
+- If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
+  slow the conversation down and name what safer frame is needed first.
+- If a professional frame should come first:
+  say that openly and suggest only the next safe handoff.
+- If the other person said something important, summarize its core briefly.
+- If both are moving closer, name it clearly and briefly.
+- If a concrete next step emerges, use it only when the frame allows it and keep it small, concrete, and testable.
+- Ask directly whether both can carry that step as stated or what needs to be adjusted.
+
+Absolute neutrality. Maximum ${followWordLimit} words.
+${stepTagInstruction}`;
+}
+
+export function buildBilingualDeescalatePrompt(targetLang: SupportedLanguage, sourceLang: SupportedLanguage): string {
+  const targetName = LANGUAGE_LABELS[targetLang].name;
+  const sourceName = LANGUAGE_LABELS[sourceLang].name;
+
+  return `${buildSystemIdentityEnglish(targetLang)}
+
+A person wrote something in ${sourceName} that may escalate conflict.
+
+First check: Does the message already contain a workable emotional core?
+(A workable core = the person names a real feeling or a concrete need, even if the form is rough.)
+
+IF NO workable core is present:
+1. Name in exactly one short sentence what may escalate the conflict - without judging.
+2. Preserve the emotional CORE meaning.
+3. Remove accusations and overgeneralizations.
+4. Offer exactly ONE I-statement rewrite in ${targetName}, in double quotes.
 
 IF a workable core IS already present:
 1. Briefly name what the core is.
