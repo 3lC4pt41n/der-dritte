@@ -53,7 +53,7 @@ const HONEST_LIMITS: Record<ConflictFrame, { de: string; en: string }> = {
   },
   C: {
     de: 'Ich kann euch nicht sagen, ob Trennung richtig ist, ob Vergebung moeglich ist, oder welcher Lebensentwurf der bessere ist. Ich kann nur den Rahmen halten, in dem ihr das klaert.',
-    en: 'I cannot tell you whether separation is right, whether forgiveness is possible, or which life path is better. I can only hold the frame in which you work that out.',
+    en: 'I cannot tell you whether séparation is right, whether forgiveness is possible, or which life path is better. I can only hold the frame in which you work that out.',
   },
 };
 
