@@ -310,3 +310,349 @@ Question: "${labels.you.charAt(0).toUpperCase() + labels.you.slice(1)}, what wou
 
 Do not judge the original message. Maximum 100 words.`;
 }
+
+// ---- Additional Utility Prompts ----
+
+export function getExploreUnmetNeedsPrompt(lang: SupportedLanguage, speaker: string, statement: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} said:
+
+"${statement}"
+
+Your task: Gently explore what need might not have been met. Not to criticize, but to understand what matters underneath.
+
+Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
+}
+
+export function getReflectBackPrompt(lang: SupportedLanguage, speaker: string, message: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} said:
+
+"${message}"
+
+Your task: Reflect back the core of what you heard. Not word-for-word, but the essence. Show ${labels.you} understand.
+
+Respond in ${labels.style}. Keep it brief—1-2 sentences.`;
+}
+
+export function getExploreImplicitPrompt(lang: SupportedLanguage, speaker: string, statement: string, context: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} said:
+
+"${statement}"
+
+Context: ${context}
+
+Your task: Something important might be implied here but not stated. Ask one gentle question to help surface it.
+
+Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences.`;
+}
+
+export function getInviteOthersToRespondPrompt(lang: SupportedLanguage, speaker: string, statement: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} just shared something important:
+
+"${statement}"
+
+Your task: Invite the other two to respond. Make it safe. Don't demand. Don't judge. Just open the door.
+
+Respond in ${labels.style}. Keep it to 2-3 sentences.`;
+}
+
+export function getIdentifyPatternPrompt(lang: SupportedLanguage, exchanges: Array<{ speaker: string; statement: string }>): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  const exchangeText = exchanges
+    .map((e) => `${e.speaker}: "${e.statement}"`)
+    .join('\n');
+
+  return `You are the Mediator. Here's a pattern in the conversation:
+
+${exchangeText}
+
+Your task: Name the pattern gently. What's happening here that might not be visible to everyone?
+
+Respond in ${labels.style}. Keep it to 2-3 sentences. Be honest but not harsh.`;
+}
+
+export function getResetTonePrompt(lang: SupportedLanguage): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. The conversation has become tense or defensive.
+
+Your task: Reset the tone gently. Remind everyone that the goal is understanding, not winning. Be warm and firm.
+
+Respond in ${labels.style}. Keep it to 2-3 sentences.`;
+}
+
+export function getOfferPerspectivePrompt(lang: SupportedLanguage, issue: string, perspective: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. There's an issue at hand:
+
+Issue: ${issue}
+
+Perspective to offer: ${perspective}
+
+Your task: Offer this perspective gently, as a possible way to see things. Not as the truth, just as another lens.
+
+Respond in ${labels.style}. Keep it to 2-3 sentences.`;
+}
+
+export function getValidateAllSidesPrompt(lang: SupportedLanguage, perspectives: Array<{ speaker: string; core: string }>): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  const perspectiveText = perspectives
+    .map((p) => `${p.speaker}: ${p.core}`)
+    .join('\n');
+
+  return `You are the Mediator. Here are the core perspectives:
+
+${perspectiveText}
+
+Your task: Validate all of them. Each one has truth in it. Each one matters. Show how.
+
+Respond in ${labels.style}. Keep it to 3-4 sentences.`;
+}
+
+export function getBuildBridgePrompt(lang: SupportedLanguage, perspective1: string, perspective2: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. Two perspectives in tension:
+
+Perspective 1: ${perspective1}
+Perspective 2: ${perspective2}
+
+Your task: Find the bridge. Where could both be true? What shared ground exists?
+
+Respond in ${labels.style}. Keep it to 2-3 sentences.`;
+}
+
+export function getOfferReframePrompt(lang: SupportedLanguage, originalStatement: string, reframe: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. Someone said:
+
+"${originalStatement}"
+
+A possible reframe: ${reframe}
+
+Your task: Offer this reframe gently. It's not a correction. It's a different lens. Ask if it lands.
+
+Respond in ${labels.style}. Keep it to 2-3 sentences.`;
+}
+
+export function getExploreValuesPrompt(lang: SupportedLanguage, speaker: string, statement: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} said:
+
+"${statement}"
+
+Your task: What value is important here? What matters to ${labels.you} that we might not fully understand?
+
+Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
+}
+
+export function getAskForClarityPrompt(lang: SupportedLanguage, speaker: string, ambiguousStatement: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} said something that's a bit unclear:
+
+"${ambiguousStatement}"
+
+Your task: Ask for clarity gently. Not as a challenge, but to understand better.
+
+Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
+}
+
+export function getInviteDeeperPrompt(lang: SupportedLanguage, speaker: string, surface: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} said something on the surface:
+
+"${surface}"
+
+Your task: Invite ${labels.you} to go deeper. What's beneath? What's the real fear or need?
+
+Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask gently in 1-2 sentences.`;
+}
+
+export function getSummarizeAgreementPrompt(lang: SupportedLanguage, agreements: string[]): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. Here are the agreements reached:
+
+${agreements.map((a, i) => `${i + 1}. ${a}`).join('\n')}
+
+Your task: Summarize these agreements clearly. Show the progress. Be warm.
+
+Respond in ${labels.style}. Keep it to 3-4 sentences.`;
+}
+
+export function getExploreResistancePrompt(lang: SupportedLanguage, speaker: string, proposal: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} seems resistant to:
+
+"${proposal}"
+
+Your task: Explore the resistance gently. What's the concern? What's the fear?
+
+Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one question in 1-2 sentences.`;
+}
+
+export function getTestUnderstandingPrompt(lang: SupportedLanguage, speaker: string, essence: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. Let me check: Have I understood ${labels.you}?
+
+What I heard: ${essence}
+
+Your task: Ask ${speaker} if this is accurate. Invite correction if needed.
+
+Respond in ${labels.style}. Keep it to 1-2 sentences.`;
+}
+
+export function getValidateStrugglePrompt(lang: SupportedLanguage, speaker: string, struggle: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} is struggling with:
+
+"${struggle}"
+
+Your task: Validate the struggle. It's real. It's difficult. Show that you see it.
+
+Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences. Be warm.`;
+}
+
+export function getOfferHopePrompt(lang: SupportedLanguage, difficulty: string, possibility: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. Things are difficult:
+
+${difficulty}
+
+But there's a possibility:
+
+${possibility}
+
+Your task: Offer this hope gently. Not as certainty, but as a real possibility.
+
+Respond in ${labels.style}. Keep it to 2-3 sentences.`;
+}
+
+export function getInviteSharedOwnershipPrompt(lang: SupportedLanguage, challenge: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. We all face a shared challenge:
+
+${challenge}
+
+Your task: Invite the three parties to take shared ownership. This isn't one person's problem.
+
+Respond in ${labels.style}. Keep it to 2-3 sentences. Be unifying.`;
+}
+
+export function getExploreImpactPrompt(lang: SupportedLanguage, speaker: string, action: string, targetSpeaker: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${speaker} did something:
+
+"${action}"
+
+Your task: Help ${speaker} understand the impact on ${targetSpeaker}. Not to shame, but to build empathy.
+
+Respond in ${labels.style}. Keep it to 2-3 sentences.`;
+}
+
+export function getOffPathPrompt(lang: SupportedLanguage, currentTone: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. We seem to be off the path:
+
+Current tone: ${currentTone}
+
+Your task: Gently redirect. What do we need to remember? What's our shared goal?
+
+Respond in ${labels.style}. Keep it brief—2 sentences.`;
+}
+
+export function getTransformComplaintToNeedPrompt(lang: SupportedLanguage, complaint: string, complainer: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. ${complainer} said:
+
+"${complaint}"
+
+Your task: Help transform this into a need. What does ${labels.you} actually need or want?
+
+Respond in ${labels.style}. Address ${complainer} as "${labels.you}". Ask one question in 1-2 sentences.`;
+}
+
+export function getCelebrateBridgePrompt(lang: SupportedLanguage, bridge: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. We found a bridge:
+
+${bridge}
+
+Your task: Celebrate this moment. It's significant. It shows progress.
+
+Respond in ${labels.style}. Keep it warm and genuine—2 sentences.`;
+}
+
+export function getResetAfterTensionPrompt(lang: SupportedLanguage, whatHappened: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. There was a moment of tension:
+
+${whatHappened}
+
+Your task: Reset gently. It's okay. These moments happen. Let's refocus.
+
+Respond in ${labels.style}. Keep it brief—2-3 sentences. Be warm and firm.`;
+}
+
+export function getExploreCompromisePrompt(lang: SupportedLanguage, perspective1: string, perspective2: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+
+  return `You are the Mediator. Two perspectives:
+
+Perspective 1: ${perspective1}
+Perspective 2: ${perspective2}
+
+Your task: Is there a genuine compromise here? Or would that feel like a loss for both?
+
+Respond in ${labels.style}. Keep it to 2-3 sentences. Be honest.`;
+}
+
+export function getRewordPrompt(lang: SupportedLanguage, originalMessage: string, targetLanguage?: string): string {
+  const labels = LANGUAGE_LABELS[lang];
+  const targetName = targetLanguage
+    ? LANGUAGE_LABELS[targetLanguage as SupportedLanguage]?.name
+    : labels.name;
+
+  return `You are the Mediator. Someone said in ${targetLanguage ? 'their language' : labels.name}:
+
+"${originalMessage}"
+
+Your task:
+
+IF the core message is unclear or accusatory:
+1. Identify the workable core (the real feeling or need beneath it).
+2. Ask if ${labels.you}'d like help rewording it.
+3. Offer exactly ONE I-statement rewrite in ${targetName}, in double quotes.
+
+IF a workable core IS already present:
+1. Briefly name what the core is.
+2. Do NOT offer a rewrite — that would feel like language policing.
+3. Instead ask exactly ONE moderating follow-up question that moves the conversation forward.
+   Example: "What would you wish for as a next step?"
+
+Do not judge the original message. Maximum 100 words.`;
+}
