@@ -84,6 +84,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          supabase stop --no-backup 2>/dev/null || true
           supabase db start
           supabase test db
 
