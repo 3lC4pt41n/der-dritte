@@ -76,10 +76,7 @@ Is this an acute crisis, or normal relationship frustration?`;
  * Returns a SafetyClassification. On failure (timeout, API error, parse error),
  * returns { crisis: false } to avoid false positive hotline triggers.
  */
-export async function classifyAmbiguousSafetyMatch(
-  message: string,
-  matchedPattern: string,
-): Promise<SafetyClassification> {
+export async function classifyAmbiguousSafetyMatch(message: string, matchedPattern: string): Promise<SafetyClassification> {
   const apiKey = Deno.env.get('LLM_API_KEY');
 
   if (!apiKey) {
@@ -122,7 +119,10 @@ export async function classifyAmbiguousSafetyMatch(
     const outputText: string = data.output_text ?? '';
 
     // Parse JSON from the response, tolerating markdown fences
-    const jsonStr = outputText.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    const jsonStr = outputText
+      .replace(/```json\s*/g, '')
+      .replace(/```\s*/g, '')
+      .trim();
     const parsed = JSON.parse(jsonStr);
 
     const classification: SafetyClassification = {
