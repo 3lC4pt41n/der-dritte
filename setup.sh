@@ -88,8 +88,8 @@ echo ""
 echo "--- Schritt 6: API-Keys konfigurieren ---"
 read -p "OpenAI API Key: " -s LLM_API_KEY
 echo ""
-read -p "LLM Model [gpt-5]: " LLM_MODEL
-LLM_MODEL=${LLM_MODEL:-gpt-5}
+read -p "LLM Model [gpt-5.4]: " LLM_MODEL
+LLM_MODEL=${LLM_MODEL:-gpt-5.4}
 read -p "Reasoning effort [medium]: " LLM_REASONING_EFFORT
 LLM_REASONING_EFFORT=${LLM_REASONING_EFFORT:-medium}
 

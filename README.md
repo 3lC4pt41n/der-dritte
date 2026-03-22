@@ -270,7 +270,7 @@ Hinweise:
 | ----------------------------------- | --------- | ------------------------------------------------- |
 | `LLM_API_KEY`                       | ja        | API Key fuer den OpenAI-kompatiblen Endpoint      |
 | `LLM_API_URL`                       | empfohlen | Default ist `https://api.openai.com/v1/responses` |
-| `LLM_MODEL`                         | empfohlen | Empfohlen: `gpt-5`                                |
+| `LLM_MODEL`                         | empfohlen | Empfohlen: `gpt-5.4`                              |
 | `LLM_REASONING_EFFORT`              | optional  | Empfohlen: `medium` fuer GPT-5.4                  |
 | `CORS_ALLOWED_ORIGINS`              | empfohlen | Allowlist fuer Edge Functions                     |
 | `SENTRY_DSN`                        | optional  | Edge-Function Sentry                              |
