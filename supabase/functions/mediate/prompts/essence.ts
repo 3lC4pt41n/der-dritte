@@ -82,7 +82,7 @@ Erzeuge eine kurze, neutrale Nach-Konflikt-Zusammenfassung als JSON:
 Regeln:
 - Keine Schuldzuweisung
 - Keine Diagnosen
-- Keine absoluten Aussagen wie \"immer/nie\"
+- Keine absoluten Aussagen wie "immer/nie"
 - Sprache klar, konkret, ohne Pathologisierung
 
 Antwort NUR als JSON.`;
@@ -99,7 +99,7 @@ Generate a short, neutral post-conflict summary as JSON:
 Rules:
 - No blame assignment
 - No diagnoses
-- No absolute statements like \"always/never\"
+- No absolute statements like "always/never"
 - Keep language clear, concrete, and non-pathologizing
 
 Reply ONLY as JSON.`;
