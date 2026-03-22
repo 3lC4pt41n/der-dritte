@@ -82,7 +82,7 @@ Erzeuge eine kurze, neutrale Nach-Konflikt-Zusammenfassung als JSON:
 Regeln:
 - Keine Schuldzuweisung
 - Keine Diagnosen
-- Keine absoluten Aussagen wie "immer/nie"
+- Keine absoluten Aussagen wie \"immer/nie\"
 - Sprache klar, konkret, ohne Pathologisierung
 
 Antwort NUR als JSON.`;
@@ -99,7 +99,7 @@ Generate a short, neutral post-conflict summary as JSON:
 Rules:
 - No blame assignment
 - No diagnoses
-- No absolute statements like "always/never"
+- No absolute statements like \"always/never\"
 - Keep language clear, concrete, and non-pathologizing
 
 Reply ONLY as JSON.`;
@@ -155,7 +155,7 @@ Create EXACTLY these fields:
 4. COMMON GROUND (visible to both): Where do needs overlap? What do both actually want? Formulate in both languages. If no common ground is recognizable: return null.
 
 5. NEXT STEP (visible to both): EXACTLY ONE small, immediately actionable step that both can take NOW. Not a vision — a concrete action.
-   GOOD: "Beim naechsten Streitpunkt erst 10 Sekunden schweigen, dann mit 'Ich' beginnen." / "Next time there's a disagreement, pause for 10 seconds, then start with 'I'."
+   GOOD: "Beim nächsten Streitpunkt erst 10 Sekunden schweigen, dann mit 'Ich' beginnen." / "Next time there's a disagreement, pause for 10 seconds, then start with 'I'."
    GOOD: "Heute Abend 5 Minuten ohne Unterbrechung zuhören, was der andere sagt." / "Tonight, listen for 5 minutes without interrupting."
    BAD: "Ihr solltet mehr miteinander reden." / "You should talk more." (too vague)
    BAD: "Bessere Kommunikation aufbauen." / "Build better communication." (not actionable)
