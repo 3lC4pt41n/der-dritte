@@ -17,7 +17,7 @@ const REALISTIC_PATHS: Record<ConflictType, { de: string; en: string }> = {
     en: 'We can agree on a concrete process step here. This is solvable.',
   },
   expectation_gap: {
-    de: 'Ihr habt Erwartungen, die nie ausgesprochen wurden. Der naechste Schritt ist, diese sichtbar zu machen - nicht, sie durchzusetzen.',
+    de: 'Ihr habt Erwartungen, die nie ausgesprochen wurden. Der nächste Schritt ist, diese sichtbar zu machen - nicht, sie durchzusetzen.',
     en: 'You have expectations that were never spoken. The next step is making them visible - not enforcing them.',
   },
   trust_break: {
@@ -25,7 +25,7 @@ const REALISTIC_PATHS: Record<ConflictType, { de: string; en: string }> = {
     en: 'Trust is broken. That cannot be repaired in one conversation. I can set a frame to clarify whether and how rebuilding trust is possible - but that takes time and possibly professional support.',
   },
   power_asymmetry: {
-    de: 'Hier gibt es ein Machtgefaelle. Ein gemeinsames Gespräch auf Augenhoehe ist erst moeglich, wenn ein sicherer Rahmen steht. Ich empfehle eine externe Stelle.',
+    de: 'Hier gibt es ein Machtgefälle. Ein gemeinsames Gespräch auf Augenhoehe ist erst moeglich, wenn ein sicherer Rahmen steht. Ich empfehle eine externe Stelle.',
     en: 'There is a power imbalance here. A conversation on equal footing is only possible once a safe frame is in place. I recommend external support.',
   },
   value_conflict: {
@@ -37,7 +37,7 @@ const REALISTIC_PATHS: Record<ConflictType, { de: string; en: string }> = {
     en: 'Behind your conflict is a life-design question. That is not a task for better communication - it is a decision you need to make. I can hold the frame, but not give the answer.',
   },
   resource_constraint: {
-    de: 'Ich sehe hier ein strukturelles Problem, kein Beziehungsproblem. Euch fehlt Zeit, Geld oder Unterstützung. Kein Gespräch der Welt loest das - ihr braucht eine konkrete Veränderung der Rahmenbedingungen.',
+    de: 'Ich sehe hier ein strukturelles Problem, kein Beziehungsproblem. Euch fehlt Zeit, Geld oder Unterstützung. Kein Gespräch der Welt löst das - ihr braucht eine konkrete Veränderung der Rahmenbedingungen.',
     en: 'I see a structural problem here, not a relationship problem. You lack time, money, or support. No conversation will solve that - you need a concrete change in circumstances.',
   },
 };
@@ -63,7 +63,7 @@ const REALISTIC_OPTIONS: Record<
 > = {
   A: {
     de: {
-      possible: 'Einen konkreten naechsten Schritt vereinbaren, Zustaendigkeiten klaeren, einen Testlauf starten.',
+      possible: 'Einen konkreten nächsten Schritt vereinbaren, Zuständigkeiten klären, einen Testlauf starten.',
       notPossible: 'Langfristige Strukturen veraendern oder tiefliegende Frustrationen aufloesen.',
       nextFrame: 'Wenn der Testlauf scheitert oder sich tiefere Themen zeigen: professionelle Mediation oder Teamcoaching.',
     },
@@ -76,7 +76,7 @@ const REALISTIC_OPTIONS: Record<
   B: {
     de: {
       possible: 'Die Situation benennen. Einen sicheren Dokumentationsrahmen vorschlagen. Externe Stellen empfehlen.',
-      notPossible: 'Eine faire Einigung herstellen, solange das Machtgefaelle besteht. Symmetrie, wo keine ist.',
+      notPossible: 'Eine faire Einigung herstellen, solange das Machtgefälle besteht. Symmetrie, wo keine ist.',
       nextFrame: 'HR, Betriebsrat, arbeitsrechtliche Beratung, Beratungsstelle oder Hilfetelefon - je nach Kontext.',
     },
     en: {
@@ -87,7 +87,7 @@ const REALISTIC_OPTIONS: Record<
   },
   C: {
     de: {
-      possible: 'Einen geschuetzten Rahmen für ein ehrliches Gespräch halten. Die Kernfrage benennen. Optionen sichtbar machen.',
+      possible: 'Einen geschützten Rahmen für ein ehrliches Gespräch halten. Die Kernfrage benennen. Optionen sichtbar machen.',
       notPossible: 'Die Entscheidung abnehmen. Vertrauen wiederherstellen. Sagen, was richtig ist.',
       nextFrame: 'Paartherapie, Familienberatung, Mediation mit professioneller Begleitung - je nach Thema.',
     },
@@ -126,7 +126,7 @@ export function buildDiagnosticOutcomePrompt(language: SupportedLanguage, contex
 
 DIAGNOSTIC OUTCOME - PRE-MEDIATION ERGEBNIS
 
-Du hast beide Seiten gehoert. Jetzt ist der Moment für eine KLARE, EHRLICHE diagnostische Aussage.
+Du hast beide Seiten gehört. Jetzt ist der Moment für eine KLARE, EHRLICHE diagnostische Aussage.
 Das ist KEIN Moment für Diplomatie oder "beide Seiten haben recht".
 Das ist der Moment, wo du benennst, was du siehst.
 
@@ -139,7 +139,7 @@ DEINE AUFGABE - genau diese Struktur:
 
 1. Eroeffne mit: "${confidencePrefix}"
 
-2. DIAGNOSE - Benenne den Kern in 1-2 Saetzen:
+2. DIAGNOSE - Benenne den Kern in 1-2 Sätzen:
    "${primaryPath}"
 ${secondaryPath ? `   Ergaenze wenn passend: "${secondaryPath}"` : ''}
 
@@ -160,7 +160,7 @@ STIL-REGELN:
 - KEINE Floskeln
 - KEINE kuenstliche Symmetrie
 - KEINE Therapie-Sprache
-- Maximal 200 Woerter
+- Maximal 200 Wörter
 - Du darfst "unloesbar" oder "nicht verhandelbar" sagen, wenn es stimmt`;
   }
 
