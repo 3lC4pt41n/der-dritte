@@ -18,7 +18,7 @@ function read(filePath) {
 test('private intake prompt keeps strict listening posture', () => {
   const content = read(privatePromptPath);
 
-  assert.match(content, /KEINE Ich-Satz-Vorschlaege in dieser Phase/i);
+  assert.match(content, /KEINE Ich-Satz-Vorschl(?:ä|ae)ge in dieser Phase/i);
   assert.match(content, /Do NOT mention the shared room/i);
   assert.match(content, /first 3 replies especially gentle/i);
   assert.match(content, /Die ersten 3 Antworten bleiben besonders langsam/i);
@@ -34,7 +34,7 @@ test('private prepare prompt keeps validation-before-transition rule', () => {
   assert.match(content, /KEINE vorschnelle Shared-Room-Vorbereitung/i);
   assert.match(content, /Only AFTER confirmation/i);
   assert.match(content, /Kein Druck, keine Countdowns/i);
-  assert.match(content, /Noch keine Verdichtung, noch keine Ich-Satz-Vorschlaege, noch kein readiness framing/i);
+  assert.match(content, /Noch keine Verdichtung, noch keine Ich-Satz-Vorschl(?:ä|ae)ge, noch kein readiness framing/i);
   assert.match(content, /If shame, fear, withdrawal, or strong ambivalence are still present/i);
 });
 
@@ -80,7 +80,7 @@ test('stage routing guards readiness nudges when hesitation is present', () => {
 test('shared prompt handles asymmetry and asks for one small next step', () => {
   const content = read(sharedPromptPath);
 
-  assert.match(content, /Machtgefaelle, Demuetigung, Grenzverletzung/i);
+  assert.match(content, /Machtgef(?:ä|ae)lle, Dem(?:ü|ue)tigung, Grenzverletzung/i);
   assert.match(content, /UEBERGREIFENDE ASYMMETRIE-REGEL/i);
   assert.match(content, /FRAME-SPEZIFISCHE ENDPUNKTE/i);
   assert.match(content, /professioneller Rahmen vorrangig/i);

@@ -56,7 +56,7 @@ test('includes referral recommendation for power_asymmetry', async () => {
     asymmetryDetected: true,
   });
 
-  assert.match(prompt, /Machtgefaelle/);
+  assert.match(prompt, /Machtgef(?:ä|ae)lle/);
   assert.match(prompt, /externe/i);
   assert.match(prompt, /Spannung.*steigt/);
 });

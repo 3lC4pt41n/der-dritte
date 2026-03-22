@@ -14,31 +14,31 @@ export interface DiagnosticContext {
 const REALISTIC_PATHS: Record<ConflictType, { de: string; en: string }> = {
   coordination: {
     de: 'Hier koennen wir einen konkreten Prozessschritt vereinbaren. Das ist loesbar.',
-    en: 'We can agree on à concrete process step here. This is solvable.',
+    en: 'We can agree on a concrete process step here. This is solvable.',
   },
   expectation_gap: {
-    de: 'Ihr habt Erwartungen, die nie ausgesprochen wurden. Der nächste Schritt ist, diese sichtbar zu machen - nicht, sie durchzusetzen.',
+    de: 'Ihr habt Erwartungen, die nie ausgesprochen wurden. Der naechste Schritt ist, diese sichtbar zu machen - nicht, sie durchzusetzen.',
     en: 'You have expectations that were never spoken. The next step is making them visible - not enforcing them.',
   },
   trust_break: {
     de: 'Vertrauen ist gebrochen. Das laesst sich nicht in einem Gespräch reparieren. Ich kann einen Rahmen setzen, in dem ihr klaert, ob und wie Vertrauensaufbau moeglich ist - aber das braucht Zeit und möglicherweise professionelle Begleitung.',
-    en: 'Trust is broken. That cannot be repaired in one conversation. I can set à frame to clarify whether and how rebuilding trust is possible - but that takes time and possibly professional support.',
+    en: 'Trust is broken. That cannot be repaired in one conversation. I can set a frame to clarify whether and how rebuilding trust is possible - but that takes time and possibly professional support.',
   },
   power_asymmetry: {
-    de: 'Hier gibt es ein Machtgefälle. Ein gemeinsames Gespräch auf Augenhoehe ist erst moeglich, wenn ein sicherer Rahmen steht. Ich empfehle eine externe Stelle.',
-    en: 'There is à power imbalance here. A conversation on equal footing is only possible once à safe frame is in place. I recommend external support.',
+    de: 'Hier gibt es ein Machtgefaelle. Ein gemeinsames Gespräch auf Augenhoehe ist erst moeglich, wenn ein sicherer Rahmen steht. Ich empfehle eine externe Stelle.',
+    en: 'There is a power imbalance here. A conversation on equal footing is only possible once a safe frame is in place. I recommend external support.',
   },
   value_conflict: {
     de: 'Ich sehe hier einen Wertekonflikt - keine Kommunikationsstoerung. Ihr müsst euch wertetechnisch aufeinander zu bewegen, oder akzeptieren, dass es hier keinen Common Ground gibt. Beides ist okay.',
-    en: 'I see à values conflict here - not à communication problem. You need to move toward each other on values, or accept that there may be no common ground. Both are okay.',
+    en: 'I see a values conflict here - not a communication problem. You need to move toward each other on values, or accept that there may be no common ground. Both are okay.',
   },
   life_design: {
     de: 'Hinter eurem Streit steht eine Lebensentwurf-Frage. Das ist keine Aufgabe für bessere Kommunikation - sondern eine Entscheidung, die ihr treffen müsst. Ich kann den Rahmen dafür halten, aber nicht die Antwort geben.',
-    en: 'Behind your conflict is à life-design question. That is not à task for better communication - it is à decision you need to make. I can hold the frame, but not give the answer.',
+    en: 'Behind your conflict is a life-design question. That is not a task for better communication - it is a decision you need to make. I can hold the frame, but not give the answer.',
   },
   resource_constraint: {
-    de: 'Ich sehe hier ein strukturelles Problem, kein Beziehungsproblem. Euch fehlt Zeit, Geld oder Unterstützung. Kein Gespräch der Welt löst das - ihr braucht eine konkrete Veränderung der Rahmenbedingungen.',
-    en: 'I see à structural problem here, not à relationship problem. You lack time, money, or support. No conversation will solve that - you need à concrete change in circumstances.',
+    de: 'Ich sehe hier ein strukturelles Problem, kein Beziehungsproblem. Euch fehlt Zeit, Geld oder Unterstützung. Kein Gespräch der Welt loest das - ihr braucht eine konkrete Veränderung der Rahmenbedingungen.',
+    en: 'I see a structural problem here, not a relationship problem. You lack time, money, or support. No conversation will solve that - you need a concrete change in circumstances.',
   },
 };
 
@@ -49,11 +49,11 @@ const HONEST_LIMITS: Record<ConflictFrame, { de: string; en: string }> = {
   },
   B: {
     de: 'Wichtig: Ich bin kein Ersatz für rechtliche Beratung, HR oder eine Beratungsstelle. Wenn Sicherheit betroffen ist, braucht ihr einen menschlichen Rahmen.',
-    en: 'Important: I am not à substitute for legal advice, HR, or à counseling service. If safety is involved, you need à human frame.',
+    en: 'Important: I am not a substitute for legal advice, HR, or a counseling service. If safety is involved, you need a human frame.',
   },
   C: {
     de: 'Ich kann euch nicht sagen, ob Trennung richtig ist, ob Vergebung moeglich ist, oder welcher Lebensentwurf der bessere ist. Ich kann nur den Rahmen halten, in dem ihr das klaert.',
-    en: 'I cannot tell you whether séparation is right, whether forgiveness is possible, or which life path is better. I can only hold the frame in which you work that out.',
+    en: 'I cannot tell you whether separation is right, whether forgiveness is possible, or which life path is better. I can only hold the frame in which you work that out.',
   },
 };
 
@@ -63,12 +63,12 @@ const REALISTIC_OPTIONS: Record<
 > = {
   A: {
     de: {
-      possible: 'Einen konkreten nächsten Schritt vereinbaren, Zuständigkeiten klären, einen Testlauf starten.',
+      possible: 'Einen konkreten naechsten Schritt vereinbaren, Zustaendigkeiten klaeren, einen Testlauf starten.',
       notPossible: 'Langfristige Strukturen veraendern oder tiefliegende Frustrationen aufloesen.',
       nextFrame: 'Wenn der Testlauf scheitert oder sich tiefere Themen zeigen: professionelle Mediation oder Teamcoaching.',
     },
     en: {
-      possible: 'Agree on à concrete next step, clarify responsibilities, start à trial run.',
+      possible: 'Agree on a concrete next step, clarify responsibilities, start a trial run.',
       notPossible: 'Change long-term structures or resolve deep-seated frustrations.',
       nextFrame: 'If the trial fails or deeper issues emerge: professional mediation or team coaching.',
     },
@@ -76,23 +76,23 @@ const REALISTIC_OPTIONS: Record<
   B: {
     de: {
       possible: 'Die Situation benennen. Einen sicheren Dokumentationsrahmen vorschlagen. Externe Stellen empfehlen.',
-      notPossible: 'Eine faire Einigung herstellen, solange das Machtgefälle besteht. Symmetrie, wo keine ist.',
+      notPossible: 'Eine faire Einigung herstellen, solange das Machtgefaelle besteht. Symmetrie, wo keine ist.',
       nextFrame: 'HR, Betriebsrat, arbeitsrechtliche Beratung, Beratungsstelle oder Hilfetelefon - je nach Kontext.',
     },
     en: {
-      possible: 'Name the situation. Suggest à safe documentation frame. Recommend external support.',
-      notPossible: 'Produce à fair agreement while the power imbalance exists. Symmetry where there is none.',
+      possible: 'Name the situation. Suggest a safe documentation frame. Recommend external support.',
+      notPossible: 'Produce a fair agreement while the power imbalance exists. Symmetry where there is none.',
       nextFrame: 'HR, works council, employment law support, counseling service, or hotline - depending on context.',
     },
   },
   C: {
     de: {
-      possible: 'Einen geschützten Rahmen für ein ehrliches Gespräch halten. Die Kernfrage benennen. Optionen sichtbar machen.',
+      possible: 'Einen geschuetzten Rahmen für ein ehrliches Gespräch halten. Die Kernfrage benennen. Optionen sichtbar machen.',
       notPossible: 'Die Entscheidung abnehmen. Vertrauen wiederherstellen. Sagen, was richtig ist.',
       nextFrame: 'Paartherapie, Familienberatung, Mediation mit professioneller Begleitung - je nach Thema.',
     },
     en: {
-      possible: 'Hold à protected frame for an honest conversation. Name the core question. Make options visible.',
+      possible: 'Hold a protected frame for an honest conversation. Name the core question. Make options visible.',
       notPossible: 'Make the decision for you. Restore trust. Tell you what is right.',
       nextFrame: 'Couples therapy, family counseling, mediation with professional support - depending on the topic.',
     },
@@ -118,7 +118,7 @@ export function buildDiagnosticOutcomePrompt(language: SupportedLanguage, contex
     context.intensityTrend === 'escalating'
       ? lang === 'de'
         ? '\n\nIch merke auch, dass die Spannung zwischen euch steigt statt sinkt. Das ist ein Signal, das wir ernst nehmen sollten.'
-        : '\n\nI also notice that the tension between you is rising, not falling. That is à signal we should take seriously.'
+        : '\n\nI also notice that the tension between you is rising, not falling. That is a signal we should take seriously.'
       : '';
 
   if (isGermanLanguage(language)) {
@@ -126,7 +126,7 @@ export function buildDiagnosticOutcomePrompt(language: SupportedLanguage, contex
 
 DIAGNOSTIC OUTCOME - PRE-MEDIATION ERGEBNIS
 
-Du hast beide Seiten gehört. Jetzt ist der Moment für eine KLARE, EHRLICHE diagnostische Aussage.
+Du hast beide Seiten gehoert. Jetzt ist der Moment für eine KLARE, EHRLICHE diagnostische Aussage.
 Das ist KEIN Moment für Diplomatie oder "beide Seiten haben recht".
 Das ist der Moment, wo du benennst, was du siehst.
 
@@ -139,7 +139,7 @@ DEINE AUFGABE - genau diese Struktur:
 
 1. Eroeffne mit: "${confidencePrefix}"
 
-2. DIAGNOSE - Benenne den Kern in 1-2 Sätzen:
+2. DIAGNOSE - Benenne den Kern in 1-2 Saetzen:
    "${primaryPath}"
 ${secondaryPath ? `   Ergaenze wenn passend: "${secondaryPath}"` : ''}
 
@@ -160,7 +160,7 @@ STIL-REGELN:
 - KEINE Floskeln
 - KEINE kuenstliche Symmetrie
 - KEINE Therapie-Sprache
-- Maximal 200 Wörter
+- Maximal 200 Woerter
 - Du darfst "unloesbar" oder "nicht verhandelbar" sagen, wenn es stimmt`;
   }
 
@@ -168,8 +168,8 @@ STIL-REGELN:
 
 DIAGNOSTIC OUTCOME - PRE-MEDIATION RESULT
 
-You have heard both sides. Now is the moment for à CLEAR, HONEST diagnostic statement.
-This is NOT à moment for diplomacy or "both sides are right".
+You have heard both sides. Now is the moment for a CLEAR, HONEST diagnostic statement.
+This is NOT a moment for diplomacy or "both sides are right".
 This is the moment where you name what you see.
 
 DETECTED CONFLICT TYPE: ${context.conflictType}${context.secondaryType ? ` (secondary: ${context.secondaryType})` : ''}

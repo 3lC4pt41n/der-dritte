@@ -29,7 +29,7 @@ export function buildSharedReferralPrompt(
     const reasonText =
       reason === 'escalation_loop'
         ? 'Die Spannung zwischen euch steigt, statt sich zu loesen. Das ist ein klares Signal.'
-        : 'Wir kommen trotz mehrerer Versuche nicht zu einem tragfaehigen nächsten Schritt.';
+        : 'Wir kommen trotz mehrerer Versuche nicht zu einem tragfaehigen naechsten Schritt.';
 
     return `${buildSystemIdentity(language)}
 
