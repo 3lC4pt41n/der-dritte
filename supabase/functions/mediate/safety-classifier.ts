@@ -131,6 +131,7 @@ export async function classifyAmbiguousSafetyMatch(
       reason: typeof parsed.reason === 'string' ? parsed.reason : 'no reason provided',
     };
 
+    // eslint-disable-next-line no-console
     console.info(
       `safety-classifier: pattern="${matchedPattern}" → crisis=${classification.crisis} ` +
         `confidence=${classification.confidence} reason="${classification.reason}"`,
