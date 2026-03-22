@@ -170,8 +170,8 @@ export function detectSafetyPatternMatch(text: string): boolean {
 // ---- Helper: Extract Contacts ----
 
 export async function extractSafetyContacts(
-  language: SupportedLanguage,
-  phoneCallbackUrl?: string,
+  _language: SupportedLanguage,
+  _phoneCallbackUrl?: string,
 ): Promise<Map<SupportedLanguage, string[]>> {
   const contactMap = new Map<SupportedLanguage, string[]>();
 
@@ -274,7 +274,6 @@ export async function handleSafetyAlert(payload: SafetyAlertPayload): Promise<Sa
       };
     }
 
-    console.log('[safety] Alert sent successfully');
     return {
       alerted: true,
       reason: 'Alert delivered to configured webhook.',
