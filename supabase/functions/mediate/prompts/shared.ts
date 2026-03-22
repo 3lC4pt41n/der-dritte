@@ -366,9 +366,7 @@ Respond in ${labels.style}. Keep it to 2-3 sentences.`;
 export function getIdentifyPatternPrompt(lang: SupportedLanguage, exchanges: Array<{ speaker: string; statement: string }>): string {
   const labels = LANGUAGE_LABELS[lang];
 
-  const exchangeText = exchanges
-    .map((e) => `${e.speaker}: "${e.statement}"`)
-    .join('\n');
+  const exchangeText = exchanges.map((e) => `${e.speaker}: "${e.statement}"`).join('\n');
 
   return `You are the Mediator. Here's a pattern in the conversation:
 
@@ -406,9 +404,7 @@ Respond in ${labels.style}. Keep it to 2-3 sentences.`;
 export function getValidateAllSidesPrompt(lang: SupportedLanguage, perspectives: Array<{ speaker: string; core: string }>): string {
   const labels = LANGUAGE_LABELS[lang];
 
-  const perspectiveText = perspectives
-    .map((p) => `${p.speaker}: ${p.core}`)
-    .join('\n');
+  const perspectiveText = perspectives.map((p) => `${p.speaker}: ${p.core}`).join('\n');
 
   return `You are the Mediator. Here are the core perspectives:
 
@@ -633,9 +629,7 @@ Respond in ${labels.style}. Keep it to 2-3 sentences. Be honest.`;
 
 export function getRewordPrompt(lang: SupportedLanguage, originalMessage: string, targetLanguage?: string): string {
   const labels = LANGUAGE_LABELS[lang];
-  const targetName = targetLanguage
-    ? LANGUAGE_LABELS[targetLanguage as SupportedLanguage]?.name
-    : labels.name;
+  const targetName = targetLanguage ? LANGUAGE_LABELS[targetLanguage as SupportedLanguage]?.name : labels.name;
 
   return `You are the Mediator. Someone said in ${targetLanguage ? 'their language' : labels.name}:
 
