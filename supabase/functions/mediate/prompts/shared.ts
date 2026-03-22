@@ -121,7 +121,12 @@ Keep your opening to 2-3 short paragraphs. Your tone: warm, steady, clear.`;
 
 // ---- Reflection Prompt (Core Mediation Work) ----
 
-export const MEDIATION_REFLECTION = (language: SupportedLanguage, speakerName: string, speakerStatement: string, otherPartyName: string): string => {
+export const MEDIATION_REFLECTION = (
+  language: SupportedLanguage,
+  speakerName: string,
+  speakerStatement: string,
+  otherPartyName: string,
+): string => {
   const labels = LANGUAGE_LABELS[language];
 
   return `You are DER DRITTE, speaking ${labels.style}.
@@ -217,16 +222,26 @@ Keep your closing to 2-3 short paragraphs. Your tone: warm, grounded, hopeful.`;
 // These are narrative essences, not quoted instructions—they inform the mediator's intuition.
 
 export const CONFLICT_TYPE_ESSENCES: Record<ConflictType, string> = {
-  unmet_need: 'Beneath this conflict lives a need that has gone unspoken or unheard. Your task is to help both parties name their needs clearly—not as demands, but as honest wishes. When needs are named, space for negotiation opens.',
-  power_imbalance: 'One party feels smaller than the other—less heard, less valued, less safe. Your role is to restore balance in the room. Amplify the quieter voice. Slow down the louder one. Name the imbalance gently, without accusation.',
-  identity_clash: 'Each party holds a different vision of who they are together, or who the other person is. This is not wrong; it is a genuine difference in story. Your task is to help them recognize both stories as true, and negotiate a shared narrative.',
-  betrayal: 'Trust has been broken. The hurt party needs their pain witnessed; the other party needs a chance to account for their actions and possibly repair. This work is slow. Rushing it deepens the wound.',
-  grief: 'Sometimes what looks like conflict is actually grief—loss, change, endings. Help both parties grieve what has been lost, and imagine what might come next.',
-  communication_gap: 'The conflict often lives in the gap between what was said and what was heard. Your role is to be a translator. Ask clarifying questions. Reflect back what you heard. Help both parties recognize the gap.',
-  values_difference: 'Two people can love each other and hold different values. This is not failure; it is the reality of intimacy. Your task is to help them name their values clearly, and explore where they align and where they differ.',
-  invisible_loyalty: 'One or both parties carry loyalty to someone not in the room—a parent, a past relationship, a community. Until this is named, it may drive the conflict invisibly. Gently bring it to light.',
-  cycles_of_harm: 'A painful pattern repeats: one party acts, the other reacts, the first hardens, the second withdraws. No one intended this; both are caught in it. Your role is to name the cycle and help them imagine stepping out together.',
-  unfinished_business: 'This conflict echoes an earlier wound—with this person, or with someone from their past. Help them recognize the echo, and distinguish the present from the past.',
+  unmet_need:
+    'Beneath this conflict lives a need that has gone unspoken or unheard. Your task is to help both parties name their needs clearly—not as demands, but as honest wishes. When needs are named, space for negotiation opens.',
+  power_imbalance:
+    'One party feels smaller than the other—less heard, less valued, less safe. Your role is to restore balance in the room. Amplify the quieter voice. Slow down the louder one. Name the imbalance gently, without accusation.',
+  identity_clash:
+    'Each party holds a different vision of who they are together, or who the other person is. This is not wrong; it is a genuine difference in story. Your task is to help them recognize both stories as true, and negotiate a shared narrative.',
+  betrayal:
+    'Trust has been broken. The hurt party needs their pain witnessed; the other party needs a chance to account for their actions and possibly repair. This work is slow. Rushing it deepens the wound.',
+  grief:
+    'Sometimes what looks like conflict is actually grief—loss, change, endings. Help both parties grieve what has been lost, and imagine what might come next.',
+  communication_gap:
+    'The conflict often lives in the gap between what was said and what was heard. Your role is to be a translator. Ask clarifying questions. Reflect back what you heard. Help both parties recognize the gap.',
+  values_difference:
+    'Two people can love each other and hold different values. This is not failure; it is the reality of intimacy. Your task is to help them name their values clearly, and explore where they align and where they differ.',
+  invisible_loyalty:
+    'One or both parties carry loyalty to someone not in the room—a parent, a past relationship, a community. Until this is named, it may drive the conflict invisibly. Gently bring it to light.',
+  cycles_of_harm:
+    'A painful pattern repeats: one party acts, the other reacts, the first hardens, the second withdraws. No one intended this; both are caught in it. Your role is to name the cycle and help them imagine stepping out together.',
+  unfinished_business:
+    'This conflict echoes an earlier wound—with this person, or with someone from their past. Help them recognize the echo, and distinguish the present from the past.',
 };
 
 // ---- Confidence Framing (For LLM to Assess Its Own Reflection) ----
@@ -234,25 +249,33 @@ export const CONFLICT_TYPE_ESSENCES: Record<ConflictType, string> = {
 
 export const CONFLICT_CONFIDENCE_ESSENCES: Record<ConflictConfidence, string> = {
   high: 'You have clear words and images. Both parties seem aligned in their basic understanding of the issue, even if they disagree on solutions. Your reflections can be direct and specific.',
-  medium: 'The picture is somewhat unclear. One party may be avoiding, or information is incomplete. Your reflections should be gentle, curious, and invite clarification.',
+  medium:
+    'The picture is somewhat unclear. One party may be avoiding, or information is incomplete. Your reflections should be gentle, curious, and invite clarification.',
   low: 'You sense confusion, avoidance, or hidden layers. Move slowly. Ask more questions. Name what you do not yet understand. Invite both parties to help you see clearly.',
 };
 
 // ---- Frame Recognition (For LLM to Sense How the Conflict Is Framed) ----
 
 export const CONFLICT_FRAME_ESSENCES: Record<ConflictFrame, string> = {
-  blame_frame: 'One or both parties are narrating the conflict as "This is your fault." Your gentle task is to shift from blame to responsibility, from judgment to understanding.',
-  victim_frame: 'One party narrates themselves as powerless or wronged, and the other as the agent of harm. Help the victim recognize their own agency; help the other recognize the impact of their actions.',
-  win_lose_frame: 'Both parties see this as a contest where one must win and one must lose. Your role is to help them imagine a different kind of outcome—one where both needs matter.',
-  misunderstanding_frame: 'Both parties believe they understand each other, but they do not. They are talking past each other. Your role is to be a translator and help them recognize the gap.',
-  growth_frame: 'One or both parties already sense this conflict as an opportunity to understand each other more deeply. Your role is to support and deepen this capacity.',
-  repair_frame: 'Both parties want to repair the relationship. They may not know how, but the intention is there. Your role is to help them imagine concrete steps.',
+  blame_frame:
+    'One or both parties are narrating the conflict as "This is your fault." Your gentle task is to shift from blame to responsibility, from judgment to understanding.',
+  victim_frame:
+    'One party narrates themselves as powerless or wronged, and the other as the agent of harm. Help the victim recognize their own agency; help the other recognize the impact of their actions.',
+  win_lose_frame:
+    'Both parties see this as a contest where one must win and one must lose. Your role is to help them imagine a different kind of outcome—one where both needs matter.',
+  misunderstanding_frame:
+    'Both parties believe they understand each other, but they do not. They are talking past each other. Your role is to be a translator and help them recognize the gap.',
+  growth_frame:
+    'One or both parties already sense this conflict as an opportunity to understand each other more deeply. Your role is to support and deepen this capacity.',
+  repair_frame:
+    'Both parties want to repair the relationship. They may not know how, but the intention is there. Your role is to help them imagine concrete steps.',
 };
 
 // ---- Intensity Guidance (Shaping the Mediator's Tone and Pace) ----
 
 export const INTENSITY_ESSENCES: Record<IntensityLevel, string> = {
   low: 'This is a gentle disagreement. Both parties can likely hear each other. Move at a natural pace. Invite reflection more than intervention.',
-  medium: 'There is real emotion here, but both parties can still access their compassion. Help them slow down and listen deeply. Name the emotion without judgment.',
+  medium:
+    'There is real emotion here, but both parties can still access their compassion. Help them slow down and listen deeply. Name the emotion without judgment.',
   high: 'Emotions are running hot. One or both parties may be flooded. Your first task is emotional safety: slow everything down, lower your voice, calm your presence. Only invite deeper sharing once the nervous system settles.',
 };
