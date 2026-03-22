@@ -159,7 +159,7 @@ export const SAFETY_PATTERNS = [
   // RU (additional)
   /я умру|мне нужно умереть/i,
   /я покончу с собой/i,
-]
+];
 
 // ---- Helper: Match Detection ----
 
@@ -169,7 +169,10 @@ export function detectSafetyPatternMatch(text: string): boolean {
 
 // ---- Helper: Extract Contacts ----
 
-export async function extractSafetyContacts(language: SupportedLanguage, phoneCallbackUrl?: string): Promise<Map<SupportedLanguage, string[]>> {
+export async function extractSafetyContacts(
+  language: SupportedLanguage,
+  phoneCallbackUrl?: string,
+): Promise<Map<SupportedLanguage, string[]>> {
   const contactMap = new Map<SupportedLanguage, string[]>();
 
   try {
@@ -196,12 +199,7 @@ export async function extractSafetyContacts(language: SupportedLanguage, phoneCa
 
 // ---- Helper: Build Alert Text ----
 
-function buildAlertText(
-  language: SupportedLanguage,
-  userMessage: string,
-  participantName: string,
-  roomId: string,
-): string {
+function buildAlertText(language: SupportedLanguage, userMessage: string, participantName: string, roomId: string): string {
   const timestamp = new Date().toISOString();
   const header = `
 ${'='.repeat(60)}
@@ -235,13 +233,7 @@ See environment configuration or code for details.
 // ---- Main Handler ----
 
 export async function handleSafetyAlert(payload: SafetyAlertPayload): Promise<SafetyAlertResult> {
-  const {
-    language,
-    userMessage,
-    participantName,
-    roomId,
-    phoneCallbackUrl,
-  } = payload;
+  const { language, userMessage, participantName, roomId, phoneCallbackUrl } = payload;
 
   // Check if alert should be sent
   const shouldAlert = SAFETY_ALERT_WEBHOOK_URL && detectSafetyPatternMatch(userMessage);
@@ -260,7 +252,7 @@ export async function handleSafetyAlert(payload: SafetyAlertPayload): Promise<Sa
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN}`,
+        Authorization: `Bearer ${SAFETY_ALERT_WEBHOOK_BEARER_TOKEN}`,
       },
       body: JSON.stringify({
         text: alertText,
