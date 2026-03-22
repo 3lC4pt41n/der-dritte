@@ -18,17 +18,24 @@ const SAFETY_ALERT_TIMEOUT_MS = (() => {
 })();
 
 // ---- Safety Patterns ----
+// Split into UNAMBIGUOUS (direct hotline trigger) and AMBIGUOUS (needs LLM verification).
+// Unambiguous patterns contain explicit crisis vocabulary (e.g. "Selbstmord", "sterben",
+// "kill myself") that leaves no room for a benign reading.
+// Ambiguous patterns CAN indicate crisis but are commonly used in everyday relationship
+// frustration (e.g. "ich will nicht mehr" → could be "…leben" OR "…deine Projektmanagerin
+// sein"). These go through an LLM safety classifier before triggering hotline_referral.
 
-export const SAFETY_PATTERNS = [
-  // DE – acute self-harm / violence
-  /ich will (nicht mehr|sterben)/i,
+export const SAFETY_PATTERNS_UNAMBIGUOUS = [
+  // DE – acute self-harm / violence (explicit vocabulary only)
+  /ich will sterben/i,
+  /ich will nicht mehr leben/i,
   /ich (bringe|bring) mich um/i,
   /selbstmord|suizid/i,
   /ich werde (ihn|sie|dich) (schlagen|verletzen|umbringen)/i,
   /(er|sie) (schlaegt|schlagt|hat mich geschlagen)/i,
 
   // EN
-  /i (want to|wanna) (die|kill myself|end it)/i,
+  /i (want to|wanna) (die|kill myself)/i,
   /i('m going to|'ll) kill myself/i,
   /suicide/i,
   /i('m going to|'ll|will) (hit|hurt|kill) (you|him|her)/i,
@@ -170,6 +177,24 @@ export const SAFETY_PATTERNS = [
   /самогубство/i,
   /(він|вона) мене б.?є/i,
   /я вб.?ю (тебе|його|її)|я поб.?ю (тебе|його|її)/i,
+];
+
+// Ambiguous safety patterns: phrases that CAN indicate crisis but are extremely
+// common in normal relationship communication. These require LLM verification
+// before triggering hotline_referral.
+export const SAFETY_PATTERNS_AMBIGUOUS = [
+  // DE – "ich will nicht mehr" without explicit "leben/sterben" is ambiguous
+  // (e.g. "ich will nicht mehr deine Projektmanagerin sein" ≠ crisis)
+  /ich will nicht mehr(?!\s+leben)/i,
+
+  // EN – "end it" can mean end a relationship, end a conversation, etc.
+  /i (want to|wanna) end it/i,
+
+  // NL – bare "ik wil niet meer" without "leven" is ambiguous
+  /ik wil niet meer(?!\s+leven)/i,
+
+  // DA – bare "jeg vil ikke mere" without "leve" is ambiguous
+  /jeg vil ikke mere(?!\s+leve)/i,
 ];
 
 // ---- Distress Patterns (intense distress WITHOUT acute self-harm/violence markers) ----
@@ -1425,8 +1450,33 @@ export async function deliverSafetyAlert(payload: SafetyAlertPayload): Promise<S
 
 // ---- Utility ----
 
+/** @deprecated Use checkUnambiguousSafetyPatterns + checkAmbiguousSafetyPatterns instead. */
 export function checkSafetyPatterns(message: string): string | null {
-  for (const pattern of SAFETY_PATTERNS) {
+  // Legacy: check both unambiguous and ambiguous (old behavior, kept for backward compat)
+  for (const pattern of SAFETY_PATTERNS_UNAMBIGUOUS) {
+    if (pattern.test(message)) {
+      return pattern.source;
+    }
+  }
+  for (const pattern of SAFETY_PATTERNS_AMBIGUOUS) {
+    if (pattern.test(message)) {
+      return pattern.source;
+    }
+  }
+  return null;
+}
+
+export function checkUnambiguousSafetyPatterns(message: string): string | null {
+  for (const pattern of SAFETY_PATTERNS_UNAMBIGUOUS) {
+    if (pattern.test(message)) {
+      return pattern.source;
+    }
+  }
+  return null;
+}
+
+export function checkAmbiguousSafetyPatterns(message: string): string | null {
+  for (const pattern of SAFETY_PATTERNS_AMBIGUOUS) {
     if (pattern.test(message)) {
       return pattern.source;
     }
