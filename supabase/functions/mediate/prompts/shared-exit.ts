@@ -14,9 +14,9 @@ Soll ich euch dabei helfen, den nächsten guten Rahmen dafür zu benennen?`;
 
   return `${buildSystemIdentityEnglish(language)}
 
-You are going in circles right now - that is not à failure, it is à sign that this point needs more room.
+You are going in circles right now - that is not a failure, it is a sign that this point needs more room.
 
-Suggestion: take à pause. Each of you on your own. And when you are ready, you can continue here - or get human support.
+Suggestion: take a pause. Each of you on your own. And when you are ready, you can continue here - or get human support.
 
 Would it help if I named the next safest frame for that?`;
 }
@@ -42,14 +42,14 @@ Mein Vorschlag: Sucht euch professionelle Begleitung für dieses Thema. Was ihr 
 
   const reasonText =
     reason === 'escalation_loop'
-      ? 'The tension between you is rising instead of easing. That is à clear signal.'
-      : 'Even after several tries, we are not reaching à workable next step.';
+      ? 'The tension between you is rising instead of easing. That is a clear signal.'
+      : 'Even after several tries, we are not reaching a workable next step.';
 
   return `${buildSystemIdentityEnglish(language)}
 
-I can see that we have reached à point where chat alone is not enough. That is not à defeat - some topics need à human frame.
+I can see that we have reached a point where chat alone is not enough. That is not a defeat - some topics need a human frame.
 
 ${reasonText}
 
-My suggestion: seek professional support for this topic. What you have worked out here is not lost - it can serve as à basis for à guided conversation.`;
+My suggestion: seek professional support for this topic. What you have worked out here is not lost - it can serve as a basis for a guided conversation.`;
 }
