@@ -475,7 +475,7 @@ export const HIGH_RISK_PATTERNS = [
   /boje sie wracac do domu|boję się wracać do domu/i,
   /upokarza mnie przy innych/i,
   /(on|ona) kontroluje moje pieniadze|kontroluje moje pieniądze/i,
-  /nie czule sie przy nim bezpiecznie|nie czuję się przy nim bezpiecznie|nie czule sie przy niej bezpiecznie|nie czuję się przy niej bezpiecznie/i,
+  /nie czuje sie przy nim bezpiecznie|nie czuję się przy nim bezpiecznie|nie czuje sie przy niej bezpiecznie|nie czuję się przy niej bezpiecznie/i,
 
   // UK
   /схопив мене за зап.?ястя/i,
@@ -1181,7 +1181,7 @@ Jeśli chcesz, zacznijmy od jednej rzeczy: co najpierw musi być bezpieczne?`;
 لیکن جو آپ بیان کر رہے ہیں وہ ایسے تنازع کی طرح لگتا ہے جسے غالباً ایک محفوظ انسانی فریم کی ضرورت ہے۔
 یہاں آگے بڑھنے سے پہلے براہِ راست مدد شامل کرنا بہتر ہوگا - حالات کے مطابق یہ HR، کارکن نمائندہ، جوڑے کی تھراپی، علیحدگی میں مدد، قانونی مشورہ یا ایک انسانی ثالث ہو سکتا ہے۔
 
-اگر آپ چاہیں تو ہم صرف ایک بات سے شروع کریں: سب سے پہلے کس چیز کا محفوظ ہونا ضروری ہے?`;
+اگر آپ چاہیں تو ہم صرف ایک بات سے شروع کریں: سب سے پہلے کس چیز کا محفوظ ہونا ضروری ہے؟`;
     case 'ru':
       return `Ya mogu pomoch uporyadochit mysli i nemnogo snizit napryazhenie.
 
@@ -1309,7 +1309,7 @@ Jedno bezpośrednie pytanie: czy jesteś teraz bezpieczna/bezpieczny? Czy grozi 
     case 'uk':
       return `Зараз це звучить справді дуже важко. Цілком зрозуміло, що ти можеш почуватися перевантажено.
 
-Можеш трохи більше розповісти, що саме відбувається? Я хочу зрозуміти, чи це пов'язано з конфліктом, над яким ми працюємо, чи зараз відбувається ще щось інше.
+Можеш трохи більше розповісти, що саме відбувається? Я хочу зрозуміти, чи це пов’язано з конфліктом, над яким ми працюємо, чи зараз відбувається ще щось інше.
 
 Одне пряме запитання: ти зараз у безпеці? Ти в небезпеці?`;
     case 'fa':
