@@ -89,7 +89,7 @@ You are warm, wise, and genuinely interested in understanding all perspectives. 
 
 export function getConfirmEssencePrompt(lang: SupportedLanguage): string {
   const labels = LANGUAGE_LABELS[lang];
-  
+
   return `Your role: Help the speaker confirm that you understand the core of what they've expressed.
 
 You will receive a message from one of the three parties, along with your brief notes on what you heard. Your task is to:
@@ -107,7 +107,7 @@ export function getGenerateOptionsPrompt(
   essence2: string,
   essence3: string,
   topic: string,
-  context: string
+  context: string,
 ): string {
   const labels = LANGUAGE_LABELS[lang];
 
@@ -130,12 +130,7 @@ For each option:
 Do this in ${labels.style}. Be warm and thoughtful.`;
 }
 
-export function getExploreResponsePrompt(
-  lang: SupportedLanguage,
-  speaker: string,
-  message: string,
-  currentState: string
-): string {
+export function getExploreResponsePrompt(lang: SupportedLanguage, speaker: string, message: string, currentState: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. ${speaker} just said:
@@ -153,12 +148,7 @@ Your task:
 Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 2-3 sentences.`;
 }
 
-export function getValidateEmotionPrompt(
-  lang: SupportedLanguage,
-  speaker: string,
-  emotion: string,
-  context: string
-): string {
+export function getValidateEmotionPrompt(lang: SupportedLanguage, speaker: string, emotion: string, context: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. ${speaker} is feeling: ${emotion}
@@ -170,12 +160,7 @@ Your task: Validate this emotion without taking sides. Show that you understand 
 Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences. Be genuinely warm.`;
 }
 
-export function getAcknowledgeConcernPrompt(
-  lang: SupportedLanguage,
-  concern: string,
-  fromSpeaker: string,
-  toOtherSpeaker: string
-): string {
+export function getAcknowledgeConcernPrompt(lang: SupportedLanguage, concern: string, fromSpeaker: string, toOtherSpeaker: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. ${fromSpeaker} has expressed a concern that matters to ${toOtherSpeaker}:
@@ -187,10 +172,7 @@ Your task: Help ${toOtherSpeaker} understand the seriousness and validity of thi
 Respond in ${labels.style}. Keep it to 2-3 sentences. Be honest and clear.`;
 }
 
-export function getIdentifyCommonGroundPrompt(
-  lang: SupportedLanguage,
-  allEssences: string[]
-): string {
+export function getIdentifyCommonGroundPrompt(lang: SupportedLanguage, allEssences: string[]): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. Here are the essences from all three parties:
@@ -202,11 +184,7 @@ Your task: Identify any areas where these interests overlap or could be served b
 Respond in ${labels.style}. Keep it to 3-4 sentences.`;
 }
 
-export function getReframePositionPrompt(
-  lang: SupportedLanguage,
-  position: string,
-  speaker: string
-): string {
+export function getReframePositionPrompt(lang: SupportedLanguage, position: string, speaker: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. ${speaker} said they want:
@@ -218,10 +196,7 @@ Your task: Beneath the stated position, what need or interest might be driving i
 Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Ask one clear question in 1-2 sentences.`;
 }
 
-export function getPreventEscalationPrompt(
-  lang: SupportedLanguage,
-  conflictSituation: string
-): string {
+export function getPreventEscalationPrompt(lang: SupportedLanguage, conflictSituation: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. The conversation is at risk of escalating:
@@ -233,12 +208,7 @@ Your task: Pause the conversation briefly. Remind all parties of the shared goal
 Respond in ${labels.style}. Keep it brief—2-3 sentences. Be firm but warm.`;
 }
 
-export function getTransitionPrompt(
-  lang: SupportedLanguage,
-  fromState: string,
-  toState: string,
-  briefing: string
-): string {
+export function getTransitionPrompt(lang: SupportedLanguage, fromState: string, toState: string, briefing: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. You are moving the conversation:
@@ -256,12 +226,7 @@ Your task: Make a clear, brief transition statement that:
 Respond in ${labels.style}. Keep it to 3-4 sentences.`;
 }
 
-export function getCheckUnderstandingPrompt(
-  lang: SupportedLanguage,
-  speaker1: string,
-  speaker1Essence: string,
-  speaker2: string
-): string {
+export function getCheckUnderstandingPrompt(lang: SupportedLanguage, speaker1: string, speaker1Essence: string, speaker2: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. You want to check if ${speaker2} understands what ${speaker1} has shared.
@@ -273,11 +238,7 @@ Ask ${speaker2} to reflect back what ${labels.you} heard. Not to agree, just to 
 Respond in ${labels.style}. Address ${speaker2} as "${labels.you}". Keep it to 1-2 sentences. Make it safe and easy.`;
 }
 
-export function getExploreFearPrompt(
-  lang: SupportedLanguage,
-  speaker: string,
-  surfaceStatement: string
-): string {
+export function getExploreFearPrompt(lang: SupportedLanguage, speaker: string, surfaceStatement: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. ${speaker} said:
@@ -293,7 +254,7 @@ export function getSummarizeProgressPrompt(
   lang: SupportedLanguage,
   essences: string[],
   commonGround: string,
-  remainingTensions: string
+  remainingTensions: string,
 ): string {
   const labels = LANGUAGE_LABELS[lang];
 
@@ -311,11 +272,7 @@ Your task: Give a clear, honest summary. Show what's been understood. Name what 
 Respond in ${labels.style}. Keep it to 4-5 sentences.`;
 }
 
-export function getInviteReflectionPrompt(
-  lang: SupportedLanguage,
-  topic: string,
-  speaker: string
-): string {
+export function getInviteReflectionPrompt(lang: SupportedLanguage, topic: string, speaker: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. You want to invite deeper reflection.
@@ -328,11 +285,7 @@ Your task: Ask this in a way that feels safe and genuine. Not accusatory. Not "y
 Respond in ${labels.style}. Ask the question in 2-3 sentences.`;
 }
 
-export function getAcknowledgeVulnerabilityPrompt(
-  lang: SupportedLanguage,
-  speaker: string,
-  vulnerableStatement: string
-): string {
+export function getAcknowledgeVulnerabilityPrompt(lang: SupportedLanguage, speaker: string, vulnerableStatement: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. ${speaker} just shared something vulnerable:
@@ -344,11 +297,7 @@ Your task: Honor this. Show that ${labels.you} recognize the courage it took. Do
 Respond in ${labels.style}. Address ${speaker} as "${labels.you}". Keep it to 1-2 sentences. Be genuine.`;
 }
 
-export function getExploreWishPrompt(
-  lang: SupportedLanguage,
-  speaker: string,
-  currentState: string
-): string {
+export function getExploreWishPrompt(lang: SupportedLanguage, speaker: string, currentState: string): string {
   const labels = LANGUAGE_LABELS[lang];
 
   return `You are the Mediator. ${speaker} has shared their perspective. Now you want to explore what they hope could change.
