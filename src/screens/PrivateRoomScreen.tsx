@@ -368,6 +368,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 44 : 0}
+      enabled={Platform.OS === 'ios'}
       style={styles.container}
     >
       <View style={styles.banner}>
@@ -410,13 +411,14 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
           <ActivityIndicator size="large" color={colors.brand} />
         </View>
       ) : (
-        <>
+        <View style={{ flex: 1 }}>
           <FlatList
             ref={flatListRef}
             data={messages}
             keyExtractor={(item) => item.id}
             renderItem={renderMessage}
             contentContainerStyle={styles.messageList}
+            style={{ flex: 1 }}
             onEndReachedThreshold={0.1}
             scrollEventThrottle={16}
             onLayout={scrollToBottom}
@@ -475,7 +477,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
               </TouchableOpacity>
             </View>
           </View>
-        </>
+        </View>
       )}
       <TransferPreview
         essenceCard={essenceCard}

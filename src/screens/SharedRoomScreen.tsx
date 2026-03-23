@@ -346,6 +346,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 44 : 0}
+      enabled={Platform.OS === 'ios'}
       style={styles.container}
     >
       <View style={styles.banner}>
@@ -387,7 +388,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
           <ActivityIndicator size="large" color={colors.brand} />
         </View>
       ) : (
-        <>
+        <View style={{ flex: 1 }}>
           <TouchableOpacity style={styles.transparencyBanner} accessibilityRole="button" accessibilityLabel={t('chat.transparencyHint')}>
             <Text style={styles.transparencyIcon}>ℹ️</Text>
             <Text style={styles.transparencyText}>{t('chat.transparencyHint')}</Text>
@@ -398,6 +399,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
             keyExtractor={(item) => item.id}
             renderItem={renderMessage}
             contentContainerStyle={styles.messageList}
+            style={{ flex: 1 }}
             scrollEventThrottle={16}
             onLayout={scrollToBottom}
             onContentSizeChange={scrollToBottom}
@@ -510,7 +512,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
               <Text style={styles.sendButtonText}>{sending ? t('common.sending') : t('common.send')}</Text>
             </TouchableOpacity>
           </View>
-        </>
+        </View>
       )}
     </KeyboardAvoidingView>
   );
