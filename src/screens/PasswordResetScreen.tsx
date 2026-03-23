@@ -65,7 +65,7 @@ const PasswordResetScreen = () => {
   const isValid = newPassword.length >= 6 && confirmPassword.length > 0;
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>{t('passwordReset.title')}</Text>

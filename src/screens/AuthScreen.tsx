@@ -15,7 +15,7 @@ import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { colors, minTouchSize } from '../theme';
 import { resolveSupportedLanguage, supabase } from '../lib/supabase';
-import { signInWithGoogle, signInWithApple, isAppleSignInAvailable } from '../lib/sso';
+import { signInWithGoogle, signInWithApple, isAppleSignInAvailable, isUserCancelledError } from '../lib/sso';
 import { getErrorMessage } from '../lib/errors';
 import { track } from '../lib/analytics';
 import { Sentry } from '../lib/sentry';
@@ -121,13 +121,15 @@ const AuthScreen = () => {
       await signInWithGoogle();
       track('login_success', { provider: 'google' });
     } catch (err: unknown) {
-      captureAuthError(err, {
-        flow: 'google',
-        mode,
-        email,
-        hasDisplayName: displayName.trim().length > 0,
-      });
-      setError(getErrorMessage(err, t('auth.error')));
+      if (!isUserCancelledError(err)) {
+        captureAuthError(err, {
+          flow: 'google',
+          mode,
+          email,
+          hasDisplayName: displayName.trim().length > 0,
+        });
+        setError(getErrorMessage(err, t('auth.error')));
+      }
     } finally {
       setSsoLoading(null);
     }
@@ -140,13 +142,15 @@ const AuthScreen = () => {
       await signInWithApple();
       track('login_success', { provider: 'apple' });
     } catch (err: unknown) {
-      captureAuthError(err, {
-        flow: 'apple',
-        mode,
-        email,
-        hasDisplayName: displayName.trim().length > 0,
-      });
-      setError(getErrorMessage(err, t('auth.error')));
+      if (!isUserCancelledError(err)) {
+        captureAuthError(err, {
+          flow: 'apple',
+          mode,
+          email,
+          hasDisplayName: displayName.trim().length > 0,
+        });
+        setError(getErrorMessage(err, t('auth.error')));
+      }
     } finally {
       setSsoLoading(null);
     }
@@ -181,7 +185,7 @@ const AuthScreen = () => {
   const isAnyLoading = loading || ssoLoading !== null;
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.container}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
       <View style={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>{t('auth.title')}</Text>

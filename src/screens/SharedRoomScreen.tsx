@@ -13,6 +13,7 @@ import {
   type ListRenderItem,
   ScrollView,
   Linking,
+  useWindowDimensions,
 } from 'react-native';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -343,7 +344,11 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   }
 
   return (
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 30} style={styles.container}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? (insets.top + 44) : 0}
+      style={styles.container}
+    >
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.sharedBanner')}</Text>
       </View>
