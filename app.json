@@ -3,7 +3,7 @@
     "name": "Der Dritte",
     "slug": "derdritte",
     "owner": "timergenthaler",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -26,11 +26,19 @@
         "CFBundleDisplayName": "Der Dritte",
         "NSCameraUsageDescription": "Der Dritte benötigt Zugriff auf die Kamera für dein Profilbild.",
         "NSPhotoLibraryUsageDescription": "Der Dritte benötigt Zugriff auf deine Fotos für dein Profilbild.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": [
+              "com.googleusercontent.apps.620599136159-he3ol9eiu1222l033qgqrukvjgra9u23"
+            ]
+          }
+        ]
       }
     },
     "android": {
       "package": "com.derdritte.app",
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FAFAF8"

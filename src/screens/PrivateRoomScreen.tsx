@@ -11,12 +11,13 @@ import {
   Platform,
   ActivityIndicator,
   type ListRenderItem,
+  useWindowDimensions,
 } from 'react-native';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message, type RoomState, type RoomStatus, type EssenceCard, type MediationMode } from '../types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets, initialWindowMetrics } from 'react-native-safe-area-context';
 import { colors, minTouchSize } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
@@ -365,7 +366,11 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   }
 
   return (
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 30} style={styles.container}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? (insets.top + 44) : 0}
+      style={styles.container}
+    >
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.privateBanner')}</Text>
       </View>

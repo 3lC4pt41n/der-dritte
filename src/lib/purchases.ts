@@ -217,6 +217,13 @@ export async function resetPurchasesUser(): Promise<void> {
 
 // ---- Offerings ----
 
+/** Returns true if the error is a RevenueCat configuration problem (not a code bug). */
+function isOfferingsConfigError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const msg = String((error as { message?: string }).message ?? '').toLowerCase();
+  return msg.includes('offerings empty') || msg.includes('could be fetched from') || msg.includes('check the underlying error') || msg.includes('why-are-offerings-empty');
+}
+
 export async function getOfferings(): Promise<PurchasesOffering | null> {
   if (!(await ensureInitializedForCurrentUser())) return null;
 
@@ -224,8 +231,17 @@ export async function getOfferings(): Promise<PurchasesOffering | null> {
     const offerings = await Purchases.getOfferings();
     return offerings.current;
   } catch (error) {
-    console.error('Failed to fetch offerings:', error);
-    Sentry.captureException(error, { tags: { module: 'purchases', operation: 'getOfferings' } });
+    if (isOfferingsConfigError(error)) {
+      // Dashboard / App Store Connect configuration issue — log as warning, not exception
+      console.warn('RevenueCat offerings unavailable (configuration issue):', error);
+      Sentry.captureMessage('RevenueCat offerings empty – check dashboard configuration', {
+        level: 'warning',
+        tags: { module: 'purchases', operation: 'getOfferings' },
+      });
+    } else {
+      console.error('Failed to fetch offerings:', error);
+      Sentry.captureException(error, { tags: { module: 'purchases', operation: 'getOfferings' } });
+    }
     return null;
   }
 }

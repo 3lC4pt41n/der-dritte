@@ -7,6 +7,31 @@ import { supabase } from './supabase';
 import { Sentry } from './sentry';
 
 // ---------------------------------------------------------------------------
+// User-cancelled error detection
+// ---------------------------------------------------------------------------
+
+/** Returns true if the error represents a user-initiated cancellation (not a real failure). */
+export function isUserCancelledError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+
+  const err = error as { code?: string; message?: string };
+
+  // expo-apple-authentication cancellation
+  if (err.code === 'ERR_REQUEST_CANCELED' || err.code === 'ERR_CANCELED') return true;
+
+  // @react-native-google-signin cancellation
+  if (err.code === 'SIGN_IN_CANCELLED' || err.code === '12501') return true;
+
+  // Generic message-based detection
+  if (typeof err.message === 'string') {
+    const msg = err.message.toLowerCase();
+    if (msg.includes('user cancel') || msg.includes('user denied') || msg.includes('sign_in_cancelled')) return true;
+  }
+
+  return false;
+}
+
+// ---------------------------------------------------------------------------
 // Google Sign-In
 // ---------------------------------------------------------------------------
 
