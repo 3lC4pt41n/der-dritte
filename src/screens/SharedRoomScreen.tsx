@@ -13,7 +13,6 @@ import {
   type ListRenderItem,
   ScrollView,
   Linking,
-  useWindowDimensions,
 } from 'react-native';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';

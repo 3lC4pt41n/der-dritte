@@ -11,13 +11,12 @@ import {
   Platform,
   ActivityIndicator,
   type ListRenderItem,
-  useWindowDimensions,
 } from 'react-native';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList, type Message, type RoomState, type RoomStatus, type EssenceCard, type MediationMode } from '../types';
-import { useSafeAreaInsets, initialWindowMetrics } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, minTouchSize } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
