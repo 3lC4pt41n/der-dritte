@@ -368,7 +368,7 @@ const PrivateRoomScreenContent: React.FC<Props> = ({ route }) => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? (insets.top + 44) : 0}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 44 : 0}
       style={styles.container}
     >
       <View style={styles.banner}>

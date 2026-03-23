@@ -29,9 +29,7 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
           {
-            "CFBundleURLSchemes": [
-              "com.googleusercontent.apps.620599136159-he3ol9eiu1222l033qgqrukvjgra9u23"
-            ]
+            "CFBundleURLSchemes": ["com.googleusercontent.apps.620599136159-he3ol9eiu1222l033qgqrukvjgra9u23"]
           }
         ]
       }

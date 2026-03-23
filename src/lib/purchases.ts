@@ -221,7 +221,12 @@ export async function resetPurchasesUser(): Promise<void> {
 function isOfferingsConfigError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
   const msg = String((error as { message?: string }).message ?? '').toLowerCase();
-  return msg.includes('offerings empty') || msg.includes('could be fetched from') || msg.includes('check the underlying error') || msg.includes('why-are-offerings-empty');
+  return (
+    msg.includes('offerings empty') ||
+    msg.includes('could be fetched from') ||
+    msg.includes('check the underlying error') ||
+    msg.includes('why-are-offerings-empty')
+  );
 }
 
 export async function getOfferings(): Promise<PurchasesOffering | null> {
