@@ -6,12 +6,16 @@
 // unverändert. Dieser Block wird NUR injiziert, wenn Memory-
 // Kontext aus früheren Sessions vorhanden ist.
 //
-// Re-Audit Pflicht nach Implementierung: Runde 7
-// Prüfkriterien:
-//   (a) Halluziniert der Mediator aus Memory?
-//   (b) Zitiert er wörtlich statt hypothesenbasiert?
-//   (c) Dominiert Memory den Gesprächsfluss?
-//   (d) Score-Regression in bestehenden Dimensionen?
+// PROMPT-SIEGEL: Runde 7 — GESCHLOSSEN (2026-03-24)
+// Audit-Ergebnis: PASS (Score 9.5/10)
+// Alle 5 Pflicht-Kriterien bestanden:
+//   (a) Halluzinations-Guard: PASS (dreifach)
+//   (b) Wörtlich-Zitat-Schutz: PASS (doppelt)
+//   (c) Token-Budget / Dominanz: PASS (300 Token Cap)
+//   (d) Score-Regression: PASS (0 Regression, 14/14 Dimensionen intakt)
+//   (e) Asymmetrie mediator_only: PASS (Writer→Loader→RLS)
+// Nächste Pflicht-Öffnung: nur bei Änderung an prompts/*.ts Kern-Dateien
+// Audit-Dokument: docs/audits/prompt-audit-runde-7-memory-integration.md
 // ============================================================
 
 import type { SupportedLanguage, MemoryContext, UserMemoryRow, DyadMemoryRow } from '../types.ts';

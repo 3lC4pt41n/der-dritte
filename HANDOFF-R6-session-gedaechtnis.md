@@ -98,15 +98,20 @@
 
 ### PostHog Setup (manuell)
 
-- [ ] Feature Flag `r6_memory_enabled` in PostHog anlegen (Boolean, 50/50 Rollout)
-- [ ] Env-Variable `POSTHOG_API_KEY` in Supabase Edge Function Secrets setzen
-- [ ] `POSTHOG_HOST` in Supabase Edge Function Secrets setzen
+- [x] Feature Flag `r6_memory_enabled` in PostHog anlegen (Boolean, 50/50 Rollout) — ID 160363, aktiv
+- [x] Env-Variable `POSTHOG_API_KEY` in Supabase Edge Function Secrets setzen
+- [x] `POSTHOG_HOST` in Supabase Edge Function Secrets setzen
+- [x] `EXPO_PUBLIC_POSTHOG_API_KEY` + `EXPO_PUBLIC_POSTHOG_HOST` in `.env` gesetzt
 - [ ] Dashboard in PostHog bauen: Memory-Events Übersicht
 
-### Sprint 6
+### Sprint 6 — Prompt-Audit Runde 7 (2026-03-24)
 
-- [ ] Prompt-Audit Runde 7 (PFLICHT)
-- [ ] Prompt-Siegel formal schließen
+- [x] Prompt-Audit Runde 7 (PFLICHT) — Score: 9.5/10, PASS
+- [x] Prompt-Siegel formal geschlossen (Runde 7, 2026-03-24)
+- Audit-Dokument: `docs/audits/prompt-audit-runde-7-memory-integration.md`
+- Alle 5 Pflichtkriterien bestanden (A-E)
+- 0 Regression in 14 bestehenden Dimensionen
+- 66/66 Unit Tests PASS, TypeScript PASS
 
 ---
 
@@ -120,7 +125,7 @@ Vollständiges Architektur-Dokument: `ARCHITEKTUR-R6-session-gedaechtnis.md`
 
 2. **Safety-Memory DSGVO:** Art. 6 Abs. 1 lit. f (berechtigtes Interesse). Widerspruchsrecht via `safety_memory_objection`. 12-Monate-TTL. Datenschutzerklärung + Verarbeitungsverzeichnis MÜSSEN aktualisiert werden.
 
-3. **Prompt-Siegel:** Memory-Block in eigenem File `prompts/memory.ts`. Bestehende Prompts unverändert. Re-Audit (Runde 7) nach Implementierung ist Pflicht, nicht optional.
+3. **Prompt-Siegel:** Memory-Block in eigenem File `prompts/memory.ts`. Bestehende Prompts unverändert. ~~Re-Audit (Runde 7) nach Implementierung ist Pflicht, nicht optional.~~ **ERLEDIGT: Runde 7 geschlossen (2026-03-24, Score 9.5/10).**
 
 ---
 
@@ -140,8 +145,10 @@ Vollständiges Architektur-Dokument: `ARCHITEKTUR-R6-session-gedaechtnis.md`
 
 ## Nächste konkrete Schritte
 
-1. **Commit + Push** aller Sprint-5-Änderungen (lokal)
+1. **Commit + Push** aller Sprint-5 + Sprint-6-Änderungen (lokal)
 2. **CI prüfen** — alle Tests + Lint + Typecheck müssen grün sein
-3. **PostHog Feature Flag** `r6_memory_enabled` anlegen + Env-Secrets setzen
-4. **Datenschutzerklärung** aktualisieren (juristische Arbeit)
-5. **Sprint 6** (Pflicht): Prompt-Audit Runde 7 + Siegel formal schließen
+3. ~~PostHog Feature Flag + Env-Secrets setzen~~ **ERLEDIGT**
+4. ~~Sprint 6: Prompt-Audit Runde 7 + Siegel~~ **ERLEDIGT (Score 9.5)**
+5. **Datenschutzerklärung** aktualisieren (juristische Arbeit, Safety-Profile Art. 6 Abs. 1 lit. f)
+6. **Verarbeitungsverzeichnis** (Art. 30) aktualisieren
+7. **PostHog Dashboard** für Memory-Events bauen (optional, kann warten)
