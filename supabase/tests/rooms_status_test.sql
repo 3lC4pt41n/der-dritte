@@ -9,8 +9,8 @@ select has_type('public', 'room_status', 'room_status enum exists');
 select enum_has_labels(
   'public',
   'room_status',
-  array['waiting', 'private_phase', 'ready_phase', 'shared_active', 'active', 'paused', 'closed'],
-  'room_status contains three-stage + legacy + paused/closed labels'
+  array['waiting', 'private_phase', 'ready_phase', 'shared_active', 'active', 'paused', 'closed', 'terminated_safety'],
+  'room_status contains three-stage + legacy + paused/closed + safety labels'
 );
 
 -- Readiness contract
