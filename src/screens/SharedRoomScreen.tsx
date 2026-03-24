@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
-  Platform,
   ActivityIndicator,
   type ListRenderItem,
   ScrollView,
