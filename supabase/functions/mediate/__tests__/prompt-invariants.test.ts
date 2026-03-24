@@ -12,9 +12,8 @@ import {
   assert,
 } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
-import { buildSystemIdentity, buildSystemIdentityEnglish } from '../prompts/shared.ts';
+import { buildSystemIdentity, buildSystemIdentityEnglish, buildDeescalateRewritePrompt } from '../prompts/shared.ts';
 import { buildGfkEssencePrompt } from '../prompts/essence.ts';
-import { buildDeescalateRewritePrompt } from '../prompts/shared.ts';
 import { buildPrivateIntakePrompt } from '../prompts/private.ts';
 import { evaluateSharedExit } from '../shared-exit-gate.ts';
 import { FORBIDDEN_OUTPUT, validateOutput } from '../llm.ts';

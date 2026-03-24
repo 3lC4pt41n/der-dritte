@@ -46,6 +46,7 @@ export function useAppStateReconnect(options: UseAppStateReconnectOptions = {}) 
         const wasBackgroundedLongEnough = backgroundedAt !== null && Date.now() - backgroundedAt >= minBackgroundMs;
 
         if (wasBackgroundedLongEnough) {
+          // eslint-disable-next-line no-console
           console.info('[AppState] Returning from background — reconnecting realtime & refreshing session');
 
           // 1. Reconnect all realtime channels
