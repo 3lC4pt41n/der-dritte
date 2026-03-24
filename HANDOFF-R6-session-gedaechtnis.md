@@ -8,54 +8,60 @@
 
 ### Neue Dateien (alle unter `supabase/functions/mediate/` bzw. `supabase/`)
 
-| Datei | Status | Beschreibung |
-|---|---|---|
-| `migrations/20260324160000_add_session_memory.sql` | Fertig | Schema: `user_memory`, `dyad_memory`, ENUMs, RLS, Consent-Felder, Lösch-RPC, Cleanup-Funktion |
-| `tests/session_memory_test.sql` | Fertig | 18 pgTAP-Tests: Tabellen, ENUMs, Indices, Consent-Felder, RPC |
-| `mediate/types.ts` | Erweitert | `memory_context` in AssistantMessagePhase, neue Types: `UserMemoryRow`, `DyadMemoryRow`, `MemoryContext`, `UserMemoryKind`, `DyadMemoryKind`, `DyadVisibility`, `MemoryConfidence` |
-| `mediate/memory-loader.ts` | Fertig | Lädt user_memory + dyad_memory + safety_profile. Consent-Check. Fail-Open. |
-| `mediate/memory-writer.ts` | Fertig (Prompt TODO) | LLM-Extraktion aus Essenz-Karten. Merge-Logik. Asymmetrie-Guard. Safety-Profile mit 12-Mo-TTL. |
-| `mediate/prompts/memory.ts` | Fertig | `buildMemoryOverlay()` — isolierter Memory-Block. 300-Token-Cap. DE/EN. |
+| Datei                                              | Status               | Beschreibung                                                                                                                                                                       |
+| -------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `migrations/20260324160000_add_session_memory.sql` | Fertig               | Schema: `user_memory`, `dyad_memory`, ENUMs, RLS, Consent-Felder, Lösch-RPC, Cleanup-Funktion                                                                                      |
+| `tests/session_memory_test.sql`                    | Fertig               | 18 pgTAP-Tests: Tabellen, ENUMs, Indices, Consent-Felder, RPC                                                                                                                      |
+| `mediate/types.ts`                                 | Erweitert            | `memory_context` in AssistantMessagePhase, neue Types: `UserMemoryRow`, `DyadMemoryRow`, `MemoryContext`, `UserMemoryKind`, `DyadMemoryKind`, `DyadVisibility`, `MemoryConfidence` |
+| `mediate/memory-loader.ts`                         | Fertig               | Lädt user_memory + dyad_memory + safety_profile. Consent-Check. Fail-Open.                                                                                                         |
+| `mediate/memory-writer.ts`                         | Fertig (Prompt TODO) | LLM-Extraktion aus Essenz-Karten. Merge-Logik. Asymmetrie-Guard. Safety-Profile mit 12-Mo-TTL.                                                                                     |
+| `mediate/prompts/memory.ts`                        | Fertig               | `buildMemoryOverlay()` — isolierter Memory-Block. 300-Token-Cap. DE/EN.                                                                                                            |
 
 ### Modifizierte Dateien
 
-| Datei | Änderung |
-|---|---|
+| Datei              | Änderung                                                                      |
+| ------------------ | ----------------------------------------------------------------------------- |
 | `mediate/types.ts` | +50 Zeilen am Ende (Memory-Types) + `memory_context` in AssistantMessagePhase |
-| `mediate/index.ts` | L2-Vervollständigung: Dedup-Guard + Room-Status-Update (bereits committed) |
+| `mediate/index.ts` | L2-Vervollständigung: Dedup-Guard + Room-Status-Update (bereits committed)    |
 
 ---
 
 ## Was NICHT gebaut wurde (noch offen)
 
 ### Sprint 1 (offen)
+
 - [ ] Consent-Modal in der App (React Native) — `src/screens/` oder `src/components/`
 - [ ] Datenschutzerklärung aktualisieren (juristischer Text)
 - [ ] Verarbeitungsverzeichnis (Art. 30) aktualisieren
 
 ### Sprint 2 (Prompt TODO)
+
 - [ ] `buildMemoryExtractionPrompt()` in `memory-writer.ts` ist ein Skeleton — braucht Feinschliff des Extraction-Prompts
 - [ ] Room-Close Trigger (DB-Function → Edge Function `extract-memory`) — die Trigger-SQL steht im Architektur-Doc, muss als eigene Migration angelegt werden
 - [ ] Invarianten-Tests für Memory-Writer (keine Roh-Zitate, keine Diagnosen, Asymmetrie-Guard korrekt)
 
 ### Sprint 3 (Integration offen)
+
 - [ ] `context-builder.ts` muss `loadSessionMemory()` aufrufen und Memory-Block injizieren
 - [ ] `buildPrivateIntakePrompt()` und `buildSharedBridgePrompt()` müssen `buildMemoryOverlay()` anhängen
 - [ ] Invarianten-Tests: bestehende 43 Prompt-Blöcke unverändert (Siegel-Regression-Check)
 
 ### Sprint 4
+
 - [ ] Safety-Profile Extraktion im Safety-Handler verdrahten (bei jedem Safety-Incident, nicht nur Room-Close)
 - [ ] Widerspruchs-UI im Memory-Einsicht-Screen
 - [ ] Cron-Job für `cleanup_expired_memories()`
 - [ ] End-to-End Test
 
 ### Sprint 5
+
 - [ ] A/B-Test Setup
 - [ ] Confidence-Kalibrierung
 - [ ] Memory-Decay
 - [ ] Monitoring Dashboards
 
 ### Sprint 6
+
 - [ ] Prompt-Audit Runde 7 (PFLICHT)
 - [ ] Prompt-Siegel formal schließen
 

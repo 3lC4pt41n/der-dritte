@@ -10,11 +10,11 @@ Der Mediator vergisst alles zwischen Sessions. Wenn ein Paar eine neue Session s
 
 ### Was fehlt konkret
 
-| Szenario | Heute | Mit Gedächtnis |
-|---|---|---|
+| Szenario                                 | Heute                               | Mit Gedächtnis                                                                                                                                          |
+| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Paar startet 3. Session zum selben Thema | "Erzähl mir, was dich hierherführt" | "Ihr hattet zuletzt über die Aufgabenverteilung gesprochen. Da war ein guter Moment, als ihr beide erkannt habt, dass Wertschätzung das Kernthema ist." |
-| Person zeigt wiederkehrendes Muster | Wird jedes Mal neu erkannt | "Mir fällt auf, dass Rückzug für dich ein wiederkehrendes Thema ist — letztes Mal hast du beschrieben, dass du dich dann unsichtbar fühlst." |
-| Safety-History über Rooms hinweg | Nur Room-lokaler Counter | User mit 2× hotline_referral in vorherigen Sessions wird von Anfang an behutsamer begleitet |
+| Person zeigt wiederkehrendes Muster      | Wird jedes Mal neu erkannt          | "Mir fällt auf, dass Rückzug für dich ein wiederkehrendes Thema ist — letztes Mal hast du beschrieben, dass du dich dann unsichtbar fühlst."            |
+| Safety-History über Rooms hinweg         | Nur Room-lokaler Counter            | User mit 2× hotline_referral in vorherigen Sessions wird von Anfang an behutsamer begleitet                                                             |
 
 ---
 
@@ -214,10 +214,7 @@ Neues Modul: `memory-writer.ts`
 
 ```typescript
 // memory-writer.ts (Pseudocode)
-export async function extractAndPersistMemory(
-  adminClient: EdgeSupabaseClient,
-  roomId: string,
-): Promise<void> {
+export async function extractAndPersistMemory(adminClient: EdgeSupabaseClient, roomId: string): Promise<void> {
   // 1. Lade alle Essenz-Karten + Post-Conflict-Summary des Rooms
   const essenceCards = await loadEssenceCards(adminClient, roomId);
   const summary = await loadPostConflictSummary(adminClient, roomId);
@@ -273,14 +270,10 @@ Neues Modul: `memory-loader.ts`
 **Was wird geladen:**
 
 ```typescript
-export async function loadSessionMemory(
-  adminClient: EdgeSupabaseClient,
-  userId: string,
-  roomId: string,
-): Promise<MemoryContext | null> {
+export async function loadSessionMemory(adminClient: EdgeSupabaseClient, userId: string, roomId: string): Promise<MemoryContext | null> {
   // 1. Lade Paar-Teilnehmer aus aktuellem Room
   const participants = await getParticipants(adminClient, roomId);
-  const otherUserId = participants.find(p => p.user_id !== userId)?.user_id;
+  const otherUserId = participants.find((p) => p.user_id !== userId)?.user_id;
 
   // 2. User Memory (eigene Muster, max 5 relevanteste)
   const userMemories = await adminClient
@@ -331,7 +324,7 @@ if (memoryContext) {
   conversationMessages.unshift({
     role: 'assistant',
     content: memoryContext.formatted,
-    phase: 'memory_context',  // Neuer Phase-Type
+    phase: 'memory_context', // Neuer Phase-Type
   });
 }
 ```
@@ -394,6 +387,7 @@ ${buildMemoryOverlay(language, context.hasMemoryContext)}
 ## 6. Sicherheit & Datenschutz
 
 ### 6.1 Was NICHT gespeichert wird
+
 - Keine Roh-Nachrichten aus alten Sessions
 - Keine wörtlichen Zitate
 - Keine Inhalte der Gegenseite (Person A sieht nie, was Person B in ihrer privaten Phase gesagt hat)
@@ -455,6 +449,7 @@ Im Memory Writer: `if (profile.safety_memory_objection) return;` — kein Safety
 ## 7. Implementierungsplan (6 Sprints)
 
 ### Sprint 1: Schema + Consent + DSGVO-Grundlagen (1 Woche)
+
 - [ ] Migration: `user_memory` + `dyad_memory` Tabellen (inkl. `visible_to`, `asymmetry_context`)
 - [ ] RLS-Policies: `visible_to`-basierte Sichtbarkeit für dyad_memory, per-User für user_memory
 - [ ] `profiles.memory_consent` + `profiles.safety_memory_objection` Columns + Migration
@@ -465,6 +460,7 @@ Im Memory Writer: `if (profile.safety_memory_objection) return;` — kein Safety
 - [ ] pgTAP-Tests: Schema, RLS-Sichtbarkeit (insbes. `mediator_only` nicht via Client lesbar), Lösch-RPC
 
 ### Sprint 2: Memory Writer + Asymmetrie-Logik (1 Woche)
+
 - [ ] `memory-writer.ts` Edge Function
 - [ ] Memory Extraction Prompt (aus Essenz-Karten, kein Rohtext)
 - [ ] Room-Close Trigger (DB-Function → Edge Function)
@@ -474,6 +470,7 @@ Im Memory Writer: `if (profile.safety_memory_objection) return;` — kein Safety
 - [ ] Invarianten-Test: Asymmetrie-Flag → korrekte `visible_to`-Zuweisung
 
 ### Sprint 3: Memory Loader + Prompt-Integration (1 Woche)
+
 - [ ] `memory-loader.ts` Modul (inkl. service_role-Zugriff für `mediator_only` Dyad-Memories)
 - [ ] Context-Builder Erweiterung
 - [ ] `memory_context` Phase-Type in types.ts
@@ -483,6 +480,7 @@ Im Memory Writer: `if (profile.safety_memory_objection) return;` — kein Safety
 - [ ] Invarianten-Test: Bestehende 43 Prompt-Blöcke unverändert (Siegel-Regression-Check)
 
 ### Sprint 4: Safety Memory + DSGVO-Compliance (1 Woche)
+
 - [ ] Safety-Profile automatische Extraktion (bei jedem Safety-Incident, 12-Monate-TTL)
 - [ ] `safety_memory_objection`-Guard: Kein Safety-Profile bei Widerspruch
 - [ ] Widerspruchs-UI im Memory-Einsicht-Screen (mit Erklärung warum Safety-Profile existiert)
@@ -492,6 +490,7 @@ Im Memory Writer: `if (profile.safety_memory_objection) return;` — kein Safety
 - [ ] End-to-End Test: Room schließen → Memory extrahiert → neue Session nutzt Memory
 
 ### Sprint 5: Quality + A/B-Testing (1 Woche)
+
 - [ ] A/B-Test Setup: Memory ON vs. OFF
 - [ ] Confidence-Kalibrierung: Ab wann wird ein Pattern als "high" eingestuft?
 - [ ] Memory-Decay: Alte Memories verlieren Confidence über Zeit
@@ -499,6 +498,7 @@ Im Memory Writer: `if (profile.safety_memory_objection) return;` — kein Safety
 - [ ] Monitoring: Dashboards für Memory-Nutzung, Consent-Rate, Löschungen, Widersprüche
 
 ### Sprint 6: Re-Audit + Launch (1 Woche)
+
 - [ ] **Prompt-Audit Runde 7** (Pflicht): Fokus Memory-Integration
   - [ ] Halluziniert der Mediator aus Memory?
   - [ ] Zitiert er wörtlich statt hypothesenbasiert?
@@ -513,17 +513,17 @@ Im Memory Writer: `if (profile.safety_memory_objection) return;` — kein Safety
 
 ## 8. Risiken & Mitigationen
 
-| Risiko | Schwere | Mitigation |
-|---|---|---|
-| Halluzination aus Memory | Hoch | Hypothesen-Guard im Prompt + "Hier und Jetzt hat Vorrang" |
-| Memory referenziert Geheimnisse der Gegenseite | Kritisch | user_memory ist strikt per-User. dyad_memory hat `visible_to`-Steuerung |
-| Dyad-Memory bei Asymmetrie instrumentalisiert | Kritisch | `visible_to: 'mediator_only'` bei Frame B / asymmetry_detected. RLS blockiert Client-Zugriff |
-| Token-Budget-Überschreitung | Mittel | Harter Cap: 300 Tokens für Memory-Block. Bei Überschreitung: älteste Memories trimmen |
-| DSGVO-Löschanfrage unvollständig | Hoch | CASCADE auf FK + dedizierter RPC + Integration in delete-account Flow |
-| Safety-Memory ohne Einwilligung → DSGVO-Beschwerde | Hoch | Art. 6 Abs. 1 lit. f dokumentiert. Widerspruchsrecht (Art. 21) implementiert. 12-Monate-TTL |
-| Memory wird als manipulativ empfunden | Mittel | Transparenz: User sieht genau was gespeichert ist. Explizites Opt-In |
-| LLM-Extraktion halluziniert Patterns | Mittel | Confidence-System: Neue Patterns starten als 'low', erst nach 2+ Bestätigungen → 'high' |
-| Prompt-Siegel-Öffnung verursacht Score-Regression | Mittel | Memory-Block isoliert in `prompts/memory.ts`. Re-Audit (Runde 7) nach Implementierung Pflicht |
+| Risiko                                             | Schwere  | Mitigation                                                                                    |
+| -------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| Halluzination aus Memory                           | Hoch     | Hypothesen-Guard im Prompt + "Hier und Jetzt hat Vorrang"                                     |
+| Memory referenziert Geheimnisse der Gegenseite     | Kritisch | user_memory ist strikt per-User. dyad_memory hat `visible_to`-Steuerung                       |
+| Dyad-Memory bei Asymmetrie instrumentalisiert      | Kritisch | `visible_to: 'mediator_only'` bei Frame B / asymmetry_detected. RLS blockiert Client-Zugriff  |
+| Token-Budget-Überschreitung                        | Mittel   | Harter Cap: 300 Tokens für Memory-Block. Bei Überschreitung: älteste Memories trimmen         |
+| DSGVO-Löschanfrage unvollständig                   | Hoch     | CASCADE auf FK + dedizierter RPC + Integration in delete-account Flow                         |
+| Safety-Memory ohne Einwilligung → DSGVO-Beschwerde | Hoch     | Art. 6 Abs. 1 lit. f dokumentiert. Widerspruchsrecht (Art. 21) implementiert. 12-Monate-TTL   |
+| Memory wird als manipulativ empfunden              | Mittel   | Transparenz: User sieht genau was gespeichert ist. Explizites Opt-In                          |
+| LLM-Extraktion halluziniert Patterns               | Mittel   | Confidence-System: Neue Patterns starten als 'low', erst nach 2+ Bestätigungen → 'high'       |
+| Prompt-Siegel-Öffnung verursacht Score-Regression  | Mittel   | Memory-Block isoliert in `prompts/memory.ts`. Re-Audit (Runde 7) nach Implementierung Pflicht |
 
 ---
 
