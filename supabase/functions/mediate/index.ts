@@ -108,11 +108,7 @@ serve(async (req: Request) => {
     // R2/L2: Dedup guard — if room is already terminated, block immediately.
     // Prevents redundant LLM calls after safety termination has fired.
     {
-      const { data: roomRow } = await adminClient
-        .from('rooms')
-        .select('status')
-        .eq('id', room_id)
-        .maybeSingle();
+      const { data: roomRow } = await adminClient.from('rooms').select('status').eq('id', room_id).maybeSingle();
 
       if (roomRow?.status === 'terminated_safety') {
         const terminationMsg = getSessionTerminationMessage(language);
