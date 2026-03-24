@@ -204,8 +204,9 @@ export async function extractPrivateEssence(
 
     // R3: Validate minimal GFK structure before storing
     const parsed = JSON.parse(essenceJson) as Record<string, unknown>;
-    const hasObservation = asNonEmptyString(parsed.observation as string) !== null
-      || (isObjectRecord(parsed.observation) && asNonEmptyString((parsed.observation as Record<string, unknown>).lang_a as string) !== null);
+    const hasObservation =
+      asNonEmptyString(parsed.observation as string) !== null ||
+      (isObjectRecord(parsed.observation) && asNonEmptyString((parsed.observation as Record<string, unknown>).lang_a as string) !== null);
     const hasFeelings = asNonEmptyString(parsed.feelings_a as string) !== null;
     const hasNeeds = asNonEmptyString(parsed.needs_a as string) !== null;
 
