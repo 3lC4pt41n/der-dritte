@@ -11,16 +11,28 @@ function read(filePath) {
   return fs.readFileSync(filePath, 'utf8');
 }
 
-test('shared exit gate defines stagnation, escalation loop, and referral thresholds', () => {
+test('shared exit gate defines R1 three-stage frame-dependent thresholds', () => {
   const content = read(exitGatePath);
 
-  assert.match(content, /sharedTurnCount >= 6 && !hasConcreteStep/);
-  assert.match(content, /reason: 'stagnation'/);
-  assert.match(content, /suggestedAction: intensityLevel === 'high' \? 'referral' : 'pause'/);
-  assert.match(content, /escalationHits >= 3/);
-  assert.match(content, /reason: 'escalation_loop'/);
-  assert.match(content, /sharedTurnCount >= 8 && intensityLevel === 'high' && !hasConcreteStep/);
-  assert.match(content, /reason: 'referral_needed'/);
+  // R1: Three-stage architecture with frame-dependent configs
+  assert.match(content, /EXIT_GATE_CONFIG/, 'must define EXIT_GATE_CONFIG');
+  assert.match(content, /softImpulse/, 'must define softImpulse threshold');
+  assert.match(content, /pauseOffer/, 'must define pauseOffer threshold');
+  assert.match(content, /exitTrigger/, 'must define exitTrigger threshold');
+  assert.match(content, /escalationExit/, 'must define escalationExit threshold');
+
+  // R1: Frame A/B/C configs present
+  assert.match(content, /A:\s*\{/, 'must define Frame A config');
+  assert.match(content, /B:\s*\{/, 'must define Frame B config');
+  assert.match(content, /C:\s*\{/, 'must define Frame C config');
+
+  // R1: Gate actions
+  assert.match(content, /soft_impulse/, 'must return soft_impulse action');
+  assert.match(content, /pause_offer/, 'must return pause_offer action');
+  assert.match(content, /'exit'/, 'must return exit action');
+
+  // R1: Escalation loop detection
+  assert.match(content, /ESCALATION_PATTERNS/, 'must reference escalation patterns');
 });
 
 test('shared exit prompts offer pause and human referral language', () => {
