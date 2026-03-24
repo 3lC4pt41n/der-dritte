@@ -13,13 +13,7 @@
 // Output: Memory candidates merged into existing memory
 // ============================================================
 
-import type {
-  EdgeSupabaseClient,
-  SupportedLanguage,
-  UserMemoryKind,
-  DyadMemoryKind,
-  MemoryConfidence,
-} from './types.ts';
+import type { EdgeSupabaseClient, SupportedLanguage, UserMemoryKind, DyadMemoryKind, MemoryConfidence } from './types.ts';
 import { callLLM } from './llm.ts';
 
 // ── Safety Profile TTL: 12 months (DSGVO Art. 6 Abs. 1 lit. f) ──
@@ -43,17 +37,10 @@ interface ExtractionResult {
  * Main entry point: extract and persist memory for a closed room.
  * Respects consent and safety_memory_objection flags.
  */
-export async function extractAndPersistMemory(
-  adminClient: EdgeSupabaseClient,
-  roomId: string,
-  language: SupportedLanguage,
-): Promise<void> {
+export async function extractAndPersistMemory(adminClient: EdgeSupabaseClient, roomId: string, language: SupportedLanguage): Promise<void> {
   try {
     // 1. Load participants
-    const { data: participants } = await adminClient
-      .from('room_participants')
-      .select('user_id, role')
-      .eq('room_id', roomId);
+    const { data: participants } = await adminClient.from('room_participants').select('user_id, role').eq('room_id', roomId);
 
     if (!participants || participants.length === 0) {
       console.warn('R6: No participants found for room', roomId);
@@ -62,10 +49,7 @@ export async function extractAndPersistMemory(
 
     // 2. Load consent flags for all participants
     const userIds = participants.map((p) => p.user_id as string);
-    const { data: profiles } = await adminClient
-      .from('profiles')
-      .select('id, memory_consent, safety_memory_objection')
-      .in('id', userIds);
+    const { data: profiles } = await adminClient.from('profiles').select('id, memory_consent, safety_memory_objection').in('id', userIds);
 
     const consentMap = new Map(
       (profiles ?? []).map((p) => [
@@ -104,19 +88,12 @@ export async function extractAndPersistMemory(
 
     const intensityAssessment = room?.intensity_assessment as Record<string, unknown> | null;
     const asymmetryDetected = intensityAssessment?.asymmetry_detected === true;
-    const conflictFrame = (intensityAssessment?.conflict_classification as Record<string, unknown>)?.frame as
-      | string
-      | undefined;
+    const conflictFrame = (intensityAssessment?.conflict_classification as Record<string, unknown>)?.frame as string | undefined;
     const isFrameB = conflictFrame === 'B';
 
     // 5. Extract memory candidates via LLM (only if at least one person has consent)
     if (anyConsent && (essenceCards?.length || essences?.length)) {
-      const candidates = await extractMemoryCandidates(
-        essenceCards ?? [],
-        essences ?? [],
-        participants,
-        language,
-      );
+      const candidates = await extractMemoryCandidates(essenceCards ?? [], essences ?? [], participants, language);
 
       // 6. Persist candidates (respecting per-user consent)
       await persistMemoryCandidates(adminClient, roomId, candidates, consentMap, userIds, asymmetryDetected || isFrameB);
@@ -185,10 +162,7 @@ Return valid JSON: { "candidates": [ { "target": "user"|"dyad", "kind": "...", "
 If nothing meaningful can be extracted, return: { "candidates": [] }`;
 }
 
-function parseExtractionResponse(
-  response: string,
-  participants: Array<{ user_id: string; role: string }>,
-): MemoryCandidate[] {
+function parseExtractionResponse(response: string, participants: Array<{ user_id: string; role: string }>): MemoryCandidate[] {
   try {
     // Extract JSON from response (may be wrapped in markdown code blocks)
     const jsonMatch = response.match(/\{[\s\S]*\}/);
@@ -267,8 +241,7 @@ async function persistMemoryCandidates(
         const [a, b] = [...userIds].sort();
 
         // Asymmetry guard: interaction_pattern → mediator_only in Frame B
-        const visibleTo =
-          isAsymmetryCase && candidate.kind === 'interaction_pattern' ? 'mediator_only' : 'both';
+        const visibleTo = isAsymmetryCase && candidate.kind === 'interaction_pattern' ? 'mediator_only' : 'both';
 
         await adminClient.from('dyad_memory').insert({
           user_a_id: a,
@@ -347,7 +320,7 @@ async function updateSafetyProfiles(
         .maybeSingle();
 
       const newContent = {
-        total_incidents: ((existing?.content as Record<string, unknown>)?.total_incidents as number ?? 0) + count,
+        total_incidents: (((existing?.content as Record<string, unknown>)?.total_incidents as number) ?? 0) + count,
         highest_escalation: highestEscalation ?? (existing?.content as Record<string, unknown>)?.highest_escalation ?? 'unknown',
         last_incident_date: new Date().toISOString().slice(0, 10),
       };

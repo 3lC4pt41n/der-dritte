@@ -123,7 +123,8 @@ const PaywallScreen = () => {
           <Text style={styles.stateTitle}>{t('paywall.webNotAvailableTitle', { defaultValue: 'Käufe über die App' })}</Text>
           <Text style={styles.stateText}>
             {t('paywall.webNotAvailableMessage', {
-              defaultValue: 'Abos und Nachrichtenpakete kannst du in der iOS- oder Android-App kaufen. Dein Guthaben ist auf allen Plattformen verfügbar.',
+              defaultValue:
+                'Abos und Nachrichtenpakete kannst du in der iOS- oder Android-App kaufen. Dein Guthaben ist auf allen Plattformen verfügbar.',
             })}
           </Text>
         </View>
