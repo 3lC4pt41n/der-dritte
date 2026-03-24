@@ -211,7 +211,8 @@ export async function initPurchases(userId: string): Promise<void> {
   }
 
   try {
-    if (LOG_LEVEL) Purchases.setLogLevel(LOG_LEVEL.WARN);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (LOG_LEVEL) Purchases.setLogLevel(LOG_LEVEL.WARN as any);
 
     if (!isInitialized) {
       await Purchases.configure({
