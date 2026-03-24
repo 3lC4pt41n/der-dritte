@@ -14,7 +14,15 @@ export type MediationMode =
   // Legacy mode value persisted in older rows.
   | 'PRIVATE_CLARIFY';
 
-export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed' | 'terminated_safety';
+export type RoomStatus =
+  | 'waiting'
+  | 'private_phase'
+  | 'ready_phase'
+  | 'shared_active'
+  | 'active'
+  | 'paused'
+  | 'closed'
+  | 'terminated_safety';
 
 export type SupportedLanguage =
   | 'de'

@@ -16,9 +16,9 @@ import { ESCALATION_PATTERNS } from './safety.ts';
 
 // R1: Frame-dependent thresholds
 interface ExitGateConfig {
-  softImpulse: number;    // Turns without step until soft impulse
-  pauseOffer: number;     // Turns without step until pause offer
-  exitTrigger: number;    // Turns without step until exit/referral
+  softImpulse: number; // Turns without step until soft impulse
+  pauseOffer: number; // Turns without step until pause offer
+  exitTrigger: number; // Turns without step until exit/referral
   escalationExit: number; // Escalation hits in recent window until exit
 }
 
@@ -99,9 +99,7 @@ export function evaluateSharedExit(
     .slice(0, 4)
     .map((message) => message.content);
 
-  const recentEscalationHits = recentUserTexts.filter((text) =>
-    ESCALATION_PATTERNS.some((pattern) => pattern.test(text)),
-  ).length;
+  const recentEscalationHits = recentUserTexts.filter((text) => ESCALATION_PATTERNS.some((pattern) => pattern.test(text))).length;
 
   // R1: Escalation exit has priority over turn-based checks
   if (recentEscalationHits >= config.escalationExit) {
