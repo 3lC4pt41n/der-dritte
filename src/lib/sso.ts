@@ -41,7 +41,7 @@ const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 // Only configure native Google Sign-In on mobile platforms
 if (Platform.OS !== 'web') {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
     const { GoogleSignin } = require('@react-native-google-signin/google-signin');
     if (!GOOGLE_WEB_CLIENT_ID) {
       console.warn('[SSO] Google Sign-In not configured: missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
@@ -100,7 +100,7 @@ export async function signInWithGoogle() {
   }
 
   // Native flow via @react-native-google-signin
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
   const { GoogleSignin } = require('@react-native-google-signin/google-signin');
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
   const response = await GoogleSignin.signIn();
