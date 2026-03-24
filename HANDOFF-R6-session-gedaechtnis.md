@@ -1,6 +1,6 @@
 # Handoff: R6 Session-Gedächtnis — Stand 2026-03-24
 
-## Status: Sprint 1–3 Skeleton implementiert, nicht committed
+## Status: Sprint 1–3 Skeleton committed + CI-Fixes gemerged
 
 ---
 
@@ -111,8 +111,7 @@ Commit 3: "feat(memory): integrate memory into context builder + prompts [R6 Spr
 
 ## Nächste konkrete Schritte
 
-1. **Commit 1+2 lokal committen** (Migration + Module)
-2. **Sprint 2 fertigstellen:** Extraction-Prompt in `memory-writer.ts` ausformulieren
-3. **Sprint 3 fertigstellen:** Context-Builder-Integration + Prompt-Builder-Erweiterung
-4. **Consent-Modal** in React Native bauen
-5. **Room-Close Trigger** als eigene Migration anlegen
+1. **Sprint 2 fertigstellen:** Extraction-Prompt in `memory-writer.ts` ausformulieren
+2. **Sprint 3 fertigstellen:** Context-Builder-Integration + Prompt-Builder-Erweiterung
+3. **Consent-Modal** in React Native bauen
+4. **Room-Close Trigger** als eigene Migration anlegen
