@@ -18,7 +18,7 @@
     "build:check": "bash ./scripts/validate-build.sh",
     "hooks:install": "git config core.hooksPath .githooks",
     "test:unit": "tsc -p tsconfig.unit.json && node --import tsx --test tests/unit/*.test.js",
-    "test:invariants": "deno test --allow-read supabase/functions/mediate/__tests__/prompt-invariants.test.ts",
+    "test:invariants": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/prompt-invariants.test.ts",
     "test:e2e": "bash ./scripts/run-maestro.sh",
     "test:e2e:headless": "bash ./scripts/run-maestro.sh --headless"
   },
