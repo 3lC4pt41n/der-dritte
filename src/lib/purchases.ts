@@ -20,9 +20,13 @@ import { Sentry } from './sentry';
 import { computeTotalBalance, type CreditWallet } from './wallet';
 
 // Conditionally import RevenueCat — not available on web
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
 type PurchasesType = typeof import('react-native-purchases').default;
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
 type PurchasesOfferingType = import('react-native-purchases').PurchasesOffering;
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
 type PurchasesPackageType = import('react-native-purchases').PurchasesPackage;
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
 type CustomerInfoType = import('react-native-purchases').CustomerInfo;
 
 let Purchases: PurchasesType | null = null;
@@ -30,7 +34,7 @@ let LOG_LEVEL: { WARN: number } | null = null;
 
 if (Platform.OS !== 'web') {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
     const rnp = require('react-native-purchases');
     Purchases = rnp.default;
     LOG_LEVEL = rnp.LOG_LEVEL;
