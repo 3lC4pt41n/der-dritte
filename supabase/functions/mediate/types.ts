@@ -54,7 +54,7 @@ export type ConflictType =
 export type ConflictFrame = 'A' | 'B' | 'C';
 export type ConflictConfidence = 'low' | 'medium' | 'high';
 export type IntensityTrend = 'escalating' | 'stable' | 'deescalating';
-export type AssistantMessagePhase = 'final_answer' | 'commentary';
+export type AssistantMessagePhase = 'final_answer' | 'commentary' | 'barrier_ack';
 
 export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
 

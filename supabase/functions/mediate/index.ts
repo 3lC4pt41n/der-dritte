@@ -15,6 +15,8 @@ import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenc
 import { handleSafetyIfNeeded } from './safety-handler.ts';
 import { ensureMediationCredit } from './billing.ts';
 import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
+import { checkSharedBarrier } from './shared-barrier.ts';
+import { persistBarrierAck } from './barrier-ack.ts';
 
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
@@ -150,6 +152,33 @@ serve(async (req: Request) => {
       );
     }
     const mode: MediationMode = routing.mode;
+
+    // ==================== SHARED BARRIER GATE ====================
+    // In shared bridge, NEVER respond substantively until BOTH
+    // participants have spoken since the last mediator response.
+    // This prevents race conditions where the LLM hallucinates
+    // the missing participant's position.
+    if (mode === 'SHARED_BRIDGE') {
+      const barrier = await checkSharedBarrier(adminClient, thread_id, room_id);
+
+      if (barrier.shouldWait) {
+        const ackContent = await persistBarrierAck(adminClient, thread_id, language);
+
+        // eslint-disable-next-line no-console
+        console.info('[barrier-gate] Waiting for second participant', {
+          roomId: room_id,
+          threadId: thread_id,
+          distinctSenders: barrier.distinctSenderCount,
+          waitingFor: barrier.waitingForUserId,
+        });
+
+        return jsonResponse(req, {
+          mediator_message: ackContent,
+          barrier_active: true,
+        });
+      }
+    }
+    // ==================== /SHARED BARRIER GATE ====================
 
     const context = await buildConversationContext({
       adminClient,
