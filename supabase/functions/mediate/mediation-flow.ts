@@ -14,6 +14,7 @@ import type {
   IntensityTrail,
   IntensityTrend,
   MediationMode,
+  MemoryContext,
   RelationshipType,
   SupportedLanguage,
   TransitionDecision,
@@ -39,6 +40,7 @@ import { assessIntensity, computeIntensityTrail, evaluateTransition, transitionM
 import { ERROR_MESSAGES } from './prompts/shared.ts';
 import type { SharedBridgePromptOptions } from './prompts/shared.ts';
 import { evaluateSharedExit } from './shared-exit-gate.ts';
+import { buildMemoryOverlay } from './prompts/memory.ts';
 
 // ---- Structured Turn Logging ----
 
@@ -408,6 +410,7 @@ interface RunSingleLanguageFlowParams {
   roomTransitionMode: TransitionMode | null;
   roomIntensityTrail: IntensityTrail | null;
   diagnosticDelivered: boolean;
+  memoryContext?: MemoryContext | null;
 }
 
 export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams): Promise<{
@@ -431,6 +434,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     roomTransitionMode,
     roomIntensityTrail,
     diagnosticDelivered,
+    memoryContext,
   } = params;
   const conversationMessages = [...context.conversationMessages, { role: 'user' as const, content: messageText }];
   const { assessment: promptIntensityAssessment, trail: promptIntensityTrail } = buildIntensityState(
@@ -525,6 +529,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     conflictClassification: promptIntensityAssessment.conflict_classification,
     diagnosticDelivered: diagnosticAlreadyDelivered,
     bridgeOptions,
+    memoryContext,
   });
 
   let activeSystemPrompt = systemPrompt;
@@ -710,6 +715,7 @@ interface RunBilingualFlowParams {
   relationshipType: RelationshipType;
   roomTransitionMode: TransitionMode | null;
   roomIntensityTrail: IntensityTrail | null;
+  memoryContext?: MemoryContext | null;
 }
 
 export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<{
@@ -720,7 +726,18 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   intensity_assessment?: IntensityAssessment | null;
 }> {
   // Diagnostic outcomes are private-only. Shared rooms are the only bilingual path in the current architecture.
-  const { adminClient, roomId, threadId, mode, messageText, context, relationshipType, roomTransitionMode, roomIntensityTrail } = params;
+  const {
+    adminClient,
+    roomId,
+    threadId,
+    mode,
+    messageText,
+    context,
+    relationshipType,
+    roomTransitionMode,
+    roomIntensityTrail,
+    memoryContext,
+  } = params;
 
   if (!context.currentParticipant || !context.otherParticipant) {
     throw new Error('Bilingual flow requires both current and other participant.');
@@ -820,8 +837,13 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   const maxTokens = mode === 'DEESCALATE_REWRITE' ? 200 : (bridgeOptions?.maxTokens ?? 400);
 
   // R1: Inject exit gate prompt override for bilingual flow
-  const activeCurrent = bilingualExitGateOverride ? promptCurrent + '\n\n' + bilingualExitGateOverride : promptCurrent;
-  const activeOther = bilingualExitGateOverride ? promptOther + '\n\n' + bilingualExitGateOverride : promptOther;
+  // R6: Build memory overlay for bilingual prompts (same memory, each participant's language)
+  const memoryOverlayCurrent = memoryContext ? buildMemoryOverlay(langCurrent, memoryContext) : '';
+  const memoryOverlayOther = memoryContext ? buildMemoryOverlay(langOther, memoryContext) : '';
+
+  const activeCurrent =
+    (bilingualExitGateOverride ? promptCurrent + '\n\n' + bilingualExitGateOverride : promptCurrent) + memoryOverlayCurrent;
+  const activeOther = (bilingualExitGateOverride ? promptOther + '\n\n' + bilingualExitGateOverride : promptOther) + memoryOverlayOther;
 
   let validatedCurrent: string;
   let validatedOther: string;

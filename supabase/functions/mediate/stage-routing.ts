@@ -5,12 +5,14 @@
 import type {
   ConflictClassification,
   MediationMode,
+  MemoryContext,
   SupportedLanguage,
   ThreadMessageRow,
   RelationshipType,
   IntensityLevel,
 } from './types.ts';
 import { buildPrivateIntakePrompt, buildPrivatePrepareSharedPrompt, buildStructureSurfacingOverlay } from './prompts/private.ts';
+import { buildMemoryOverlay } from './prompts/memory.ts';
 import {
   buildSharedBridgePrompt,
   buildDeescalateRewritePrompt,
@@ -551,9 +553,27 @@ interface SingleLanguagePromptInput {
   conflictClassification?: ConflictClassification;
   diagnosticDelivered?: boolean;
   bridgeOptions?: SharedBridgePromptOptions;
+  memoryContext?: MemoryContext | null;
 }
 
 export function buildSingleLanguagePrompt(input: SingleLanguagePromptInput): {
+  prompt: string;
+  effectiveMode: MediationMode;
+  structureSurfaced: boolean;
+} {
+  // R6: Build memory overlay — appended to the final prompt below
+  const memoryOverlay = buildMemoryOverlay(input.language, input.memoryContext ?? null);
+
+  const result = buildSingleLanguagePromptCore(input);
+
+  // R6: Append memory overlay to the assembled prompt (outside sealed prompt blocks)
+  if (memoryOverlay) {
+    return { ...result, prompt: result.prompt + memoryOverlay };
+  }
+  return result;
+}
+
+function buildSingleLanguagePromptCore(input: SingleLanguagePromptInput): {
   prompt: string;
   effectiveMode: MediationMode;
   structureSurfaced: boolean;

@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { track, resetAnalytics } from '../lib/analytics';
 import { Sentry } from '../lib/sentry';
+import MemoryConsentModal from '../components/MemoryConsentModal';
 import type { RootStackParamList } from '../types';
 
 type SettingsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Settings'>;
@@ -19,6 +20,7 @@ const SettingsScreen = () => {
   const { t } = useTranslation();
   const navigation = useNavigation<SettingsNavigationProp>();
   const [deleting, setDeleting] = useState(false);
+  const [memoryModalVisible, setMemoryModalVisible] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -122,6 +124,19 @@ const SettingsScreen = () => {
         <Text style={styles.cardDesc}>{t('settings.legalDesc')}</Text>
       </TouchableOpacity>
 
+      {/* Memory & Privacy */}
+      <TouchableOpacity
+        testID="settings-memory-button"
+        style={styles.card}
+        onPress={() => setMemoryModalVisible(true)}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('memoryConsent.title')}
+      >
+        <Text style={styles.cardTitle}>{t('memoryConsent.title')}</Text>
+        <Text style={styles.cardDesc}>{t('memoryConsent.settingsDesc')}</Text>
+      </TouchableOpacity>
+
       {/* Logout */}
       <TouchableOpacity
         testID="settings-logout-button"
@@ -151,6 +166,7 @@ const SettingsScreen = () => {
         </TouchableOpacity>
         <Text style={styles.deleteHint}>{t('settings.deleteHint')}</Text>
       </View>
+      <MemoryConsentModal visible={memoryModalVisible} onClose={() => setMemoryModalVisible(false)} />
     </View>
   );
 };

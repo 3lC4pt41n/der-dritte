@@ -8,7 +8,9 @@
     "logout": "Abmelden",
     "loading": "Laden...",
     "derDritte": "Der Dritte",
-    "version": "Version {{number}}"
+    "version": "Version {{number}}",
+    "cancel": "Abbrechen",
+    "save": "Speichern"
   },
   "errorBoundary": {
     "chatTitle": "Etwas ist schiefgelaufen",
@@ -257,6 +259,16 @@
     "deleteFinalConfirm": "Endgültig löschen",
     "deleteNotLoggedIn": "Du bist nicht angemeldet.",
     "deleteError": "Das Konto konnte nicht gelöscht werden. Bitte versuche es erneut."
+  },
+  "memoryConsent": {
+    "title": "Gedächtnis & Datenschutz",
+    "settingsDesc": "Sitzungsgedächtnis und Sicherheitsprofile verwalten",
+    "description": "Der Dritte kann sich Muster aus früheren Gesprächen merken, um dich besser zu begleiten. Du entscheidest, ob und wie diese Erinnerungen gespeichert werden.",
+    "consentLabel": "Sitzungsgedächtnis",
+    "consentHint": "Erlaubt dem Mediator, Muster aus früheren Sessions zu erkennen und sanft einzubeziehen. Keine wörtlichen Zitate, nur strukturierte Beobachtungen.",
+    "safetyLabel": "Sicherheitsprofil ablehnen",
+    "safetyHint": "Widerspricht der Speicherung von Sicherheits-Eskalationsdaten (DSGVO Art. 21). Dies kann den Schutz in zukünftigen Sessions beeinträchtigen.",
+    "infoText": "Deine Erinnerungen werden als strukturierte Beobachtungen gespeichert – niemals als wörtliche Zitate. Du kannst sie jederzeit löschen. Sicherheitsprofile werden nach 12 Monaten automatisch gelöscht. Rechtsgrundlage: Art. 6 Abs. 1 lit. a (Einwilligung) bzw. Art. 6 Abs. 1 lit. f (berechtigtes Interesse bei Sicherheitsprofilen)."
   },
   "onboarding": {
     "step1Title": "Ein neutraler Begleiter",
