@@ -53,10 +53,7 @@ async function postMediationRequest<T>(payload: MediationRequestPayload, fallbac
     },
   });
 
-  const timeoutPromise = createTimeout(
-    MEDIATION_TIMEOUT_MS,
-    `${fallbackMessage}: Request timed out after ${MEDIATION_TIMEOUT_MS / 1000}s`,
-  );
+  const timeoutPromise = createTimeout(MEDIATION_TIMEOUT_MS, `${fallbackMessage}: Request timed out after ${MEDIATION_TIMEOUT_MS / 1000}s`);
 
   const { data, error, response } = await Promise.race([invokePromise, timeoutPromise]);
 

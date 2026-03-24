@@ -43,8 +43,7 @@ export function useAppStateReconnect(options: UseAppStateReconnectOptions = {}) 
       if (nextState === 'active' && previousState.match(/inactive|background/)) {
         // App returning to foreground
         const backgroundedAt = backgroundedAtRef.current;
-        const wasBackgroundedLongEnough =
-          backgroundedAt !== null && Date.now() - backgroundedAt >= minBackgroundMs;
+        const wasBackgroundedLongEnough = backgroundedAt !== null && Date.now() - backgroundedAt >= minBackgroundMs;
 
         if (wasBackgroundedLongEnough) {
           console.info('[AppState] Returning from background — reconnecting realtime & refreshing session');
