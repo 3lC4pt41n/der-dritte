@@ -93,10 +93,10 @@ export async function checkSessionSafetyTermination(
     }
 
     if ((count ?? 0) >= SAFETY_TERMINATION_THRESHOLD) {
-      console.warn(`R2: Session termination triggered for room ${roomId} — ${count} safety incidents in ${SAFETY_INCIDENT_WINDOW_MINUTES}min window`);
-      return isGermanLanguage(language)
-        ? SESSION_TERMINATION_MESSAGE_DE
-        : SESSION_TERMINATION_MESSAGE_EN;
+      console.warn(
+        `R2: Session termination triggered for room ${roomId} — ${count} safety incidents in ${SAFETY_INCIDENT_WINDOW_MINUTES}min window`,
+      );
+      return isGermanLanguage(language) ? SESSION_TERMINATION_MESSAGE_DE : SESSION_TERMINATION_MESSAGE_EN;
     }
 
     return null;
