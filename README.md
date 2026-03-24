@@ -1,23 +1,27 @@
 # Der Dritte
 
-Stand: 2026-03-19
+Stand: 2026-03-24
 
 Ein gemeinsamer digitaler Freund zur Verstaendigung zwischen Menschen.
 Kein Therapeut, kein Ratgeber, kein Richter. Die App begleitet ruhig, neutral und klar.
 
 ## Was das Produkt heute ist
 
-Der Dritte ist eine React-Native-/Expo-App mit Supabase-Backend und einer modularisierten `mediate`-Edge-Function. Zwei Menschen bearbeiten einen Konflikt in getrennten privaten Raeumen und wechseln erst spaeter in einen moderierten gemeinsamen Raum. Die App ist mehrsprachig (`de`, `en`, `es`, `fr`, `it`, `ru`), unterstuetzt dual-language Mediation und kombiniert Safety-Checks, strukturierte GFK-Essenzkarten, Token-/Abo-Zugriff und Realtime-Updates.
+Der Dritte ist eine React-Native-/Expo-App mit Supabase-Backend und einer modularisierten `mediate`-Edge-Function. Zwei Menschen bearbeiten einen Konflikt in getrennten privaten Raeumen und wechseln erst spaeter in einen moderierten gemeinsamen Raum. Die App ist mehrsprachig (21 Sprachen, Kern: `de`, `en`, `es`, `fr`, `it`, `ru`), unterstuetzt dual-language Mediation und kombiniert zweistufige Safety-Checks, strukturierte GFK-Essenzkarten, Token-/Abo-Zugriff und Realtime-Updates.
 
 ## Was aktuell im Produkt steckt
 
-- Drei-Stufen-Room-Architektur: `waiting` -> `private_phase` -> `ready_phase` -> `shared_active`, plus `paused`, `closed` und Legacy-`active`.
+- Drei-Stufen-Room-Architektur: `waiting` -> `private_phase` -> `ready_phase` -> `shared_active`, plus `paused`, `closed`, `terminated_safety` und Legacy-`active`.
 - Person A bekommt sofort nach `createRoom()` ihren privaten Thread (`private_a`); Person B bekommt `private_b` erst beim Join via Einladungscode.
 - Readiness-Flow im Private Room mit `set_ready_for_shared_room()` und `activate_shared_room()`.
 - Shared Room mit mediator-zentrierter Darstellung: eigene User-Nachrichten bleiben sichtbar, rohe Nachrichten der Gegenseite werden bewusst ausgeblendet.
+- Shared Barrier Gate: Im Shared Room antwortet der Mediator erst substantiell, wenn beide Seiten geantwortet haben. Vorher kommt ein sofortiger ACK in der jeweiligen Sprache.
 - Mediation Operating System mit Relationship Presets (`work`, `friends`, `partner`, `family`), Intensitaetsbewertung (`low`, `medium`, `high`, `critical`) und Transition Modes (`LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`).
-- Safety-Detection mit Eskalationspfad, `safety_incidents`-Persistenz und optionalem Webhook fuer Ops.
-- Strukturierte GFK-Essenzkarten (`essence_cards`) plus Legacy-`essences`, inkl. manueller Essenz-Generierung.
+- Zweistufige Safety-Detection: unambige Regex-Muster loesen sofortige Eskalation aus; ambige Muster durchlaufen einen LLM-Classifier (`gpt-4.1-mini`). Drei Eskalationsstufen: `distress_pause`, `human_referral`, `hotline_referral`. Session-Level-Termination bei 3+ Incidents in 60 Minuten (Raumstatus wird `terminated_safety`).
+- Dreistufiges Exit-Gate (R1): `soft_impulse` -> `pause_offer` -> `exit` mit frame-abhaengigen Schwellenwerten (Frame A/B/C). Concrete-Step-Erkennung setzt das Gate zurueck.
+- Strukturierte GFK-Essenzkarten (`essence_cards`) mit `buildGfkEssencePrompt()`. Legacy-`essences` werden automatisch erkannt und konvertiert.
+- FORBIDDEN_OUTPUT-Guardrails: 80+ Regex-Muster in 21 Sprachen verhindern Diagnosen, Schuldzuweisungen und direktive Ratschlaege in der LLM-Ausgabe.
+- App-State-Reconnect: automatische Realtime-Wiederverbindung und Session-Refresh nach Background-/Idle-Phasen, mit Timeout-Schutz gegen haengende Spinner.
 - Email-, Google- und Apple-Sign-In, Passwort-Reset per Deep Link und optionalem Auth-Mail-Hook.
 - RevenueCat Paywall mit Token-Paketen und Abos.
 - Sentry, PostHog, GitHub Actions, EAS Build und EAS OTA Update.
@@ -56,13 +60,15 @@ flowchart TD
 
   subgraph Mediation["mediate internals"]
     Middleware["middleware.ts"]
-    Safety["safety.ts + safety-handler.ts"]
+    Safety["safety.ts + safety-handler.ts + safety-classifier.ts"]
+    Barrier["shared-barrier.ts + barrier-ack.ts"]
     Routing["routing.ts + stage-routing.ts"]
     Context["context-builder.ts"]
     Flow["mediation-flow.ts"]
+    ExitGate["shared-exit-gate.ts"]
     Essence["essence-generator.ts"]
     LLM["llm.ts"]
-    Middleware --> Safety --> Routing --> Context --> Flow --> Essence
+    Middleware --> Safety --> Barrier --> Routing --> Context --> Flow --> ExitGate --> Essence
     Flow --> LLM
   end
 
@@ -107,6 +113,8 @@ stateDiagram-v2
   paused --> shared_active: resume_room()
 
   shared_active --> closed: close / referral / exit gate
+  shared_active --> terminated_safety: 3+ safety incidents in 60min
+  terminated_safety: room permanently blocked
 ```
 
 Hinweise:
@@ -123,19 +131,25 @@ Das Mediation Operating System ist die Routing- und Sicherheitslogik in `supabas
 
 | Ebene                | Aktuelle Implementierung                                                               |
 | -------------------- | -------------------------------------------------------------------------------------- |
-| Safety-First         | `handleSafetyIfNeeded()` und `checkEscalation()` laufen vor jedem inhaltlichen Routing |
+| Safety-First         | Zweistufig: Regex + LLM-Classifier. Session-Termination bei 3+ Incidents/60min. `terminated_safety` blockiert Room. |
 | Relationship Presets | `work`, `friends`, `partner`, `family`                                                 |
 | Intensitaet          | `low`, `medium`, `high`, `critical` mit Signals + Asymmetrie-Flags                     |
 | Private Modes        | `PRIVATE_INTAKE`, `PRIVATE_CLARIFY`, `PRIVATE_PREPARE_SHARED`                          |
 | Shared Modes         | `SHARED_BRIDGE`, `DEESCALATE_REWRITE`                                                  |
 | Transition Modes     | `LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`                                   |
-| Exit-Logik           | Shared Exit Gate fuer Pause, Referral oder Abschluss                                   |
+| Barrier Gate         | Shared Room: Mediator antwortet erst, wenn beide Seiten gesprochen haben               |
+| Exit-Logik           | R1 Three-Stage Exit Gate: `soft_impulse` -> `pause_offer` -> `exit`, frame-abhaengig   |
+| Output-Guardrails    | `FORBIDDEN_OUTPUT` (80+ Regex, 21 Sprachen) + `validateOutput()` vor Auslieferung      |
 | Essenz-Ausgabe       | GFK-Karten mit `trigger_phase = after_private \| after_shared \| manual`               |
 
 ```mermaid
 flowchart TD
-  Msg["Neue User-Nachricht"] --> Safety{"Safety-Treffer?"}
-  Safety -->|ja| Referral["Referral / Hotline / Webhook"]
+  Msg["Neue User-Nachricht"] --> TermCheck{"Room terminated?"}
+  TermCheck -->|ja| TermMsg["Termination-Nachricht"]
+  TermCheck -->|nein| Safety{"Safety-Treffer?"}
+  Safety -->|ja| TermCount{"3+ Incidents?"}
+  TermCount -->|ja| Terminate["Room -> terminated_safety"]
+  TermCount -->|nein| Referral["Referral / Hotline / Webhook"]
   Safety -->|nein| Scope{"Private oder Shared?"}
 
   Scope -->|private| Intake["PRIVATE_INTAKE"]
@@ -149,7 +163,9 @@ flowchart TD
   Gate -->|ASYNC_SHARED| Async["Shielded async bridge"]
   Gate -->|SAFE_FRAME_REFERRAL| Referral
 
-  Scope -->|shared| Shared["SHARED_BRIDGE or DEESCALATE_REWRITE"]
+  Scope -->|shared| Barrier{"Barrier: beide gesprochen?"}
+  Barrier -->|nein| ACK["Sofort-ACK, warte auf andere Seite"]
+  Barrier -->|ja| Shared["SHARED_BRIDGE or DEESCALATE_REWRITE"]
 
   Live --> Exit["Shared exit gate"]
   Async --> Exit
@@ -176,7 +192,7 @@ Wichtige Produktentscheidungen im OS:
 ├── eas.json
 ├── src/
 │   ├── components/              # UI building blocks (EssenceCard, ReadinessCard, SafetyBanner, ...)
-│   ├── hooks/                   # useChatRoom + sendMessageFlow
+│   ├── hooks/                   # useChatRoom, sendMessageFlow, useAppStateReconnect
 │   ├── i18n/                    # 6 Locales
 │   ├── lib/                     # Supabase, purchases, analytics, sentry, db helpers, SSO
 │   ├── navigation/              # AppNavigator + deep linking
@@ -330,6 +346,7 @@ npm run typecheck
 npm run test:db:security
 npm run test:edge
 npm run test:unit
+npm run test:invariants
 npm run build:check
 ```
 
@@ -361,7 +378,7 @@ Wichtige Flows liegen unter `tests/e2e/flows/`, darunter `three-stage-smoke.test
 
 | Workflow                                        | Zweck                                                                                              |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`                      | Lint, Format, DB-Security, pgTAP, Typecheck, Edge Check, Unit Tests, Build Validation, Maestro E2E |
+| `.github/workflows/ci.yml`                      | Lint, Format, DB-Security, pgTAP, Typecheck, Edge Check, Unit Tests, Prompt Invariants, Build Validation, Maestro E2E |
 | `.github/workflows/lint-pr.yml`                 | schneller PR-Only Lint-/Format-Check                                                               |
 | `.github/workflows/auto-format.yml`             | automatische Prettier-Korrektur auf `main` / `develop`                                             |
 | `.github/workflows/eas-build.yml`               | EAS Cloud Builds fuer iOS/Android, optional Submit                                                 |
@@ -376,7 +393,7 @@ Die Deploy-Workflows enthalten zusaetzlich Smoke Tests fuer `mediate` und `delet
 - RLS bleibt das Sicherheitsfundament fuer Kern-Tabellen.
 - Private Threads sind strikt getrennt; Person A sieht nicht die privaten Nachrichten von Person B und umgekehrt.
 - `essence_cards_view` reduziert Sichtbarkeit auf die fuer den jeweiligen Teilnehmer freigegebenen Spalten.
-- Safety-Treffer werden als `safety_incidents` gespeichert und koennen an einen Webhook gespiegelt werden.
+- Safety-Treffer werden als `safety_incidents` gespeichert und koennen an einen Webhook gespiegelt werden. Bei 3+ Incidents in 60 Minuten wird der Room auf `terminated_safety` gesetzt und fuer weitere Nachrichten gesperrt.
 - Sentry ist im Client frueh initialisiert und redigiert sensible Header in Breadcrumbs.
 - PostHog laeuft bewusst leichtgewichtig ueber die HTTP API.
 
