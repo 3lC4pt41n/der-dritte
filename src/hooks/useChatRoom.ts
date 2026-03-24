@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getRoom } from '../lib/db/rooms';
 import { getMessages, sendMessage as persistMessage, subscribeToMessages } from '../lib/db/messages';
 import { canSendMessage } from '../lib/purchases';
@@ -9,7 +9,13 @@ import { getErrorMessage } from '../lib/errors';
 import { Sentry } from '../lib/sentry';
 import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
 import { invokeMediationRequest } from '../services/mediation';
+import { useAppStateReconnect } from './useAppStateReconnect';
 import type { IntensityAssessment, Message, RoomStatus, TransitionMode } from '../types';
+
+/** Safety timeout for the mediator typing indicator. If the mediation
+ *  request takes longer than this (e.g. due to stale connection after
+ *  idle), the typing indicator is dismissed to prevent an infinite spinner. */
+const MEDIATOR_TYPING_TIMEOUT_MS = 60_000;
 
 interface UseChatRoomOptions {
   roomId: string;
@@ -70,6 +76,48 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   const [intensityAssessment, setIntensityAssessment] = useState<IntensityAssessment | null>(null);
   const [dismissedSafetyBannerKey, setDismissedSafetyBannerKey] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Safety timeout: if isMediatorTyping stays true for too long (stale request),
+  // reset it to prevent an infinite spinner.
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (isMediatorTyping) {
+      typingTimeoutRef.current = setTimeout(() => {
+        console.warn('[useChatRoom] Mediator typing timeout — dismissing typing indicator');
+        setIsMediatorTyping(false);
+        setSending(false);
+      }, MEDIATOR_TYPING_TIMEOUT_MS);
+    } else if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
+    }
+
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+    };
+  }, [isMediatorTyping]);
+
+  // Reconnect realtime channels and re-fetch messages when app returns from background.
+  const handleForeground = useCallback(() => {
+    const refreshMessages = async () => {
+      try {
+        const freshMessages = await getMessages(threadId);
+        setMessages(freshMessages);
+        setIsMediatorTyping(false);
+        setSending(false);
+        setLoading(false);
+      } catch (err) {
+        console.warn('[useChatRoom] Message refresh on foreground failed:', err);
+      }
+    };
+
+    void refreshMessages();
+  }, [threadId]);
+
+  useAppStateReconnect({ onForeground: handleForeground });
 
   useEffect(() => {
     let cancelled = false;

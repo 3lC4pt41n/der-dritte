@@ -31,14 +31,34 @@ interface MediationRequestPayload {
   action?: 'mediate' | 'bootstrap_private' | 'generate_essence';
 }
 
+/** Timeout for mediation requests in ms. Prevents indefinite hangs when
+ *  the app returns from background with a stale connection. */
+const MEDIATION_TIMEOUT_MS = 45_000;
+
+function createTimeout(ms: number, message: string): Promise<never> {
+  return new Promise((_resolve, reject) => {
+    setTimeout(() => reject(new Error(message)), ms);
+  });
+}
+
 async function postMediationRequest<T>(payload: MediationRequestPayload, fallbackMessage: string): Promise<T> {
   const accessToken = await getRequiredAccessToken();
-  const { data, error, response } = await supabase.functions.invoke<T>('mediate', {
+
+  // Race the Supabase function call against a timeout to prevent
+  // indefinite loading spinners when the network or connection is stale.
+  const invokePromise = supabase.functions.invoke<T>('mediate', {
     body: payload,
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
+
+  const timeoutPromise = createTimeout(
+    MEDIATION_TIMEOUT_MS,
+    `${fallbackMessage}: Request timed out after ${MEDIATION_TIMEOUT_MS / 1000}s`,
+  );
+
+  const { data, error, response } = await Promise.race([invokePromise, timeoutPromise]);
 
   if (error) {
     throw await parseMediationError(error, response, fallbackMessage);
