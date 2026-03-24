@@ -98,7 +98,15 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
 
   // Parse body
   const body = (await req.json()) as Partial<MediationRequestBody>;
-  const { room_id, thread_id, scope, language: preferredLanguage, action: rawAction, message_id: messageIdToTranslate, memory_ab_group } = body;
+  const {
+    room_id,
+    thread_id,
+    scope,
+    language: preferredLanguage,
+    action: rawAction,
+    message_id: messageIdToTranslate,
+    memory_ab_group,
+  } = body;
   const language = resolveLanguage(preferredLanguage, req);
 
   if (!room_id || !thread_id || !scope) {
