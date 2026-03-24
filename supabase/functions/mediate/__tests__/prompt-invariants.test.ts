@@ -8,7 +8,12 @@
 
 import { assertEquals, assertMatch, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
-import { buildSystemIdentity, buildSystemIdentityEnglish, buildDeescalateRewritePrompt, buildSharedBridgePrompt } from '../prompts/shared.ts';
+import {
+  buildSystemIdentity,
+  buildSystemIdentityEnglish,
+  buildDeescalateRewritePrompt,
+  buildSharedBridgePrompt,
+} from '../prompts/shared.ts';
 import { buildGfkEssencePrompt } from '../prompts/essence.ts';
 import { buildPrivateIntakePrompt } from '../prompts/private.ts';
 import { evaluateSharedExit } from '../shared-exit-gate.ts';
@@ -45,7 +50,11 @@ Deno.test('R4: GFK-Essenz setzt safe_frame bei Asymmetrie', () => {
 
 Deno.test('R4: Retraumatisierungsschutz: Machtgefaelle nicht direkt benennen', () => {
   const sharedPrompt = buildSharedBridgePrompt('de', 5, false);
-  assertMatch(sharedPrompt, /Benenne das Machtgef.+lle NICHT direkt/, 'Shared bridge prompt must contain re-traumatization protection rule');
+  assertMatch(
+    sharedPrompt,
+    /Benenne das Machtgef.+lle NICHT direkt/,
+    'Shared bridge prompt must contain re-traumatization protection rule',
+  );
 });
 
 // ---- R5: Prompt-Kern-Invarianten ----
