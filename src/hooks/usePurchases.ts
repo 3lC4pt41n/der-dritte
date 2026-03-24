@@ -3,10 +3,11 @@
 //
 // React hook for managing purchase state, offerings,
 // and token balance throughout the app.
+// Works on all platforms — RevenueCat features gracefully
+// degrade on web.
 // ============================================================
 
 import { useState, useEffect, useCallback } from 'react';
-import { type CustomerInfo, type PurchasesOffering, type PurchasesPackage } from 'react-native-purchases';
 import {
   getOfferings,
   getCustomerInfo,
@@ -20,6 +21,14 @@ import {
   SUB_TOKEN_LIMITS,
   resolveCanonicalProductId,
 } from '../lib/purchases';
+
+// Use generic types to avoid direct import of react-native-purchases on web
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PurchasesOffering = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PurchasesPackage = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CustomerInfo = any;
 
 export interface PurchaseState {
   // Offerings

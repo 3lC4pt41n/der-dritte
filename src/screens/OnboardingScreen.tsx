@@ -4,7 +4,7 @@
 // ============================================================
 
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, useWindowDimensions, type ListRenderItem } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, useWindowDimensions, type ListRenderItem } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, minTouchSize } from '../theme';
 
@@ -77,7 +77,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
       {/* Buttons */}
       <View style={styles.buttons}>
-        <TouchableOpacity
+        <Pressable
           testID="onboarding-skip-button"
           onPress={onComplete}
           style={[styles.skipButton, { minHeight: minTouchSize }]}
@@ -85,8 +85,8 @@ export default function OnboardingScreen({ onComplete }: Props) {
           accessibilityLabel={t('onboarding.skip')}
         >
           <Text style={styles.skipText}>{t('onboarding.skip')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </Pressable>
+        <Pressable
           testID="onboarding-next-button"
           onPress={handleNext}
           style={[styles.nextButton, { minHeight: minTouchSize }]}
@@ -94,7 +94,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
           accessibilityLabel={isLast ? t('onboarding.start') : t('onboarding.next')}
         >
           <Text style={styles.nextText}>{isLast ? t('onboarding.start') : t('onboarding.next')}</Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     </View>
   );

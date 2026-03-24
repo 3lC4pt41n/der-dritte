@@ -6,12 +6,14 @@
 // ============================================================
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { type PurchasesPackage } from 'react-native-purchases';
 import { colors, minTouchSize } from '../theme';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PurchasesPackage = any;
 
 import { usePurchases } from '../hooks/usePurchases';
 import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS, resolveCanonicalProductId } from '../lib/purchases';
@@ -96,6 +98,38 @@ const PaywallScreen = () => {
   const hasPurchasablePackages = subscriptionPackages.length > 0 || tokenPackages.length > 0;
   const showCatalogError = Boolean(offeringError);
   const showCatalogEmpty = !showCatalogError && !hasPurchasablePackages;
+
+  if (Platform.OS === 'web') {
+    return (
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <Text testID="paywall-title" style={styles.headerTitle}>
+            {t('paywall.title')}
+          </Text>
+          <Text style={styles.headerSubtitle}>{t('paywall.subtitle')}</Text>
+        </View>
+        {(isSubscribed || tokenBalance > 0) && (
+          <View style={styles.statusCard}>
+            <Text style={styles.statusTitle}>{t('paywall.currentPlan')}</Text>
+            {isSubscribed && (
+              <Text style={styles.statusText}>
+                {isUnlimited ? t('paywall.unlimited') : t('paywall.subscriptionActive', { plan: activeSubId })}
+              </Text>
+            )}
+            {!isUnlimited && <Text style={styles.tokenCount}>{t('paywall.tokensRemaining', { count: tokenBalance })}</Text>}
+          </View>
+        )}
+        <View style={styles.stateCard}>
+          <Text style={styles.stateTitle}>{t('paywall.webNotAvailableTitle', { defaultValue: 'Käufe über die App' })}</Text>
+          <Text style={styles.stateText}>
+            {t('paywall.webNotAvailableMessage', {
+              defaultValue: 'Abos und Nachrichtenpakete kannst du in der iOS- oder Android-App kaufen. Dein Guthaben ist auf allen Plattformen verfügbar.',
+            })}
+          </Text>
+        </View>
+      </ScrollView>
+    );
+  }
 
   if (loadingOfferings) {
     return (
