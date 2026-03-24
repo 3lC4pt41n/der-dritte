@@ -343,11 +343,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior="padding"
-      keyboardVerticalOffset={insets.top + 44}
-      style={styles.container}
-    >
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={insets.top + 44} style={styles.container}>
       <View style={styles.banner}>
         <Text style={styles.bannerText}>{t('chat.sharedBanner')}</Text>
       </View>
