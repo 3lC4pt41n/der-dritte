@@ -12,7 +12,7 @@ import { authenticateRequest, validateRequest, isErrorResponse } from './middlew
 import { selectMediationMode } from './routing.ts';
 import { buildConversationContext } from './context-builder.ts';
 import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenceAction } from './actions.ts';
-import { handleSafetyIfNeeded, checkSessionSafetyTermination } from './safety-handler.ts';
+import { handleSafetyIfNeeded, checkSessionSafetyTermination, getSessionTerminationMessage } from './safety-handler.ts';
 import { ensureMediationCredit } from './billing.ts';
 import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
 import { checkSharedBarrier } from './shared-barrier.ts';
@@ -105,10 +105,32 @@ serve(async (req: Request) => {
       }
     }
 
+    // R2/L2: Dedup guard — if room is already terminated, block immediately.
+    // Prevents redundant LLM calls after safety termination has fired.
+    {
+      const { data: roomRow } = await adminClient
+        .from('rooms')
+        .select('status')
+        .eq('id', room_id)
+        .maybeSingle();
+
+      if (roomRow?.status === 'terminated_safety') {
+        const terminationMsg = getSessionTerminationMessage(language);
+        return jsonResponse(req, {
+          mediator_message: terminationMsg,
+          safety_flag: true,
+          escalation: 'session_terminated',
+        });
+      }
+    }
+
     // R2: Check session-level safety termination BEFORE individual message safety check.
     // If 3+ safety incidents accumulated within the time window, block ALL further messages.
     const terminationMessage = await checkSessionSafetyTermination(adminClient, room_id, language);
     if (terminationMessage) {
+      // R2/L2: Update room status to terminated_safety — prevents future messages
+      await adminClient.from('rooms').update({ status: 'terminated_safety' }).eq('id', room_id);
+
       // R2: Persist termination message and return immediately — no LLM call
       await adminClient.from('messages').insert({
         thread_id: thread_id,
