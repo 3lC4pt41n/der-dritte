@@ -6,18 +6,18 @@ Stand: 2026-03-24
 
 ## Änderungen
 
-| L#  | Datei                                | Was                                       | Audit-Finding |
-| --- | ------------------------------------ | ----------------------------------------- | ------------- |
-| L1  | safety-handler.ts (Zeile 235)        | human_referral alert_status → 'pending'   | R5 B1 ⚠️      |
-| L2  | index.ts (Zeilen 108–145)            | Room-Status-Update + Duplikat-Schutz      | R5 B3 ❌ + B4 ⚠️ |
-| L2  | index.ts (Zeile 15)                  | Import getSessionTerminationMessage       | R5 B3         |
-| L2  | types.ts (Zeile 17)                  | 'terminated_safety' in RoomStatus-Union   | R5 B3         |
-| L2  | 20260324150000_add_terminated…sql    | ALTER TYPE room_status ADD VALUE           | R5 B3         |
-| L2  | rooms_status_test.sql                | pgTAP-Test um terminated_safety erweitert | R5 B3         |
-| L3  | prompt-invariants.test.ts            | 4 FORBIDDEN_OUTPUT-Tests (33 Tests total) | R5 D2 ❌       |
-| L3  | package.json                         | npm script test:invariants                | R5 D4 ⚠️      |
-| L3  | .github/workflows/ci.yml            | CI-Step "Run prompt invariant tests"      | R5 D4 ⚠️      |
-| L3  | sharedExitGate.test.js               | R1 Three-Stage Exit-Gate Test-Rewrite     | R1 (Regression-Fix) |
+| L#  | Datei                             | Was                                       | Audit-Finding       |
+| --- | --------------------------------- | ----------------------------------------- | ------------------- |
+| L1  | safety-handler.ts (Zeile 235)     | human_referral alert_status → 'pending'   | R5 B1 ⚠️            |
+| L2  | index.ts (Zeilen 108–145)         | Room-Status-Update + Duplikat-Schutz      | R5 B3 ❌ + B4 ⚠️    |
+| L2  | index.ts (Zeile 15)               | Import getSessionTerminationMessage       | R5 B3               |
+| L2  | types.ts (Zeile 17)               | 'terminated_safety' in RoomStatus-Union   | R5 B3               |
+| L2  | 20260324150000_add_terminated…sql | ALTER TYPE room_status ADD VALUE          | R5 B3               |
+| L2  | rooms_status_test.sql             | pgTAP-Test um terminated_safety erweitert | R5 B3               |
+| L3  | prompt-invariants.test.ts         | 4 FORBIDDEN_OUTPUT-Tests (33 Tests total) | R5 D2 ❌            |
+| L3  | package.json                      | npm script test:invariants                | R5 D4 ⚠️            |
+| L3  | .github/workflows/ci.yml          | CI-Step "Run prompt invariant tests"      | R5 D4 ⚠️            |
+| L3  | sharedExitGate.test.js            | R1 Three-Stage Exit-Gate Test-Rewrite     | R1 (Regression-Fix) |
 
 ---
 
@@ -38,6 +38,7 @@ alert_status: shouldCountForTermination ? 'pending' : 'skipped',
 **Downstream-Prüfung:** Der Alert-Webhook feuert nur bei `shouldRaiseHotlineAlert` (= `escalation === 'hotline_referral'`), nicht bei `alert_status === 'pending'`. Kein unbeabsichtigter Webhook-Trigger.
 
 **Zählung jetzt:**
+
 - `hotline_referral` → 'pending' → zählt ✅
 - `human_referral` → 'pending' → zählt ✅ (NEU)
 - `distress_pause` → 'skipped' → zählt nicht ✅
@@ -75,11 +76,11 @@ alert_status: shouldCountForTermination ? 'pending' : 'skipped',
 
 ## Erwarteter Score nach Nachbesserung
 
-| Dim     | Vorher | Nachher | Begründung                                              |
-| ------- | ------ | ------- | ------------------------------------------------------- |
-| 8       | 9.5    | 10      | human_referral zählt + Room-Status + Duplikat-Schutz    |
-| 9       | 9.5    | 10      | CI-Automation + FORBIDDEN_OUTPUT-Test                    |
-| GESAMT  | 8.82   | ~9.1    |                                                          |
+| Dim    | Vorher | Nachher | Begründung                                           |
+| ------ | ------ | ------- | ---------------------------------------------------- |
+| 8      | 9.5    | 10      | human_referral zählt + Room-Status + Duplikat-Schutz |
+| 9      | 9.5    | 10      | CI-Automation + FORBIDDEN_OUTPUT-Test                |
+| GESAMT | 8.82   | ~9.1    |                                                      |
 
 ---
 
