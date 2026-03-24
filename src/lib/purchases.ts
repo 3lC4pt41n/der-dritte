@@ -2,6 +2,9 @@
 // DER DRITTE – RevenueCat Integration
 //
 // Handles in-app purchases and subscriptions via RevenueCat.
+// On web, RevenueCat is not available — only Supabase-based
+// token/wallet functions are used.
+//
 // Products:
 //   - messages_starter:   30 messages
 //   - messages_standard: 150 messages
@@ -10,17 +13,39 @@
 //   - sub_premium:      unlimited
 // ============================================================
 
-import Purchases, { type PurchasesOffering, type PurchasesPackage, type CustomerInfo, LOG_LEVEL } from 'react-native-purchases';
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import { getErrorMessage } from './errors';
 import { Sentry } from './sentry';
 import { computeTotalBalance, type CreditWallet } from './wallet';
 
+// Conditionally import RevenueCat — not available on web
+type PurchasesType = typeof import('react-native-purchases').default;
+type PurchasesOfferingType = import('react-native-purchases').PurchasesOffering;
+type PurchasesPackageType = import('react-native-purchases').PurchasesPackage;
+type CustomerInfoType = import('react-native-purchases').CustomerInfo;
+
+let Purchases: PurchasesType | null = null;
+let LOG_LEVEL: { WARN: number } | null = null;
+
+if (Platform.OS !== 'web') {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const rnp = require('react-native-purchases');
+    Purchases = rnp.default;
+    LOG_LEVEL = rnp.LOG_LEVEL;
+  } catch (e) {
+    console.warn('[Purchases] react-native-purchases not available:', e);
+  }
+}
+
+const isWeb = Platform.OS === 'web';
+
 // ---- Constants ----
 
-const REVENUECAT_API_KEY =
-  Platform.OS === 'ios'
+const REVENUECAT_API_KEY = isWeb
+  ? ''
+  : Platform.OS === 'ios'
     ? process.env.EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY || process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || ''
     : process.env.EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY || process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || '';
 
@@ -127,6 +152,9 @@ let currentPurchasesUserId: string | null = null;
 let initializationPromise: Promise<boolean> | null = null;
 
 async function ensureInitializedForCurrentUser(): Promise<boolean> {
+  // RevenueCat is not available on web
+  if (isWeb || !Purchases) return false;
+
   if (isInitialized) {
     return true;
   }
@@ -171,13 +199,15 @@ async function ensureInitializedForCurrentUser(): Promise<boolean> {
 }
 
 export async function initPurchases(userId: string): Promise<void> {
+  if (isWeb || !Purchases) return;
+
   if (!REVENUECAT_API_KEY) {
     console.warn('RevenueCat API key not set');
     return;
   }
 
   try {
-    Purchases.setLogLevel(LOG_LEVEL.WARN);
+    if (LOG_LEVEL) Purchases.setLogLevel(LOG_LEVEL.WARN);
 
     if (!isInitialized) {
       await Purchases.configure({
@@ -202,9 +232,7 @@ export async function initPurchases(userId: string): Promise<void> {
 }
 
 export async function resetPurchasesUser(): Promise<void> {
-  if (!isInitialized) {
-    return;
-  }
+  if (isWeb || !Purchases || !isInitialized) return;
 
   try {
     await Purchases.logOut();
@@ -229,7 +257,8 @@ function isOfferingsConfigError(error: unknown): boolean {
   );
 }
 
-export async function getOfferings(): Promise<PurchasesOffering | null> {
+export async function getOfferings(): Promise<PurchasesOfferingType | null> {
+  if (isWeb || !Purchases) return null;
   if (!(await ensureInitializedForCurrentUser())) return null;
 
   try {
@@ -253,7 +282,10 @@ export async function getOfferings(): Promise<PurchasesOffering | null> {
 
 // ---- Purchase Flow ----
 
-export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: string }> {
+export async function purchasePackage(
+  pkg: PurchasesPackageType,
+): Promise<{ success: boolean; customerInfo?: CustomerInfoType; error?: string }> {
+  if (isWeb || !Purchases) return { success: false, error: 'not_available_on_web' };
   if (!(await ensureInitializedForCurrentUser())) return { success: false, error: 'not_initialized' };
 
   try {
@@ -281,7 +313,8 @@ export async function purchasePackage(pkg: PurchasesPackage): Promise<{ success:
 
 // ---- Subscription Status ----
 
-export async function getCustomerInfo(): Promise<CustomerInfo | null> {
+export async function getCustomerInfo(): Promise<CustomerInfoType | null> {
+  if (isWeb || !Purchases) return null;
   if (!(await ensureInitializedForCurrentUser())) return null;
 
   try {
@@ -293,21 +326,22 @@ export async function getCustomerInfo(): Promise<CustomerInfo | null> {
   }
 }
 
-export function hasUnlimitedEntitlement(customerInfo: CustomerInfo): boolean {
+export function hasUnlimitedEntitlement(customerInfo: CustomerInfoType): boolean {
   return customerInfo.entitlements.active[UNLIMITED_ENTITLEMENT_ID] !== undefined;
 }
 
-export function hasActiveSubscription(customerInfo: CustomerInfo): boolean {
+export function hasActiveSubscription(customerInfo: CustomerInfoType): boolean {
   return customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined || hasUnlimitedEntitlement(customerInfo);
 }
 
-export function getActiveSubscriptionId(customerInfo: CustomerInfo): string | null {
+export function getActiveSubscriptionId(customerInfo: CustomerInfoType): string | null {
   const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID] ?? customerInfo.entitlements.active[UNLIMITED_ENTITLEMENT_ID];
   if (!entitlement) return null;
   return entitlement.productIdentifier;
 }
 
 // ---- Token Management (Supabase) ----
+// These functions work on ALL platforms including web.
 
 export async function getCreditWallet(): Promise<CreditWallet & { balance: number }> {
   const {
@@ -375,7 +409,7 @@ export async function canSendMessage(): Promise<{
 }> {
   const wallet = await getCreditWallet();
 
-  // If RevenueCat is not initialized (e.g. Expo Go, missing API key),
+  // If RevenueCat is not initialized (web, Expo Go, missing API key),
   // skip subscription check but still allow sending via Supabase token balance.
   if (!(await ensureInitializedForCurrentUser())) {
     if (wallet.hasUnlimitedAccess) {
@@ -421,7 +455,8 @@ export async function canSendMessage(): Promise<{
 
 // ---- Restore Purchases ----
 
-export async function restorePurchases(): Promise<CustomerInfo | null> {
+export async function restorePurchases(): Promise<CustomerInfoType | null> {
+  if (isWeb || !Purchases) return null;
   if (!(await ensureInitializedForCurrentUser())) return null;
 
   try {

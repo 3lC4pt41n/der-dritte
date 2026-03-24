@@ -62,7 +62,7 @@ export type ConflictType =
 export type ConflictFrame = 'A' | 'B' | 'C';
 export type ConflictConfidence = 'low' | 'medium' | 'high';
 export type IntensityTrend = 'escalating' | 'stable' | 'deescalating';
-export type AssistantMessagePhase = 'final_answer' | 'commentary' | 'barrier_ack';
+export type AssistantMessagePhase = 'final_answer' | 'commentary' | 'barrier_ack' | 'memory_context';
 
 export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
 
@@ -204,4 +204,49 @@ export interface SharedEssencePayload {
 
 export interface PostConflictSummaryPayload {
   post_conflict_summary?: string;
+}
+
+// ── R6: Session-übergreifendes Gedächtnis ──
+
+export type UserMemoryKind = 'conflict_pattern' | 'emotional_signature' | 'communication_style' | 'growth_moment' | 'safety_profile';
+
+export type DyadMemoryKind = 'recurring_topic' | 'interaction_pattern' | 'breakthrough' | 'shared_need' | 'resolution_strategy';
+
+export type DyadVisibility = 'both' | 'mediator_only' | string; // string = UUID for single-user visibility
+
+export type MemoryConfidence = 'low' | 'medium' | 'high';
+
+export interface UserMemoryRow {
+  id: string;
+  user_id: string;
+  kind: UserMemoryKind;
+  content: Record<string, unknown>;
+  source_room_id: string | null;
+  confidence: MemoryConfidence;
+  version: number;
+  expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DyadMemoryRow {
+  id: string;
+  user_a_id: string;
+  user_b_id: string;
+  kind: DyadMemoryKind;
+  content: Record<string, unknown>;
+  source_room_id: string | null;
+  confidence: MemoryConfidence;
+  version: number;
+  visible_to: DyadVisibility;
+  asymmetry_context: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MemoryContext {
+  userMemories: UserMemoryRow[];
+  dyadMemories: DyadMemoryRow[];
+  safetyProfile: UserMemoryRow | null;
+  formatted: string;
 }
