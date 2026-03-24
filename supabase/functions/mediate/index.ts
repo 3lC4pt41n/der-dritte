@@ -5,7 +5,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { corsPreflightResponse, isOriginAllowed, jsonResponse } from '../_shared/cors.ts';
 import { captureException } from '../_shared/sentry.ts';
-import type { MediationMode, SupportedLanguage } from './types.ts';
+import type { MediationMode, MemoryContext, SupportedLanguage } from './types.ts';
 import { checkEscalation } from './safety.ts';
 import { ERROR_MESSAGES } from './prompts/shared.ts';
 import { authenticateRequest, validateRequest, isErrorResponse } from './middleware.ts';
@@ -17,6 +17,7 @@ import { ensureMediationCredit } from './billing.ts';
 import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
 import { checkSharedBarrier } from './shared-barrier.ts';
 import { persistBarrierAck } from './barrier-ack.ts';
+import { loadSessionMemory } from './memory-loader.ts';
 
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
@@ -154,6 +155,15 @@ serve(async (req: Request) => {
     });
     if (safetyResponse) return safetyResponse;
 
+    // R6: Load cross-session memory (fail-open — returns null on error)
+    let memoryContext: MemoryContext | null = null;
+    try {
+      memoryContext = await loadSessionMemory(adminClient, user.id, room_id, language);
+    } catch {
+      // Fail-open: memory loading failure must never block mediation
+      console.warn('R6: Memory loading failed (fail-open), continuing without memory');
+    }
+
     // Reuse the already-loaded count for private scope
     const privateUserMessageCount = scope === 'private' ? userMessageCount : 0;
 
@@ -249,6 +259,7 @@ serve(async (req: Request) => {
         roomTransitionMode: transitionMode,
         roomIntensityTrail: intensityTrail,
         diagnosticDelivered,
+        memoryContext,
       });
 
       return jsonResponse(req, singleLanguageResponse);
@@ -264,6 +275,7 @@ serve(async (req: Request) => {
       relationshipType,
       roomTransitionMode: transitionMode,
       roomIntensityTrail: intensityTrail,
+      memoryContext,
     });
 
     return jsonResponse(req, bilingualResponse);

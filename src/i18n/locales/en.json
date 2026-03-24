@@ -8,7 +8,9 @@
     "logout": "Log out",
     "loading": "Loading...",
     "derDritte": "Der Dritte",
-    "version": "Version {{number}}"
+    "version": "Version {{number}}",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "errorBoundary": {
     "chatTitle": "Something went wrong",
@@ -257,6 +259,16 @@
     "deleteFinalConfirm": "Delete permanently",
     "deleteNotLoggedIn": "You are not logged in.",
     "deleteError": "Account could not be deleted. Please try again."
+  },
+  "memoryConsent": {
+    "title": "Memory & Privacy",
+    "settingsDesc": "Manage session memory and safety profiles",
+    "description": "Der Dritte can remember patterns from previous conversations to support you better. You decide whether and how these memories are stored.",
+    "consentLabel": "Session Memory",
+    "consentHint": "Allows the mediator to recognize patterns from previous sessions and gently incorporate them. No verbatim quotes, only structured observations.",
+    "safetyLabel": "Object to Safety Profile",
+    "safetyHint": "Objects to storing safety escalation data (GDPR Art. 21). This may affect protection in future sessions.",
+    "infoText": "Your memories are stored as structured observations — never as verbatim quotes. You can delete them at any time. Safety profiles are automatically deleted after 12 months. Legal basis: Art. 6(1)(a) (consent) and Art. 6(1)(f) (legitimate interest for safety profiles)."
   },
   "onboarding": {
     "step1Title": "A Neutral Companion",

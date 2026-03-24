@@ -133,33 +133,68 @@ function buildMemoryExtractionPrompt(
   essenceCards: Record<string, unknown>[],
   essences: Record<string, unknown>[],
   participants: Array<{ user_id: string; role: string }>,
-  _language: SupportedLanguage,
+  language: SupportedLanguage,
 ): string {
-  // TODO Sprint 2: Full prompt implementation
-  // This is the extraction prompt skeleton — will be refined during Sprint 2
-  const essenceData = JSON.stringify({ essenceCards: essenceCards.slice(0, 3), essences: essences.slice(0, 5) });
+  // Compact the essence data to stay within token limits
+  const compactCards = essenceCards.slice(0, 3).map((c) => ({
+    observation_a: c.observation_person_a_lang,
+    observation_b: c.observation_person_b_lang,
+    feelings_a: c.feelings_person_a,
+    feelings_b: c.feelings_person_b,
+    needs_a: c.needs_person_a,
+    needs_b: c.needs_person_b,
+    common_ground: c.common_ground_person_a_lang,
+    safe_frame: c.safe_frame_reason,
+    trigger: c.trigger_phase,
+  }));
+  const compactEssences = essences.slice(0, 5).map((e) => ({
+    kind: e.kind,
+    content: e.content,
+    user_id: e.user_id,
+  }));
 
-  return `You are a memory extraction system for a mediation app.
+  const isDE = language === 'de';
+  const participantList = participants.map((p) => `- ${p.role}: ${p.user_id}`).join('\n');
+  const essenceData = JSON.stringify({ cards: compactCards, essences: compactEssences });
 
-Given the following essence cards and summaries from a completed mediation session, extract structured memory candidates.
+  return `${isDE ? 'Du bist ein Gedächtnis-Extraktionssystem für eine Mediations-App.' : 'You are a memory extraction system for a mediation app.'}
+
+${isDE ? 'AUFGABE' : 'TASK'}:
+${isDE ? 'Analysiere die folgenden Essenz-Karten und Zusammenfassungen einer abgeschlossenen Mediations-Session. Extrahiere strukturierte Gedächtnis-Kandidaten.' : 'Analyze the following essence cards and summaries from a completed mediation session. Extract structured memory candidates.'}
 
 PARTICIPANTS:
-${participants.map((p) => `- ${p.role}: ${p.user_id}`).join('\n')}
+${participantList}
 
 ESSENCE DATA:
 ${essenceData}
 
-RULES:
-- Extract ONLY from the provided essence data. NEVER fabricate or infer beyond what is stated.
-- No raw quotes, no diagnoses, no pathologizing labels.
-- Each candidate must have: target (user|dyad), kind, content (with label + description), confidence (low|medium|high).
-- For user-level patterns: specify which user_id it belongs to (use for_user_id field matching participant role).
-- For dyad-level patterns: these describe the relationship dynamic.
-- Confidence starts at 'low' for first observation. Only mark 'medium' if the essence data shows clear evidence.
+${isDE ? 'ERLAUBTE TYPEN' : 'ALLOWED TYPES'}:
 
-Return valid JSON: { "candidates": [ { "target": "user"|"dyad", "kind": "...", "content": { "label": "...", "description": "..." }, "confidence": "low"|"medium", "for_user_id": "..." } ] }
+user-level (target: "user", for_user_id ${isDE ? 'PFLICHT' : 'REQUIRED'}):
+- "conflict_pattern": ${isDE ? 'Wiederkehrende Konfliktmuster einer Person (z.B. Rückzug bei Kritik, Verteidigung bei Schuldvorwürfen)' : 'Recurring conflict patterns of a person (e.g. withdrawal under criticism, defensiveness when blamed)'}
+- "emotional_signature": ${isDE ? 'Typische emotionale Reaktionsmuster (z.B. Scham → Wut-Flip, Trauer → Rationalisierung)' : 'Typical emotional reaction patterns (e.g. shame → anger flip, sadness → rationalization)'}
+- "communication_style": ${isDE ? 'Kommunikationsmerkmale (z.B. braucht lange Anlaufzeit, spricht in Metaphern, vermeidet Ich-Aussagen)' : 'Communication traits (e.g. needs warm-up time, speaks in metaphors, avoids I-statements)'}
+- "growth_moment": ${isDE ? 'Momente der Einsicht oder Veränderung (z.B. erstmals Bedürfnis hinter Vorwurf erkannt)' : 'Moments of insight or change (e.g. first time recognized need behind accusation)'}
 
-If nothing meaningful can be extracted, return: { "candidates": [] }`;
+dyad-level (target: "dyad", for_user_id ${isDE ? 'weglassen' : 'omit'}):
+- "recurring_topic": ${isDE ? 'Themen, die in der Beziehungsdynamik immer wieder auftauchen' : 'Topics that repeatedly appear in the relationship dynamic'}
+- "interaction_pattern": ${isDE ? 'Typische Eskalations- oder Deeskalationsmuster zwischen beiden (z.B. Angriff-Rückzug-Spirale)' : 'Typical escalation/de-escalation patterns between both (e.g. attack-withdrawal spiral)'}
+- "breakthrough": ${isDE ? 'Gemeinsame Durchbruchsmomente (z.B. erstmals gegenseitiges Bedürfnis anerkannt)' : 'Shared breakthrough moments (e.g. first mutual need recognition)'}
+- "shared_need": ${isDE ? 'Bedürfnisse, die beide teilen aber unterschiedlich ausdrücken' : 'Needs both share but express differently'}
+- "resolution_strategy": ${isDE ? 'Lösungsansätze, die funktioniert haben' : 'Resolution approaches that worked'}
+
+${isDE ? 'REGELN' : 'RULES'}:
+1. ${isDE ? 'Extrahiere NUR aus den gegebenen Essenz-Daten. NIEMALS erfinden oder über das Gesagte hinaus interpretieren.' : 'Extract ONLY from the provided essence data. NEVER fabricate or infer beyond what is stated.'}
+2. ${isDE ? 'KEINE wörtlichen Zitate. KEINE Diagnosen. KEINE pathologisierenden Labels (kein "narzisstisch", "toxisch", "manipulativ" etc.).' : 'NO verbatim quotes. NO diagnoses. NO pathologizing labels (no "narcissistic", "toxic", "manipulative" etc.).'}
+3. ${isDE ? 'Beschreibungen müssen beobachtungsbasiert sein: "zeigt Rückzugsverhalten bei direkter Konfrontation" statt "ist konfliktvermeidend".' : 'Descriptions must be observation-based: "shows withdrawal behavior during direct confrontation" instead of "is conflict-avoidant".'}
+4. ${isDE ? 'Confidence: "low" für Erstbeobachtung (Standard). "medium" NUR bei klarer, wiederholter Evidenz in den Daten. NIEMALS "high" bei Erstextraktion.' : 'Confidence: "low" for first observation (default). "medium" ONLY with clear, repeated evidence in the data. NEVER "high" on first extraction.'}
+5. ${isDE ? 'Maximal 5 Kandidaten pro Session. Qualität vor Quantität.' : 'Maximum 5 candidates per session. Quality over quantity.'}
+6. ${isDE ? 'Wenn nichts Sinnvolles extrahiert werden kann: leeres Array zurückgeben.' : 'If nothing meaningful can be extracted: return empty array.'}
+
+${isDE ? 'AUSGABEFORMAT' : 'OUTPUT FORMAT'}:
+{ "candidates": [ { "target": "user"|"dyad", "kind": "<type_from_list_above>", "content": { "label": "<${isDE ? 'kurzes Label, 3-5 Wörter' : 'short label, 3-5 words'}>", "description": "<${isDE ? 'beobachtungsbasierte Beschreibung, 1-2 Sätze' : 'observation-based description, 1-2 sentences'}>" }, "confidence": "low"|"medium", "for_user_id": "<${isDE ? 'nur bei target=user' : 'only for target=user'}>" } ] }
+
+${isDE ? 'Wenn nichts extrahierbar' : 'If nothing extractable'}: { "candidates": [] }`;
 }
 
 function parseExtractionResponse(response: string, participants: Array<{ user_id: string; role: string }>): MemoryCandidate[] {
