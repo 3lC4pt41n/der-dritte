@@ -344,9 +344,8 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 44 : 0}
-      enabled={Platform.OS === 'ios'}
+      behavior="padding"
+      keyboardVerticalOffset={insets.top + 44}
       style={styles.container}
     >
       <View style={styles.banner}>
