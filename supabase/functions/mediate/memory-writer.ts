@@ -404,11 +404,7 @@ export async function updateSafetyProfileOnIncident(
 ): Promise<void> {
   try {
     // Check if user has objected to safety memory
-    const { data: profile } = await adminClient
-      .from('profiles')
-      .select('safety_memory_objection')
-      .eq('id', userId)
-      .maybeSingle();
+    const { data: profile } = await adminClient.from('profiles').select('safety_memory_objection').eq('id', userId).maybeSingle();
 
     if (profile?.safety_memory_objection === true) return;
 
