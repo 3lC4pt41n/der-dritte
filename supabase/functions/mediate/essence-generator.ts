@@ -15,7 +15,7 @@ import type {
 import { callLLM } from './llm.ts';
 import { captureException } from '../_shared/sentry.ts';
 import {
-  buildEssenceExtractionPrompt,
+  // R3: buildEssenceExtractionPrompt removed — all callsites migrated to buildGfkEssencePrompt
   buildSharedEssenceExtractionPrompt,
   buildPostConflictSummaryPrompt,
   buildGfkEssencePrompt,
@@ -63,11 +63,33 @@ function getLatestVersion(value: unknown): number {
 
 // ---- Essence Context Formatting ----
 
+// R3: Updated to handle both legacy (needs/summary/hot_topics) and GFK (observation/feelings/needs) formats
 export function formatEssenceContext(essenceJson: string, label: string, lang: SupportedLanguage = 'de'): string {
   try {
-    const parsed = JSON.parse(essenceJson) as { needs?: unknown; summary?: unknown; hot_topics?: unknown };
+    const parsed = JSON.parse(essenceJson) as Record<string, unknown>;
     const lines: string[] = [`[${label}]`];
 
+    // R3: Detect GFK format by presence of observation or feelings_a fields
+    if (parsed.observation !== undefined || parsed.feelings_a !== undefined || parsed.needs_a !== undefined) {
+      const observation = asDisplayValue(parsed.observation);
+      if (observation) {
+        lines.push(`${ESSENCE_LABELS[lang].observation}: ${observation}`);
+      }
+
+      const feelings = asDisplayValue(parsed.feelings_a);
+      if (feelings) {
+        lines.push(`${ESSENCE_LABELS[lang].feeling}: ${feelings}`);
+      }
+
+      const needs = asDisplayValue(parsed.needs_a);
+      if (needs) {
+        lines.push(`${ESSENCE_LABELS[lang].need}: ${needs}`);
+      }
+
+      return lines.length > 1 ? lines.join('\n') : '';
+    }
+
+    // Legacy format fallback
     const needs = asDisplayValue(parsed.needs);
     if (needs) {
       lines.push(`${ESSENCE_LABELS[lang].needs}: ${needs}`);
@@ -155,6 +177,9 @@ export async function insertEssenceVersioned(
 }
 
 // ---- Private Essence Extraction ----
+// R3: Migrated from buildEssenceExtractionPrompt (legacy) to buildGfkEssencePrompt (GFK format)
+// The GFK format produces: observation, feelings_a, needs_a (single-person context)
+// Stored as single JSON row with kind 'gfk_private' for richer context in shared bridge
 
 export async function extractPrivateEssence(
   adminClient: EdgeSupabaseClient,
@@ -171,15 +196,41 @@ export async function extractPrivateEssence(
       .map((row) => row.content)
       .join('\n---\n');
 
-    const essenceJson = await callLLM(buildEssenceExtractionPrompt(language), [{ role: 'user', content: userMsgs }], 0.2, 300);
-    const parsed = JSON.parse(essenceJson) as Record<string, unknown>;
+    // R3: Use GFK prompt for richer essence extraction (Dim. 7: 8 → 9)
+    // In private context, languageA = languageB = user's language
+    // The LLM will fill _a fields for this person, _b fields will be null
+    const prompt = buildGfkEssencePrompt(language, language, 'after_private');
+    const essenceJson = await callLLM(prompt, [{ role: 'user', content: `[PRIVATE CONVERSATION]\n${userMsgs}` }], 0.2, 500);
 
-    for (const kind of ['needs', 'summary', 'hot_topics'] as const) {
-      const value = asNonEmptyString(parsed[kind]);
-      if (value) {
-        await insertEssenceVersioned(adminClient, roomId, kind, value, userId);
-      }
+    // R3: Validate minimal GFK structure before storing
+    const parsed = JSON.parse(essenceJson) as Record<string, unknown>;
+    const hasObservation = asNonEmptyString(parsed.observation as string) !== null
+      || (isObjectRecord(parsed.observation) && asNonEmptyString((parsed.observation as Record<string, unknown>).lang_a as string) !== null);
+    const hasFeelings = asNonEmptyString(parsed.feelings_a as string) !== null;
+    const hasNeeds = asNonEmptyString(parsed.needs_a as string) !== null;
+
+    if (!hasObservation && !hasFeelings && !hasNeeds) {
+      console.warn('GFK private essence extraction returned no usable fields');
+      return;
     }
+
+    // R3: Normalize observation from bilingual { lang_a, lang_b } to plain string for single-person context
+    let normalizedObservation: string | null = null;
+    if (isObjectRecord(parsed.observation)) {
+      const obsRecord = parsed.observation as Record<string, unknown>;
+      normalizedObservation = asNonEmptyString(obsRecord.lang_a as string) ?? asNonEmptyString(obsRecord.lang_b as string);
+    } else {
+      normalizedObservation = asNonEmptyString(parsed.observation as string);
+    }
+
+    // R3: Store as single GFK JSON row (replaces 3 separate legacy rows)
+    const gfkContent = JSON.stringify({
+      observation: normalizedObservation,
+      feelings_a: asNonEmptyString(parsed.feelings_a as string),
+      needs_a: asNonEmptyString(parsed.needs_a as string),
+    });
+
+    await insertEssenceVersioned(adminClient, roomId, 'gfk_private', gfkContent, userId);
   } catch (error) {
     console.error('Essence extraction failed:', error);
     captureException(error, { functionName: 'extractPrivateEssence', extra: { roomId, userId } });

@@ -443,14 +443,20 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   const diagnosticAlreadyDelivered = diagnosticDelivered || wasDiagnosticAlreadyDeliveredInThread(context);
   const bridgeOptions = scope === 'shared' ? getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment) : undefined;
 
+  // R1: Three-stage exit gate with frame-dependent thresholds
+  let exitGatePromptOverride: string | null = null;
+
   if (scope === 'shared') {
     const exitAssessment = evaluateSharedExit(
       context.sharedMessageCount,
       context.recentMessageRows,
       promptIntensityAssessment.level,
       getLastConcreteStep(context),
+      promptIntensityAssessment.conflict_classification?.frame ?? null,
+      language,
     );
 
+    // R1: STUFE 3 — Exit/Referral (same behavior as before)
     if (exitAssessment.shouldExit && exitAssessment.reason) {
       const mediatorMessage =
         exitAssessment.suggestedAction === 'referral'
@@ -478,7 +484,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
         room_id: roomId,
         scope,
         mode: 'SHARED_BRIDGE',
-        prompt_version: 'shared_exit_gate:v2.0',
+        prompt_version: 'shared_exit_gate:v3.0',
         safety_flag: 'none',
         essence_card_created: false,
         transition_mode: nextTransitionMode ?? undefined,
@@ -494,6 +500,11 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
         transition_mode: nextTransitionMode ?? undefined,
         intensity_assessment: promptIntensityAssessment,
       };
+    }
+
+    // R1: STUFE 1+2 — Soft impulse or pause offer (prompt override, no exit)
+    if (exitAssessment.promptOverride) {
+      exitGatePromptOverride = exitAssessment.promptOverride;
     }
   }
 
@@ -580,6 +591,11 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     usedStructureSurfacing = false;
     usedTransferPreview = false;
     deliveredDiagnostic = true;
+  }
+
+  // R1: Inject exit gate prompt override (soft impulse or pause offer) as supplement
+  if (exitGatePromptOverride && scope === 'shared') {
+    activeSystemPrompt += '\n\n' + exitGatePromptOverride;
   }
 
   const temperature = effectiveMode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
@@ -723,13 +739,17 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
 
   const bridgeOptions = getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment);
 
+  // R1: Three-stage exit gate for bilingual flow
   const exitAssessment = evaluateSharedExit(
     context.sharedMessageCount,
     context.recentMessageRows,
     promptIntensityAssessment.level,
     getLastConcreteStep(context),
+    promptIntensityAssessment.conflict_classification?.frame ?? null,
+    langCurrent,
   );
 
+  // R1: STUFE 3 — Exit/Referral
   if (exitAssessment.shouldExit && exitAssessment.reason) {
     const currentMessage =
       exitAssessment.suggestedAction === 'referral'
@@ -765,7 +785,7 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
       room_id: roomId,
       scope: 'shared',
       mode: 'SHARED_BRIDGE',
-      prompt_version: 'shared_exit_gate:v2.0',
+      prompt_version: 'shared_exit_gate:v3.0',
       safety_flag: 'none',
       essence_card_created: false,
       transition_mode: nextTransitionMode ?? undefined,
@@ -784,6 +804,9 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     };
   }
 
+  // R1: STUFE 1+2 — Capture prompt override for bilingual flow
+  const bilingualExitGateOverride = exitAssessment.promptOverride;
+
   const { promptCurrent, promptOther } = buildBilingualPrompts({
     mode,
     languageCurrent: langCurrent,
@@ -796,14 +819,18 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   const temperature = mode === 'DEESCALATE_REWRITE' ? 0.3 : 0.5;
   const maxTokens = mode === 'DEESCALATE_REWRITE' ? 200 : (bridgeOptions?.maxTokens ?? 400);
 
+  // R1: Inject exit gate prompt override for bilingual flow
+  const activeCurrent = bilingualExitGateOverride ? promptCurrent + '\n\n' + bilingualExitGateOverride : promptCurrent;
+  const activeOther = bilingualExitGateOverride ? promptOther + '\n\n' + bilingualExitGateOverride : promptOther;
+
   let validatedCurrent: string;
   let validatedOther: string;
   let llmFallbackUsed = false;
 
   try {
     [validatedCurrent, validatedOther] = await Promise.all([
-      enforceOutputRules(promptCurrent, conversationMessages, langCurrent, temperature, maxTokens),
-      enforceOutputRules(promptOther, conversationMessages, langOther, temperature, maxTokens),
+      enforceOutputRules(activeCurrent, conversationMessages, langCurrent, temperature, maxTokens),
+      enforceOutputRules(activeOther, conversationMessages, langOther, temperature, maxTokens),
     ]);
   } catch (error) {
     llmFallbackUsed = true;

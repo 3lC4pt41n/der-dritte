@@ -12,7 +12,7 @@ import { authenticateRequest, validateRequest, isErrorResponse } from './middlew
 import { selectMediationMode } from './routing.ts';
 import { buildConversationContext } from './context-builder.ts';
 import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenceAction } from './actions.ts';
-import { handleSafetyIfNeeded } from './safety-handler.ts';
+import { handleSafetyIfNeeded, checkSessionSafetyTermination } from './safety-handler.ts';
 import { ensureMediationCredit } from './billing.ts';
 import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
 import { checkSharedBarrier } from './shared-barrier.ts';
@@ -103,6 +103,24 @@ serve(async (req: Request) => {
       } else {
         userMessageCount = count ?? 0;
       }
+    }
+
+    // R2: Check session-level safety termination BEFORE individual message safety check.
+    // If 3+ safety incidents accumulated within the time window, block ALL further messages.
+    const terminationMessage = await checkSessionSafetyTermination(adminClient, room_id, language);
+    if (terminationMessage) {
+      // R2: Persist termination message and return immediately — no LLM call
+      await adminClient.from('messages').insert({
+        thread_id: thread_id,
+        sender_type: 'mediator',
+        content: terminationMessage,
+        metadata: { safety_flag: true, escalation: 'session_terminated' },
+      });
+      return jsonResponse(req, {
+        mediator_message: terminationMessage,
+        safety_flag: true,
+        escalation: 'session_terminated',
+      });
     }
 
     const safetyResponse = await handleSafetyIfNeeded({
