@@ -129,18 +129,18 @@ Das Mediation Operating System ist die Routing- und Sicherheitslogik in `supabas
 
 ### Kernbausteine
 
-| Ebene                | Aktuelle Implementierung                                                               |
-| -------------------- | -------------------------------------------------------------------------------------- |
+| Ebene                | Aktuelle Implementierung                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Safety-First         | Zweistufig: Regex + LLM-Classifier. Session-Termination bei 3+ Incidents/60min. `terminated_safety` blockiert Room. |
-| Relationship Presets | `work`, `friends`, `partner`, `family`                                                 |
-| Intensitaet          | `low`, `medium`, `high`, `critical` mit Signals + Asymmetrie-Flags                     |
-| Private Modes        | `PRIVATE_INTAKE`, `PRIVATE_CLARIFY`, `PRIVATE_PREPARE_SHARED`                          |
-| Shared Modes         | `SHARED_BRIDGE`, `DEESCALATE_REWRITE`                                                  |
-| Transition Modes     | `LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`                                   |
-| Barrier Gate         | Shared Room: Mediator antwortet erst, wenn beide Seiten gesprochen haben               |
-| Exit-Logik           | R1 Three-Stage Exit Gate: `soft_impulse` -> `pause_offer` -> `exit`, frame-abhaengig   |
-| Output-Guardrails    | `FORBIDDEN_OUTPUT` (80+ Regex, 21 Sprachen) + `validateOutput()` vor Auslieferung      |
-| Essenz-Ausgabe       | GFK-Karten mit `trigger_phase = after_private \| after_shared \| manual`               |
+| Relationship Presets | `work`, `friends`, `partner`, `family`                                                                              |
+| Intensitaet          | `low`, `medium`, `high`, `critical` mit Signals + Asymmetrie-Flags                                                  |
+| Private Modes        | `PRIVATE_INTAKE`, `PRIVATE_CLARIFY`, `PRIVATE_PREPARE_SHARED`                                                       |
+| Shared Modes         | `SHARED_BRIDGE`, `DEESCALATE_REWRITE`                                                                               |
+| Transition Modes     | `LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`                                                                |
+| Barrier Gate         | Shared Room: Mediator antwortet erst, wenn beide Seiten gesprochen haben                                            |
+| Exit-Logik           | R1 Three-Stage Exit Gate: `soft_impulse` -> `pause_offer` -> `exit`, frame-abhaengig                                |
+| Output-Guardrails    | `FORBIDDEN_OUTPUT` (80+ Regex, 21 Sprachen) + `validateOutput()` vor Auslieferung                                   |
+| Essenz-Ausgabe       | GFK-Karten mit `trigger_phase = after_private \| after_shared \| manual`                                            |
 
 ```mermaid
 flowchart TD
@@ -376,15 +376,15 @@ Wichtige Flows liegen unter `tests/e2e/flows/`, darunter `three-stage-smoke.test
 
 ## CI/CD
 
-| Workflow                                        | Zweck                                                                                              |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Workflow                                        | Zweck                                                                                                                 |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml`                      | Lint, Format, DB-Security, pgTAP, Typecheck, Edge Check, Unit Tests, Prompt Invariants, Build Validation, Maestro E2E |
-| `.github/workflows/lint-pr.yml`                 | schneller PR-Only Lint-/Format-Check                                                               |
-| `.github/workflows/auto-format.yml`             | automatische Prettier-Korrektur auf `main` / `develop`                                             |
-| `.github/workflows/eas-build.yml`               | EAS Cloud Builds fuer iOS/Android, optional Submit                                                 |
-| `.github/workflows/eas-update.yml`              | OTA Updates fuer JS-only Aenderungen oder manuelle Releases                                        |
-| `.github/workflows/supabase-deploy.yml`         | Production-Deploy fuer Migrationen und Edge Functions                                              |
-| `.github/workflows/supabase-deploy-staging.yml` | Staging-Deploy fuer `develop`                                                                      |
+| `.github/workflows/lint-pr.yml`                 | schneller PR-Only Lint-/Format-Check                                                                                  |
+| `.github/workflows/auto-format.yml`             | automatische Prettier-Korrektur auf `main` / `develop`                                                                |
+| `.github/workflows/eas-build.yml`               | EAS Cloud Builds fuer iOS/Android, optional Submit                                                                    |
+| `.github/workflows/eas-update.yml`              | OTA Updates fuer JS-only Aenderungen oder manuelle Releases                                                           |
+| `.github/workflows/supabase-deploy.yml`         | Production-Deploy fuer Migrationen und Edge Functions                                                                 |
+| `.github/workflows/supabase-deploy-staging.yml` | Staging-Deploy fuer `develop`                                                                                         |
 
 Die Deploy-Workflows enthalten zusaetzlich Smoke Tests fuer `mediate` und `delete-account`.
 
