@@ -14,8 +14,9 @@ import { supabase, syncProfileLanguage } from './src/lib/supabase';
 import AppNavigator from './src/navigation/AppNavigator';
 import LanguagePickerScreen from './src/screens/LanguagePickerScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
+import { PostHogProvider } from 'posthog-react-native';
 import { initSentry, setSentryUser, clearSentryUser, Sentry } from './src/lib/sentry';
-import { initAnalytics, identify as identifyUser, resetAnalytics, track } from './src/lib/analytics';
+import { initAnalytics, identify as identifyUser, resetAnalytics, track, getPostHogClient } from './src/lib/analytics';
 
 const ONBOARDING_KEY = '@derdritte/onboarding_completed';
 
@@ -142,11 +143,19 @@ function App() {
     );
   }
 
+  const posthogClient = getPostHogClient();
+
   return (
     <>
       <StatusBar style="dark" />
       <View style={[styles.appShell, { direction: layoutDirection }]}>
-        <AppNavigator />
+        {posthogClient ? (
+          <PostHogProvider client={posthogClient}>
+            <AppNavigator />
+          </PostHogProvider>
+        ) : (
+          <AppNavigator />
+        )}
       </View>
     </>
   );

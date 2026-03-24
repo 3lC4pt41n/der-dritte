@@ -15,6 +15,7 @@
 
 import type { EdgeSupabaseClient, SupportedLanguage, UserMemoryKind, DyadMemoryKind, MemoryConfidence } from './types.ts';
 import { callLLM } from './llm.ts';
+import { captureEvent } from '../_shared/posthog.ts';
 
 // ── Safety Profile TTL: 12 months (DSGVO Art. 6 Abs. 1 lit. f) ──
 const SAFETY_PROFILE_TTL_MONTHS = 12;
@@ -101,6 +102,18 @@ export async function extractAndPersistMemory(adminClient: EdgeSupabaseClient, r
 
     // 7. Update safety profiles (independent of consent, unless objection)
     await updateSafetyProfiles(adminClient, roomId, userIds, consentMap);
+
+    // 8. Track extraction event (fire-and-forget)
+    captureEvent({
+      distinctId: userIds[0] ?? roomId,
+      event: 'memory_extracted',
+      properties: {
+        room_id: roomId,
+        participant_count: userIds.length,
+        any_consent: anyConsent,
+        essence_count: (essenceCards?.length ?? 0) + (essences?.length ?? 0),
+      },
+    });
   } catch (err) {
     // Fail-open: memory extraction failure must never block mediation
     console.error('R6: Memory extraction failed:', err);

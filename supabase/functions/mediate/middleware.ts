@@ -50,6 +50,7 @@ export interface ValidatedRequest {
   intensityAssessment: IntensityAssessment | null;
   intensityTrail: IntensityTrail | null;
   diagnosticDelivered: boolean;
+  memoryAbGroup?: string;
 }
 
 const ROOM_METADATA_SELECT = 'status, relationship_type, transition_mode, intensity_assessment, intensity_trail, diagnostic_delivered';
@@ -97,7 +98,7 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
 
   // Parse body
   const body = (await req.json()) as Partial<MediationRequestBody>;
-  const { room_id, thread_id, scope, language: preferredLanguage, action: rawAction, message_id: messageIdToTranslate } = body;
+  const { room_id, thread_id, scope, language: preferredLanguage, action: rawAction, message_id: messageIdToTranslate, memory_ab_group } = body;
   const language = resolveLanguage(preferredLanguage, req);
 
   if (!room_id || !thread_id || !scope) {
@@ -216,6 +217,7 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     intensityAssessment: typedRoomRecord.intensity_assessment ?? null,
     intensityTrail: typedRoomRecord.intensity_trail ?? null,
     diagnosticDelivered: typedRoomRecord.diagnostic_delivered ?? false,
+    memoryAbGroup: memory_ab_group,
   };
 }
 

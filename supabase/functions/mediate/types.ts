@@ -79,6 +79,8 @@ export interface MediationRequestBody {
   language?: string;
   action?: 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence';
   message_id?: string;
+  /** R6 A/B-Test: 'treatment' enables memory, 'control' disables it */
+  memory_ab_group?: string;
 }
 
 export interface IntensityAssessment {

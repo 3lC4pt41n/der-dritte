@@ -35,6 +35,10 @@ const KIND_LABELS: Record<string, Record<string, string>> = {
   resolution_strategy: { de: 'Lösungsstrategie', en: 'Resolution Strategy' },
 };
 
+const CONFIDENCE_STEP = 0.1;
+const CONFIDENCE_MAX = 1.0;
+const CONFIDENCE_MIN = 0.1;
+
 const MemoryInsightScreen = () => {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'de' ? 'de' : 'en';
@@ -147,6 +151,29 @@ const MemoryInsightScreen = () => {
     });
   };
 
+  const adjustConfidence = async (memory: MemoryRow, direction: 'up' | 'down') => {
+    const currentConfidence = parseFloat(memory.confidence) || 0.5;
+    const newConfidence =
+      direction === 'up'
+        ? Math.min(currentConfidence + CONFIDENCE_STEP, CONFIDENCE_MAX)
+        : Math.max(currentConfidence - CONFIDENCE_STEP, CONFIDENCE_MIN);
+
+    const rounded = Math.round(newConfidence * 100) / 100;
+    const table = memory.source === 'user' ? 'user_memory' : 'dyad_memory';
+
+    try {
+      const { error } = await supabase
+        .from(table)
+        .update({ confidence: String(rounded) })
+        .eq('id', memory.id);
+      if (error) throw error;
+      setMemories((prev) => prev.map((m) => (m.id === memory.id ? { ...m, confidence: String(rounded) } : m)));
+      track('memory_confidence_feedback', { kind: memory.kind, source: memory.source, direction, new_confidence: rounded });
+    } catch (err) {
+      console.error('Failed to adjust confidence:', err);
+    }
+  };
+
   const renderMemoryItem = ({ item }: { item: MemoryRow }) => {
     const isSafety = item.kind === 'safety_profile';
     const description =
@@ -172,19 +199,43 @@ const MemoryInsightScreen = () => {
           <Text style={styles.meta}>
             {item.confidence} · {formatDate(item.updated_at)}
           </Text>
-          <TouchableOpacity
-            onPress={() => handleDeleteSingle(item)}
-            disabled={deleting === item.id}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={t('memoryInsight.deleteOne')}
-          >
-            {deleting === item.id ? (
-              <ActivityIndicator size="small" color="#C85A54" />
-            ) : (
-              <Text style={styles.deleteLink}>{t('memoryInsight.deleteOne')}</Text>
+          <View style={styles.feedbackRow}>
+            {!isSafety && (
+              <>
+                <TouchableOpacity
+                  onPress={() => adjustConfidence(item, 'up')}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={lang === 'de' ? 'Relevant' : 'Relevant'}
+                  style={styles.feedbackButton}
+                >
+                  <Text style={styles.feedbackUp}>+</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => adjustConfidence(item, 'down')}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={lang === 'de' ? 'Weniger relevant' : 'Less relevant'}
+                  style={styles.feedbackButton}
+                >
+                  <Text style={styles.feedbackDown}>-</Text>
+                </TouchableOpacity>
+              </>
             )}
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => handleDeleteSingle(item)}
+              disabled={deleting === item.id}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('memoryInsight.deleteOne')}
+            >
+              {deleting === item.id ? (
+                <ActivityIndicator size="small" color="#C85A54" />
+              ) : (
+                <Text style={styles.deleteLink}>{t('memoryInsight.deleteOne')}</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     );
@@ -260,6 +311,17 @@ const styles = StyleSheet.create({
   description: { fontSize: 14, color: '#4A4A4A', lineHeight: 20, marginBottom: 8 },
   cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   meta: { fontSize: 12, color: '#8B8B8B' },
+  feedbackRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  feedbackButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#F0EDE8',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  feedbackUp: { fontSize: 16, fontWeight: '700', color: '#6B8E7B' },
+  feedbackDown: { fontSize: 16, fontWeight: '700', color: '#A0A0A0' },
   deleteLink: { fontSize: 13, color: '#C85A54', fontWeight: '500' },
   emptyTitle: { fontSize: 18, fontWeight: '600', color: '#2D2D2D', marginBottom: 8 },
   emptyDesc: { fontSize: 14, color: '#8B8B8B', textAlign: 'center', lineHeight: 20 },
