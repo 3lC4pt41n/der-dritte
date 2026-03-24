@@ -18,6 +18,7 @@ import { buildDeescalateRewritePrompt } from '../prompts/shared.ts';
 import { buildPrivateIntakePrompt } from '../prompts/private.ts';
 import { evaluateSharedExit } from '../shared-exit-gate.ts';
 import { FORBIDDEN_OUTPUT, validateOutput } from '../llm.ts';
+import type { ThreadMessageRow } from '../types.ts';
 
 // ---- R4: Anti-Symmetrie-Invarianten ----
 
@@ -210,7 +211,7 @@ Deno.test('R5: Sprachparitaet — DE und EN haben gleiche kritische Bloecke', ()
 // ---- R1: Exit-Gate-Invarianten ----
 
 Deno.test('R1: Exit-Gate ist dreistufig — soft_impulse vor pause_offer vor exit', () => {
-  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
+  const emptyMessages: ThreadMessageRow[] = [];
 
   // Frame A: soft at 5, pause at 7, exit at 9
   const soft = evaluateSharedExit(5, emptyMessages, 'medium', false, 'A', 'de');
@@ -229,7 +230,7 @@ Deno.test('R1: Exit-Gate ist dreistufig — soft_impulse vor pause_offer vor exi
 });
 
 Deno.test('R1: Frame B (Asymmetrie) hat niedrigere Schwellen als Frame A', () => {
-  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
+  const emptyMessages: ThreadMessageRow[] = [];
 
   const softB = evaluateSharedExit(3, emptyMessages, 'medium', false, 'B', 'de');
   assertEquals(softB.gateAction, 'soft_impulse', 'Frame B at 3 turns should be soft_impulse');
@@ -239,7 +240,7 @@ Deno.test('R1: Frame B (Asymmetrie) hat niedrigere Schwellen als Frame A', () =>
 });
 
 Deno.test('R1: Frame C (Intimitaet) hat hoehere Schwellen als Frame A', () => {
-  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
+  const emptyMessages: ThreadMessageRow[] = [];
 
   const continueC = evaluateSharedExit(6, emptyMessages, 'medium', false, 'C', 'de');
   assertEquals(continueC.gateAction, 'continue', 'Frame C at 6 turns should still be continue');
@@ -249,7 +250,7 @@ Deno.test('R1: Frame C (Intimitaet) hat hoehere Schwellen als Frame A', () => {
 });
 
 Deno.test('R1: Concrete step resets gate (no exit even at high turn count)', () => {
-  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
+  const emptyMessages: ThreadMessageRow[] = [];
 
   const withStep = evaluateSharedExit(15, emptyMessages, 'medium', true, 'A', 'de');
   assertEquals(withStep.gateAction, 'continue', 'With concrete step, gate should remain continue');
