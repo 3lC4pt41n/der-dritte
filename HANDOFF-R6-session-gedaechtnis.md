@@ -8,43 +8,43 @@
 
 ### Neue Dateien (Backend — `supabase/`)
 
-| Datei                                                       | Status | Beschreibung                                                                                                       |
-| ----------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
-| `migrations/20260324160000_add_session_memory.sql`          | Fertig | Schema: `user_memory`, `dyad_memory`, ENUMs, RLS, Consent-Felder, Lösch-RPC, Cleanup-Funktion                     |
-| `migrations/20260324170000_add_room_close_memory_trigger.sql` | Fertig | PL/pgSQL Trigger → pg_net async HTTP Call zur Edge Function bei Room-Close/Safety-Termination                      |
-| `migrations/20260324180000_add_memory_cleanup_cron.sql`     | Fertig | pg_cron Extension + täglicher Cleanup-Job (03:00 UTC) für abgelaufene Memories                                     |
-| `tests/session_memory_test.sql`                             | Fertig | 18 pgTAP-Tests: Tabellen, ENUMs, Indices, Consent-Felder, RPC                                                     |
-| `mediate/memory-loader.ts`                                  | Fertig | Lädt user_memory + dyad_memory + safety_profile. Consent-Check. Fail-Open.                                         |
-| `mediate/memory-writer.ts`                                  | Fertig | LLM-Extraktion aus Essenz-Karten. Merge-Logik. Asymmetrie-Guard. Safety-Profile mit 12-Mo-TTL. Real-time Safety.  |
-| `mediate/prompts/memory.ts`                                 | Fertig | `buildMemoryOverlay()` — isolierter Memory-Block. 300-Token-Cap. DE/EN.                                            |
-| `mediate/__tests__/memory-writer-invariants.test.ts`        | Fertig | 16 Deno-Tests: Null/Empty, Hypothesen-Preamble, Token-Budget, Labels, Safety-Hint, Confidence, Here-and-Now        |
+| Datei                                                         | Status | Beschreibung                                                                                                     |
+| ------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
+| `migrations/20260324160000_add_session_memory.sql`            | Fertig | Schema: `user_memory`, `dyad_memory`, ENUMs, RLS, Consent-Felder, Lösch-RPC, Cleanup-Funktion                    |
+| `migrations/20260324170000_add_room_close_memory_trigger.sql` | Fertig | PL/pgSQL Trigger → pg_net async HTTP Call zur Edge Function bei Room-Close/Safety-Termination                    |
+| `migrations/20260324180000_add_memory_cleanup_cron.sql`       | Fertig | pg_cron Extension + täglicher Cleanup-Job (03:00 UTC) für abgelaufene Memories                                   |
+| `tests/session_memory_test.sql`                               | Fertig | 18 pgTAP-Tests: Tabellen, ENUMs, Indices, Consent-Felder, RPC                                                    |
+| `mediate/memory-loader.ts`                                    | Fertig | Lädt user_memory + dyad_memory + safety_profile. Consent-Check. Fail-Open.                                       |
+| `mediate/memory-writer.ts`                                    | Fertig | LLM-Extraktion aus Essenz-Karten. Merge-Logik. Asymmetrie-Guard. Safety-Profile mit 12-Mo-TTL. Real-time Safety. |
+| `mediate/prompts/memory.ts`                                   | Fertig | `buildMemoryOverlay()` — isolierter Memory-Block. 300-Token-Cap. DE/EN.                                          |
+| `mediate/__tests__/memory-writer-invariants.test.ts`          | Fertig | 16 Deno-Tests: Null/Empty, Hypothesen-Preamble, Token-Budget, Labels, Safety-Hint, Confidence, Here-and-Now      |
 
 ### Neue Dateien (Frontend — `src/`)
 
-| Datei                                | Status | Beschreibung                                                                                   |
-| ------------------------------------ | ------ | ---------------------------------------------------------------------------------------------- |
-| `components/MemoryConsentModal.tsx`  | Fertig | Bottom-Sheet mit Toggles für `memory_consent` + `safety_memory_objection`. Consent-Widerruf löscht Memories via RPC. |
-| `screens/MemoryInsightScreen.tsx`    | Fertig | FlatList mit user + dyad Memories. Einzel-/Gesamt-Löschung. Safety-Card-Styling. Pull-to-refresh. |
+| Datei                               | Status | Beschreibung                                                                                                         |
+| ----------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| `components/MemoryConsentModal.tsx` | Fertig | Bottom-Sheet mit Toggles für `memory_consent` + `safety_memory_objection`. Consent-Widerruf löscht Memories via RPC. |
+| `screens/MemoryInsightScreen.tsx`   | Fertig | FlatList mit user + dyad Memories. Einzel-/Gesamt-Löschung. Safety-Card-Styling. Pull-to-refresh.                    |
 
 ### Modifizierte Dateien (Backend)
 
-| Datei                         | Änderung                                                                                           |
-| ----------------------------- | -------------------------------------------------------------------------------------------------- |
-| `mediate/types.ts`            | +50 Zeilen (Memory-Types) + `memory_context` in AssistantMessagePhase                              |
-| `mediate/index.ts`            | `loadSessionMemory` Integration mit Fail-Open, `memoryContext` an Flows weitergereicht             |
-| `mediate/mediation-flow.ts`   | `memoryContext` Parameter, `buildMemoryOverlay` pro Sprache in bilingualen Flows                   |
-| `mediate/stage-routing.ts`    | Refactor: Wrapper + Core-Funktion. Memory-Overlay außerhalb des Prompt-Siegels angehängt.          |
-| `mediate/safety-handler.ts`   | Fire-and-forget `updateSafetyProfileOnIncident()` bei Safety-Incidents                             |
+| Datei                       | Änderung                                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `mediate/types.ts`          | +50 Zeilen (Memory-Types) + `memory_context` in AssistantMessagePhase                     |
+| `mediate/index.ts`          | `loadSessionMemory` Integration mit Fail-Open, `memoryContext` an Flows weitergereicht    |
+| `mediate/mediation-flow.ts` | `memoryContext` Parameter, `buildMemoryOverlay` pro Sprache in bilingualen Flows          |
+| `mediate/stage-routing.ts`  | Refactor: Wrapper + Core-Funktion. Memory-Overlay außerhalb des Prompt-Siegels angehängt. |
+| `mediate/safety-handler.ts` | Fire-and-forget `updateSafetyProfileOnIncident()` bei Safety-Incidents                    |
 
 ### Modifizierte Dateien (Frontend)
 
-| Datei                              | Änderung                                                         |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| `screens/SettingsScreen.tsx`       | +Memory & Privacy Card, +Memory Insight Card, MemoryConsentModal |
-| `navigation/AppNavigator.tsx`      | +MemoryInsightScreen Route                                       |
-| `types/index.ts`                   | +`MemoryInsight: undefined` in RootStackParamList                |
-| `i18n/locales/de.json`             | +memoryConsent.*, +memoryInsight.*, +nav.memoryInsight            |
-| `i18n/locales/en.json`             | +memoryConsent.*, +memoryInsight.*, +nav.memoryInsight            |
+| Datei                         | Änderung                                                         |
+| ----------------------------- | ---------------------------------------------------------------- |
+| `screens/SettingsScreen.tsx`  | +Memory & Privacy Card, +Memory Insight Card, MemoryConsentModal |
+| `navigation/AppNavigator.tsx` | +MemoryInsightScreen Route                                       |
+| `types/index.ts`              | +`MemoryInsight: undefined` in RootStackParamList                |
+| `i18n/locales/de.json`        | +memoryConsent._, +memoryInsight._, +nav.memoryInsight           |
+| `i18n/locales/en.json`        | +memoryConsent._, +memoryInsight._, +nav.memoryInsight           |
 
 ---
 
