@@ -1,5 +1,6 @@
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from '@supabase/supabase-js';
 import { getRequiredAccessToken, supabase } from '../lib/supabase';
+import { getFeatureFlag } from '../lib/analytics';
 
 export type MediationScope = 'private' | 'shared';
 
@@ -29,6 +30,8 @@ interface MediationRequestPayload {
   language: string;
   message?: string;
   action?: 'mediate' | 'bootstrap_private' | 'generate_essence';
+  /** R6 A/B-Test: 'treatment' enables memory, 'control' disables it */
+  memory_ab_group?: string;
 }
 
 /** Timeout for mediation requests in ms. Prevents indefinite hangs when
@@ -43,6 +46,12 @@ function createTimeout(ms: number, message: string): Promise<never> {
 
 async function postMediationRequest<T>(payload: MediationRequestPayload, fallbackMessage: string): Promise<T> {
   const accessToken = await getRequiredAccessToken();
+
+  // R6: Attach A/B group from PostHog feature flag (fail-open: defaults to undefined → server decides)
+  const memoryFlag = getFeatureFlag('r6_memory_enabled');
+  if (memoryFlag !== undefined) {
+    payload.memory_ab_group = memoryFlag === true ? 'treatment' : 'control';
+  }
 
   // Race the Supabase function call against a timeout to prevent
   // indefinite loading spinners when the network or connection is stale.

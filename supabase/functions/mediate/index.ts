@@ -18,6 +18,7 @@ import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
 import { checkSharedBarrier } from './shared-barrier.ts';
 import { persistBarrierAck } from './barrier-ack.ts';
 import { loadSessionMemory } from './memory-loader.ts';
+import { captureEvent } from '../_shared/posthog.ts';
 
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
@@ -54,6 +55,7 @@ serve(async (req: Request) => {
       transitionMode,
       intensityTrail,
       diagnosticDelivered,
+      memoryAbGroup,
     } = validated;
     language = validated.language;
 
@@ -156,12 +158,32 @@ serve(async (req: Request) => {
     if (safetyResponse) return safetyResponse;
 
     // R6: Load cross-session memory (fail-open — returns null on error)
+    // A/B gate: only load memory for treatment group (or when no flag is set → default on)
+    const memoryEnabled = memoryAbGroup !== 'control';
     let memoryContext: MemoryContext | null = null;
-    try {
-      memoryContext = await loadSessionMemory(adminClient, user.id, room_id, language);
-    } catch {
-      // Fail-open: memory loading failure must never block mediation
-      console.warn('R6: Memory loading failed (fail-open), continuing without memory');
+    if (memoryEnabled) {
+      try {
+        memoryContext = await loadSessionMemory(adminClient, user.id, room_id, language);
+      } catch {
+        // Fail-open: memory loading failure must never block mediation
+        console.warn('R6: Memory loading failed (fail-open), continuing without memory');
+      }
+    }
+
+    // R6: Track memory A/B events (fire-and-forget)
+    if (memoryEnabled) {
+      const hasOverlay = memoryContext !== null && (memoryContext.userMemories.length > 0 || memoryContext.dyadMemories.length > 0);
+      captureEvent({
+        distinctId: user.id,
+        event: hasOverlay ? 'memory_overlay_injected' : 'memory_overlay_empty',
+        properties: {
+          room_id,
+          memory_ab_group: memoryAbGroup ?? 'default',
+          user_memory_count: memoryContext?.userMemories.length ?? 0,
+          dyad_memory_count: memoryContext?.dyadMemories.length ?? 0,
+          has_safety_profile: memoryContext?.safetyProfile !== null && memoryContext?.safetyProfile !== undefined,
+        },
+      });
     }
 
     // Reuse the already-loaded count for private scope
