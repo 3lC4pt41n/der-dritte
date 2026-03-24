@@ -62,26 +62,21 @@ jobs:
           path: dist/
           retention-days: 7
 
-  # Deploy to Cloudflare Pages — replace with your preferred hosting
-  # To use this, add these secrets to your GitHub repo:
-  #   CLOUDFLARE_API_TOKEN
-  #   CLOUDFLARE_ACCOUNT_ID
-  #
-  # deploy-web:
-  #   name: deploy-web
-  #   needs: build-web
-  #   runs-on: ubuntu-latest
-  #   timeout-minutes: 10
-  #   steps:
-  #     - name: Download web artifact
-  #       uses: actions/download-artifact@v4
-  #       with:
-  #         name: web-dist
-  #         path: dist/
-  #
-  #     - name: Deploy to Cloudflare Pages
-  #       uses: cloudflare/wrangler-action@v3
-  #       with:
-  #         apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-  #         accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-  #         command: pages deploy dist/ --project-name=derdritte
+  deploy-web:
+    name: deploy-web
+    needs: build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: dist/
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/ --project-name=derdritte-web
