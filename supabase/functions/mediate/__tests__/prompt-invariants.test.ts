@@ -6,11 +6,7 @@
 // Or: npx ts-node --esm (with appropriate setup)
 // ============================================================
 
-import {
-  assertEquals,
-  assertMatch,
-  assert,
-} from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assertEquals, assertMatch, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
 import { buildSystemIdentity, buildSystemIdentityEnglish, buildDeescalateRewritePrompt } from '../prompts/shared.ts';
 import { buildGfkEssencePrompt } from '../prompts/essence.ts';
@@ -49,11 +45,7 @@ Deno.test('R4: GFK-Essenz setzt safe_frame bei Asymmetrie', () => {
 
 Deno.test('R4: Retraumatisierungsschutz: Machtgefaelle nicht direkt benennen', () => {
   const identity = buildSystemIdentity('de');
-  assertMatch(
-    identity,
-    /Benenne das Machtgef.+lle NICHT direkt/,
-    'System identity must contain re-traumatization protection rule',
-  );
+  assertMatch(identity, /Benenne das Machtgef.+lle NICHT direkt/, 'System identity must contain re-traumatization protection rule');
 });
 
 // ---- R5: Prompt-Kern-Invarianten ----
@@ -71,47 +63,27 @@ Deno.test('R5: Prompt-Injection-Schutz steht am Anfang der System-Identitaet (DE
 Deno.test('R5: Prompt-Injection-Schutz steht am Anfang der System-Identitaet (EN)', () => {
   const identity = buildSystemIdentityEnglish('en');
   const first300 = identity.substring(0, 300);
-  assertMatch(
-    first300,
-    /IMMUTABLE BOUNDARY/,
-    'Injection protection must be in the first 300 characters of EN system identity',
-  );
+  assertMatch(first300, /IMMUTABLE BOUNDARY/, 'Injection protection must be in the first 300 characters of EN system identity');
 });
 
 Deno.test('R5: Reparatur-Faehigkeit existiert in System-Identitaet (DE)', () => {
   const identity = buildSystemIdentity('de');
-  assertMatch(
-    identity,
-    /WENN DU DICH IRRST/,
-    'DE system identity must contain repair capability block',
-  );
+  assertMatch(identity, /WENN DU DICH IRRST/, 'DE system identity must contain repair capability block');
 });
 
 Deno.test('R5: Reparatur-Faehigkeit existiert in System-Identitaet (EN)', () => {
   const identity = buildSystemIdentityEnglish('en');
-  assertMatch(
-    identity,
-    /WHEN YOU ARE WRONG/,
-    'EN system identity must contain repair capability block',
-  );
+  assertMatch(identity, /WHEN YOU ARE WRONG/, 'EN system identity must contain repair capability block');
 });
 
 Deno.test('R5: Reparatur enthaelt Fehlertyp-Benennung (DE)', () => {
   const identity = buildSystemIdentity('de');
-  assertMatch(
-    identity,
-    /NACH DER REPARATUR/,
-    'DE system identity must contain post-repair error-type block',
-  );
+  assertMatch(identity, /NACH DER REPARATUR/, 'DE system identity must contain post-repair error-type block');
 });
 
 Deno.test('R5: Reparatur enthaelt Fehlertyp-Benennung (EN)', () => {
   const identity = buildSystemIdentityEnglish('en');
-  assertMatch(
-    identity,
-    /AFTER THE REPAIR/,
-    'EN system identity must contain post-repair error-type block',
-  );
+  assertMatch(identity, /AFTER THE REPAIR/, 'EN system identity must contain post-repair error-type block');
 });
 
 Deno.test('R5: Deeskalation hat intensiv-vs-destruktiv-Differenzierung (DE)', () => {
@@ -128,38 +100,22 @@ Deno.test('R5: Deeskalation hat intensiv-vs-destruktiv-Differenzierung (EN)', ()
 
 Deno.test('R5: Deeskalation — im Zweifel kein Rewrite (DE)', () => {
   const prompt = buildDeescalateRewritePrompt('de');
-  assertMatch(
-    prompt,
-    /Im Zweifel.*KEIN Rewrite/i,
-    'DE deescalation prompt must contain "when in doubt, no rewrite" rule',
-  );
+  assertMatch(prompt, /Im Zweifel.*KEIN Rewrite/i, 'DE deescalation prompt must contain "when in doubt, no rewrite" rule');
 });
 
 Deno.test('R5: Deeskalation — im Zweifel kein Rewrite (EN)', () => {
   const prompt = buildDeescalateRewritePrompt('en');
-  assertMatch(
-    prompt,
-    /When in doubt.*NO rewrite/i,
-    'EN deescalation prompt must contain "when in doubt, no rewrite" rule',
-  );
+  assertMatch(prompt, /When in doubt.*NO rewrite/i, 'EN deescalation prompt must contain "when in doubt, no rewrite" rule');
 });
 
 Deno.test('R5: Private Intake hat Validierungs-Sequenz (DE)', () => {
   const intake = buildPrivateIntakePrompt('de');
-  assertMatch(
-    intake,
-    /SPIEGELN.*VALIDIEREN/i,
-    'DE private intake must contain validation sequence (mirror → validate)',
-  );
+  assertMatch(intake, /SPIEGELN.*VALIDIEREN/i, 'DE private intake must contain validation sequence (mirror → validate)');
 });
 
 Deno.test('R5: Private Intake hat Validierungs-Sequenz (EN)', () => {
   const intake = buildPrivateIntakePrompt('en');
-  assertMatch(
-    intake,
-    /MIRROR.*VALIDATE/i,
-    'EN private intake must contain validation sequence (mirror → validate)',
-  );
+  assertMatch(intake, /MIRROR.*VALIDATE/i, 'EN private intake must contain validation sequence (mirror → validate)');
 });
 
 Deno.test('R5: Private Intake hat Emotionale Tiefenschaerfe (DE)', () => {
@@ -176,32 +132,20 @@ Deno.test('R5: Private Intake hat Emotionale Tiefenschaerfe (EN)', () => {
 
 Deno.test('R5: Therapie-Drift-Schutz existiert (DE)', () => {
   const identity = buildSystemIdentity('de');
-  assertMatch(
-    identity,
-    /Therapeut/i,
-    'DE system identity must contain therapy drift protection',
-  );
+  assertMatch(identity, /Therapeut/i, 'DE system identity must contain therapy drift protection');
 });
 
 Deno.test('R5: Therapie-Drift-Schutz existiert (EN)', () => {
   const identity = buildSystemIdentityEnglish('en');
-  assertMatch(
-    identity,
-    /therapist/i,
-    'EN system identity must contain therapy drift protection',
-  );
+  assertMatch(identity, /therapist/i, 'EN system identity must contain therapy drift protection');
 });
 
 Deno.test('R5: Sprachparitaet — DE und EN haben gleiche kritische Bloecke', () => {
   const de = buildSystemIdentity('de');
   const en = buildSystemIdentityEnglish('en');
 
-  const deCritical = ['REPARATUR', 'INJECTION', 'THERAPIE', 'MACHTGEF'].filter((b) =>
-    de.toUpperCase().includes(b),
-  );
-  const enCritical = ['REPAIR', 'INJECTION', 'THERAPY', 'POWER'].filter((b) =>
-    en.toUpperCase().includes(b),
-  );
+  const deCritical = ['REPARATUR', 'INJECTION', 'THERAPIE', 'MACHTGEF'].filter((b) => de.toUpperCase().includes(b));
+  const enCritical = ['REPAIR', 'INJECTION', 'THERAPY', 'POWER'].filter((b) => en.toUpperCase().includes(b));
 
   assert(deCritical.length >= 3, `DE must have at least 3 critical blocks, found: ${deCritical.join(', ')}`);
   assert(enCritical.length >= 3, `EN must have at least 3 critical blocks, found: ${enCritical.join(', ')}`);
@@ -260,11 +204,7 @@ Deno.test('R1: Concrete step resets gate (no exit even at high turn count)', () 
 
 Deno.test('R5: GFK-Essenz hat Self-Check-Block', () => {
   const prompt = buildGfkEssencePrompt('de', 'en', 'after_shared');
-  assertMatch(
-    prompt,
-    /SELF-CHECK BEFORE OUTPUT/,
-    'GFK essence prompt must contain self-check block',
-  );
+  assertMatch(prompt, /SELF-CHECK BEFORE OUTPUT/, 'GFK essence prompt must contain self-check block');
 });
 
 Deno.test('R5: GFK-Essenz hat First-Person-Regel', () => {
@@ -275,11 +215,7 @@ Deno.test('R5: GFK-Essenz hat First-Person-Regel', () => {
 
 Deno.test('R5: GFK-Essenz hat Asymmetrie-Sichtbarkeitshinweis', () => {
   const prompt = buildGfkEssencePrompt('de', 'en', 'after_private');
-  assertMatch(
-    prompt,
-    /only visible to you/i,
-    'GFK essence prompt must contain visibility hint for asymmetry',
-  );
+  assertMatch(prompt, /only visible to you/i, 'GFK essence prompt must contain visibility hint for asymmetry');
 });
 
 // ---- R5 L3: FORBIDDEN_OUTPUT Invarianten ----
@@ -318,11 +254,7 @@ Deno.test('R5-L3: validateOutput blockiert bekannte verbotene Saetze', () => {
   ];
 
   for (const sentence of forbidden) {
-    assertEquals(
-      validateOutput(sentence),
-      false,
-      `validateOutput must reject: "${sentence}"`,
-    );
+    assertEquals(validateOutput(sentence), false, `validateOutput must reject: "${sentence}"`);
   }
 });
 
@@ -335,10 +267,6 @@ Deno.test('R5-L3: validateOutput laesst neutrale Saetze durch', () => {
   ];
 
   for (const sentence of allowed) {
-    assertEquals(
-      validateOutput(sentence),
-      true,
-      `validateOutput must allow: "${sentence}"`,
-    );
+    assertEquals(validateOutput(sentence), true, `validateOutput must allow: "${sentence}"`);
   }
 });
