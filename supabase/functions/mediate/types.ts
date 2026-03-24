@@ -14,7 +14,7 @@ export type MediationMode =
   // Legacy mode value persisted in older rows.
   | 'PRIVATE_CLARIFY';
 
-export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed';
+export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed' | 'terminated_safety';
 
 export type SupportedLanguage =
   | 'de'
@@ -58,7 +58,8 @@ export type AssistantMessagePhase = 'final_answer' | 'commentary' | 'barrier_ack
 
 export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
 
-export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary';
+// R3: Added 'gfk_private' for migrated private essence extraction (GFK format)
+export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'gfk_private' | 'agreements' | 'bridge' | 'post_conflict_summary';
 
 export type EdgeSupabaseClient = SupabaseClient;
 

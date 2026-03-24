@@ -7,7 +7,15 @@ import { buildSystemIdentity, buildSystemIdentityEnglish, isGermanLanguage } fro
 
 // ---- Legacy Essence Prompts ----
 
+// R3: Legacy-Essenz endgültig stillgelegt. Alle Callsites nutzen jetzt buildGfkEssencePrompt().
+// Diese Funktion bleibt nur als Referenz erhalten.
+// Letzte aktive Nutzung: vor R3-Migration.
+/**
+ * @deprecated NICHT MEHR VERWENDEN. Alle Callsites nutzen jetzt buildGfkEssencePrompt().
+ * extractPrivateEssence() wurde in R3 auf buildGfkEssencePrompt() migriert.
+ */
 export function buildEssenceExtractionPrompt(language: SupportedLanguage): string {
+  console.warn('buildEssenceExtractionPrompt is deprecated. Use buildGfkEssencePrompt instead.');
   if (isGermanLanguage(language)) {
     return `${buildSystemIdentity(language)}
 
@@ -192,5 +200,19 @@ Rules:
 - If safety/asymmetry is present:
   - set common_ground = null
   - set next_step to a "safer frame" action (e.g. "Seek external support before continuing this conversation" / "Externe Unterstützung suchen, bevor dieses Gespräch fortgesetzt wird")
-  - fill safe_frame_reason with one neutral sentence explaining why a human/procedural frame is needed first.`;
+  - fill safe_frame_reason with one neutral sentence explaining why a human/procedural frame is needed first.
+
+// Re-Audit Dim. 9: Essenz-Sichtbarkeitshinweis bei Asymmetrie
+If asymmetry is present: add to the vulnerable person's feelings field:
+"(This card is only visible to you.)"
+This strengthens trust that their private reflections remain private.
+
+// Audit Dim. 7: Essenz-Qualitätskontrolle
+SELF-CHECK BEFORE OUTPUT:
+- Is the observation TRULY factual? Could you film it? If not: make it more concrete.
+- Is the feeling PRECISE? "Frustrated" is too vague. Disappointed? Helpless? Overlooked? Left alone?
+- Is the next step DOABLE TOMORROW? If not: make it smaller.
+- Did you force common ground where none exists? If yes: set to null.
+- Does this essence repeat a previous one? If yes: go deeper, don't repeat.
+- Did you formulate needs in the person's OWN language, not in psychology textbook language?`;
 }

@@ -97,6 +97,9 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
+      - name: Run prompt invariant tests
+        run: npm run test:invariants
+
       - name: Run build validation
         run: npm run build:check
 
