@@ -240,7 +240,8 @@
     "legal": "Legal",
     "settings": "Settings",
     "passwordReset": "New Password",
-    "essenceTimeline": "Essences"
+    "essenceTimeline": "Essences",
+    "memoryInsight": "My Memories"
   },
   "settings": {
     "language": "Language",
@@ -269,6 +270,21 @@
     "safetyLabel": "Object to Safety Profile",
     "safetyHint": "Objects to storing safety escalation data (GDPR Art. 21). This may affect protection in future sessions.",
     "infoText": "Your memories are stored as structured observations — never as verbatim quotes. You can delete them at any time. Safety profiles are automatically deleted after 12 months. Legal basis: Art. 6(1)(a) (consent) and Art. 6(1)(f) (legitimate interest for safety profiles)."
+  },
+  "memoryInsight": {
+    "title": "My Memories",
+    "settingsDesc": "View and manage your stored memories",
+    "emptyTitle": "No memories yet",
+    "emptyDesc": "Der Dritte hasn't stored any memories yet. They are created from session summaries after a room closes.",
+    "deleteTitle": "Delete memory?",
+    "deleteMessage": "This memory will be permanently deleted.",
+    "deleteConfirm": "Delete",
+    "deleteOne": "Delete",
+    "deleteError": "Could not delete the memory. Please try again.",
+    "deleteAllTitle": "Delete all memories?",
+    "deleteAllMessage": "All your memories will be permanently deleted. This cannot be undone.",
+    "deleteAllConfirm": "Delete all",
+    "deleteAll": "Delete all memories"
   },
   "onboarding": {
     "step1Title": "A Neutral Companion",

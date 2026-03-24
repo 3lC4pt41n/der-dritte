@@ -385,3 +385,72 @@ async function updateSafetyProfiles(
     }
   }
 }
+
+/**
+ * Lightweight real-time safety profile update.
+ * Called from safety-handler.ts on every non-skipped safety incident
+ * (hotline_referral, human_referral). Unlike updateSafetyProfiles()
+ * which runs at room close and counts all incidents, this increments
+ * by exactly 1 for the triggering user.
+ *
+ * Respects safety_memory_objection (DSGVO Art. 21).
+ * Fail-open: errors are logged but never block the safety response.
+ */
+export async function updateSafetyProfileOnIncident(
+  adminClient: EdgeSupabaseClient,
+  userId: string,
+  roomId: string,
+  escalation: string,
+): Promise<void> {
+  try {
+    // Check if user has objected to safety memory
+    const { data: profile } = await adminClient
+      .from('profiles')
+      .select('safety_memory_objection')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (profile?.safety_memory_objection === true) return;
+
+    const expiresAt = new Date();
+    expiresAt.setMonth(expiresAt.getMonth() + SAFETY_PROFILE_TTL_MONTHS);
+
+    const { data: existing } = await adminClient
+      .from('user_memory')
+      .select('id, content, version')
+      .eq('user_id', userId)
+      .eq('kind', 'safety_profile')
+      .maybeSingle();
+
+    const prevContent = (existing?.content as Record<string, unknown>) ?? {};
+    const newContent = {
+      total_incidents: ((prevContent.total_incidents as number) ?? 0) + 1,
+      highest_escalation: escalation === 'hotline_referral' ? 'hotline_referral' : (prevContent.highest_escalation ?? escalation),
+      last_incident_date: new Date().toISOString().slice(0, 10),
+    };
+
+    if (existing) {
+      await adminClient
+        .from('user_memory')
+        .update({
+          content: newContent,
+          version: (existing.version as number) + 1,
+          expires_at: expiresAt.toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', existing.id);
+    } else {
+      await adminClient.from('user_memory').insert({
+        user_id: userId,
+        kind: 'safety_profile',
+        content: newContent,
+        source_room_id: roomId,
+        confidence: 'high',
+        expires_at: expiresAt.toISOString(),
+      });
+    }
+  } catch (err) {
+    // Fail-open: safety profile update must never block the safety response
+    console.error(`R6: Real-time safety profile update failed for user ${userId}:`, err);
+  }
+}

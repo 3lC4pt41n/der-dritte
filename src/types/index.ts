@@ -175,4 +175,5 @@ export type RootStackParamList = {
   SharedRoom: { room_id: string; thread_id: string };
   RoomOverview: { room_id: string };
   EssenceTimeline: { room_id: string };
+  MemoryInsight: undefined;
 };

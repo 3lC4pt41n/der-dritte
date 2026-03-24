@@ -26,6 +26,7 @@ import LegalScreen from '../screens/LegalScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LanguagePickerScreen from '../screens/LanguagePickerScreen';
 import EssenceTimelineScreen from '../screens/EssenceTimelineScreen';
+import MemoryInsightScreen from '../screens/MemoryInsightScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -129,6 +130,7 @@ export default function AppNavigator() {
             <Stack.Screen name="SharedRoom" component={SharedRoomScreen} options={{ title: t('nav.sharedRoom') }} />
             <Stack.Screen name="EssenceTimeline" component={EssenceTimelineScreen} options={{ title: t('nav.essenceTimeline') }} />
             <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: t('nav.settings') }} />
+            <Stack.Screen name="MemoryInsight" component={MemoryInsightScreen} options={{ title: t('nav.memoryInsight') }} />
             <Stack.Screen name="PasswordReset" component={PasswordResetScreen} options={{ title: t('nav.passwordReset') }} />
           </>
         ) : (

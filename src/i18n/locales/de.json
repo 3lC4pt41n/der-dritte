@@ -240,7 +240,8 @@
     "legal": "Rechtliches",
     "settings": "Einstellungen",
     "passwordReset": "Neues Passwort",
-    "essenceTimeline": "Essenzen"
+    "essenceTimeline": "Essenzen",
+    "memoryInsight": "Meine Erinnerungen"
   },
   "settings": {
     "language": "Sprache",
@@ -269,6 +270,21 @@
     "safetyLabel": "Sicherheitsprofil ablehnen",
     "safetyHint": "Widerspricht der Speicherung von Sicherheits-Eskalationsdaten (DSGVO Art. 21). Dies kann den Schutz in zukünftigen Sessions beeinträchtigen.",
     "infoText": "Deine Erinnerungen werden als strukturierte Beobachtungen gespeichert – niemals als wörtliche Zitate. Du kannst sie jederzeit löschen. Sicherheitsprofile werden nach 12 Monaten automatisch gelöscht. Rechtsgrundlage: Art. 6 Abs. 1 lit. a (Einwilligung) bzw. Art. 6 Abs. 1 lit. f (berechtigtes Interesse bei Sicherheitsprofilen)."
+  },
+  "memoryInsight": {
+    "title": "Meine Erinnerungen",
+    "settingsDesc": "Gespeicherte Muster und Beobachtungen einsehen und löschen",
+    "emptyTitle": "Keine Erinnerungen",
+    "emptyDesc": "Der Mediator hat noch keine Muster aus deinen Gesprächen gespeichert.",
+    "deleteTitle": "Erinnerung löschen?",
+    "deleteMessage": "Diese Erinnerung wird unwiderruflich gelöscht.",
+    "deleteConfirm": "Löschen",
+    "deleteOne": "Löschen",
+    "deleteError": "Die Erinnerung konnte nicht gelöscht werden.",
+    "deleteAllTitle": "Alle Erinnerungen löschen?",
+    "deleteAllMessage": "Alle deine gespeicherten Muster und Beobachtungen werden unwiderruflich gelöscht. Dies betrifft sowohl persönliche als auch Beziehungs-Erinnerungen.",
+    "deleteAllConfirm": "Alle löschen",
+    "deleteAll": "Alle Erinnerungen löschen"
   },
   "onboarding": {
     "step1Title": "Ein neutraler Begleiter",
