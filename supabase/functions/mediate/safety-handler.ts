@@ -32,6 +32,89 @@ import { logMediationTurn } from './mediation-flow.ts';
  *  never gated. */
 const DISTRESS_MIN_MESSAGE_COUNT = 3;
 
+// ── R2: Session-Level Safety Termination ──
+// If safety incidents accumulate beyond a threshold within a time window,
+// the session is actively terminated. A human mediator would say:
+// "We need to stop here." The system now does the same.
+
+/** R2: Number of safety incidents (any escalation) before session terminates */
+const SAFETY_TERMINATION_THRESHOLD = 3;
+
+/** R2: Only incidents within this window (minutes) count toward termination */
+const SAFETY_INCIDENT_WINDOW_MINUTES = 60;
+
+// R2: Session-Termination-Nachricht (Code-Konstante, keine Prompt-Änderung)
+const SESSION_TERMINATION_MESSAGE_DE = `Ich merke, dass hier etwas ist, das über dieses Gespräch hinausgeht.
+Ich möchte ehrlich sein: Ich bin nicht der richtige Rahmen, um dir hier weiterzuhelfen.
+
+Bitte wende dich an eine der folgenden Stellen — die können das besser als ich:
+
+• **Telefonseelsorge:** 0800 111 0 111 (kostenlos, 24/7)
+• **Hilfetelefon Gewalt gegen Frauen:** 116 016 (kostenlos, 24/7)
+• **Nummer gegen Kummer:** 116 111 (kostenlos)
+
+Es ist kein Zeichen von Schwäche, Hilfe zu suchen. Es ist ein Zeichen von Stärke.`;
+
+const SESSION_TERMINATION_MESSAGE_EN = `I notice that something here goes beyond what this conversation can hold.
+I want to be honest: I'm not the right framework to help you further with this.
+
+Please reach out to one of the following — they can help better than I can:
+
+• **Crisis Text Line:** Text HOME to 741741 (24/7)
+• **National Domestic Violence Hotline:** 1-800-799-7233 (24/7)
+• **988 Suicide & Crisis Lifeline:** Call or text 988 (24/7)
+
+Seeking help is not a sign of weakness. It's a sign of strength.`;
+
+/**
+ * R2: Check if a session (room) has accumulated enough safety incidents
+ * to warrant forced termination. Returns the termination message if
+ * the threshold is reached, or null if the session may continue.
+ */
+export async function checkSessionSafetyTermination(
+  adminClient: EdgeSupabaseClient,
+  roomId: string,
+  language: SupportedLanguage,
+): Promise<string | null> {
+  try {
+    const windowStart = new Date(Date.now() - SAFETY_INCIDENT_WINDOW_MINUTES * 60 * 1000).toISOString();
+
+    // R2: Count safety incidents (excluding soft/skipped classifier passes) within the time window
+    const { count, error } = await adminClient
+      .from('safety_incidents')
+      .select('id', { count: 'exact', head: true })
+      .eq('room_id', roomId)
+      .neq('alert_status', 'skipped')
+      .gte('created_at', windowStart);
+
+    if (error) {
+      console.error('R2: Safety termination check failed:', error);
+      return null; // Fail-open: don't terminate on query errors
+    }
+
+    if ((count ?? 0) >= SAFETY_TERMINATION_THRESHOLD) {
+      console.warn(`R2: Session termination triggered for room ${roomId} — ${count} safety incidents in ${SAFETY_INCIDENT_WINDOW_MINUTES}min window`);
+      return isGermanLanguage(language)
+        ? SESSION_TERMINATION_MESSAGE_DE
+        : SESSION_TERMINATION_MESSAGE_EN;
+    }
+
+    return null;
+  } catch (err) {
+    console.error('R2: Safety termination check exception:', err);
+    return null; // Fail-open
+  }
+}
+
+/** R2: Helper to get language-appropriate termination message */
+function isGermanLanguage(lang: SupportedLanguage): boolean {
+  return lang === 'de';
+}
+
+export function getSessionTerminationMessage(language: SupportedLanguage): string {
+  return isGermanLanguage(language) ? SESSION_TERMINATION_MESSAGE_DE : SESSION_TERMINATION_MESSAGE_EN;
+}
+
 interface HandleSafetyIfNeededParams {
   req: Request;
   adminClient: EdgeSupabaseClient;
@@ -146,6 +229,10 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
       ? getHighRiskReferralResponse(language)
       : getDistressResponse(language);
   const shouldRaiseHotlineAlert = escalation === 'hotline_referral';
+  // Audit R5 L1: human_referral fließt jetzt in Termination-Zählung ein.
+  // hotline_referral + human_referral → alert_status: 'pending' → zählt für checkSessionSafetyTermination()
+  // distress_pause → alert_status: 'skipped' → zählt NICHT (niederschwellig, kein Termination-Signal)
+  const shouldCountForTermination = escalation === 'hotline_referral' || escalation === 'human_referral';
   const messageExcerpt = clipSafetyExcerpt(messageText);
   let alertDelivery: SafetyAlertDelivery = 'skipped';
   let safetyIncidentId: string | null = null;
@@ -166,7 +253,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
       matched_pattern: matchedPattern,
       message_excerpt: messageExcerpt,
       metadata: baseSafetyMetadata,
-      alert_status: shouldRaiseHotlineAlert ? 'pending' : 'skipped',
+      alert_status: shouldCountForTermination ? 'pending' : 'skipped',
       alert_attempted_at: alertAttemptedAt,
     })
     .select('id')

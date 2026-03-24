@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Scr
 import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
+import { useAppStateReconnect } from '../hooks/useAppStateReconnect';
 import { colors, radii, minTouchSize } from '../theme';
 import {
   type RootStackParamList,
@@ -74,6 +75,9 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   useEffect(() => {
     loadRoomData();
   }, [loadRoomData]);
+
+  // Reconnect realtime and re-fetch room data when returning from background/idle
+  useAppStateReconnect({ onForeground: loadRoomData });
 
   // Re-fetch on screen focus (covers: returning from PrivateRoom, app foreground, partner readiness)
   useFocusEffect(
