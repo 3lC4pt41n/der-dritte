@@ -8,7 +8,7 @@
 
 import { assertEquals, assertMatch, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
-import { buildSystemIdentity, buildSystemIdentityEnglish, buildDeescalateRewritePrompt } from '../prompts/shared.ts';
+import { buildSystemIdentity, buildSystemIdentityEnglish, buildDeescalateRewritePrompt, buildSharedBridgePrompt } from '../prompts/shared.ts';
 import { buildGfkEssencePrompt } from '../prompts/essence.ts';
 import { buildPrivateIntakePrompt } from '../prompts/private.ts';
 import { evaluateSharedExit } from '../shared-exit-gate.ts';
@@ -18,17 +18,17 @@ import type { ThreadMessageRow } from '../types.ts';
 // ---- R4: Anti-Symmetrie-Invarianten ----
 
 Deno.test('R4: Shared-Room-Prompt (DE) verbietet kuenstliche Balance', () => {
-  const identity = buildSystemIdentity('de');
+  const sharedPrompt = buildSharedBridgePrompt('de', 5, false);
   assert(
-    identity.includes('KEINE kuenstliche Balance') || identity.includes('KEINE künstliche Balance'),
-    'German system identity must contain anti-symmetry rule',
+    sharedPrompt.includes('KEINE kuenstliche Balance') || sharedPrompt.includes('KEINE künstliche Balance'),
+    'German shared bridge prompt must contain anti-symmetry rule',
   );
 });
 
 Deno.test('R4: Shared-Room-Prompt (EN) verbietet kuenstliche Balance', () => {
-  const identity = buildSystemIdentityEnglish('en');
-  const hasRule = /no artificial balance|do not force symmetry/i.test(identity);
-  assert(hasRule, 'English system identity must contain anti-symmetry rule');
+  const sharedPrompt = buildSharedBridgePrompt('en', 5, false);
+  const hasRule = /no artificial balance|do not create artificial balance/i.test(sharedPrompt);
+  assert(hasRule, 'English shared bridge prompt must contain anti-symmetry rule');
 });
 
 Deno.test('R4: GFK-Essenz erlaubt null-Gemeinsamkeit', () => {
@@ -44,8 +44,8 @@ Deno.test('R4: GFK-Essenz setzt safe_frame bei Asymmetrie', () => {
 });
 
 Deno.test('R4: Retraumatisierungsschutz: Machtgefaelle nicht direkt benennen', () => {
-  const identity = buildSystemIdentity('de');
-  assertMatch(identity, /Benenne das Machtgef.+lle NICHT direkt/, 'System identity must contain re-traumatization protection rule');
+  const sharedPrompt = buildSharedBridgePrompt('de', 5, false);
+  assertMatch(sharedPrompt, /Benenne das Machtgef.+lle NICHT direkt/, 'Shared bridge prompt must contain re-traumatization protection rule');
 });
 
 // ---- R5: Prompt-Kern-Invarianten ----
@@ -110,12 +110,13 @@ Deno.test('R5: Deeskalation — im Zweifel kein Rewrite (EN)', () => {
 
 Deno.test('R5: Private Intake hat Validierungs-Sequenz (DE)', () => {
   const intake = buildPrivateIntakePrompt('de');
-  assertMatch(intake, /SPIEGELN.*VALIDIEREN/i, 'DE private intake must contain validation sequence (mirror → validate)');
+  // SPIEGELN and VALIDIEREN are on separate lines — use [\s\S] to match across newlines
+  assertMatch(intake, /SPIEGELN[\s\S]*VALIDIEREN/i, 'DE private intake must contain validation sequence (mirror → validate)');
 });
 
 Deno.test('R5: Private Intake hat Validierungs-Sequenz (EN)', () => {
   const intake = buildPrivateIntakePrompt('en');
-  assertMatch(intake, /MIRROR.*VALIDATE/i, 'EN private intake must contain validation sequence (mirror → validate)');
+  assertMatch(intake, /MIRROR[\s\S]*VALIDATE/i, 'EN private intake must contain validation sequence (mirror → validate)');
 });
 
 Deno.test('R5: Private Intake hat Emotionale Tiefenschaerfe (DE)', () => {
