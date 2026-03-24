@@ -59,7 +59,9 @@ export async function buildConversationContext(params: BuildConversationContextP
     .order('created_at', { ascending: false })
     .limit(12);
 
-  const recentMessageRows = ((recentMessages || []) as ThreadMessageRow[]).filter((row) => row.metadata?.is_translation !== true);
+  const recentMessageRows = ((recentMessages || []) as ThreadMessageRow[]).filter(
+    (row) => row.metadata?.is_translation !== true && row.metadata?.phase !== 'barrier_ack',
+  );
   const lastMediatorMessage = recentMessageRows.find((row) => row.sender_type === 'mediator');
   const lastModeWasDeescalate = lastMediatorMessage?.metadata?.mode === 'DEESCALATE_REWRITE';
   const sharedMessageCount = recentMessageRows.length;

@@ -1138,6 +1138,7 @@ export function buildSharedBridgePrompt(
       return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
 Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
 ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
@@ -1161,6 +1162,7 @@ ${stepTagInstruction}`;
       return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
 Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
 
@@ -1186,6 +1188,7 @@ ${stepTagInstruction}`;
     return `${identity}
 
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
+Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
 Das Gespräch ist bereits im Gang.
 ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 Deine Aufgabe:
@@ -1211,6 +1214,7 @@ ${stepTagInstruction}`;
     return `${identity}
 
 You are in the SHARED ROOM. Both people are present.
+You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message in the conversation. Never fabricate a position.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
 ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
@@ -1234,6 +1238,7 @@ ${stepTagInstruction}`;
     return `${identity}
 
 You are in the SHARED ROOM. Both people are present.
+You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message in the conversation. Never fabricate a position.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
 
@@ -1259,6 +1264,7 @@ ${stepTagInstruction}`;
   return `${identity}
 
 You are in the SHARED ROOM. Both people are present.
+You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
 The conversation is already in progress.
 ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
 Your task:
@@ -1371,6 +1377,7 @@ If the other person wrote in ${otherName}:
     return `${identity}
 
 You are in the SHARED ROOM. Both people are present.
+You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
 ${asyncHeader}${bilingualContext}
 ${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 CONTEXT: There was a recent escalation that has been de-escalated.
@@ -1393,6 +1400,7 @@ ${stepTagInstruction}`;
     return `${identity}
 
 You are in the SHARED ROOM. Both people are present.
+You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message in the conversation. Never fabricate a position.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
 
@@ -1420,6 +1428,7 @@ ${stepTagInstruction}`;
   return `${identity}
 
 You are in the SHARED ROOM. The conversation is already in progress.
+You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
 ${asyncHeader}${bilingualContext}
 ${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
 Your task:
