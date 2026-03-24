@@ -24,6 +24,7 @@ import {
 } from './safety.ts';
 import { classifyAmbiguousSafetyMatch, shouldEscalateFromClassification } from './safety-classifier.ts';
 import { logMediationTurn } from './mediation-flow.ts';
+import { updateSafetyProfileOnIncident } from './memory-writer.ts';
 
 /** Minimum number of user messages in the thread before distress_pause
  *  triggers. Early expressions of exhaustion or overwhelm are common when
@@ -308,6 +309,14 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
         console.error('Safety alert delivery failed:', alertResult.error ?? 'unknown_error');
       }
     }
+  }
+
+  // R6: Update safety profile in real-time on non-skipped incidents
+  if (shouldCountForTermination) {
+    // Fire-and-forget: don't await — safety response must not be delayed
+    updateSafetyProfileOnIncident(adminClient, userId, roomId, escalation).catch((err) => {
+      console.error('R6: Background safety profile update failed:', err);
+    });
   }
 
   await adminClient.from('messages').insert({

@@ -137,6 +137,19 @@ const SettingsScreen = () => {
         <Text style={styles.cardDesc}>{t('memoryConsent.settingsDesc')}</Text>
       </TouchableOpacity>
 
+      {/* Memory Insight */}
+      <TouchableOpacity
+        testID="settings-memory-insight-button"
+        style={styles.card}
+        onPress={() => navigation.navigate('MemoryInsight')}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('memoryInsight.title')}
+      >
+        <Text style={styles.cardTitle}>{t('memoryInsight.title')}</Text>
+        <Text style={styles.cardDesc}>{t('memoryInsight.settingsDesc')}</Text>
+      </TouchableOpacity>
+
       {/* Logout */}
       <TouchableOpacity
         testID="settings-logout-button"

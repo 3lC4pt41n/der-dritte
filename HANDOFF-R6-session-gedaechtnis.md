@@ -1,57 +1,59 @@
 # Handoff: R6 Session-Gedächtnis — Stand 2026-03-24
 
-## Status: Sprint 1–3 Skeleton committed + CI-Fixes gemerged
+## Status: Sprint 1–4 implementiert, bereit zum Commit
 
 ---
 
 ## Was wurde gebaut
 
-### Neue Dateien (alle unter `supabase/functions/mediate/` bzw. `supabase/`)
+### Neue Dateien (Backend — `supabase/`)
 
-| Datei                                              | Status               | Beschreibung                                                                                                                                                                       |
-| -------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `migrations/20260324160000_add_session_memory.sql` | Fertig               | Schema: `user_memory`, `dyad_memory`, ENUMs, RLS, Consent-Felder, Lösch-RPC, Cleanup-Funktion                                                                                      |
-| `tests/session_memory_test.sql`                    | Fertig               | 18 pgTAP-Tests: Tabellen, ENUMs, Indices, Consent-Felder, RPC                                                                                                                      |
-| `mediate/types.ts`                                 | Erweitert            | `memory_context` in AssistantMessagePhase, neue Types: `UserMemoryRow`, `DyadMemoryRow`, `MemoryContext`, `UserMemoryKind`, `DyadMemoryKind`, `DyadVisibility`, `MemoryConfidence` |
-| `mediate/memory-loader.ts`                         | Fertig               | Lädt user_memory + dyad_memory + safety_profile. Consent-Check. Fail-Open.                                                                                                         |
-| `mediate/memory-writer.ts`                         | Fertig (Prompt TODO) | LLM-Extraktion aus Essenz-Karten. Merge-Logik. Asymmetrie-Guard. Safety-Profile mit 12-Mo-TTL.                                                                                     |
-| `mediate/prompts/memory.ts`                        | Fertig               | `buildMemoryOverlay()` — isolierter Memory-Block. 300-Token-Cap. DE/EN.                                                                                                            |
+| Datei                                                       | Status | Beschreibung                                                                                                       |
+| ----------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `migrations/20260324160000_add_session_memory.sql`          | Fertig | Schema: `user_memory`, `dyad_memory`, ENUMs, RLS, Consent-Felder, Lösch-RPC, Cleanup-Funktion                     |
+| `migrations/20260324170000_add_room_close_memory_trigger.sql` | Fertig | PL/pgSQL Trigger → pg_net async HTTP Call zur Edge Function bei Room-Close/Safety-Termination                      |
+| `migrations/20260324180000_add_memory_cleanup_cron.sql`     | Fertig | pg_cron Extension + täglicher Cleanup-Job (03:00 UTC) für abgelaufene Memories                                     |
+| `tests/session_memory_test.sql`                             | Fertig | 18 pgTAP-Tests: Tabellen, ENUMs, Indices, Consent-Felder, RPC                                                     |
+| `mediate/memory-loader.ts`                                  | Fertig | Lädt user_memory + dyad_memory + safety_profile. Consent-Check. Fail-Open.                                         |
+| `mediate/memory-writer.ts`                                  | Fertig | LLM-Extraktion aus Essenz-Karten. Merge-Logik. Asymmetrie-Guard. Safety-Profile mit 12-Mo-TTL. Real-time Safety.  |
+| `mediate/prompts/memory.ts`                                 | Fertig | `buildMemoryOverlay()` — isolierter Memory-Block. 300-Token-Cap. DE/EN.                                            |
+| `mediate/__tests__/memory-writer-invariants.test.ts`        | Fertig | 16 Deno-Tests: Null/Empty, Hypothesen-Preamble, Token-Budget, Labels, Safety-Hint, Confidence, Here-and-Now        |
 
-### Modifizierte Dateien
+### Neue Dateien (Frontend — `src/`)
 
-| Datei              | Änderung                                                                      |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `mediate/types.ts` | +50 Zeilen am Ende (Memory-Types) + `memory_context` in AssistantMessagePhase |
-| `mediate/index.ts` | L2-Vervollständigung: Dedup-Guard + Room-Status-Update (bereits committed)    |
+| Datei                                | Status | Beschreibung                                                                                   |
+| ------------------------------------ | ------ | ---------------------------------------------------------------------------------------------- |
+| `components/MemoryConsentModal.tsx`  | Fertig | Bottom-Sheet mit Toggles für `memory_consent` + `safety_memory_objection`. Consent-Widerruf löscht Memories via RPC. |
+| `screens/MemoryInsightScreen.tsx`    | Fertig | FlatList mit user + dyad Memories. Einzel-/Gesamt-Löschung. Safety-Card-Styling. Pull-to-refresh. |
+
+### Modifizierte Dateien (Backend)
+
+| Datei                         | Änderung                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `mediate/types.ts`            | +50 Zeilen (Memory-Types) + `memory_context` in AssistantMessagePhase                              |
+| `mediate/index.ts`            | `loadSessionMemory` Integration mit Fail-Open, `memoryContext` an Flows weitergereicht             |
+| `mediate/mediation-flow.ts`   | `memoryContext` Parameter, `buildMemoryOverlay` pro Sprache in bilingualen Flows                   |
+| `mediate/stage-routing.ts`    | Refactor: Wrapper + Core-Funktion. Memory-Overlay außerhalb des Prompt-Siegels angehängt.          |
+| `mediate/safety-handler.ts`   | Fire-and-forget `updateSafetyProfileOnIncident()` bei Safety-Incidents                             |
+
+### Modifizierte Dateien (Frontend)
+
+| Datei                              | Änderung                                                         |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `screens/SettingsScreen.tsx`       | +Memory & Privacy Card, +Memory Insight Card, MemoryConsentModal |
+| `navigation/AppNavigator.tsx`      | +MemoryInsightScreen Route                                       |
+| `types/index.ts`                   | +`MemoryInsight: undefined` in RootStackParamList                |
+| `i18n/locales/de.json`             | +memoryConsent.*, +memoryInsight.*, +nav.memoryInsight            |
+| `i18n/locales/en.json`             | +memoryConsent.*, +memoryInsight.*, +nav.memoryInsight            |
 
 ---
 
 ## Was NICHT gebaut wurde (noch offen)
 
-### Sprint 1 (offen)
+### Rechtliches (Sprint 1 — offen)
 
-- [ ] Consent-Modal in der App (React Native) — `src/screens/` oder `src/components/`
 - [ ] Datenschutzerklärung aktualisieren (juristischer Text)
 - [ ] Verarbeitungsverzeichnis (Art. 30) aktualisieren
-
-### Sprint 2 (Prompt TODO)
-
-- [ ] `buildMemoryExtractionPrompt()` in `memory-writer.ts` ist ein Skeleton — braucht Feinschliff des Extraction-Prompts
-- [ ] Room-Close Trigger (DB-Function → Edge Function `extract-memory`) — die Trigger-SQL steht im Architektur-Doc, muss als eigene Migration angelegt werden
-- [ ] Invarianten-Tests für Memory-Writer (keine Roh-Zitate, keine Diagnosen, Asymmetrie-Guard korrekt)
-
-### Sprint 3 (Integration offen)
-
-- [ ] `context-builder.ts` muss `loadSessionMemory()` aufrufen und Memory-Block injizieren
-- [ ] `buildPrivateIntakePrompt()` und `buildSharedBridgePrompt()` müssen `buildMemoryOverlay()` anhängen
-- [ ] Invarianten-Tests: bestehende 43 Prompt-Blöcke unverändert (Siegel-Regression-Check)
-
-### Sprint 4
-
-- [ ] Safety-Profile Extraktion im Safety-Handler verdrahten (bei jedem Safety-Incident, nicht nur Room-Close)
-- [ ] Widerspruchs-UI im Memory-Einsicht-Screen
-- [ ] Cron-Job für `cleanup_expired_memories()`
-- [ ] End-to-End Test
 
 ### Sprint 5
 
@@ -89,29 +91,14 @@ Vollständiges Architektur-Dokument: `ARCHITEKTUR-R6-session-gedaechtnis.md`
 
 3. **Deno-Imports:** Neue Module importieren nur aus lokalen `.ts`-Dateien und `types.ts` — keine neuen Deno-URL-Imports. Sollte clean durchlaufen.
 
-4. **Migration-Reihenfolge:** `20260324160000_add_session_memory.sql` muss NACH `20260324150000_add_terminated_safety_status.sql` laufen. Timestamp ist korrekt.
-
----
-
-## Commit-Strategie (Vorschlag)
-
-```
-Commit 1: "feat(memory): add session memory schema + pgTAP tests [R6 Sprint 1]"
-           → Migration, pgTAP-Test
-
-Commit 2: "feat(memory): add memory types, loader, writer, prompt overlay [R6 Sprint 2-3]"
-           → types.ts, memory-loader.ts, memory-writer.ts, prompts/memory.ts
-
-Commit 3: "feat(memory): integrate memory into context builder + prompts [R6 Sprint 3]"
-           → context-builder.ts, private.ts, shared.ts Erweiterungen
-           (noch nicht gebaut — nächster Schritt)
-```
+4. **Migration-Reihenfolge:** `20260324160000` → `20260324170000` → `20260324180000`. Alle NACH `20260324150000_add_terminated_safety_status.sql`.
 
 ---
 
 ## Nächste konkrete Schritte
 
-1. **Sprint 2 fertigstellen:** Extraction-Prompt in `memory-writer.ts` ausformulieren
-2. **Sprint 3 fertigstellen:** Context-Builder-Integration + Prompt-Builder-Erweiterung
-3. **Consent-Modal** in React Native bauen
-4. **Room-Close Trigger** als eigene Migration anlegen
+1. **Commit + Push** aller Sprint-4-Änderungen (lokal)
+2. **CI prüfen** — alle Tests + Lint + Typecheck müssen grün sein
+3. **Datenschutzerklärung** aktualisieren (juristische Arbeit)
+4. **Sprint 5** planen: A/B-Test, Confidence-Kalibrierung, Memory-Decay
+5. **Sprint 6** (Pflicht): Prompt-Audit Runde 7 + Siegel formal schließen
