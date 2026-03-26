@@ -1,7 +1,3 @@
-// ============================================================
-// DER DRITTE – Mediator Message Persistence
-// ============================================================
-
 import type { EdgeSupabaseClient, MediationMode, SupportedLanguage } from './types.ts';
 
 const DEFAULT_ASSISTANT_PHASE = 'final_answer' as const;
@@ -16,7 +12,6 @@ interface SingleMessageParams {
   bilingual?: boolean;
   hasEssenceContext?: boolean;
   hasConcreteStep?: boolean;
-  /** S6-light: Additional metadata fields (e.g. internal_reasoning) merged into metadata */
   extraMetadata?: Record<string, unknown>;
 }
 
@@ -28,8 +23,7 @@ function shouldMarkParaphrase(mode: MediationMode, hasEssenceContext = false): b
 }
 
 export async function persistSingleMediatorMessage(params: SingleMessageParams): Promise<void> {
-  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep, extraMetadata } =
-    params;
+  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep, extraMetadata } = params;
 
   const metadata: Record<string, unknown> = { mode };
   metadata.phase = DEFAULT_ASSISTANT_PHASE;
@@ -41,7 +35,6 @@ export async function persistSingleMediatorMessage(params: SingleMessageParams):
   if (shouldMarkParaphrase(mode, hasEssenceContext)) {
     metadata.is_paraphrase = true;
   }
-  // S6-light: Merge extra metadata (e.g. internal_reasoning for audit)
   if (extraMetadata) {
     Object.assign(metadata, extraMetadata);
   }
@@ -66,9 +59,7 @@ interface BilingualMessagesParams {
   currentMessage: string;
   otherMessage: string;
   hasConcreteStep?: boolean;
-  /** S6-light: Additional metadata for current participant's message */
   extraMetadataCurrent?: Record<string, unknown>;
-  /** S6-light: Additional metadata for other participant's message */
   extraMetadataOther?: Record<string, unknown>;
 }
 

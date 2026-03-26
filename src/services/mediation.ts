@@ -30,12 +30,9 @@ interface MediationRequestPayload {
   language: string;
   message?: string;
   action?: 'mediate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
-  /** R6 A/B-Test: 'treatment' enables memory, 'control' disables it */
   memory_ab_group?: string;
 }
 
-/** Timeout for mediation requests in ms. Prevents indefinite hangs when
- *  the app returns from background with a stale connection. */
 const MEDIATION_TIMEOUT_MS = 45_000;
 
 function createTimeout(ms: number, message: string): Promise<never> {
@@ -47,14 +44,11 @@ function createTimeout(ms: number, message: string): Promise<never> {
 async function postMediationRequest<T>(payload: MediationRequestPayload, fallbackMessage: string): Promise<T> {
   const accessToken = await getRequiredAccessToken();
 
-  // R6: Attach A/B group from PostHog feature flag (fail-open: defaults to undefined → server decides)
   const memoryFlag = getFeatureFlag('r6_memory_enabled');
   if (memoryFlag !== undefined) {
     payload.memory_ab_group = memoryFlag === true ? 'treatment' : 'control';
   }
 
-  // Race the Supabase function call against a timeout to prevent
-  // indefinite loading spinners when the network or connection is stale.
   const invokePromise = supabase.functions.invoke<T>('mediate', {
     body: payload,
     headers: {
@@ -162,8 +156,6 @@ export async function requestManualEssence({ roomId, threadId, scope, language }
   );
 }
 
-// ---- DR S4: Process Contract API ----
-
 export interface ProcessContractResponse {
   contract: {
     id?: string;
@@ -175,7 +167,11 @@ export interface ProcessContractResponse {
   both_confirmed?: boolean;
 }
 
-export async function getProcessContract(params: { roomId: string; threadId: string; language: string }): Promise<ProcessContractResponse> {
+export async function getProcessContract(params: {
+  roomId: string;
+  threadId: string;
+  language: string;
+}): Promise<ProcessContractResponse> {
   return postMediationRequest<ProcessContractResponse>(
     {
       room_id: params.roomId,
