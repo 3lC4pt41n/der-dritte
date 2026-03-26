@@ -10,10 +10,7 @@
 
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
-import {
-  shouldEscalateFromClassification,
-  shouldTriggerFailSafeDistress,
-} from '../safety-classifier.ts';
+import { shouldEscalateFromClassification, shouldTriggerFailSafeDistress } from '../safety-classifier.ts';
 import type { SafetyClassification } from '../safety-classifier.ts';
 
 // ---- S1: Fail-safe on errors ----

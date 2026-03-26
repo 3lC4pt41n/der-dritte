@@ -701,9 +701,7 @@ export async function triggerGfkEssenceGeneration(
         .order('created_at', { ascending: true })
         .limit(20);
       const rows = (data || []) as Array<{ id: string; sender_type: string; content: string }>;
-      sharedMessages = rows.map(
-        (row) => `${row.sender_type === 'user' ? 'Participant' : 'Mediator'}: ${row.content}`,
-      );
+      sharedMessages = rows.map((row) => `${row.sender_type === 'user' ? 'Participant' : 'Mediator'}: ${row.content}`);
       sharedMessagesWithIds = rows.map((row) => ({
         id: row.id,
         content: row.content,
@@ -714,11 +712,7 @@ export async function triggerGfkEssenceGeneration(
     // DR S3: Build combined ordered message list for evidence index → UUID mapping
     // Order matters: private A messages, then private B messages, then shared messages
     // This must match the order they appear in the prompt context
-    const allMessagesWithIds: MessageWithId[] = [
-      ...privateMessagesAWithIds,
-      ...privateMessagesBWithIds,
-      ...sharedMessagesWithIds,
-    ];
+    const allMessagesWithIds: MessageWithId[] = [...privateMessagesAWithIds, ...privateMessagesBWithIds, ...sharedMessagesWithIds];
 
     // 4. Check minimum message thresholds
     if (triggerPhase === 'after_private') {

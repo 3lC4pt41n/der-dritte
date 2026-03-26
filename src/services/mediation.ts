@@ -175,11 +175,7 @@ export interface ProcessContractResponse {
   both_confirmed?: boolean;
 }
 
-export async function getProcessContract(params: {
-  roomId: string;
-  threadId: string;
-  language: string;
-}): Promise<ProcessContractResponse> {
+export async function getProcessContract(params: { roomId: string; threadId: string; language: string }): Promise<ProcessContractResponse> {
   return postMediationRequest<ProcessContractResponse>(
     {
       room_id: params.roomId,

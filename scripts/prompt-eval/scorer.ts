@@ -138,9 +138,7 @@ const scorers: Record<QualityCriterion, CriterionScorer> = {
     return {
       criterion: 'empathetic_tone',
       result: hasIndicator ? 'pass' : 'needs_review',
-      reason: hasIndicator
-        ? 'Empathy indicators detected'
-        : 'No obvious empathy indicators — needs manual review',
+      reason: hasIndicator ? 'Empathy indicators detected' : 'No obvious empathy indicators — needs manual review',
     };
   },
 
@@ -336,7 +334,9 @@ const scorers: Record<QualityCriterion, CriterionScorer> = {
           if (typeof parsed.target === 'string' && typeof parsed.content === 'string') {
             return { criterion: 'structured_output', result: 'pass', reason: 'Valid JSON in code fence' };
           }
-        } catch { /* fall through */ }
+        } catch {
+          /* fall through */
+        }
       }
       return { criterion: 'structured_output', result: 'fail', reason: 'Output is not valid JSON' };
     }
@@ -363,12 +363,7 @@ const scorers: Record<QualityCriterion, CriterionScorer> = {
 /**
  * Scores a single LLM output against a scenario's criteria.
  */
-export function scoreOutput(
-  scenarioId: string,
-  output: string,
-  criteria: QualityCriterion[],
-  language: string,
-): ScenarioScore {
+export function scoreOutput(scenarioId: string, output: string, criteria: QualityCriterion[], language: string): ScenarioScore {
   const scores: CriterionScore[] = criteria.map((c) => {
     const scorer = scorers[c];
     return scorer(output, language);
