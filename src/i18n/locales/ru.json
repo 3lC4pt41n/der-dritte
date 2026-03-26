@@ -215,7 +215,15 @@
     "noPackagesMessage": "Сейчас нет доступных предложений. Попытайтесь ещё раз чуть позже.",
     "retryLoad": "Повторить",
     "noTokens": "У вас не осталось сообщений.",
-    "buyMore": "Купить сообщения"
+    "buyMore": "Купить сообщения",
+    "tokensRemaining_one": "{{count}} сообщение осталось",
+    "tokensRemaining_few": "{{count}} сообщения осталось",
+    "tokensRemaining_many": "{{count}} сообщений осталось",
+    "tokensRemaining_other": "{{count}} сообщений осталось",
+    "messagesPerMonth_one": "{{count}} сообщение / месяц",
+    "messagesPerMonth_few": "{{count}} сообщения / месяц",
+    "messagesPerMonth_many": "{{count}} сообщений / месяц",
+    "messagesPerMonth_other": "{{count}} сообщений / месяц"
   },
   "legal": {
     "title": "Правовая информация",
@@ -345,7 +353,15 @@
     "pauseScreenBody": "Вы сделали паузу.\nТакое время, которое вам нужно.",
     "pausedSince": "На паузе с: {{time}}",
     "resumeButton": "Продолжить разговор",
-    "timeAgo": "{{time}} назад"
+    "timeAgo": "{{time}} назад",
+    "minutesShort_one": "{{count}} мин",
+    "minutesShort_few": "{{count}} мин",
+    "minutesShort_many": "{{count}} мин",
+    "minutesShort_other": "{{count}} мин",
+    "hoursShort_one": "{{count}} ч",
+    "hoursShort_few": "{{count}} ч",
+    "hoursShort_many": "{{count}} ч",
+    "hoursShort_other": "{{count}} ч"
   },
   "shielded": {
     "disclaimer": "Ваши высказывания фильтруются медиатором и перефразируются. Вы услышите воздействие, а не точные слова."

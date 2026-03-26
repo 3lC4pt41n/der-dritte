@@ -17,7 +17,10 @@
     "chatMessage": "Der Chat-Bildschirm konnte nicht korrekt geladen werden. Du kannst es direkt erneut versuchen.",
     "retry": "Erneut versuchen"
   },
-  "languagePicker": { "title": "Sprache wählen", "subtitle": "Wähle die Sprache für die App und die Mediation" },
+  "languagePicker": {
+    "title": "Sprache wählen",
+    "subtitle": "Wähle die Sprache für die App und die Mediation"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "Ein gemeinsamer Freund zur Verständigung",
@@ -216,7 +219,11 @@
     "noPackagesMessage": "Aktuell sind keine Angebote verfügbar. Bitte versuche es in Kürze erneut.",
     "retryLoad": "Erneut laden",
     "noTokens": "Du hast keine Nachrichten mehr.",
-    "buyMore": "Nachrichten kaufen"
+    "buyMore": "Nachrichten kaufen",
+    "tokensRemaining_one": "{{count}} Nachricht übrig",
+    "tokensRemaining_other": "{{count}} Nachrichten übrig",
+    "messagesPerMonth_one": "{{count}} Nachricht / Monat",
+    "messagesPerMonth_other": "{{count}} Nachrichten / Monat"
   },
   "legal": {
     "title": "Rechtliches",
@@ -323,16 +330,16 @@
     "waitingForPartnerReady": "Du bist bereit. Warte auf die andere Person...",
     "partnerIsReady": "Die andere Person ist bereit. Bist du auch bereit?",
     "bothReady": "Ihr seid beide bereit!",
-    "readyForShared": "Bereit f\u00fcr gemeinsames Gespr\u00e4ch",
+    "readyForShared": "Bereit für gemeinsames Gespräch",
     "retractReady": "Noch nicht bereit",
-    "openSharedRoom": "Gemeinsamen Raum \u00f6ffnen"
+    "openSharedRoom": "Gemeinsamen Raum öffnen"
   },
   "gfkEssence": {
     "observation": "BEOBACHTUNG",
-    "myFeeling": "MEIN GEF\u00dcHL",
-    "myNeed": "MEIN BED\u00dcRFNIS",
+    "myFeeling": "MEIN GEFÜHL",
+    "myNeed": "MEIN BEDÜRFNIS",
     "commonGround": "GEMEINSAMKEITEN",
-    "nextStep": "N\u00c4CHSTER SCHRITT",
+    "nextStep": "NÄCHSTER SCHRITT",
     "safeFrameReason": "SICHERER RAHMEN"
   },
   "relationshipPicker": {
@@ -371,7 +378,11 @@
     "pauseScreenBody": "Ihr habt eine Pause eingelegt.\nNehmt euch die Zeit, die ihr braucht.",
     "pausedSince": "Pausiert seit: {{time}}",
     "resumeButton": "Gespräch fortsetzen",
-    "timeAgo": "Vor {{time}}"
+    "timeAgo": "Vor {{time}}",
+    "minutesShort_one": "{{count}} Min",
+    "minutesShort_other": "{{count}} Min",
+    "hoursShort_one": "{{count}} Std",
+    "hoursShort_other": "{{count}} Std"
   },
   "shielded": {
     "disclaimer": "Eure Aussagen werden vom Mediator gefiltert und in eigenen Worten wiedergegeben. Ihr hört die Wirkung, nicht den genauen Wortlaut."

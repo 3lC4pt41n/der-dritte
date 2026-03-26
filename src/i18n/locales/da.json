@@ -215,7 +215,11 @@
     "noPackagesMessage": "Der er i øjeblikket ingen tilbud tilgængelige. Prøv igen om lidt.",
     "retryLoad": "Prøv igen",
     "noTokens": "Du har ingen beskeder tilbage.",
-    "buyMore": "Køb flere beskeder"
+    "buyMore": "Køb flere beskeder",
+    "tokensRemaining_one": "{{count}} besked tilbage",
+    "tokensRemaining_other": "{{count}} beskeder tilbage",
+    "messagesPerMonth_one": "{{count}} besked / måned",
+    "messagesPerMonth_other": "{{count}} beskeder / måned"
   },
   "legal": {
     "title": "Juridisk",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "Du har taget en pause.\nTag den tid, du har brug for.",
     "pausedSince": "Pauset siden: {{time}}",
     "resumeButton": "Genoptag samtalen",
-    "timeAgo": "for {{time}} siden"
+    "timeAgo": "for {{time}} siden",
+    "minutesShort_one": "{{count}} min",
+    "minutesShort_other": "{{count}} min",
+    "hoursShort_one": "{{count}} t",
+    "hoursShort_other": "{{count}} t"
   },
   "shielded": {
     "disclaimer": "Dine udsagn filtreres af mediatoren og omformuleres. Du hører virkningen, ikke den præcise ordlyd."

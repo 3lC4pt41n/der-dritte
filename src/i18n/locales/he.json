@@ -215,7 +215,13 @@
     "noPackagesMessage": "כרגע אין הצעות זמינות. נא לנסות שוב בעוד זמן קצר.",
     "retryLoad": "נסה/י שוב",
     "noTokens": "לא נותרו לך הודעות.",
-    "buyMore": "קנה/י הודעות"
+    "buyMore": "קנה/י הודעות",
+    "tokensRemaining_one": "הודעה {{count}} נותרה",
+    "tokensRemaining_two": "{{count}} הודעות נותרו",
+    "tokensRemaining_other": "{{count}} הודעות נותרו",
+    "messagesPerMonth_one": "הודעה {{count}} / חודש",
+    "messagesPerMonth_two": "{{count}} הודעות / חודש",
+    "messagesPerMonth_other": "{{count}} הודעות / חודש"
   },
   "legal": {
     "title": "משפטי",
@@ -345,7 +351,13 @@
     "pauseScreenBody": "לקחת הפסקה.\nקח/י את הזמן שאת/ה צריך/ה.",
     "pausedSince": "מושהה מאז: {{time}}",
     "resumeButton": "חזור/י לשיחה",
-    "timeAgo": "לפני {{time}}"
+    "timeAgo": "לפני {{time}}",
+    "minutesShort_one": "דקה {{count}}",
+    "minutesShort_two": "{{count}} דקות",
+    "minutesShort_other": "{{count}} דקות",
+    "hoursShort_one": "שעה {{count}}",
+    "hoursShort_two": "{{count}} שעות",
+    "hoursShort_other": "{{count}} שעות"
   },
   "shielded": {
     "disclaimer": "האמירות שלכם מסוננות על ידי המתווך ומנוסחות מחדש. תשמעו את ההשפעה, לא את הניסוח המדויק."

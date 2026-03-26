@@ -215,7 +215,11 @@
     "noPackagesMessage": "Er zijn momenteel geen aanbiedingen beschikbaar. Probeer het zo nog eens.",
     "retryLoad": "Opnieuw proberen",
     "noTokens": "Je hebt geen berichten meer.",
-    "buyMore": "Koop meer berichten"
+    "buyMore": "Koop meer berichten",
+    "tokensRemaining_one": "{{count}} bericht over",
+    "tokensRemaining_other": "{{count}} berichten over",
+    "messagesPerMonth_one": "{{count}} bericht / maand",
+    "messagesPerMonth_other": "{{count}} berichten / maand"
   },
   "legal": {
     "title": "Juridisch",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "Je hebt een pauze genomen.\nNeem de tijd die je nodig hebt.",
     "pausedSince": "Gepauzeerd sinds: {{time}}",
     "resumeButton": "Gesprek hervatten",
-    "timeAgo": "{{time}} geleden"
+    "timeAgo": "{{time}} geleden",
+    "minutesShort_one": "{{count}} min",
+    "minutesShort_other": "{{count}} min",
+    "hoursShort_one": "{{count}} u",
+    "hoursShort_other": "{{count}} u"
   },
   "shielded": {
     "disclaimer": "Je uitspraken worden door de mediator gefilterd en geherformuleerd. Je hoort de impact, niet de exacte bewoording."

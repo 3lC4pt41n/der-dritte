@@ -215,7 +215,15 @@
     "noPackagesMessage": "Зараз пропозиції недоступні. Спробуйте ще раз трохи пізніше.",
     "retryLoad": "Спробувати ще раз",
     "noTokens": "У вас не залишилося повідомлень.",
-    "buyMore": "Купити більше повідомлень"
+    "buyMore": "Купити більше повідомлень",
+    "tokensRemaining_one": "{{count}} повідомлення залишилось",
+    "tokensRemaining_few": "{{count}} повідомлення залишилось",
+    "tokensRemaining_many": "{{count}} повідомлень залишилось",
+    "tokensRemaining_other": "{{count}} повідомлень залишилось",
+    "messagesPerMonth_one": "{{count}} повідомлення / місяць",
+    "messagesPerMonth_few": "{{count}} повідомлення / місяць",
+    "messagesPerMonth_many": "{{count}} повідомлень / місяць",
+    "messagesPerMonth_other": "{{count}} повідомлень / місяць"
   },
   "legal": {
     "title": "Правова інформація",
@@ -345,7 +353,15 @@
     "pauseScreenBody": "Ви зробили паузу.\nДайте собі стільки часу, скільки потрібно.",
     "pausedSince": "На паузі з: {{time}}",
     "resumeButton": "Продовжити розмову",
-    "timeAgo": "{{time}} тому"
+    "timeAgo": "{{time}} тому",
+    "minutesShort_one": "{{count}} хв",
+    "minutesShort_few": "{{count}} хв",
+    "minutesShort_many": "{{count}} хв",
+    "minutesShort_other": "{{count}} хв",
+    "hoursShort_one": "{{count}} год",
+    "hoursShort_few": "{{count}} год",
+    "hoursShort_many": "{{count}} год",
+    "hoursShort_other": "{{count}} год"
   },
   "shielded": {
     "disclaimer": "Ваші висловлювання фільтруються медіатором і переформульовуються. Інша сторона почує зміст, а не точне формулювання."

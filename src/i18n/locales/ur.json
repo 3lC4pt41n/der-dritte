@@ -215,7 +215,11 @@
     "noPackagesMessage": "فی الحال کوئی آفر دستیاب نہیں۔ براہِ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔",
     "retryLoad": "دوبارہ کوشش کریں",
     "noTokens": "آپ کے پاس مزید کوئی پیغامات باقی نہیں۔",
-    "buyMore": "مزید پیغامات خریدیں"
+    "buyMore": "مزید پیغامات خریدیں",
+    "tokensRemaining_one": "{{count}} پیغام باقی",
+    "tokensRemaining_other": "{{count}} پیغامات باقی",
+    "messagesPerMonth_one": "{{count}} پیغام / ماہ",
+    "messagesPerMonth_other": "{{count}} پیغامات / ماہ"
   },
   "legal": {
     "title": "قانونی",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "آپ نے وقفہ لیا ہے۔\nجتنا وقت چاہیے لے لیں۔",
     "pausedSince": "وقفہ شروع ہوا: {{time}}",
     "resumeButton": "گفتگو دوبارہ شروع کریں",
-    "timeAgo": "{{time}} پہلے"
+    "timeAgo": "{{time}} پہلے",
+    "minutesShort_one": "{{count}} منٹ",
+    "minutesShort_other": "{{count}} منٹ",
+    "hoursShort_one": "{{count}} گھنٹہ",
+    "hoursShort_other": "{{count}} گھنٹے"
   },
   "shielded": {
     "disclaimer": "آپ کے جملوں کو ثالث فلٹر اور دوبارہ مرتب کرتا ہے۔ لفظ بہ لفظ نہیں، بلکہ اثر منتقل ہوتا ہے۔"

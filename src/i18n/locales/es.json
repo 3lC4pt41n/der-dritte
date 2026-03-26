@@ -215,7 +215,11 @@
     "noPackagesMessage": "Actualmente no hay ofertas disponibles. Vuelve a intentarlo en breve.",
     "retryLoad": "Reintentar",
     "noTokens": "No te quedan mensajes.",
-    "buyMore": "Comprar mensajes"
+    "buyMore": "Comprar mensajes",
+    "tokensRemaining_one": "{{count}} mensaje restante",
+    "tokensRemaining_other": "{{count}} mensajes restantes",
+    "messagesPerMonth_one": "{{count}} mensaje / mes",
+    "messagesPerMonth_other": "{{count}} mensajes / mes"
   },
   "legal": {
     "title": "Legal",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "Habéis hecho una pausa.\nTomaos el tiempo que necesitéis.",
     "pausedSince": "En pausa desde: {{time}}",
     "resumeButton": "Reanudar conversación",
-    "timeAgo": "Hace {{time}}"
+    "timeAgo": "Hace {{time}}",
+    "minutesShort_one": "{{count}} min",
+    "minutesShort_other": "{{count}} min",
+    "hoursShort_one": "{{count}}h",
+    "hoursShort_other": "{{count}}h"
   },
   "shielded": {
     "disclaimer": "Vuestras declaraciones son filtradas por el mediador y reformuladas. Escucharéis el impacto, no las palabras exactas."

@@ -215,7 +215,11 @@
     "noPackagesMessage": "फिलहाल कोई ऑफ़र उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर से कोशिश करें।",
     "retryLoad": "फिर से लोड करें",
     "noTokens": "आपके पास कोई संदेश शेष नहीं है।",
-    "buyMore": "और संदेश खरीदें"
+    "buyMore": "और संदेश खरीदें",
+    "tokensRemaining_one": "{{count}} संदेश शेष",
+    "tokensRemaining_other": "{{count}} संदेश शेष",
+    "messagesPerMonth_one": "{{count}} संदेश / माह",
+    "messagesPerMonth_other": "{{count}} संदेश / माह"
   },
   "legal": {
     "title": "कानूनी",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "आपने एक विराम लिया है।\nजितना समय चाहिए, लें।",
     "pausedSince": "विराम शुरू: {{time}}",
     "resumeButton": "बातचीत फिर शुरू करें",
-    "timeAgo": "{{time}} पहले"
+    "timeAgo": "{{time}} पहले",
+    "minutesShort_one": "{{count}} मिनट",
+    "minutesShort_other": "{{count}} मिनट",
+    "hoursShort_one": "{{count}} घंटा",
+    "hoursShort_other": "{{count}} घंटे"
   },
   "shielded": {
     "disclaimer": "आपके कथनों को मध्यस्थ फ़िल्टर करके दोबारा लिखा जाता है। आपको प्रभाव सुनाई देगा, ठीक वही शब्द नहीं।"
