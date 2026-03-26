@@ -106,7 +106,9 @@ const PasswordResetScreen = () => {
               accessibilityRole="button"
               accessibilityLabel={getAuthUiText(i18n.language, newPasswordVisible ? 'hidePassword' : 'showPassword')}
             >
-              <Text style={styles.passwordToggleText}>{getAuthUiText(i18n.language, newPasswordVisible ? 'hidePassword' : 'showPassword')}</Text>
+              <Text style={styles.passwordToggleText}>
+                {getAuthUiText(i18n.language, newPasswordVisible ? 'hidePassword' : 'showPassword')}
+              </Text>
             </TouchableOpacity>
           </View>
 

@@ -78,8 +78,10 @@ const COPY: Record<AuthUiLanguage, Record<AuthUiKey, string>> = {
     globalLogoutConfirmMessage: 'Du wirst auf allen Geräten und in allen Browsern erneut angemeldet werden müssen.',
     globalLogoutConfirmAction: 'Überall abmelden',
     reauthTitle: 'Identität bestätigen',
-    reauthDescriptionDeleteAccount: 'Bestätige diese Konto-Löschung mit dem Einmalcode, den wir gerade an deine E-Mail-Adresse gesendet haben.',
-    reauthDescriptionGlobalLogout: 'Bestätige diese Abmeldung auf allen Geräten mit dem Einmalcode, den wir gerade an deine E-Mail-Adresse gesendet haben.',
+    reauthDescriptionDeleteAccount:
+      'Bestätige diese Konto-Löschung mit dem Einmalcode, den wir gerade an deine E-Mail-Adresse gesendet haben.',
+    reauthDescriptionGlobalLogout:
+      'Bestätige diese Abmeldung auf allen Geräten mit dem Einmalcode, den wir gerade an deine E-Mail-Adresse gesendet haben.',
     reauthCodePlaceholder: 'Einmalcode eingeben',
     reauthCodeRequired: 'Bitte gib den Einmalcode aus deiner E-Mail ein.',
     reauthCodeSentNotice: 'Ein frischer Bestätigungscode wurde an deine E-Mail-Adresse gesendet.',
@@ -161,8 +163,7 @@ export function getAuthUiText(language: string | null | undefined, key: AuthUiKe
 }
 
 export function getAuthProviderLabel(language: string | null | undefined, provider: 'apple' | 'email' | 'google'): string {
-  const key =
-    provider === 'google' ? 'sessionProviderGoogle' : provider === 'apple' ? 'sessionProviderApple' : 'sessionProviderEmail';
+  const key = provider === 'google' ? 'sessionProviderGoogle' : provider === 'apple' ? 'sessionProviderApple' : 'sessionProviderEmail';
 
   return getAuthUiText(language, key);
 }
@@ -172,11 +173,7 @@ export function isLikelyValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
 }
 
-export function getLocalizedAuthErrorMessage(
-  error: unknown,
-  language: string | null | undefined,
-  fallback: string,
-): string {
+export function getLocalizedAuthErrorMessage(error: unknown, language: string | null | undefined, fallback: string): string {
   const uiLanguage = getUiLanguage(language);
   const message = getNormalizedErrorMessage(error);
 
