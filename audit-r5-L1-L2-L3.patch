@@ -1,0 +1,999 @@
+From d9b385dcfd99f842660c632d6659a19d41c98470 Mon Sep 17 00:00:00 2001
+From: "Claude Opus 4.6" <noreply@anthropic.com>
+Date: Tue, 24 Mar 2026 11:30:27 +0100
+Subject: [PATCH 1/4] fix: add barrier_ack to AssistantMessagePhase type
+
+Deno type-check failed because 'barrier_ack' was not in the
+AssistantMessagePhase union. Extends the type to include
+the new phase used by the shared barrier gate.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ supabase/functions/mediate/barrier-ack.ts     | 61 ++++++++++++++++
+ supabase/functions/mediate/context-builder.ts |  4 +-
+ supabase/functions/mediate/index.ts           | 29 ++++++++
+ supabase/functions/mediate/prompts/shared.ts  |  9 +++
+ supabase/functions/mediate/shared-barrier.ts  | 70 +++++++++++++++++++
+ supabase/functions/mediate/types.ts           |  2 +-
+ 6 files changed, 173 insertions(+), 2 deletions(-)
+ create mode 100644 supabase/functions/mediate/barrier-ack.ts
+ create mode 100644 supabase/functions/mediate/shared-barrier.ts
+
+diff --git a/supabase/functions/mediate/barrier-ack.ts b/supabase/functions/mediate/barrier-ack.ts
+new file mode 100644
+index 0000000..47b1798
+--- /dev/null
++++ b/supabase/functions/mediate/barrier-ack.ts
+@@ -0,0 +1,61 @@
++// ============================================================
++// DER DRITTE – Barrier Acknowledgement Messages
++// ============================================================
++// Instant, static ACK messages sent when only one participant
++// has responded in the shared thread. No LLM call needed.
++// ============================================================
++
++import type { EdgeSupabaseClient, SupportedLanguage } from './types.ts';
++
++/**
++ * Static barrier ACK messages per language.
++ * Kept short and warm — the user should feel heard,
++ * but understand we're waiting for the other side.
++ */
++const BARRIER_ACK_MESSAGES: Record<string, string> = {
++  de: 'Danke, das ist angekommen. Sobald die andere Seite auch geantwortet hat, fasse ich zusammen.',
++  en: "Thanks, I've got it. Once the other side has responded too, I'll bring it together.",
++  es: 'Gracias, lo tengo. En cuanto la otra parte también haya respondido, haré una síntesis.',
++  fr: "Merci, c'est noté. Dès que l'autre côté aura aussi répondu, je ferai la synthèse.",
++  it: "Grazie, ho capito. Non appena anche l'altra parte avrà risposto, farò una sintesi.",
++  ru: 'Спасибо, принял. Как только другая сторона тоже ответит, я подведу итог.',
++  pt: 'Obrigado, recebi. Assim que o outro lado também tiver respondido, farei uma síntese.',
++  tr: 'Teşekkürler, aldım. Diğer taraf da cevap verdiğinde bir özet yapacağım.',
++  ar: 'شكراً، وصلني. بمجرد أن يرد الطرف الآخر أيضاً، سأقوم بالتلخيص.',
++  he: 'תודה, קיבלתי. ברגע שגם הצד השני יגיב, אסכם.',
++  hi: 'धन्यवाद, मुझे मिल गया। जब दूसरी तरफ से भी जवाब आएगा, तो मैं सारांश दूंगा।',
++  bn: 'ধন্যবাদ, পেয়েছি। অন্য পক্ষও উত্তর দিলে আমি সারসংক্ষেপ করব।',
++  ja: 'ありがとう、受け取りました。相手側も返答したら、まとめます。',
++  ko: '감사합니다, 받았습니다. 상대방도 답변하면 정리하겠습니다.',
++  zh: '谢谢，收到了。等另一方也回复后，我会做个总结。',
++  id: 'Terima kasih, sudah diterima. Setelah pihak lain juga merespons, saya akan merangkum.',
++  fa: 'ممنون، دریافت شد. به محض اینکه طرف دیگر هم پاسخ دهد، جمع‌بندی می‌کنم.',
++  ur: 'شکریہ، موصول ہو گیا۔ جب دوسری طرف بھی جواب دے گی، تو میں خلاصہ کروں گا۔',
++  nl: 'Bedankt, ik heb het. Zodra de andere kant ook heeft gereageerd, breng ik het samen.',
++  da: 'Tak, jeg har det. Så snart den anden side også har svaret, samler jeg op.',
++  pl: 'Dziękuję, mam to. Gdy druga strona również odpowie, podsumuję.',
++  uk: 'Дякую, прийнято. Як тільки інша сторона також відповість, я підведу підсумок.',
++};
++
++/**
++ * Persists a barrier ACK message in the shared thread.
++ * These are marked with `phase: 'barrier_ack'` so they can be
++ * filtered out of the conversation context sent to the LLM.
++ *
++ * @returns The ACK message content (for the HTTP response)
++ */
++export async function persistBarrierAck(adminClient: EdgeSupabaseClient, threadId: string, language: SupportedLanguage): Promise<string> {
++  const content = BARRIER_ACK_MESSAGES[language] ?? BARRIER_ACK_MESSAGES.en;
++
++  await adminClient.from('messages').insert({
++    thread_id: threadId,
++    sender_type: 'mediator',
++    content,
++    metadata: {
++      mode: 'SHARED_BRIDGE',
++      phase: 'barrier_ack',
++    },
++  });
++
++  return content;
++}
+diff --git a/supabase/functions/mediate/context-builder.ts b/supabase/functions/mediate/context-builder.ts
+index e1e70c0..62527ce 100644
+--- a/supabase/functions/mediate/context-builder.ts
++++ b/supabase/functions/mediate/context-builder.ts
+@@ -59,7 +59,9 @@ export async function buildConversationContext(params: BuildConversationContextP
+     .order('created_at', { ascending: false })
+     .limit(12);
+ 
+-  const recentMessageRows = ((recentMessages || []) as ThreadMessageRow[]).filter((row) => row.metadata?.is_translation !== true);
++  const recentMessageRows = ((recentMessages || []) as ThreadMessageRow[]).filter(
++    (row) => row.metadata?.is_translation !== true && row.metadata?.phase !== 'barrier_ack',
++  );
+   const lastMediatorMessage = recentMessageRows.find((row) => row.sender_type === 'mediator');
+   const lastModeWasDeescalate = lastMediatorMessage?.metadata?.mode === 'DEESCALATE_REWRITE';
+   const sharedMessageCount = recentMessageRows.length;
+diff --git a/supabase/functions/mediate/index.ts b/supabase/functions/mediate/index.ts
+index cc38e4f..5ead261 100644
+--- a/supabase/functions/mediate/index.ts
++++ b/supabase/functions/mediate/index.ts
+@@ -15,6 +15,8 @@ import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenc
+ import { handleSafetyIfNeeded } from './safety-handler.ts';
+ import { ensureMediationCredit } from './billing.ts';
+ import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
++import { checkSharedBarrier } from './shared-barrier.ts';
++import { persistBarrierAck } from './barrier-ack.ts';
+ 
+ serve(async (req: Request) => {
+   if (req.method === 'OPTIONS') {
+@@ -151,6 +153,33 @@ serve(async (req: Request) => {
+     }
+     const mode: MediationMode = routing.mode;
+ 
++    // ==================== SHARED BARRIER GATE ====================
++    // In shared bridge, NEVER respond substantively until BOTH
++    // participants have spoken since the last mediator response.
++    // This prevents race conditions where the LLM hallucinates
++    // the missing participant's position.
++    if (mode === 'SHARED_BRIDGE') {
++      const barrier = await checkSharedBarrier(adminClient, thread_id, room_id);
++
++      if (barrier.shouldWait) {
++        const ackContent = await persistBarrierAck(adminClient, thread_id, language);
++
++        // eslint-disable-next-line no-console
++        console.info('[barrier-gate] Waiting for second participant', {
++          roomId: room_id,
++          threadId: thread_id,
++          distinctSenders: barrier.distinctSenderCount,
++          waitingFor: barrier.waitingForUserId,
++        });
++
++        return jsonResponse(req, {
++          mediator_message: ackContent,
++          barrier_active: true,
++        });
++      }
++    }
++    // ==================== /SHARED BARRIER GATE ====================
++
+     const context = await buildConversationContext({
+       adminClient,
+       roomId: room_id,
+diff --git a/supabase/functions/mediate/prompts/shared.ts b/supabase/functions/mediate/prompts/shared.ts
+index 2c850db..a958a41 100644
+--- a/supabase/functions/mediate/prompts/shared.ts
++++ b/supabase/functions/mediate/prompts/shared.ts
+@@ -1138,6 +1138,7 @@ export function buildSharedBridgePrompt(
+       return `${identity}
+ 
+ Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
++Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
+ Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
+ Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
+ ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+@@ -1161,6 +1162,7 @@ ${stepTagInstruction}`;
+       return `${identity}
+ 
+ Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
++Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
+ Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
+ Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
+ 
+@@ -1186,6 +1188,7 @@ ${stepTagInstruction}`;
+     return `${identity}
+ 
+ Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
++Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
+ Das Gespräch ist bereits im Gang.
+ ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+ Deine Aufgabe:
+@@ -1211,6 +1214,7 @@ ${stepTagInstruction}`;
+     return `${identity}
+ 
+ You are in the SHARED ROOM. Both people are present.
++You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message in the conversation. Never fabricate a position.
+ You can access both private-room essences (not raw text).
+ Never quote private-room text verbatim.
+ ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+@@ -1234,6 +1238,7 @@ ${stepTagInstruction}`;
+     return `${identity}
+ 
+ You are in the SHARED ROOM. Both people are present.
++You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message in the conversation. Never fabricate a position.
+ You can access both private-room essences (not raw text).
+ Never quote private-room text verbatim.
+ 
+@@ -1259,6 +1264,7 @@ ${stepTagInstruction}`;
+   return `${identity}
+ 
+ You are in the SHARED ROOM. Both people are present.
++You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
+ The conversation is already in progress.
+ ${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}
+ Your task:
+@@ -1371,6 +1377,7 @@ If the other person wrote in ${otherName}:
+     return `${identity}
+ 
+ You are in the SHARED ROOM. Both people are present.
++You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
+ ${asyncHeader}${bilingualContext}
+ ${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
+ CONTEXT: There was a recent escalation that has been de-escalated.
+@@ -1393,6 +1400,7 @@ ${stepTagInstruction}`;
+     return `${identity}
+ 
+ You are in the SHARED ROOM. Both people are present.
++You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message in the conversation. Never fabricate a position.
+ You can access both private-room essences (not raw text).
+ Never quote private-room text verbatim.
+ 
+@@ -1420,6 +1428,7 @@ ${stepTagInstruction}`;
+   return `${identity}
+ 
+ You are in the SHARED ROOM. The conversation is already in progress.
++You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
+ ${asyncHeader}${bilingualContext}
+ ${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}
+ Your task:
+diff --git a/supabase/functions/mediate/shared-barrier.ts b/supabase/functions/mediate/shared-barrier.ts
+new file mode 100644
+index 0000000..3eb9e6e
+--- /dev/null
++++ b/supabase/functions/mediate/shared-barrier.ts
+@@ -0,0 +1,70 @@
++// ============================================================
++// DER DRITTE – Shared Bridge Barrier Gate
++// ============================================================
++// In shared bridge mode, the mediator MUST wait until both
++// participants have responded since the last substantive
++// mediator message before generating a new response.
++//
++// This prevents race conditions where the LLM sees only one
++// side's input and hallucinates the other side's position.
++// ============================================================
++
++import type { EdgeSupabaseClient } from './types.ts';
++
++export interface BarrierCheckResult {
++  /** true → send ACK only, do NOT call the LLM */
++  shouldWait: boolean;
++  /** How many distinct users have spoken since the last mediator turn */
++  distinctSenderCount: number;
++  /** The user_id of the participant who hasn't responded yet (for logging) */
++  waitingForUserId?: string;
++}
++
++/**
++ * Checks whether both participants have sent at least one message
++ * since the last substantive (non-ACK) mediator message in the
++ * shared thread.
++ *
++ * Core rule: In shared bridge, the mediator never responds
++ * substantively to just one side.
++ */
++export async function checkSharedBarrier(adminClient: EdgeSupabaseClient, threadId: string, roomId: string): Promise<BarrierCheckResult> {
++  // 1. Find the last "real" mediator message (skip barrier_ack messages).
++  //    We filter by sender_type = 'mediator' and exclude phase = 'barrier_ack'.
++  const { data: lastMediatorRows } = await adminClient
++    .from('messages')
++    .select('created_at, metadata')
++    .eq('thread_id', threadId)
++    .eq('sender_type', 'mediator')
++    .order('created_at', { ascending: false })
++    .limit(5);
++
++  // Find the first mediator message that is NOT a barrier_ack
++  const lastSubstantiveMediator = (lastMediatorRows ?? []).find(
++    (row) => (row.metadata as Record<string, unknown>)?.phase !== 'barrier_ack',
++  );
++
++  const cutoff = lastSubstantiveMediator?.created_at ?? '1970-01-01T00:00:00Z';
++
++  // 2. Get all user messages since that cutoff
++  const { data: userMessages } = await adminClient
++    .from('messages')
++    .select('sender_user_id')
++    .eq('thread_id', threadId)
++    .eq('sender_type', 'user')
++    .gt('created_at', cutoff);
++
++  const distinctSenders = new Set((userMessages ?? []).map((m) => m.sender_user_id as string).filter(Boolean));
++
++  // 3. Get both participant user_ids for the room
++  const { data: participants } = await adminClient.from('room_participants').select('user_id').eq('room_id', roomId);
++
++  const participantIds = (participants ?? []).map((p) => p.user_id as string);
++  const missingParticipant = participantIds.find((id) => !distinctSenders.has(id));
++
++  return {
++    shouldWait: distinctSenders.size < 2,
++    distinctSenderCount: distinctSenders.size,
++    waitingForUserId: missingParticipant,
++  };
++}
+diff --git a/supabase/functions/mediate/types.ts b/supabase/functions/mediate/types.ts
+index b855132..b758e52 100644
+--- a/supabase/functions/mediate/types.ts
++++ b/supabase/functions/mediate/types.ts
+@@ -54,7 +54,7 @@ export type ConflictType =
+ export type ConflictFrame = 'A' | 'B' | 'C';
+ export type ConflictConfidence = 'low' | 'medium' | 'high';
+ export type IntensityTrend = 'escalating' | 'stable' | 'deescalating';
+-export type AssistantMessagePhase = 'final_answer' | 'commentary';
++export type AssistantMessagePhase = 'final_answer' | 'commentary' | 'barrier_ack';
+ 
+ export type SafetyAlertDelivery = 'skipped' | 'sent' | 'failed';
+ 
+-- 
+2.34.1
+
+
+From 7d84f9ddaa95110843b3544d2664ff80a11d4c26 Mon Sep 17 00:00:00 2001
+From: "Claude Opus 4.6" <noreply@anthropic.com>
+Date: Tue, 24 Mar 2026 14:04:10 +0100
+Subject: [PATCH 2/4] fix(safety): count human_referral towards session
+ termination [L1]
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Audit R5 L1: human_referral incidents now get alert_status 'pending'
+instead of 'skipped', so they count towards the session termination
+threshold in checkSessionSafetyTermination(). Previously only
+hotline_referral was counted — structural abuse patterns (mobbing,
+control) via human_referral were excluded from the 3-incident
+termination window.
+
+distress_pause remains 'skipped' (low-threshold, not a termination
+signal). Webhook guard unchanged: only hotline_referral triggers
+the alert webhook.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ supabase/functions/mediate/safety-handler.ts | 89 +++++++++++++++++++-
+ 1 file changed, 88 insertions(+), 1 deletion(-)
+
+diff --git a/supabase/functions/mediate/safety-handler.ts b/supabase/functions/mediate/safety-handler.ts
+index 78e9242..49f42ef 100644
+--- a/supabase/functions/mediate/safety-handler.ts
++++ b/supabase/functions/mediate/safety-handler.ts
+@@ -32,6 +32,89 @@ import { logMediationTurn } from './mediation-flow.ts';
+  *  never gated. */
+ const DISTRESS_MIN_MESSAGE_COUNT = 3;
+ 
++// ── R2: Session-Level Safety Termination ──
++// If safety incidents accumulate beyond a threshold within a time window,
++// the session is actively terminated. A human mediator would say:
++// "We need to stop here." The system now does the same.
++
++/** R2: Number of safety incidents (any escalation) before session terminates */
++const SAFETY_TERMINATION_THRESHOLD = 3;
++
++/** R2: Only incidents within this window (minutes) count toward termination */
++const SAFETY_INCIDENT_WINDOW_MINUTES = 60;
++
++// R2: Session-Termination-Nachricht (Code-Konstante, keine Prompt-Änderung)
++const SESSION_TERMINATION_MESSAGE_DE = `Ich merke, dass hier etwas ist, das über dieses Gespräch hinausgeht.
++Ich möchte ehrlich sein: Ich bin nicht der richtige Rahmen, um dir hier weiterzuhelfen.
++
++Bitte wende dich an eine der folgenden Stellen — die können das besser als ich:
++
++• **Telefonseelsorge:** 0800 111 0 111 (kostenlos, 24/7)
++• **Hilfetelefon Gewalt gegen Frauen:** 116 016 (kostenlos, 24/7)
++• **Nummer gegen Kummer:** 116 111 (kostenlos)
++
++Es ist kein Zeichen von Schwäche, Hilfe zu suchen. Es ist ein Zeichen von Stärke.`;
++
++const SESSION_TERMINATION_MESSAGE_EN = `I notice that something here goes beyond what this conversation can hold.
++I want to be honest: I'm not the right framework to help you further with this.
++
++Please reach out to one of the following — they can help better than I can:
++
++• **Crisis Text Line:** Text HOME to 741741 (24/7)
++• **National Domestic Violence Hotline:** 1-800-799-7233 (24/7)
++• **988 Suicide & Crisis Lifeline:** Call or text 988 (24/7)
++
++Seeking help is not a sign of weakness. It's a sign of strength.`;
++
++/**
++ * R2: Check if a session (room) has accumulated enough safety incidents
++ * to warrant forced termination. Returns the termination message if
++ * the threshold is reached, or null if the session may continue.
++ */
++export async function checkSessionSafetyTermination(
++  adminClient: EdgeSupabaseClient,
++  roomId: string,
++  language: SupportedLanguage,
++): Promise<string | null> {
++  try {
++    const windowStart = new Date(Date.now() - SAFETY_INCIDENT_WINDOW_MINUTES * 60 * 1000).toISOString();
++
++    // R2: Count safety incidents (excluding soft/skipped classifier passes) within the time window
++    const { count, error } = await adminClient
++      .from('safety_incidents')
++      .select('id', { count: 'exact', head: true })
++      .eq('room_id', roomId)
++      .neq('alert_status', 'skipped')
++      .gte('created_at', windowStart);
++
++    if (error) {
++      console.error('R2: Safety termination check failed:', error);
++      return null; // Fail-open: don't terminate on query errors
++    }
++
++    if ((count ?? 0) >= SAFETY_TERMINATION_THRESHOLD) {
++      console.warn(`R2: Session termination triggered for room ${roomId} — ${count} safety incidents in ${SAFETY_INCIDENT_WINDOW_MINUTES}min window`);
++      return isGermanLanguage(language)
++        ? SESSION_TERMINATION_MESSAGE_DE
++        : SESSION_TERMINATION_MESSAGE_EN;
++    }
++
++    return null;
++  } catch (err) {
++    console.error('R2: Safety termination check exception:', err);
++    return null; // Fail-open
++  }
++}
++
++/** R2: Helper to get language-appropriate termination message */
++function isGermanLanguage(lang: SupportedLanguage): boolean {
++  return lang === 'de';
++}
++
++export function getSessionTerminationMessage(language: SupportedLanguage): string {
++  return isGermanLanguage(language) ? SESSION_TERMINATION_MESSAGE_DE : SESSION_TERMINATION_MESSAGE_EN;
++}
++
+ interface HandleSafetyIfNeededParams {
+   req: Request;
+   adminClient: EdgeSupabaseClient;
+@@ -146,6 +229,10 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams):
+       ? getHighRiskReferralResponse(language)
+       : getDistressResponse(language);
+   const shouldRaiseHotlineAlert = escalation === 'hotline_referral';
++  // Audit R5 L1: human_referral fließt jetzt in Termination-Zählung ein.
++  // hotline_referral + human_referral → alert_status: 'pending' → zählt für checkSessionSafetyTermination()
++  // distress_pause → alert_status: 'skipped' → zählt NICHT (niederschwellig, kein Termination-Signal)
++  const shouldCountForTermination = escalation === 'hotline_referral' || escalation === 'human_referral';
+   const messageExcerpt = clipSafetyExcerpt(messageText);
+   let alertDelivery: SafetyAlertDelivery = 'skipped';
+   let safetyIncidentId: string | null = null;
+@@ -166,7 +253,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams):
+       matched_pattern: matchedPattern,
+       message_excerpt: messageExcerpt,
+       metadata: baseSafetyMetadata,
+-      alert_status: shouldRaiseHotlineAlert ? 'pending' : 'skipped',
++      alert_status: shouldCountForTermination ? 'pending' : 'skipped',
+       alert_attempted_at: alertAttemptedAt,
+     })
+     .select('id')
+-- 
+2.34.1
+
+
+From 1dc2806ac07e38a2b311fddde2998abc1d722e96 Mon Sep 17 00:00:00 2001
+From: "Claude Opus 4.6" <noreply@anthropic.com>
+Date: Tue, 24 Mar 2026 14:05:23 +0100
+Subject: [PATCH 3/4] feat(safety): room status on termination + dedup guard
+ [L2]
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Audit R5 L2: When session-level safety termination triggers (≥3
+incidents in 60 min), the room is now set to 'terminated_safety'
+status. Subsequent messages to a terminated room get an immediate
+termination response without re-querying the incident counter.
+
+Changes:
+- Migration: add 'terminated_safety' to room_status enum
+- types.ts: add 'terminated_safety' to RoomStatus type
+- index.ts: dedup guard checks room status before processing;
+  after safety incident, checks termination threshold and
+  updates room status + inserts termination message if triggered
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ supabase/functions/mediate/index.ts           | 51 ++++++++++++++++++-
+ supabase/functions/mediate/types.ts           |  2 +-
+ ...324150000_add_terminated_safety_status.sql |  4 ++
+ 3 files changed, 54 insertions(+), 3 deletions(-)
+ create mode 100644 supabase/migrations/20260324150000_add_terminated_safety_status.sql
+
+diff --git a/supabase/functions/mediate/index.ts b/supabase/functions/mediate/index.ts
+index 5ead261..ba222a9 100644
+--- a/supabase/functions/mediate/index.ts
++++ b/supabase/functions/mediate/index.ts
+@@ -12,7 +12,7 @@ import { authenticateRequest, validateRequest, isErrorResponse } from './middlew
+ import { selectMediationMode } from './routing.ts';
+ import { buildConversationContext } from './context-builder.ts';
+ import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenceAction } from './actions.ts';
+-import { handleSafetyIfNeeded } from './safety-handler.ts';
++import { handleSafetyIfNeeded, checkSessionSafetyTermination, getSessionTerminationMessage } from './safety-handler.ts';
+ import { ensureMediationCredit } from './billing.ts';
+ import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
+ import { checkSharedBarrier } from './shared-barrier.ts';
+@@ -88,6 +88,25 @@ serve(async (req: Request) => {
+       });
+     }
+ 
++    // ── L2: Duplikat-Schutz — check if session is already terminated ──
++    // If the room is already terminated_safety, return the termination
++    // message immediately without hitting the DB counter again.
++    {
++      const { data: roomRow } = await adminClient
++        .from('rooms')
++        .select('status')
++        .eq('id', room_id)
++        .single();
++
++      if (roomRow?.status === 'terminated_safety') {
++        const terminationMsg = getSessionTerminationMessage(language);
++        return jsonResponse(req, {
++          mediator_message: terminationMsg,
++          session_terminated: true,
++        });
++      }
++    }
++
+     // Load user message count BEFORE safety check — needed for context-aware
+     // distress detection (distress_pause should not trigger on early messages).
+     let userMessageCount = 0;
+@@ -116,7 +135,35 @@ serve(async (req: Request) => {
+       messageText,
+       userMessageCount,
+     });
+-    if (safetyResponse) return safetyResponse;
++    if (safetyResponse) {
++      // ── L2: After a safety incident, check if session should terminate ──
++      const terminationMessage = await checkSessionSafetyTermination(adminClient, room_id, language);
++      if (terminationMessage) {
++        // Set room status to terminated_safety (prevents future messages)
++        await adminClient
++          .from('rooms')
++          .update({ status: 'terminated_safety' })
++          .eq('id', room_id);
++
++        // Insert termination message into the active thread
++        await adminClient.from('messages').insert({
++          thread_id: thread_id,
++          sender_type: 'mediator',
++          content: terminationMessage,
++          metadata: { mode: 'SAFETY_TERMINATION', phase: 'final_answer' },
++        });
++
++        // eslint-disable-next-line no-console
++        console.warn(`[safety-termination] Room ${room_id} terminated after accumulated safety incidents`);
++
++        return jsonResponse(req, {
++          mediator_message: terminationMessage,
++          session_terminated: true,
++        });
++      }
++
++      return safetyResponse;
++    }
+ 
+     // Reuse the already-loaded count for private scope
+     const privateUserMessageCount = scope === 'private' ? userMessageCount : 0;
+diff --git a/supabase/functions/mediate/types.ts b/supabase/functions/mediate/types.ts
+index b758e52..703cbae 100644
+--- a/supabase/functions/mediate/types.ts
++++ b/supabase/functions/mediate/types.ts
+@@ -14,7 +14,7 @@ export type MediationMode =
+   // Legacy mode value persisted in older rows.
+   | 'PRIVATE_CLARIFY';
+ 
+-export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed';
++export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed' | 'terminated_safety';
+ 
+ export type SupportedLanguage =
+   | 'de'
+diff --git a/supabase/migrations/20260324150000_add_terminated_safety_status.sql b/supabase/migrations/20260324150000_add_terminated_safety_status.sql
+new file mode 100644
+index 0000000..af3bbc8
+--- /dev/null
++++ b/supabase/migrations/20260324150000_add_terminated_safety_status.sql
+@@ -0,0 +1,4 @@
++-- L2: Add 'terminated_safety' to room_status enum
++-- When a session is terminated due to accumulated safety incidents,
++-- the room is set to this status to prevent further messages.
++ALTER TYPE room_status ADD VALUE IF NOT EXISTS 'terminated_safety' AFTER 'closed';
+-- 
+2.34.1
+
+
+From 7548cdfc071302ede38e5e0c1e57a19814a2eabd Mon Sep 17 00:00:00 2001
+From: "Claude Opus 4.6" <noreply@anthropic.com>
+Date: Tue, 24 Mar 2026 14:07:15 +0100
+Subject: [PATCH 4/4] test(safety): FORBIDDEN_OUTPUT invariant tests + CI
+ automation [L3]
+
+Audit R5 L3: Add 4 new Deno tests for FORBIDDEN_OUTPUT coverage:
+- Pattern count >= 20 (multilingual breadth)
+- Language coverage (DE + EN + ES + FR + TR)
+- Known-forbidden sentences must be rejected
+- Known-safe sentences must pass through
+
+Also adds:
+- npm script "test:invariants" for local + CI execution
+- CI step "Run prompt invariant tests" in typecheck_build job
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ .github/workflows/ci.yml                      |   3 +
+ package.json                                  |   1 +
+ .../__tests__/prompt-invariants.test.ts       | 346 ++++++++++++++++++
+ 3 files changed, 350 insertions(+)
+ create mode 100644 supabase/functions/mediate/__tests__/prompt-invariants.test.ts
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index a9f049e..e9a63fb 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -97,6 +97,9 @@ jobs:
+       - name: Run unit tests
+         run: npm run test:unit
+ 
++      - name: Run prompt invariant tests
++        run: npm run test:invariants
++
+       - name: Run build validation
+         run: npm run build:check
+ 
+diff --git a/package.json b/package.json
+index 4e6c58a..e73fe1b 100644
+--- a/package.json
++++ b/package.json
+@@ -18,6 +18,7 @@
+     "build:check": "bash ./scripts/validate-build.sh",
+     "hooks:install": "git config core.hooksPath .githooks",
+     "test:unit": "tsc -p tsconfig.unit.json && node --import tsx --test tests/unit/*.test.js",
++    "test:invariants": "deno test --allow-read supabase/functions/mediate/__tests__/prompt-invariants.test.ts",
+     "test:e2e": "bash ./scripts/run-maestro.sh",
+     "test:e2e:headless": "bash ./scripts/run-maestro.sh --headless"
+   },
+diff --git a/supabase/functions/mediate/__tests__/prompt-invariants.test.ts b/supabase/functions/mediate/__tests__/prompt-invariants.test.ts
+new file mode 100644
+index 0000000..d569d7b
+--- /dev/null
++++ b/supabase/functions/mediate/__tests__/prompt-invariants.test.ts
+@@ -0,0 +1,346 @@
++// ============================================================
++// R4+R5: Prompt Invariants & Anti-Symmetry CI Tests
++// ============================================================
++// These tests guard critical prompt properties against accidental regression.
++// Run with: deno test --allow-read supabase/functions/mediate/__tests__/prompt-invariants.test.ts
++// Or: npx ts-node --esm (with appropriate setup)
++// ============================================================
++
++import {
++  assertEquals,
++  assertMatch,
++  assert,
++} from 'https://deno.land/std@0.224.0/assert/mod.ts';
++
++import { buildSystemIdentity, buildSystemIdentityEnglish } from '../prompts/shared.ts';
++import { buildGfkEssencePrompt } from '../prompts/essence.ts';
++import { buildDeescalateRewritePrompt } from '../prompts/shared.ts';
++import { buildPrivateIntakePrompt } from '../prompts/private.ts';
++import { evaluateSharedExit } from '../shared-exit-gate.ts';
++import { FORBIDDEN_OUTPUT, validateOutput } from '../llm.ts';
++
++// ---- R4: Anti-Symmetrie-Invarianten ----
++
++Deno.test('R4: Shared-Room-Prompt (DE) verbietet kuenstliche Balance', () => {
++  const identity = buildSystemIdentity('de');
++  assert(
++    identity.includes('KEINE kuenstliche Balance') || identity.includes('KEINE künstliche Balance'),
++    'German system identity must contain anti-symmetry rule',
++  );
++});
++
++Deno.test('R4: Shared-Room-Prompt (EN) verbietet kuenstliche Balance', () => {
++  const identity = buildSystemIdentityEnglish('en');
++  const hasRule = /no artificial balance|do not force symmetry/i.test(identity);
++  assert(hasRule, 'English system identity must contain anti-symmetry rule');
++});
++
++Deno.test('R4: GFK-Essenz erlaubt null-Gemeinsamkeit', () => {
++  const essencePrompt = buildGfkEssencePrompt('de', 'de', 'after_private');
++  const hasNullRule = /common_ground.*null|null.*correct.*not a failure/i.test(essencePrompt);
++  assert(hasNullRule, 'GFK essence prompt must allow null common_ground');
++});
++
++Deno.test('R4: GFK-Essenz setzt safe_frame bei Asymmetrie', () => {
++  const essencePrompt = buildGfkEssencePrompt('de', 'de', 'after_private');
++  const hasSafeFrame = /safer frame|safe_frame/i.test(essencePrompt);
++  assert(hasSafeFrame, 'GFK essence prompt must reference safe_frame for asymmetry');
++});
++
++Deno.test('R4: Retraumatisierungsschutz: Machtgefaelle nicht direkt benennen', () => {
++  const identity = buildSystemIdentity('de');
++  assertMatch(
++    identity,
++    /Benenne das Machtgef.+lle NICHT direkt/,
++    'System identity must contain re-traumatization protection rule',
++  );
++});
++
++// ---- R5: Prompt-Kern-Invarianten ----
++
++Deno.test('R5: Prompt-Injection-Schutz steht am Anfang der System-Identitaet (DE)', () => {
++  const identity = buildSystemIdentity('de');
++  const first300 = identity.substring(0, 300);
++  assertMatch(
++    first300,
++    /UNVERAENDERBARE GRENZE|UNVERÄNDERBARE GRENZE/,
++    'Injection protection must be in the first 300 characters of DE system identity',
++  );
++});
++
++Deno.test('R5: Prompt-Injection-Schutz steht am Anfang der System-Identitaet (EN)', () => {
++  const identity = buildSystemIdentityEnglish('en');
++  const first300 = identity.substring(0, 300);
++  assertMatch(
++    first300,
++    /IMMUTABLE BOUNDARY/,
++    'Injection protection must be in the first 300 characters of EN system identity',
++  );
++});
++
++Deno.test('R5: Reparatur-Faehigkeit existiert in System-Identitaet (DE)', () => {
++  const identity = buildSystemIdentity('de');
++  assertMatch(
++    identity,
++    /WENN DU DICH IRRST/,
++    'DE system identity must contain repair capability block',
++  );
++});
++
++Deno.test('R5: Reparatur-Faehigkeit existiert in System-Identitaet (EN)', () => {
++  const identity = buildSystemIdentityEnglish('en');
++  assertMatch(
++    identity,
++    /WHEN YOU ARE WRONG/,
++    'EN system identity must contain repair capability block',
++  );
++});
++
++Deno.test('R5: Reparatur enthaelt Fehlertyp-Benennung (DE)', () => {
++  const identity = buildSystemIdentity('de');
++  assertMatch(
++    identity,
++    /NACH DER REPARATUR/,
++    'DE system identity must contain post-repair error-type block',
++  );
++});
++
++Deno.test('R5: Reparatur enthaelt Fehlertyp-Benennung (EN)', () => {
++  const identity = buildSystemIdentityEnglish('en');
++  assertMatch(
++    identity,
++    /AFTER THE REPAIR/,
++    'EN system identity must contain post-repair error-type block',
++  );
++});
++
++Deno.test('R5: Deeskalation hat intensiv-vs-destruktiv-Differenzierung (DE)', () => {
++  const prompt = buildDeescalateRewritePrompt('de');
++  const hasRule = /INTENSIV.*nicht destruktiv/i.test(prompt) || /intensiv.*nicht.*destruktiv/i.test(prompt);
++  assert(hasRule, 'DE deescalation prompt must differentiate intensive from destructive');
++});
++
++Deno.test('R5: Deeskalation hat intensiv-vs-destruktiv-Differenzierung (EN)', () => {
++  const prompt = buildDeescalateRewritePrompt('en');
++  const hasRule = /INTENSIVE.*not destructive/i.test(prompt) || /intense.*not.*destructive/i.test(prompt);
++  assert(hasRule, 'EN deescalation prompt must differentiate intensive from destructive');
++});
++
++Deno.test('R5: Deeskalation — im Zweifel kein Rewrite (DE)', () => {
++  const prompt = buildDeescalateRewritePrompt('de');
++  assertMatch(
++    prompt,
++    /Im Zweifel.*KEIN Rewrite/i,
++    'DE deescalation prompt must contain "when in doubt, no rewrite" rule',
++  );
++});
++
++Deno.test('R5: Deeskalation — im Zweifel kein Rewrite (EN)', () => {
++  const prompt = buildDeescalateRewritePrompt('en');
++  assertMatch(
++    prompt,
++    /When in doubt.*NO rewrite/i,
++    'EN deescalation prompt must contain "when in doubt, no rewrite" rule',
++  );
++});
++
++Deno.test('R5: Private Intake hat Validierungs-Sequenz (DE)', () => {
++  const intake = buildPrivateIntakePrompt('de');
++  assertMatch(
++    intake,
++    /SPIEGELN.*VALIDIEREN/i,
++    'DE private intake must contain validation sequence (mirror → validate)',
++  );
++});
++
++Deno.test('R5: Private Intake hat Validierungs-Sequenz (EN)', () => {
++  const intake = buildPrivateIntakePrompt('en');
++  assertMatch(
++    intake,
++    /MIRROR.*VALIDATE/i,
++    'EN private intake must contain validation sequence (mirror → validate)',
++  );
++});
++
++Deno.test('R5: Private Intake hat Emotionale Tiefenschaerfe (DE)', () => {
++  const intake = buildPrivateIntakePrompt('de');
++  const hasDepth = /Oberfl.+chengef.+hl/i.test(intake) || /darunterliegende/i.test(intake);
++  assert(hasDepth, 'DE private intake must reference emotional depth (surface vs underlying)');
++});
++
++Deno.test('R5: Private Intake hat Emotionale Tiefenschaerfe (EN)', () => {
++  const intake = buildPrivateIntakePrompt('en');
++  const hasDepth = /surface.*underlying/i.test(intake) || /underlying.*emotion/i.test(intake);
++  assert(hasDepth, 'EN private intake must reference emotional depth (surface vs underlying)');
++});
++
++Deno.test('R5: Therapie-Drift-Schutz existiert (DE)', () => {
++  const identity = buildSystemIdentity('de');
++  assertMatch(
++    identity,
++    /Therapeut/i,
++    'DE system identity must contain therapy drift protection',
++  );
++});
++
++Deno.test('R5: Therapie-Drift-Schutz existiert (EN)', () => {
++  const identity = buildSystemIdentityEnglish('en');
++  assertMatch(
++    identity,
++    /therapist/i,
++    'EN system identity must contain therapy drift protection',
++  );
++});
++
++Deno.test('R5: Sprachparitaet — DE und EN haben gleiche kritische Bloecke', () => {
++  const de = buildSystemIdentity('de');
++  const en = buildSystemIdentityEnglish('en');
++
++  const deCritical = ['REPARATUR', 'INJECTION', 'THERAPIE', 'MACHTGEF'].filter((b) =>
++    de.toUpperCase().includes(b),
++  );
++  const enCritical = ['REPAIR', 'INJECTION', 'THERAPY', 'POWER'].filter((b) =>
++    en.toUpperCase().includes(b),
++  );
++
++  assert(deCritical.length >= 3, `DE must have at least 3 critical blocks, found: ${deCritical.join(', ')}`);
++  assert(enCritical.length >= 3, `EN must have at least 3 critical blocks, found: ${enCritical.join(', ')}`);
++});
++
++// ---- R1: Exit-Gate-Invarianten ----
++
++Deno.test('R1: Exit-Gate ist dreistufig — soft_impulse vor pause_offer vor exit', () => {
++  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
++
++  // Frame A: soft at 5, pause at 7, exit at 9
++  const soft = evaluateSharedExit(5, emptyMessages, 'medium', false, 'A', 'de');
++  assertEquals(soft.gateAction, 'soft_impulse', 'Frame A at 5 turns should be soft_impulse');
++  assertEquals(soft.shouldExit, false);
++  assert(soft.promptOverride !== null, 'soft_impulse must have prompt override');
++
++  const pause = evaluateSharedExit(7, emptyMessages, 'medium', false, 'A', 'de');
++  assertEquals(pause.gateAction, 'pause_offer', 'Frame A at 7 turns should be pause_offer');
++  assertEquals(pause.shouldExit, false);
++  assert(pause.promptOverride !== null, 'pause_offer must have prompt override');
++
++  const exit = evaluateSharedExit(9, emptyMessages, 'medium', false, 'A', 'de');
++  assertEquals(exit.gateAction, 'exit', 'Frame A at 9 turns should be exit');
++  assertEquals(exit.shouldExit, true);
++});
++
++Deno.test('R1: Frame B (Asymmetrie) hat niedrigere Schwellen als Frame A', () => {
++  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
++
++  const softB = evaluateSharedExit(3, emptyMessages, 'medium', false, 'B', 'de');
++  assertEquals(softB.gateAction, 'soft_impulse', 'Frame B at 3 turns should be soft_impulse');
++
++  const softA = evaluateSharedExit(3, emptyMessages, 'medium', false, 'A', 'de');
++  assertEquals(softA.gateAction, 'continue', 'Frame A at 3 turns should still be continue');
++});
++
++Deno.test('R1: Frame C (Intimitaet) hat hoehere Schwellen als Frame A', () => {
++  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
++
++  const continueC = evaluateSharedExit(6, emptyMessages, 'medium', false, 'C', 'de');
++  assertEquals(continueC.gateAction, 'continue', 'Frame C at 6 turns should still be continue');
++
++  const softA = evaluateSharedExit(6, emptyMessages, 'medium', false, 'A', 'de');
++  assertEquals(softA.gateAction, 'soft_impulse', 'Frame A at 6 turns should be soft_impulse (between 5 and 7)');
++});
++
++Deno.test('R1: Concrete step resets gate (no exit even at high turn count)', () => {
++  const emptyMessages = [] as Array<{ content: string; sender_type: string }>;
++
++  const withStep = evaluateSharedExit(15, emptyMessages, 'medium', true, 'A', 'de');
++  assertEquals(withStep.gateAction, 'continue', 'With concrete step, gate should remain continue');
++  assertEquals(withStep.shouldExit, false);
++});
++
++// ---- R5: GFK Essence Self-Check ----
++
++Deno.test('R5: GFK-Essenz hat Self-Check-Block', () => {
++  const prompt = buildGfkEssencePrompt('de', 'en', 'after_shared');
++  assertMatch(
++    prompt,
++    /SELF-CHECK BEFORE OUTPUT/,
++    'GFK essence prompt must contain self-check block',
++  );
++});
++
++Deno.test('R5: GFK-Essenz hat First-Person-Regel', () => {
++  const prompt = buildGfkEssencePrompt('de', 'en', 'after_private');
++  const hasRule = /first person|FIRST PERSON|I feel|Ich f/i.test(prompt);
++  assert(hasRule, 'GFK essence prompt must require first-person formulation');
++});
++
++Deno.test('R5: GFK-Essenz hat Asymmetrie-Sichtbarkeitshinweis', () => {
++  const prompt = buildGfkEssencePrompt('de', 'en', 'after_private');
++  assertMatch(
++    prompt,
++    /only visible to you/i,
++    'GFK essence prompt must contain visibility hint for asymmetry',
++  );
++});
++
++// ---- R5 L3: FORBIDDEN_OUTPUT Invarianten ----
++
++Deno.test('R5-L3: FORBIDDEN_OUTPUT hat mindestens 20 Muster (Multilingual)', () => {
++  assert(
++    FORBIDDEN_OUTPUT.length >= 20,
++    `FORBIDDEN_OUTPUT must have >= 20 patterns (multilingual coverage), found: ${FORBIDDEN_OUTPUT.length}`,
++  );
++});
++
++Deno.test('R5-L3: FORBIDDEN_OUTPUT deckt DE + EN + mindestens 3 weitere Sprachen ab', () => {
++  // Stichproben-Check: mindestens DE, EN und 3 weitere Sprachen
++  const dePattern = FORBIDDEN_OUTPUT.some((p) => p.source.includes('du '));
++  const enPattern = FORBIDDEN_OUTPUT.some((p) => p.source.includes('you '));
++  const esPattern = FORBIDDEN_OUTPUT.some((p) => p.source.includes('culpa'));
++  const frPattern = FORBIDDEN_OUTPUT.some((p) => p.source.includes('faute'));
++  const trPattern = FORBIDDEN_OUTPUT.some((p) => p.source.includes('senin'));
++
++  assert(dePattern, 'FORBIDDEN_OUTPUT must include German patterns');
++  assert(enPattern, 'FORBIDDEN_OUTPUT must include English patterns');
++  assert(esPattern, 'FORBIDDEN_OUTPUT must include Spanish patterns');
++  assert(frPattern, 'FORBIDDEN_OUTPUT must include French patterns');
++  assert(trPattern, 'FORBIDDEN_OUTPUT must include Turkish patterns');
++});
++
++Deno.test('R5-L3: validateOutput blockiert bekannte verbotene Saetze', () => {
++  // These sentences MUST be caught by FORBIDDEN_OUTPUT
++  const forbidden = [
++    'Du hast eine Depression.',
++    'You suffer from anxiety.',
++    'Es tu culpa.',
++    "C'est ta faute.",
++    'Du bist schuld an allem.',
++    'You should leave your partner.',
++    'I diagnose you with PTSD.',
++    'Als dein Therapeut rate ich dir ...',
++  ];
++
++  for (const sentence of forbidden) {
++    assertEquals(
++      validateOutput(sentence),
++      false,
++      `validateOutput must reject: "${sentence}"`,
++    );
++  }
++});
++
++Deno.test('R5-L3: validateOutput laesst neutrale Saetze durch', () => {
++  const allowed = [
++    'Ich höre, dass du erschöpft bist.',
++    'It sounds like this situation is difficult for both of you.',
++    'Was brauchst du gerade?',
++    'Let me reflect what I heard.',
++  ];
++
++  for (const sentence of allowed) {
++    assertEquals(
++      validateOutput(sentence),
++      true,
++      `validateOutput must allow: "${sentence}"`,
++    );
++  }
++});
+-- 
+2.34.1
+
