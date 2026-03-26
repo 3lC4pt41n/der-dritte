@@ -8,7 +8,9 @@
     "logout": "Déconnexion",
     "loading": "Chargement...",
     "derDritte": "Der Dritte",
-    "version": "Version {{number}}"
+    "version": "Version {{number}}",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
   },
   "errorBoundary": {
     "chatTitle": "Un problème est survenu",
@@ -237,7 +239,8 @@
     "legal": "Légal",
     "settings": "Paramètres",
     "passwordReset": "Nouveau mot de passe",
-    "essenceTimeline": "Essences"
+    "essenceTimeline": "Essences",
+    "memoryInsight": "Mes souvenirs"
   },
   "settings": {
     "language": "Langue",
@@ -366,5 +369,44 @@
     "statusPaused": "En pause",
     "statusCompleted": "Terminé",
     "statusReferral": "Orientation"
+  },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Essences"
+  },
+  "memoryConsent": {
+    "title": "Mémoire et confidentialité",
+    "settingsDesc": "Gérer la mémoire de session et les profils de sécurité",
+    "description": "Der Dritte peut se souvenir de schémas issus de conversations précédentes pour mieux vous accompagner. Vous décidez si et comment ces souvenirs sont conservés.",
+    "consentLabel": "Mémoire de session",
+    "consentHint": "Permet au médiateur de reconnaître des schémas de sessions précédentes et de les intégrer avec douceur. Pas de citations textuelles, uniquement des observations structurées.",
+    "safetyLabel": "Refuser le profil de sécurité",
+    "safetyHint": "S'oppose au stockage des données d'escalade de sécurité (RGPD art. 21). Cela peut affecter la protection lors de sessions futures.",
+    "infoText": "Vos souvenirs sont conservés sous forme d'observations structurées — jamais sous forme de citations textuelles. Vous pouvez les supprimer à tout moment. Les profils de sécurité sont automatiquement supprimés après 12 mois. Base juridique : Art. 6(1)(a) (consentement) et Art. 6(1)(f) (intérêt légitime pour les profils de sécurité)."
+  },
+  "memoryInsight": {
+    "title": "Mes souvenirs",
+    "settingsDesc": "Consulter et gérer vos souvenirs enregistrés",
+    "emptyTitle": "Aucun souvenir pour le moment",
+    "emptyDesc": "Der Dritte n'a pas encore enregistré de souvenirs. Ils sont créés à partir des résumés de session après la fermeture d'une salle.",
+    "deleteTitle": "Supprimer le souvenir ?",
+    "deleteMessage": "Ce souvenir sera définitivement supprimé.",
+    "deleteConfirm": "Supprimer",
+    "deleteOne": "Supprimer",
+    "deleteError": "Impossible de supprimer le souvenir. Veuillez réessayer.",
+    "deleteAllTitle": "Supprimer tous les souvenirs ?",
+    "deleteAllMessage": "Tous vos souvenirs seront définitivement supprimés. Cette action est irréversible.",
+    "deleteAllConfirm": "Tout supprimer",
+    "deleteAll": "Supprimer tous les souvenirs"
+  },
+  "processContract": {
+    "title": "Règles de conversation",
+    "description": "Avant que la conversation partagée ne commence, veuillez confirmer ces règles. Elles contribuent à maintenir un espace sûr et respectueux.",
+    "confirm": "J'accepte",
+    "confirmed": "Confirmé",
+    "notReady": "Pas encore",
+    "waitingForPartner": "Vous avez confirmé. En attente de l'autre personne...",
+    "loadError": "Impossible de charger les règles de conversation.",
+    "confirmError": "Impossible de sauvegarder la confirmation. Veuillez réessayer."
   }
 }

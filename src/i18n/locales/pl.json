@@ -8,7 +8,9 @@
     "logout": "Wyloguj",
     "loading": "Ładowanie...",
     "derDritte": "Der Dritte",
-    "version": "Wersja {{number}}"
+    "version": "Wersja {{number}}",
+    "cancel": "Anuluj",
+    "save": "Zapisz"
   },
   "errorBoundary": {
     "chatTitle": "Coś poszło nie tak",
@@ -237,7 +239,8 @@
     "legal": "Prawo",
     "settings": "Ustawienia",
     "passwordReset": "Nowe hasło",
-    "essenceTimeline": "Esencje"
+    "essenceTimeline": "Esencje",
+    "memoryInsight": "Moje wspomnienia"
   },
   "settings": {
     "language": "Język",
@@ -366,5 +369,44 @@
     "statusPaused": "Wstrzymane",
     "statusCompleted": "Zakończone",
     "statusReferral": "Przekierowanie"
+  },
+  "roomTabs": {
+    "chat": "Czat",
+    "essences": "Esencje"
+  },
+  "memoryConsent": {
+    "title": "Pamięć i prywatność",
+    "settingsDesc": "Zarządzaj pamięcią sesji i profilami bezpieczeństwa",
+    "description": "Der Dritte może pamiętać wzorce z wcześniejszych rozmów, aby lepiej Cię wspierać. Ty decydujesz, czy i jak te wspomnienia są zapisywane.",
+    "consentLabel": "Pamięć sesji",
+    "consentHint": "Pozwala mediatorowi rozpoznawać wzorce z wcześniejszych sesji i delikatnie je uwzględniać. Bez dosłownych cytatów, tylko ustrukturyzowane obserwacje.",
+    "safetyLabel": "Sprzeciw wobec profilu bezpieczeństwa",
+    "safetyHint": "Sprzeciwia się przechowywaniu danych eskalacji bezpieczeństwa (RODO art. 21). Może to wpłynąć na ochronę w przyszłych sesjach.",
+    "infoText": "Twoje wspomnienia są przechowywane jako ustrukturyzowane obserwacje — nigdy jako dosłowne cytaty. Możesz je usunąć w dowolnym momencie. Profile bezpieczeństwa są automatycznie usuwane po 12 miesiącach. Podstawa prawna: Art. 6 ust. 1 lit. a (zgoda) i Art. 6 ust. 1 lit. f (uzasadniony interes w przypadku profili bezpieczeństwa)."
+  },
+  "memoryInsight": {
+    "title": "Moje wspomnienia",
+    "settingsDesc": "Przeglądaj i zarządzaj zapisanymi wspomnieniami",
+    "emptyTitle": "Brak wspomnień",
+    "emptyDesc": "Der Dritte nie zapisał jeszcze żadnych wspomnień. Są tworzone z podsumowań sesji po zamknięciu pokoju.",
+    "deleteTitle": "Usunąć wspomnienie?",
+    "deleteMessage": "To wspomnienie zostanie trwale usunięte.",
+    "deleteConfirm": "Usuń",
+    "deleteOne": "Usuń",
+    "deleteError": "Nie udało się usunąć wspomnienia. Spróbuj ponownie.",
+    "deleteAllTitle": "Usunąć wszystkie wspomnienia?",
+    "deleteAllMessage": "Wszystkie twoje wspomnienia zostaną trwale usunięte. Tej operacji nie można cofnąć.",
+    "deleteAllConfirm": "Usuń wszystko",
+    "deleteAll": "Usuń wszystkie wspomnienia"
+  },
+  "processContract": {
+    "title": "Zasady rozmowy",
+    "description": "Przed rozpoczęciem wspólnej rozmowy potwierdź te zasady. Pomagają utrzymać bezpieczną i pełną szacunku przestrzeń.",
+    "confirm": "Zgadzam się",
+    "confirmed": "Potwierdzone",
+    "notReady": "Jeszcze nie",
+    "waitingForPartner": "Potwierdzono. Czekanie na drugą osobę...",
+    "loadError": "Nie udało się załadować zasad rozmowy.",
+    "confirmError": "Nie udało się zapisać potwierdzenia. Spróbuj ponownie."
   }
 }

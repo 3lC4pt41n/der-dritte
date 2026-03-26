@@ -8,7 +8,9 @@
     "logout": "로그아웃",
     "loading": "불러오는 중...",
     "derDritte": "Der Dritte",
-    "version": "버전 {{number}}"
+    "version": "버전 {{number}}",
+    "cancel": "취소",
+    "save": "저장"
   },
   "errorBoundary": {
     "chatTitle": "문제가 발생했습니다",
@@ -237,7 +239,8 @@
     "legal": "법적 정보",
     "settings": "설정",
     "passwordReset": "새 비밀번호",
-    "essenceTimeline": "핵심 요약"
+    "essenceTimeline": "핵심 요약",
+    "memoryInsight": "나의 기억"
   },
   "settings": {
     "language": "언어",
@@ -366,5 +369,44 @@
     "statusPaused": "일시정지",
     "statusCompleted": "완료",
     "statusReferral": "지원 권장"
+  },
+  "roomTabs": {
+    "chat": "채팅",
+    "essences": "에센스"
+  },
+  "memoryConsent": {
+    "title": "기억 및 개인정보",
+    "settingsDesc": "세션 기억 및 안전 프로필 관리",
+    "description": "Der Dritte는 이전 대화의 패턴을 기억하여 더 나은 지원을 제공할 수 있습니다. 이러한 기억의 저장 여부와 방법은 당신이 결정합니다.",
+    "consentLabel": "세션 기억",
+    "consentHint": "중재자가 이전 세션의 패턴을 인식하고 부드럽게 반영할 수 있도록 합니다. 직접 인용 없이 구조화된 관찰만 사용됩니다.",
+    "safetyLabel": "안전 프로필 반대",
+    "safetyHint": "안전 에스컬레이션 데이터 저장에 반대합니다(GDPR 제21조). 향후 세션의 보호에 영향을 미칠 수 있습니다.",
+    "infoText": "기억은 구조화된 관찰로 저장되며, 직접 인용으로 저장되지 않습니다. 언제든지 삭제할 수 있습니다. 안전 프로필은 12개월 후 자동으로 삭제됩니다. 법적 근거: 제6조(1)(a)(동의) 및 제6조(1)(f)(안전 프로필에 대한 정당한 이익)."
+  },
+  "memoryInsight": {
+    "title": "나의 기억",
+    "settingsDesc": "저장된 기억 보기 및 관리",
+    "emptyTitle": "아직 기억이 없습니다",
+    "emptyDesc": "Der Dritte는 아직 기억을 저장하지 않았습니다. 방이 닫힌 후 세션 요약에서 생성됩니다.",
+    "deleteTitle": "기억을 삭제하시겠습니까?",
+    "deleteMessage": "이 기억은 영구적으로 삭제됩니다.",
+    "deleteConfirm": "삭제",
+    "deleteOne": "삭제",
+    "deleteError": "기억을 삭제할 수 없습니다. 다시 시도해주세요.",
+    "deleteAllTitle": "모든 기억을 삭제하시겠습니까?",
+    "deleteAllMessage": "모든 기억이 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "deleteAllConfirm": "모두 삭제",
+    "deleteAll": "모든 기억 삭제"
+  },
+  "processContract": {
+    "title": "대화 규칙",
+    "description": "공유 대화가 시작되기 전에 이 규칙을 확인해주세요. 안전하고 존중하는 공간을 유지하는 데 도움이 됩니다.",
+    "confirm": "동의합니다",
+    "confirmed": "확인됨",
+    "notReady": "아직 아닙니다",
+    "waitingForPartner": "확인했습니다. 상대방을 기다리고 있습니다...",
+    "loadError": "대화 규칙을 불러올 수 없습니다.",
+    "confirmError": "확인을 저장할 수 없습니다. 다시 시도해주세요."
   }
 }

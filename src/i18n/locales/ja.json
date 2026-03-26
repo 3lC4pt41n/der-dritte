@@ -8,7 +8,9 @@
     "logout": "ログアウト",
     "loading": "読み込み中...",
     "derDritte": "Der Dritte",
-    "version": "バージョン {{number}}"
+    "version": "バージョン {{number}}",
+    "cancel": "キャンセル",
+    "save": "保存"
   },
   "errorBoundary": {
     "chatTitle": "問題が発生しました",
@@ -237,7 +239,8 @@
     "legal": "法的情報",
     "settings": "設定",
     "passwordReset": "新しいパスワード",
-    "essenceTimeline": "エッセンス"
+    "essenceTimeline": "エッセンス",
+    "memoryInsight": "私の記憶"
   },
   "settings": {
     "language": "言語",
@@ -366,5 +369,44 @@
     "statusPaused": "一時停止",
     "statusCompleted": "完了",
     "statusReferral": "支援先案内"
+  },
+  "roomTabs": {
+    "chat": "チャット",
+    "essences": "エッセンス"
+  },
+  "memoryConsent": {
+    "title": "メモリーとプライバシー",
+    "settingsDesc": "セッションメモリーと安全プロファイルを管理",
+    "description": "Der Dritteは過去の会話のパターンを記憶し、より良いサポートを提供できます。記憶の保存方法はあなたが決めます。",
+    "consentLabel": "セッションメモリー",
+    "consentHint": "メディエーターが以前のセッションのパターンを認識し、穏やかに取り入れることを許可します。逐語的な引用はなく、構造化された観察のみです。",
+    "safetyLabel": "安全プロファイルに異議を申し立てる",
+    "safetyHint": "安全エスカレーションデータの保存に異議を申し立てます（GDPR第21条）。これは将来のセッションでの保護に影響する場合があります。",
+    "infoText": "あなたの記憶は構造化された観察として保存されます。逐語的な引用としては保存されません。いつでも削除できます。安全プロファイルは12か月後に自動的に削除されます。法的根拠：第6条(1)(a)（同意）および第6条(1)(f)（安全プロファイルの正当な利益）。"
+  },
+  "memoryInsight": {
+    "title": "私の記憶",
+    "settingsDesc": "保存された記憶を表示・管理する",
+    "emptyTitle": "まだ記憶がありません",
+    "emptyDesc": "Der Dritteはまだ記憶を保存していません。ルームが閉じられた後、セッションの要約から作成されます。",
+    "deleteTitle": "記憶を削除しますか？",
+    "deleteMessage": "この記憶は完全に削除されます。",
+    "deleteConfirm": "削除",
+    "deleteOne": "削除",
+    "deleteError": "記憶を削除できませんでした。もう一度お試しください。",
+    "deleteAllTitle": "すべての記憶を削除しますか？",
+    "deleteAllMessage": "すべての記憶が完全に削除されます。この操作は元に戻せません。",
+    "deleteAllConfirm": "すべて削除",
+    "deleteAll": "すべての記憶を削除"
+  },
+  "processContract": {
+    "title": "会話ルール",
+    "description": "共有の会話が始まる前に、これらのルールを確認してください。安全で敬意のある空間を保つのに役立ちます。",
+    "confirm": "同意します",
+    "confirmed": "確認済み",
+    "notReady": "まだです",
+    "waitingForPartner": "確認しました。相手の方を待っています...",
+    "loadError": "会話ルールを読み込めませんでした。",
+    "confirmError": "確認を保存できませんでした。もう一度お試しください。"
   }
 }

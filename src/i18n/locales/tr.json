@@ -8,7 +8,9 @@
     "logout": "Çıkış yap",
     "loading": "Yükleniyor...",
     "derDritte": "Der Dritte",
-    "version": "Sürüm {{number}}"
+    "version": "Sürüm {{number}}",
+    "cancel": "İptal",
+    "save": "Kaydet"
   },
   "errorBoundary": {
     "chatTitle": "Bir şeyler ters gitti",
@@ -237,7 +239,8 @@
     "legal": "Yasal",
     "settings": "Ayarlar",
     "passwordReset": "Yeni şifre",
-    "essenceTimeline": "Özler"
+    "essenceTimeline": "Özler",
+    "memoryInsight": "Anılarım"
   },
   "settings": {
     "language": "Dil",
@@ -366,5 +369,44 @@
     "statusPaused": "Duraklatıldı",
     "statusCompleted": "Tamamlandı",
     "statusReferral": "Yönlendirme"
+  },
+  "roomTabs": {
+    "chat": "Sohbet",
+    "essences": "Özler"
+  },
+  "memoryConsent": {
+    "title": "Hafıza ve gizlilik",
+    "settingsDesc": "Oturum hafızasını ve güvenlik profillerini yönet",
+    "description": "Der Dritte, sizi daha iyi desteklemek için önceki konuşmalardan kalıpları hatırlayabilir. Bu anıların kaydedilip kaydedilmeyeceğine ve nasıl kaydedileceğine siz karar verirsiniz.",
+    "consentLabel": "Oturum hafızası",
+    "consentHint": "Arabulucunun önceki oturumlardan kalıpları tanımasına ve bunları nazikçe dahil etmesine olanak tanır. Birebir alıntı yok, yalnızca yapılandırılmış gözlemler.",
+    "safetyLabel": "Güvenlik profiline itiraz et",
+    "safetyHint": "Güvenlik tırmanma verilerinin saklanmasına itiraz eder (KVKK/GDPR madde 21). Bu, gelecek oturumlardaki korumayı etkileyebilir.",
+    "infoText": "Anılarınız yapılandırılmış gözlemler olarak saklanır — asla birebir alıntı olarak değil. İstediğiniz zaman silebilirsiniz. Güvenlik profilleri 12 ay sonra otomatik olarak silinir. Hukuki dayanak: Madde 6(1)(a) (onay) ve Madde 6(1)(f) (güvenlik profilleri için meşru menfaat)."
+  },
+  "memoryInsight": {
+    "title": "Anılarım",
+    "settingsDesc": "Kayıtlı anılarınızı görüntüleyin ve yönetin",
+    "emptyTitle": "Henüz anı yok",
+    "emptyDesc": "Der Dritte henüz hiçbir anı saklamadı. Anılar, bir oda kapandıktan sonra oturum özetlerinden oluşturulur.",
+    "deleteTitle": "Anı silinsin mi?",
+    "deleteMessage": "Bu anı kalıcı olarak silinecektir.",
+    "deleteConfirm": "Sil",
+    "deleteOne": "Sil",
+    "deleteError": "Anı silinemedi. Lütfen tekrar deneyin.",
+    "deleteAllTitle": "Tüm anılar silinsin mi?",
+    "deleteAllMessage": "Tüm anılarınız kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
+    "deleteAllConfirm": "Tümünü sil",
+    "deleteAll": "Tüm anıları sil"
+  },
+  "processContract": {
+    "title": "Konuşma kuralları",
+    "description": "Ortak konuşma başlamadan önce lütfen bu kuralları onaylayın. Alanı güvenli ve saygılı tutmaya yardımcı olurlar.",
+    "confirm": "Kabul ediyorum",
+    "confirmed": "Onaylandı",
+    "notReady": "Henüz değil",
+    "waitingForPartner": "Onayladınız. Diğer kişi bekleniyor...",
+    "loadError": "Konuşma kuralları yüklenemedi.",
+    "confirmError": "Onay kaydedilemedi. Lütfen tekrar deneyin."
   }
 }
