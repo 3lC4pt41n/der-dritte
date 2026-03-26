@@ -19,10 +19,7 @@ function normalizeProvider(provider: string | null | undefined): LinkedAuthProvi
   return null;
 }
 
-export function resolveLinkedAuthProviders(input: {
-  email?: string | null;
-  identities?: Pick<UserIdentity, 'provider'>[] | null;
-}): {
+export function resolveLinkedAuthProviders(input: { email?: string | null; identities?: Pick<UserIdentity, 'provider'>[] | null }): {
   primaryEmail: string | null;
   providers: LinkedAuthProviderState;
 } {
