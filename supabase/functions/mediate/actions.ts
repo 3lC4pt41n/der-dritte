@@ -195,6 +195,7 @@ export async function handleConfirmContractAction(params: ConfirmContractActionP
   return jsonResponse(req, {
     confirmed: true,
     both_confirmed: bothConfirmed,
+    my_role: participantRole,
     contract: {
       rules: getLocalizedRules(updated.rules, language),
       confirmed_a: updated.confirmed_a,
@@ -209,16 +210,17 @@ interface GetContractActionParams {
   req: Request;
   adminClient: EdgeSupabaseClient;
   roomId: string;
+  participantRole: RoomParticipantRole;
   language: SupportedLanguage;
 }
 
 export async function handleGetContractAction(params: GetContractActionParams): Promise<Response> {
-  const { req, adminClient, roomId, language } = params;
+  const { req, adminClient, roomId, participantRole, language } = params;
 
   const contract = await getProcessContract(adminClient, roomId);
 
   if (!contract) {
-    return jsonResponse(req, { contract: null });
+    return jsonResponse(req, { contract: null, my_role: participantRole });
   }
 
   return jsonResponse(req, {
@@ -228,5 +230,6 @@ export async function handleGetContractAction(params: GetContractActionParams): 
       confirmed_a: contract.confirmed_a,
       confirmed_b: contract.confirmed_b,
     },
+    my_role: participantRole,
   });
 }

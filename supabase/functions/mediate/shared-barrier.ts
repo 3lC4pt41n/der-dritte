@@ -29,20 +29,18 @@ export interface BarrierCheckResult {
  * substantively to just one side.
  */
 export async function checkSharedBarrier(adminClient: EdgeSupabaseClient, threadId: string, roomId: string): Promise<BarrierCheckResult> {
-  // 1. Find the last "real" mediator message (skip barrier_ack messages).
-  //    We filter by sender_type = 'mediator' and exclude phase = 'barrier_ack'.
+  // 1. Find the last substantive mediator message (exclude barrier_ack at the DB level).
+  //    Use a JSON containment filter to exclude messages where metadata->phase = 'barrier_ack'.
   const { data: lastMediatorRows } = await adminClient
     .from('messages')
-    .select('created_at, metadata')
+    .select('created_at')
     .eq('thread_id', threadId)
     .eq('sender_type', 'mediator')
+    .not('metadata->>phase', 'eq', 'barrier_ack')
     .order('created_at', { ascending: false })
-    .limit(5);
+    .limit(1);
 
-  // Find the first mediator message that is NOT a barrier_ack
-  const lastSubstantiveMediator = (lastMediatorRows ?? []).find(
-    (row) => (row.metadata as Record<string, unknown>)?.phase !== 'barrier_ack',
-  );
+  const lastSubstantiveMediator = lastMediatorRows?.[0] ?? null;
 
   const cutoff = lastSubstantiveMediator?.created_at ?? '1970-01-01T00:00:00Z';
 

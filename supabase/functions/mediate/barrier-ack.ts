@@ -38,24 +38,45 @@ const BARRIER_ACK_MESSAGES: Record<string, string> = {
 };
 
 /**
- * Persists a barrier ACK message in the shared thread.
+ * Persists a barrier ACK message in the shared thread, idempotently.
  * These are marked with `phase: 'barrier_ack'` so they can be
  * filtered out of the conversation context sent to the LLM.
+ *
+ * Before inserting a new ACK, check if the most recent message in the
+ * thread is already a barrier_ack from the mediator. If so, skip the insert
+ * to prevent ACK spam.
  *
  * @returns The ACK message content (for the HTTP response)
  */
 export async function persistBarrierAck(adminClient: EdgeSupabaseClient, threadId: string, language: SupportedLanguage): Promise<string> {
   const content = BARRIER_ACK_MESSAGES[language] ?? BARRIER_ACK_MESSAGES.en;
 
-  await adminClient.from('messages').insert({
-    thread_id: threadId,
-    sender_type: 'mediator',
-    content,
-    metadata: {
-      mode: 'SHARED_BRIDGE',
-      phase: 'barrier_ack',
-    },
-  });
+  // Check if the most recent message in the thread is already a barrier_ack
+  const { data: recentMessages } = await adminClient
+    .from('messages')
+    .select('metadata, sender_type')
+    .eq('thread_id', threadId)
+    .eq('sender_type', 'mediator')
+    .order('created_at', { ascending: false })
+    .limit(1);
+
+  const mostRecentMessage = recentMessages?.[0];
+  const isLastMessageBarrierAck =
+    mostRecentMessage &&
+    (mostRecentMessage.metadata as Record<string, unknown>)?.phase === 'barrier_ack';
+
+  // Only insert if the last message is not already a barrier_ack
+  if (!isLastMessageBarrierAck) {
+    await adminClient.from('messages').insert({
+      thread_id: threadId,
+      sender_type: 'mediator',
+      content,
+      metadata: {
+        mode: 'SHARED_BRIDGE',
+        phase: 'barrier_ack',
+      },
+    });
+  }
 
   return content;
 }

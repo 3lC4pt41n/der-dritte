@@ -173,6 +173,7 @@ export interface ProcessContractResponse {
   } | null;
   confirmed?: boolean;
   both_confirmed?: boolean;
+  my_role?: 'participant_a' | 'participant_b';
 }
 
 export async function getProcessContract(params: { roomId: string; threadId: string; language: string }): Promise<ProcessContractResponse> {
