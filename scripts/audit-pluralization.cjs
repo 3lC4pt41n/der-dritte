@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-console */
 // ============================================================
 // Phase 3.2: Pluralization Audit
 // ============================================================
@@ -66,7 +67,9 @@ function flattenKeys(obj, prefix = '') {
 }
 
 function findCountKeys(flatEntries) {
-  return flatEntries.filter(([, value]) => typeof value === 'string' && value.includes('{{count}}')).map(([key]) => key);
+  return flatEntries
+    .filter(([, value]) => typeof value === 'string' && value.includes('{{count}}')
+    .map(([key]) => key);
 }
 
 function getBaseKey(key) {

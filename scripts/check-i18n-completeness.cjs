@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-console */
 // ============================================================
 // DER DRITTE – i18n Key Completeness Check
 // ============================================================
@@ -27,7 +28,9 @@ const REFERENCE_LOCALE = 'de';
 
 function flattenKeys(obj, prefix = '') {
   return Object.entries(obj).flatMap(([key, value]) =>
-    typeof value === 'object' && value !== null && !Array.isArray(value) ? flattenKeys(value, `${prefix}${key}.`) : [`${prefix}${key}`],
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? flattenKeys(value, `${prefix}${key}.`)
+      : [`${prefix}${key}`],
   );
 }
 
