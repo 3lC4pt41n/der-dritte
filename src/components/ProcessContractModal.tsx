@@ -7,22 +7,10 @@
 // ============================================================
 
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  ActivityIndicator,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Modal, ActivityIndicator, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, spacing } from '../theme';
-import {
-  getProcessContract,
-  confirmProcessContract,
-  type ProcessContractResponse,
-} from '../services/mediation';
+import { getProcessContract, confirmProcessContract, type ProcessContractResponse } from '../services/mediation';
 
 interface ProcessContractModalProps {
   visible: boolean;
@@ -33,14 +21,7 @@ interface ProcessContractModalProps {
   onClose: () => void;
 }
 
-const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
-  visible,
-  roomId,
-  threadId,
-  language,
-  onConfirmed,
-  onClose,
-}) => {
+const ProcessContractModal: React.FC<ProcessContractModalProps> = ({ visible, roomId, threadId, language, onConfirmed, onClose }) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
@@ -161,9 +142,7 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
                   {confirming ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.confirmText}>
-                      {myConfirmed ? t('processContract.confirmed') : t('processContract.confirm')}
-                    </Text>
+                    <Text style={styles.confirmText}>{myConfirmed ? t('processContract.confirmed') : t('processContract.confirm')}</Text>
                   )}
                 </TouchableOpacity>
               </View>

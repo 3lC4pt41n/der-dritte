@@ -42,11 +42,7 @@ async function getNextTurnEpoch(adminClient: EdgeSupabaseClient, threadId: strin
  * proceed to call the LLM. Returns { claimed: false } if another
  * request already claimed this turn.
  */
-export async function claimMediatorTurn(
-  adminClient: EdgeSupabaseClient,
-  roomId: string,
-  threadId: string,
-): Promise<TurnClaimResult> {
+export async function claimMediatorTurn(adminClient: EdgeSupabaseClient, roomId: string, threadId: string): Promise<TurnClaimResult> {
   const turnEpoch = await getNextTurnEpoch(adminClient, threadId);
 
   const { data: claim, error: claimError } = await adminClient
@@ -99,10 +95,7 @@ export async function commitMediatorTurn(adminClient: EdgeSupabaseClient, turnId
  * constraint allows a fresh claim attempt.
  */
 export async function failMediatorTurn(adminClient: EdgeSupabaseClient, turnId: string): Promise<void> {
-  const { error } = await adminClient
-    .from('mediator_turns')
-    .delete()
-    .eq('id', turnId);
+  const { error } = await adminClient.from('mediator_turns').delete().eq('id', turnId);
 
   if (error) {
     console.error('DR S2: Failed to mark mediator turn as failed:', error);

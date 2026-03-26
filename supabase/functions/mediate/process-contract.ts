@@ -187,10 +187,7 @@ export async function confirmProcessContract(
  * DR S4: Check whether both participants have confirmed the contract.
  * Returns true if the shared room can proceed.
  */
-export async function isContractFullyConfirmed(
-  adminClient: EdgeSupabaseClient,
-  roomId: string,
-): Promise<boolean> {
+export async function isContractFullyConfirmed(adminClient: EdgeSupabaseClient, roomId: string): Promise<boolean> {
   const { data, error } = await adminClient
     .from('process_contracts')
     .select('confirmed_a, confirmed_b')
@@ -205,15 +202,8 @@ export async function isContractFullyConfirmed(
 /**
  * DR S4: Get the process contract for a room (if it exists).
  */
-export async function getProcessContract(
-  adminClient: EdgeSupabaseClient,
-  roomId: string,
-): Promise<ProcessContract | null> {
-  const { data, error } = await adminClient
-    .from('process_contracts')
-    .select('*')
-    .eq('room_id', roomId)
-    .maybeSingle();
+export async function getProcessContract(adminClient: EdgeSupabaseClient, roomId: string): Promise<ProcessContract | null> {
+  const { data, error } = await adminClient.from('process_contracts').select('*').eq('room_id', roomId).maybeSingle();
 
   if (error || !data) return null;
   return data as ProcessContract;

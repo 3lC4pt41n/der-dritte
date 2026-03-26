@@ -169,19 +169,25 @@ export async function handleConfirmContractAction(params: ConfirmContractActionP
   const { req, adminClient, roomId, participantRole, language } = params;
 
   if (participantRole !== 'participant_a' && participantRole !== 'participant_b') {
-    return jsonResponse(req, {
-      error: language === 'de' ? 'Nur Teilnehmer können bestätigen.' : 'Only participants can confirm.',
-    }, 403);
+    return jsonResponse(
+      req,
+      {
+        error: language === 'de' ? 'Nur Teilnehmer können bestätigen.' : 'Only participants can confirm.',
+      },
+      403,
+    );
   }
 
   const updated = await confirmProcessContract(adminClient, roomId, participantRole);
 
   if (!updated) {
-    return jsonResponse(req, {
-      error: language === 'de'
-        ? 'Prozess-Vertrag konnte nicht bestätigt werden.'
-        : 'Process contract could not be confirmed.',
-    }, 500);
+    return jsonResponse(
+      req,
+      {
+        error: language === 'de' ? 'Prozess-Vertrag konnte nicht bestätigt werden.' : 'Process contract could not be confirmed.',
+      },
+      500,
+    );
   }
 
   const bothConfirmed = updated.confirmed_a && updated.confirmed_b;

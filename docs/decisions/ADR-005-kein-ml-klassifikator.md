@@ -10,12 +10,14 @@ Konflikt-Klassifizierung ist zentral für den Dritte: Ist dies ein Koordinations
 Frühere Überlegung: Ein trainiertes ML-Modell (z. B. BERT Fine-Tune) nutzen, um ConflictType zu erkennen. Vorteile: höhere Genauigkeit, kulturübergreifend robuster, weniger False Positives.
 
 **Problem:**
+
 - Model-Abhängigkeit: Wenn das Modell degradiert (retraining), ist der Dritte blockiert
 - Black-Box: Schwer zu debuggen, warum ein Konflikt als "trust_break" statt "expectation_gap" klassifiziert wurde
 - Latenz: ML-Inference braucht Zeit
 - Governance: Externe Modelle (OpenAI classifier?) sind schwerer zu kontrollieren und zu auditieren
 
 **Code-Beweise:**
+
 - `types.ts` (lines 54-61): ConflictType enumeration mit 7 Kategorien
 - `situation-gate.ts` (lines 171+): COORDINATION_PATTERNS, etc. — Regex-basiert, nicht ML
 - `types.ts` (lines 95-101): ConflictClassification mit `confidence` (heuristic-based, nicht ML-probability)
@@ -43,6 +45,7 @@ Fallback: `ConflictConfidence = 'low'`, mehrere secondary types
 ## Konsequenzen
 
 ### Positiv
+
 - Vollständig transparent und debuggable
 - Keine Model-Abhängigkeit oder Retraining-Zyklen
 - Schnell und deterministisch (Regex-Performance)
@@ -50,6 +53,7 @@ Fallback: `ConflictConfidence = 'low'`, mehrere secondary types
 - Lokale Ausführung, keine API-Calls zu externen Services
 
 ### Negativ
+
 - **Höhere False-Negative-Rate:** Subtile Konflikte werden möglicherweise nicht erkannt
   - Z. B.: Impliziter Macht-Asymmetrie ohne explizit genannte Keywords
 - Regex-Wartung: Neue Sprachen, neue Patterns = manuelle Erweiterung
@@ -57,6 +61,7 @@ Fallback: `ConflictConfidence = 'low'`, mehrere secondary types
 - Weniger Präzision bei edge cases (z. B. Konflikt ist Mischung aus 3 Typen gleich stark)
 
 ### Risiko-Mitigation
+
 - Mediator kann Klassifizierung manuell überschreiben
 - A/B-Testing: Vergleich mit echten Mediator-Bewertungen
 - Iteratives Hinzufügen von Patterns basierend auf False-Negatives

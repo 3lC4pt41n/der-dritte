@@ -11,7 +11,13 @@ import { ERROR_MESSAGES } from './prompts/shared.ts';
 import { authenticateRequest, validateRequest, isErrorResponse } from './middleware.ts';
 import { selectMediationMode } from './routing.ts';
 import { buildConversationContext } from './context-builder.ts';
-import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenceAction, handleConfirmContractAction, handleGetContractAction } from './actions.ts';
+import {
+  handleTranslateAction,
+  handleBootstrapPrivateAction,
+  handleManualEssenceAction,
+  handleConfirmContractAction,
+  handleGetContractAction,
+} from './actions.ts';
 import { handleSafetyIfNeeded, checkSessionSafetyTermination, getSessionTerminationMessage } from './safety-handler.ts';
 import { ensureMediationCredit } from './billing.ts';
 import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
@@ -250,9 +256,10 @@ serve(async (req: Request) => {
       const contractConfirmed = await isContractFullyConfirmed(adminClient, room_id);
       if (!contractConfirmed) {
         return jsonResponse(req, {
-          mediator_message: language === 'de'
-            ? 'Bevor das gemeinsame Gespräch beginnt, müssen beide Seiten die Gesprächsregeln bestätigen.'
-            : 'Before the shared conversation begins, both sides must confirm the process rules.',
+          mediator_message:
+            language === 'de'
+              ? 'Bevor das gemeinsame Gespräch beginnt, müssen beide Seiten die Gesprächsregeln bestätigen.'
+              : 'Before the shared conversation begins, both sides must confirm the process rules.',
           contract_pending: true,
         });
       }
@@ -295,13 +302,16 @@ serve(async (req: Request) => {
 
       if (!turnClaim.claimed) {
         // Another request already claimed this turn — return 202
-        return jsonResponse(req, {
-          mediator_message: language === 'de'
-            ? 'Der Mediator antwortet gerade. Einen Moment bitte.'
-            : 'The mediator is responding. One moment please.',
-          status: 'turn_in_progress',
-          turn_epoch: turnClaim.turnEpoch,
-        }, 202);
+        return jsonResponse(
+          req,
+          {
+            mediator_message:
+              language === 'de' ? 'Der Mediator antwortet gerade. Einen Moment bitte.' : 'The mediator is responding. One moment please.',
+            status: 'turn_in_progress',
+            turn_epoch: turnClaim.turnEpoch,
+          },
+          202,
+        );
       }
 
       mediatorTurnId = turnClaim.turnId;

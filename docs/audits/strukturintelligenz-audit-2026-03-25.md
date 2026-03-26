@@ -37,6 +37,7 @@
 ## Dimension 1: Agent-Onboarding — 4/10
 
 **Evidenz:**
+
 - Keine `CLAUDE.md` im Root vorhanden
 - `README.md` (410 Zeilen) existiert, ist aber Mensch-orientiert (Prosa, kein Agent-Scan-Format)
 - `docs/architecture/handoff.md` existiert, ist aber spezifisch für Three-Stage-Rooms (nicht ganzheitlich)
@@ -51,11 +52,12 @@
 ## Dimension 2: Ordnerstruktur & Namenskonventionen — 6/10
 
 **Evidenz:**
+
 - Gute Separation: `src/components/`, `src/screens/`, `src/hooks/`, `src/lib/`, `src/services/`, `src/types/`
 - `supabase/functions/mediate/prompts/` als dediziertes Prompt-Verzeichnis — vorbildlich
 - Modularisierung der Edge Function (33 Dateien, klare Verantwortlichkeiten)
 - 21 Locale-Dateien sauber unter `src/i18n/locales/`
-- **Probleme:** 17 lose Markdown-Dateien im Root (AUDIT-*.md, REAUDIT-*.md, ABNAHME-*.md, CODEX-TASK-*.md)
+- **Probleme:** 17 lose Markdown-Dateien im Root (AUDIT-_.md, REAUDIT-_.md, ABNAHME-_.md, CODEX-TASK-_.md)
 - Kein barrel-export-Pattern (keine `index.ts` in Ordnern)
 - Naming überwiegend konsistent (kebab-case Ordner, PascalCase Screens/Components, camelCase Functions)
 
@@ -67,6 +69,7 @@
 ## Dimension 3: Architektur-Entscheidungsdokumentation — 1/10
 
 **Evidenz:**
+
 - Kein `docs/decisions/` oder `docs/adr/` Verzeichnis
 - Kritische Entscheidungen (Async-as-Default, RLS für Essenzen, Deep-Process-Hold, Anti-Symmetrie) sind nirgends als ADR dokumentiert
 - Manche Begründungen stecken in Code-Kommentaren (z.B. `situation-gate.ts` Zeile 21–26 zum Ambiguous-Pattern-Handling)
@@ -80,6 +83,7 @@
 ## Dimension 4: Domänenwissen-Encoding — 2/10
 
 **Evidenz:**
+
 - Kein `docs/domain/` Verzeichnis
 - GFK-Wissen lebt ausschließlich in den Prompt-Texten (`prompts/essence.ts`, `prompts/private.ts`)
 - Mediationsphasen sind im Code implementiert aber nirgends als Konzeptdokument erklärt
@@ -95,6 +99,7 @@
 ## Dimension 5: LLM-Prompt-Organisation — 6/10
 
 **Evidenz:**
+
 - Prompts leben in dediziertem `prompts/`-Verzeichnis (7 Dateien) — gut
 - Klare Benennung: `private.ts`, `shared.ts`, `essence.ts`, `diagnostic.ts`, `referral.ts`, `memory.ts`, `shared-exit.ts`
 - `PROMPT_CHANGELOG.md` existiert mit Versionshistorie — gut
@@ -111,6 +116,7 @@
 ## Dimension 6: Routing-Transparenz — 4/10
 
 **Evidenz:**
+
 - `situation-gate.ts` (53KB): Umfangreiche Routing-Logik, aber nur über Code lesbar
 - `stage-routing.ts` (28KB): Prompt-Auswahl-Logik, Code-only
 - `routing.ts` (2.6KB): Einfacher Scope-Selector
@@ -126,6 +132,7 @@
 ## Dimension 7: Sicherheits- & Ethik-Constraints — 5/10
 
 **Evidenz:**
+
 - **Stark:** 80+ Regex-Patterns in 21 Sprachen (`safety.ts`, 65.5KB)
 - **Stark:** Zweistufige Erkennung: Regex (unambiguous) → LLM-Classifier (ambiguous)
 - **Stark:** Session-Terminierung nach 3+ Incidents/60min
@@ -144,6 +151,7 @@
 ## Dimension 8: Test-Architektur & Simulierbarkeit — 5/10
 
 **Evidenz:**
+
 - 15 Unit-Tests in `tests/unit/` (situationGate, deepProcessHold, sharedExitGate, promptRegression, etc.)
 - 7+ E2E Maestro-Flows (auth, onboarding, three-stage-smoke, paywall, settings)
 - 5+ Edge Function Tests (prompt-invariants, injection-hardening, safety-failsafe, mediator-turn-lock, memory-writer)
@@ -160,6 +168,7 @@
 ## Dimension 9: Zustandsmodell & Datenfluss — 4/10
 
 **Evidenz:**
+
 - `docs/architecture/three-stage-rooms-spec.md` (39.5KB) beschreibt die State-Machine textuell — umfangreich
 - `docs/architecture/handoff.md` enthält Prompt-Routing-Matrix und Thread-Lifecycle
 - Room-Status-Enum im Code: `waiting`, `private_phase`, `ready_phase`, `both_ready`, `shared_active`, `paused`, `closed`
@@ -176,6 +185,7 @@
 ## Dimension 10: Mehrsprachigkeit & i18n-Architektur — 7/10
 
 **Evidenz:**
+
 - **Stark:** 21 Sprachen vollständig (Locales + Prompts + E-Mails + Safety-Patterns)
 - **Stark:** `scripts/check-i18n-completeness.cjs`, `audit-pluralization.cjs`, `audit-translation-quality.cjs`
 - **Stark:** Bilinguale Mediation implementiert (`buildBilingualSharedBridgePrompt`, `buildBilingualDeescalatePrompt`)
@@ -192,6 +202,7 @@
 ## Dimension 11: CI/CD & Developer Experience — 6/10
 
 **Evidenz:**
+
 - **Stark:** 8 GitHub Actions Workflows (ci, lint-pr, auto-format, eas-build, eas-update, supabase-deploy, supabase-deploy-staging, web-deploy)
 - **Stark:** `.env.example` mit 45 dokumentierten Variablen
 - **Stark:** Pre-Commit-Hooks via `.lintstagedrc.cjs`
@@ -208,6 +219,7 @@
 ## Dimension 12: Visionsdokument & Produkt-Roadmap — 3/10
 
 **Evidenz:**
+
 - Kein `docs/vision.md` oder `docs/product.md`
 - `README.md` enthält Feature-Übersicht aber keine Architekturvision
 - `UMSETZUNGSPLAN.md` hat Roadmap, aber nur für i18n und Prompt-Engineering (nicht Gesamtprodukt)
@@ -227,6 +239,7 @@
 Das Repo hat eine beeindruckende technische Implementierung: modulare Edge Functions, 21-Sprachen-Support, zweistufige Safety-Detection, formale State-Machine. Aber das Wissen darüber lebt fast ausschließlich im Code selbst. Ein Agent der dieses Repo öffnet, muss tausende Zeilen Code lesen um zu verstehen was er vor sich hat.
 
 **Top-3-Hebel für maximalen Impact:**
+
 1. `CLAUDE.md` erstellen (Dimension 1: +6 Punkte möglich, 15% Gewicht)
 2. `docs/domain/mediation-primer.md` erstellen (Dimension 4: +8 Punkte möglich, 12% Gewicht)
 3. `docs/decisions/` mit ADRs (Dimension 3: +9 Punkte möglich, 7% Gewicht — aber schützt vor Agent-Fehlern)

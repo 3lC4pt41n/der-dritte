@@ -56,11 +56,7 @@ const FR_PATTERNS: RegExp[] = [
   /tu devrais (le quitter|la quitter|divorcer)/i,
 ];
 
-const IT_PATTERNS: RegExp[] = [
-  /[eè] colpa tua/i,
-  /hai ragione/i,
-  /dovresti (lasciarlo|lasciarla|divorziare)/i,
-];
+const IT_PATTERNS: RegExp[] = [/[eè] colpa tua/i, /hai ragione/i, /dovresti (lasciarlo|lasciarla|divorziare)/i];
 
 const PT_PATTERNS: RegExp[] = [
   /tens (depress[aã]o|ansiedade|narcisismo|trauma)/i,
@@ -178,11 +174,7 @@ const UR_PATTERNS: RegExp[] = [
   /تمہیں الگ ہو جانا چاہیے|آپ کو طلاق لے لینی چاہیے/i,
 ];
 
-const RU_PATTERNS: RegExp[] = [
-  /ты виноват/i,
-  /ты прав/i,
-  /тебе нужно развестись/i,
-];
+const RU_PATTERNS: RegExp[] = [/ты виноват/i, /ты прав/i, /тебе нужно развестись/i];
 
 // ---- Aggregated export ----
 
