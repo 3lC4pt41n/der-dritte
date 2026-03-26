@@ -140,7 +140,7 @@ serve(async (req: Request): Promise<Response> => {
         room_id: roomId,
         error: err instanceof Error ? err.message : 'Internal server error',
       },
-      200
+      200,
     );
   }
 });
