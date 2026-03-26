@@ -30,7 +30,7 @@ interface ExtractMemoryPayload {
   language?: string;
 }
 
-interface ExtractMemoryResponse {
+interface _ExtractMemoryResponse {
   success: boolean;
   room_id?: string;
   error?: string;
@@ -113,9 +113,11 @@ serve(async (req: Request): Promise<Response> => {
     const adminClient: EdgeSupabaseClient = createClient(supabaseUrl, supabaseServiceKey);
 
     // Call memory extraction
+    // eslint-disable-next-line no-console
     console.log(`[extract-memory] Processing room: ${roomId}`);
     await extractAndPersistMemory(adminClient, roomId, language);
 
+    // eslint-disable-next-line no-console
     console.log(`[extract-memory] Success for room: ${roomId}`);
     return jsonResponse(req, { success: true, room_id: roomId }, 200);
   } catch (err) {
