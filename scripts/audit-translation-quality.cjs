@@ -206,12 +206,8 @@ function printSummary(report) {
   console.log(`Generated: ${report.generated_at}\n`);
 
   // Summary table
-  console.log(
-    'Lang  | Keys  | Missing | Empty | Untranslated | Placeholder | Length  | Safety',
-  );
-  console.log(
-    '------|-------|---------|-------|--------------|-------------|---------|-------',
-  );
+  console.log('Lang  | Keys  | Missing | Empty | Untranslated | Placeholder | Length  | Safety');
+  console.log('------|-------|---------|-------|--------------|-------------|---------|-------');
 
   const locales = Object.entries(report.locales).sort((a, b) => a[0].localeCompare(b[0]));
   let totalMissing = 0;
@@ -256,7 +252,9 @@ function printSummary(report) {
   console.log('\n2. PLACEHOLDER MISMATCHES: These will cause runtime errors:');
   for (const [lang, lr] of locales) {
     for (const pm of lr.placeholder_mismatches.slice(0, 3)) {
-      console.log(`   [${lang}] ${pm.key}: expected ${pm.reference_placeholders.join(', ')} got ${pm.target_placeholders.join(', ') || '(none)'}`);
+      console.log(
+        `   [${lang}] ${pm.key}: expected ${pm.reference_placeholders.join(', ')} got ${pm.target_placeholders.join(', ') || '(none)'}`,
+      );
     }
     if (lr.placeholder_mismatches.length > 3) {
       console.log(`   [${lang}] ... and ${lr.placeholder_mismatches.length - 3} more`);
