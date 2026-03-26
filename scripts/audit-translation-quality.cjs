@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-console */
 // ============================================================
 // Phase 3.1: Translation Quality Audit — Programmatic Analysis
 // ============================================================

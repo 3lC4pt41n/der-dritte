@@ -5,6 +5,7 @@
 // Run with: deno test --allow-read scripts/prompt-eval/eval-framework.test.ts
 // ============================================================
 
+// eslint-disable-next-line import/no-unresolved
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
 import { EVAL_SCENARIOS, getScenarioStats } from './scenarios.ts';

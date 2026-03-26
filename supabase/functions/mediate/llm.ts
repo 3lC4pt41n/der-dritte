@@ -3,7 +3,7 @@
 // ============================================================
 
 import { captureException } from '../_shared/sentry.ts';
-import type { AssistantMessagePhase, SupportedLanguage } from './types.ts';
+import type { AssistantMessagePhase } from './types.ts';
 
 const LLM_TIMEOUT_MS = 30_000;
 const LLM_MAX_RETRIES = 2;

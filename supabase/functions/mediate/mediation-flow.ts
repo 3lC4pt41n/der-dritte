@@ -186,6 +186,7 @@ function parseStructuredSharedOutput(raw: string): StructuredSharedOutput {
     };
   } catch {
     // JSON parse failed — graceful fallback to raw freitext
+    // eslint-disable-next-line no-console
     console.info('S6-light: LLM did not return valid JSON, using raw freitext fallback');
     return { target: 'both', content: raw, internal_reasoning: null };
   }
@@ -813,7 +814,7 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
 
   // S6-light: Log internal reasoning separately (not in structured turn log to avoid bloat)
   if (internalReasoning) {
-    console.info(`[s6-reasoning] room=${roomId} target=${structuredTarget} reasoning=${internalReasoning}`);
+    console.info(`[s6-reasoning] room=${roomId} target=${structuredTarget} reasoning=${internalReasoning}`); // eslint-disable-line no-console
   }
 
   return {
@@ -1071,10 +1072,10 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
 
   // S6-light: Log internal reasoning for bilingual flow
   if (bilingualReasoningCurrent) {
-    console.info(`[s6-reasoning] room=${roomId} lang=${langCurrent} reasoning=${bilingualReasoningCurrent}`);
+    console.info(`[s6-reasoning] room=${roomId} lang=${langCurrent} reasoning=${bilingualReasoningCurrent}`); // eslint-disable-line no-console
   }
   if (bilingualReasoningOther) {
-    console.info(`[s6-reasoning] room=${roomId} lang=${langOther} reasoning=${bilingualReasoningOther}`);
+    console.info(`[s6-reasoning] room=${roomId} lang=${langOther} reasoning=${bilingualReasoningOther}`); // eslint-disable-line no-console
   }
 
   return {

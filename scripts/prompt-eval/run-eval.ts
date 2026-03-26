@@ -1,4 +1,5 @@
 #!/usr/bin/env -S deno run --allow-read --allow-env --allow-net
+/* eslint-disable no-console */
 // ============================================================
 // Phase 3.3: Prompt Eval Framework — CLI Runner
 // ============================================================
