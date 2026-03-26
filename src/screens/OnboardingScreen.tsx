@@ -4,7 +4,7 @@
 // ============================================================
 
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, useWindowDimensions, type ListRenderItem } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, useWindowDimensions, Platform, type ListRenderItem } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, minTouchSize } from '../theme';
 
@@ -37,12 +37,17 @@ export default function OnboardingScreen({ onComplete }: Props) {
     if (isLast) {
       onComplete();
     } else {
-      flatListRef.current?.scrollToIndex({ index: currentIndex + 1, animated: true });
+      const nextIndex = currentIndex + 1;
+      setCurrentIndex(nextIndex);
+
+      if (Platform.OS !== 'web') {
+        flatListRef.current?.scrollToOffset({ offset: nextIndex * width, animated: true });
+      }
     }
   };
 
-  const renderItem: ListRenderItem<OnboardingStep> = ({ item }) => (
-    <View style={[styles.slide, { width }]}>
+  const renderSlide = (item: OnboardingStep, slideWidth?: number) => (
+    <View style={[styles.slide, { width: slideWidth ?? width }]}>
       <View style={styles.iconContainer}>
         <Text style={styles.icon}>{item.icon}</Text>
       </View>
@@ -51,22 +56,29 @@ export default function OnboardingScreen({ onComplete }: Props) {
     </View>
   );
 
+  const renderItem: ListRenderItem<OnboardingStep> = ({ item }) => renderSlide(item, width);
+
   return (
     <View style={styles.container}>
-      <FlatList
-        ref={flatListRef}
-        data={STEPS}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.key}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={32}
-        onMomentumScrollEnd={(e) => {
-          const index = Math.round(e.nativeEvent.contentOffset.x / width);
-          setCurrentIndex(index);
-        }}
-      />
+      {Platform.OS === 'web' ? (
+        <View style={styles.webSlideHost}>{renderSlide(STEPS[currentIndex])}</View>
+      ) : (
+        <FlatList
+          ref={flatListRef}
+          data={STEPS}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.key}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={32}
+          getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+          onMomentumScrollEnd={(e) => {
+            const index = Math.round(e.nativeEvent.contentOffset.x / width);
+            setCurrentIndex(index);
+          }}
+        />
+      )}
 
       {/* Dots */}
       <View style={styles.dotsContainer}>
@@ -105,6 +117,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg,
     paddingBottom: 48,
+  },
+  webSlideHost: {
+    flex: 1,
   },
   slide: {
     flex: 1,
