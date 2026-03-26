@@ -9,13 +9,13 @@ major_version = 17
 
 [auth]
 enabled = true
-site_url = "https://derdritte.app"
-additional_redirect_urls = ["https://derdritte.app/auth/callback", "derdritte://auth-callback", "derdritte://reset-password"]
+site_url = "https://app.derdritte.app"
+additional_redirect_urls = ["https://app.derdritte.app/auth-callback", "https://derdritte.app/auth/callback", "http://localhost:8081/auth-callback", "http://localhost:19006/auth-callback", "derdritte://auth-callback", "derdritte://reset-password"]
 
 [auth.email]
 enable_signup = true
 double_confirm_changes = true
-enable_confirmations = false  # Fuer MVP: kein Email-Confirm noetig
+enable_confirmations = true
 
 [functions.mediate]
 verify_jwt = false  # Auth is enforced in-function via Authorization + auth.getUser()

@@ -4,21 +4,23 @@
 
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import { getLocales } from 'expo-localization';
+import { resolveSupabaseRuntimeConfig } from './supabaseConfigCore';
 
-// Fallbacks keep production builds alive even when EAS env wiring is missing.
-// Supabase anon key is public client config by design.
-const FALLBACK_SUPABASE_URL = 'https://fznpfqxkxblozuqozkkm.supabase.co';
-const FALLBACK_SUPABASE_ANON_KEY =
-  '<SUPABASE-JWT-REDACTED>';
+export const supabaseRuntimeConfig = resolveSupabaseRuntimeConfig({
+  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+  apiUrl: process.env.EXPO_PUBLIC_API_URL,
+});
+export const functionsBaseUrl = supabaseRuntimeConfig.functionsBaseUrl;
+const supabaseUrl = supabaseRuntimeConfig.supabaseUrl;
+const supabaseAnonKey = supabaseRuntimeConfig.supabaseAnonKey;
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || FALLBACK_SUPABASE_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || FALLBACK_SUPABASE_ANON_KEY;
-export const functionsBaseUrl = process.env.EXPO_PUBLIC_API_URL || `${supabaseUrl}/functions/v1`;
-
-if (!process.env.EXPO_PUBLIC_SUPABASE_URL || !process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY) {
-  console.warn('[Config] Missing EXPO_PUBLIC_SUPABASE_* env values; using fallback Supabase config');
+if (!supabaseRuntimeConfig.authConfigured) {
+  console.error(
+    `[Config] Missing required auth env values: ${supabaseRuntimeConfig.missingKeys.join(', ')}. Auth is blocked until configuration is fixed.`,
+  );
 }
 if (!process.env.EXPO_PUBLIC_API_URL) {
   console.warn('[Config] Missing EXPO_PUBLIC_API_URL; using Supabase functions fallback URL');
@@ -158,5 +160,40 @@ export async function syncProfileLanguage(preferredLanguage?: string): Promise<v
   const { error } = await supabase.from('profiles').update({ language }).eq('id', user.id);
   if (error) {
     console.warn('Profile language could not be synced:', error.message);
+  }
+}
+
+function resolveDisplayNameFromUser(user: Pick<User, 'user_metadata'>): string | undefined {
+  const metadata = user.user_metadata as Record<string, unknown> | undefined;
+  const candidates = [metadata?.display_name, metadata?.full_name, metadata?.name];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && candidate.trim().length > 0) {
+      return candidate.trim();
+    }
+  }
+
+  return undefined;
+}
+
+export async function syncProfileFromAuthMetadata(user: User): Promise<void> {
+  const displayName = resolveDisplayNameFromUser(user);
+  if (!displayName) {
+    return;
+  }
+
+  const { data: profile, error: profileError } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+  if (profileError) {
+    console.warn('Profile metadata could not be loaded:', profileError.message);
+    return;
+  }
+
+  if (profile?.display_name && profile.display_name !== 'Anonym') {
+    return;
+  }
+
+  const { error } = await supabase.from('profiles').upsert({ id: user.id, display_name: displayName }, { onConflict: 'id' });
+  if (error) {
+    console.warn('Profile display name could not be synced:', error.message);
   }
 }

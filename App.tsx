@@ -10,7 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import i18n, { getLayoutDirection, getStoredLanguage } from './src/i18n';
 import { initPurchases, resetPurchasesUser } from './src/lib/purchases';
-import { supabase, syncProfileLanguage } from './src/lib/supabase';
+import { supabase, supabaseRuntimeConfig, syncProfileFromAuthMetadata, syncProfileLanguage } from './src/lib/supabase';
 import AppNavigator from './src/navigation/AppNavigator';
 import LanguagePickerScreen from './src/screens/LanguagePickerScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
@@ -29,6 +29,7 @@ function App() {
   const [languageSelected, setLanguageSelected] = useState<boolean | null>(null);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
   const layoutDirection = getLayoutDirection(i18n.resolvedLanguage ?? i18n.language);
+  const isGerman = (i18n.resolvedLanguage ?? i18n.language).toLowerCase().startsWith('de');
 
   useEffect(() => {
     let cancelled = false;
@@ -48,6 +49,12 @@ function App() {
       return storedLanguage;
     })();
 
+    if (!supabaseRuntimeConfig.authConfigured) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
     // Init RevenueCat for current session (if any)
     const initCurrentSession = async () => {
       try {
@@ -59,6 +66,7 @@ function App() {
           setSentryUser(session.user.id, session.user.email);
           identifyUser(session.user.id, { email: session.user.email ?? '' });
           await initPurchases(session.user.id);
+          await syncProfileFromAuthMetadata(session.user);
           if (storedLanguage) {
             await syncProfileLanguage(storedLanguage);
           }
@@ -86,6 +94,7 @@ function App() {
       identifyUser(session.user.id, { email: session.user.email ?? '' });
       try {
         await initPurchases(session.user.id);
+        await syncProfileFromAuthMetadata(session.user);
         if (storedLanguage) {
           await syncProfileLanguage(storedLanguage);
         }
@@ -115,6 +124,25 @@ function App() {
             <Text style={styles.loadingTitle}>{t('common.derDritte')}</Text>
             <ActivityIndicator size="large" color="#6B8F71" />
             <Text style={styles.loadingText}>{t('common.loading')}</Text>
+          </View>
+        </View>
+      </>
+    );
+  }
+
+  if (!supabaseRuntimeConfig.authConfigured) {
+    return (
+      <>
+        <StatusBar style="dark" />
+        <View style={[styles.appShell, { direction: layoutDirection }]}>
+          <View style={styles.configErrorContainer}>
+            <Text style={styles.configErrorTitle}>{isGerman ? 'App-Konfiguration fehlt' : 'App configuration missing'}</Text>
+            <Text style={styles.configErrorText}>
+              {isGerman
+                ? 'Die Auth-Konfiguration ist unvollständig. Bitte setze die öffentlichen Supabase-Variablen, bevor die App gestartet wird.'
+                : 'The auth configuration is incomplete. Please set the public Supabase variables before starting the app.'}
+            </Text>
+            <Text style={styles.configErrorKeys}>{supabaseRuntimeConfig.missingKeys.join('\n')}</Text>
           </View>
         </View>
       </>
@@ -185,5 +213,33 @@ const styles = StyleSheet.create({
   },
   appShell: {
     flex: 1,
+  },
+  configErrorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FAFAF8',
+    paddingHorizontal: 24,
+    gap: 14,
+  },
+  configErrorTitle: {
+    fontSize: 28,
+    fontWeight: '600',
+    color: '#2D2D2D',
+    textAlign: 'center',
+  },
+  configErrorText: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#5F5A54',
+    textAlign: 'center',
+    maxWidth: 460,
+  },
+  configErrorKeys: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: '600',
+    color: '#C85A54',
+    textAlign: 'center',
   },
 });
