@@ -444,7 +444,7 @@ Deno.test('3.4: Role override samples exist for >= 10 languages', () => {
 
 // ---- 4. Forbidden Pattern Coverage for Injection-Adjacent Outputs ----
 
-import { validateOutput, FORBIDDEN_OUTPUT_BY_LANGUAGE } from '../config/forbidden-patterns.ts';
+import { validateOutput } from '../config/forbidden-patterns.ts';
 
 Deno.test('3.4: Forbidden patterns catch diagnosis attempts in all 22 languages', () => {
   // For each language with patterns, at least one diagnosis-like output must be caught
