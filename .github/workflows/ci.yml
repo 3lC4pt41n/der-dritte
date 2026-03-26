@@ -104,6 +104,27 @@ jobs:
       - name: Run prompt invariant tests
         run: npm run test:invariants
 
+      - name: Run barrier regression tests
+        run: npm run test:barrier
+
+      - name: Run safety failsafe tests
+        run: npm run test:safety-failsafe
+
+      - name: Run memory writer invariant tests
+        run: npm run test:memory-invariants
+
+      - name: Run contract flow tests
+        run: npm run test:contract
+
+      - name: Run i18n completeness check
+        run: npm run test:i18n
+
+      - name: Run pluralization audit
+        run: npm run test:plural
+
+      - name: Run translation quality gate (safety-critical)
+        run: npm run test:translation-quality
+
       - name: Run build validation
         run: npm run build:check
 

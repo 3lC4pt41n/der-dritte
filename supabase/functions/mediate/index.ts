@@ -259,13 +259,14 @@ serve(async (req: Request) => {
         // Get room metadata for context-aware rules
         const { data: roomMeta } = await adminClient
           .from('rooms')
-          .select('intensity_assessment, relationship_type')
+          .select('intensity_assessment, relationship_type, transition_mode')
           .eq('id', room_id)
           .maybeSingle();
 
         const intensityAssessment = roomMeta?.intensity_assessment as Record<string, unknown> | null;
         const conflictFrame = (intensityAssessment?.conflict_classification as Record<string, unknown>)?.frame as string | null;
-        const transitionMode = (intensityAssessment?.transition_mode as string | null) ?? null;
+        // Read transition_mode from the room column (authoritative), NOT from intensity_assessment JSON
+        const transitionMode = (roomMeta?.transition_mode as string | null) ?? null;
         const relationshipType = roomMeta?.relationship_type as string | null;
 
         await createProcessContract(

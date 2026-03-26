@@ -309,6 +309,7 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
   }, [threadId, currentUserId]);
 
   const readOnlyReason: ReadOnlyReason | null = useMemo(() => {
+    if (roomStatus === 'terminated_safety') return 'terminated_safety';
     if (roomStatus === 'paused') return 'paused';
     if (roomStatus === 'closed') return 'closed';
     // Private rooms: allow chat during waiting, private_phase, and ready_phase

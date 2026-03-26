@@ -23,6 +23,10 @@
     "test:plural": "node ./scripts/audit-pluralization.cjs",
     "test:translation-quality": "node ./scripts/audit-translation-quality.cjs",
     "test:injection": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/injection-hardening.test.ts",
+    "test:barrier": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/barrier-regression.test.ts",
+    "test:safety-failsafe": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/safety-failsafe.test.ts",
+    "test:memory-invariants": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/memory-writer-invariants.test.ts",
+    "test:contract": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/contract-flow.test.ts",
     "test:eval-dry": "deno run --allow-read --allow-env scripts/prompt-eval/run-eval.ts --dry-run",
     "test:e2e": "bash ./scripts/run-maestro.sh",
     "test:e2e:headless": "bash ./scripts/run-maestro.sh --headless"
