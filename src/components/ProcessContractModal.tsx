@@ -17,52 +17,90 @@ interface ProcessContractModalProps {
   roomId: string;
   threadId: string;
   language: string;
+  participantRole?: 'participant_a' | 'participant_b';
   onConfirmed: () => void;
   onClose: () => void;
 }
 
-const ProcessContractModal: React.FC<ProcessContractModalProps> = ({ visible, roomId, threadId, language, onConfirmed, onClose }) => {
+const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
+  visible,
+  roomId,
+  threadId,
+  language,
+  participantRole,
+  onConfirmed,
+  onClose,
+}) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [rules, setRules] = useState<string[]>([]);
   const [confirmedA, setConfirmedA] = useState(false);
   const [confirmedB, setConfirmedB] = useState(false);
+  const [myRole, setMyRole] = useState<'participant_a' | 'participant_b' | null>(participantRole ?? null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadContract = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response: ProcessContractResponse = await getProcessContract({
-        roomId,
-        threadId,
-        language,
-      });
+  const loadContract = useCallback(
+    async (skipLoadingState = false) => {
+      if (!skipLoadingState) {
+        setLoading(true);
+      }
+      setError(null);
+      try {
+        const response: ProcessContractResponse = await getProcessContract({
+          roomId,
+          threadId,
+          language,
+        });
 
-      if (response.contract) {
-        setRules(response.contract.rules);
-        setConfirmedA(response.contract.confirmed_a);
-        setConfirmedB(response.contract.confirmed_b);
+        if (response.my_role) {
+          setMyRole(response.my_role);
+        }
 
-        // If both already confirmed, auto-close
-        if (response.contract.confirmed_a && response.contract.confirmed_b) {
-          onConfirmed();
+        if (response.contract) {
+          setRules(response.contract.rules);
+          setConfirmedA(response.contract.confirmed_a);
+          setConfirmedB(response.contract.confirmed_b);
+
+          // If both already confirmed, auto-close
+          if (response.contract.confirmed_a && response.contract.confirmed_b) {
+            onConfirmed();
+          }
+        }
+      } catch (err) {
+        console.error('DR S4: Failed to load process contract:', err);
+        setError(t('processContract.loadError'));
+      } finally {
+        if (!skipLoadingState) {
+          setLoading(false);
         }
       }
-    } catch (err) {
-      console.error('DR S4: Failed to load process contract:', err);
-      setError(t('processContract.loadError'));
-    } finally {
-      setLoading(false);
-    }
-  }, [roomId, threadId, language, onConfirmed, t]);
+    },
+    [roomId, threadId, language, onConfirmed, t]
+  );
 
   useEffect(() => {
     if (visible) {
       loadContract();
     }
   }, [visible, loadContract]);
+
+  // Poll for contract updates when waiting for partner
+  useEffect(() => {
+    const myConfirmed = myRole ? (myRole === 'participant_a' ? confirmedA : confirmedB) : false;
+    const partnerConfirmed = myRole ? (myRole === 'participant_a' ? confirmedB : confirmedA) : false;
+    const waitingForPartner = myConfirmed && !partnerConfirmed;
+
+    if (!waitingForPartner || !visible) {
+      return;
+    }
+
+    const pollInterval = setInterval(() => {
+      loadContract(true); // skipLoadingState = true to avoid flashing loader
+    }, 3000);
+
+    return () => clearInterval(pollInterval);
+  }, [visible, confirmedA, confirmedB, myRole, loadContract]);
 
   const handleConfirm = async () => {
     setConfirming(true);
@@ -73,6 +111,10 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({ visible, ro
         threadId,
         language,
       });
+
+      if (response.my_role) {
+        setMyRole(response.my_role);
+      }
 
       if (response.both_confirmed) {
         onConfirmed();
@@ -88,8 +130,10 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({ visible, ro
     }
   };
 
-  const myConfirmed = confirmedA || confirmedB; // Simplified: after confirming, one of these is true
-  const waitingForPartner = myConfirmed && !(confirmedA && confirmedB);
+  // Determine which confirmation is "mine" based on my role
+  const myConfirmed = myRole ? (myRole === 'participant_a' ? confirmedA : confirmedB) : false;
+  const partnerConfirmed = myRole ? (myRole === 'participant_a' ? confirmedB : confirmedA) : false;
+  const waitingForPartner = myConfirmed && !partnerConfirmed;
 
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>

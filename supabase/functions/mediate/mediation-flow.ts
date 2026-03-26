@@ -41,7 +41,7 @@ import { ERROR_MESSAGES } from './prompts/shared.ts';
 import type { SharedBridgePromptOptions, PromptBlockOverrides } from './prompts/shared.ts';
 import { evaluateSharedExit } from './shared-exit-gate.ts';
 import { buildMemoryOverlay } from './prompts/memory.ts';
-import { preloadPromptBlocks } from './prompt-registry.ts';
+import { preloadPromptBlocks, getCachedPromptBlocks } from './prompt-registry.ts';
 
 // ---- Structured Turn Logging ----
 
@@ -520,11 +520,10 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   let promptOverrides: PromptBlockOverrides | undefined;
   if (scope === 'shared') {
     await preloadPromptBlocks(adminClient, language).catch(() => {});
-    // The preload populates an in-memory cache; getPromptBlock() in shared.ts
-    // reads from it via the overrides map. For now, we pass undefined and let
-    // the prompt builder use its own fallback constants. When we wire up
-    // getPromptBlock() calls, this will be the bridge point.
-    promptOverrides = undefined;
+    // Get the cached blocks that were loaded by preload. If no blocks are cached,
+    // leave promptOverrides undefined so the prompt builder uses code constants.
+    const cachedBlocks = getCachedPromptBlocks(language);
+    promptOverrides = Object.keys(cachedBlocks).length > 0 ? cachedBlocks : undefined;
   }
 
   const bridgeOptions =
@@ -745,8 +744,22 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     hasEssenceContext: context.hasEssenceContext,
     hasConcreteStep: effectiveMode === 'SHARED_BRIDGE' ? (llmFallbackUsed ? false : (hasConcreteStep ?? true)) : undefined,
     targetUserId,
-    extraMetadata: internalReasoning ? { internal_reasoning: internalReasoning } : undefined,
+    extraMetadata: undefined,
   });
+
+  // P1 Fix: Persist internal reasoning to server-only audit table
+  if (internalReasoning) {
+    adminClient
+      .from('mediation_audit_log')
+      .insert({
+        room_id: roomId,
+        thread_id: threadId,
+        reasoning: internalReasoning,
+        mode: activeMode,
+        created_at: new Date().toISOString(),
+      })
+      .then(null, (err: unknown) => console.error('[audit] Failed to persist reasoning:', err)); // eslint-disable-line no-console
+  }
 
   if (!(scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED' && !deliveredDiagnostic)) {
     await persistIntensityState(adminClient, roomId, intensityAssessment, intensityTrail, deliveredDiagnostic);
@@ -871,7 +884,18 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     roomIntensityTrail,
   );
 
+  // Prompt registry: preload DB-managed prompt blocks for bilingual shared bridge mode.
+  // Since langCurrent and langOther may differ, preload for current language.
+  // Non-blocking: if the preload fails, code constants are used as fallback.
+  await preloadPromptBlocks(adminClient, langCurrent).catch(() => {});
+  const cachedBlocksCurrent = getCachedPromptBlocks(langCurrent);
+  const promptOverridesCurrent = Object.keys(cachedBlocksCurrent).length > 0 ? cachedBlocksCurrent : undefined;
+
   const bridgeOptions = getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment);
+  // Add prompt overrides to bridge options for bilingual prompts
+  if (promptOverridesCurrent && bridgeOptions) {
+    bridgeOptions.promptOverrides = promptOverridesCurrent;
+  }
 
   // R1: Three-stage exit gate for bilingual flow
   const exitAssessment = evaluateSharedExit(
@@ -1028,9 +1052,36 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     currentMessage: parsedCurrent.cleanContent,
     otherMessage: parsedOther.cleanContent,
     hasConcreteStep: mode === 'SHARED_BRIDGE' ? hasConcreteStep : undefined,
-    extraMetadataCurrent: bilingualReasoningCurrent ? { internal_reasoning: bilingualReasoningCurrent } : undefined,
-    extraMetadataOther: bilingualReasoningOther ? { internal_reasoning: bilingualReasoningOther } : undefined,
+    extraMetadataCurrent: undefined,
+    extraMetadataOther: undefined,
   });
+
+  // P1 Fix: Persist internal reasoning to server-only audit table
+  if (bilingualReasoningCurrent) {
+    adminClient
+      .from('mediation_audit_log')
+      .insert({
+        room_id: roomId,
+        thread_id: threadId,
+        reasoning: bilingualReasoningCurrent,
+        mode,
+        created_at: new Date().toISOString(),
+      })
+      .then(null, (err: unknown) => console.error('[audit] Failed to persist reasoning (current):', err)); // eslint-disable-line no-console
+  }
+
+  if (bilingualReasoningOther) {
+    adminClient
+      .from('mediation_audit_log')
+      .insert({
+        room_id: roomId,
+        thread_id: threadId,
+        reasoning: bilingualReasoningOther,
+        mode,
+        created_at: new Date().toISOString(),
+      })
+      .then(null, (err: unknown) => console.error('[audit] Failed to persist reasoning (other):', err)); // eslint-disable-line no-console
+  }
 
   await persistIntensityState(adminClient, roomId, promptIntensityAssessment, promptIntensityTrail);
 

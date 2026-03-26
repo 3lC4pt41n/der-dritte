@@ -119,6 +119,34 @@ export async function preloadPromptBlocks(adminClient: EdgeSupabaseClient, langu
 }
 
 /**
+ * Retrieves all cached prompt blocks as a map (after preloading).
+ * Returns only the blocks that are currently in the cache.
+ * This is typically called after preloadPromptBlocks() to get the actual overrides.
+ */
+export function getCachedPromptBlocks(language: SupportedLanguage | 'en'): Record<string, string> {
+  const registryLang = language === 'de' ? 'de' : 'en';
+  const blocks: Record<string, string> = {};
+
+  const blockKeys: PromptBlockKey[] = [
+    'asymmetry_rule',
+    'frame_endpoints',
+    'essence_introduction',
+    'phase_transparency',
+    'tempo_sensing',
+    'systemic_seeing',
+  ];
+
+  for (const blockKey of blockKeys) {
+    const cachedContent = cache.get(cacheKey(blockKey, registryLang));
+    if (cachedContent) {
+      blocks[blockKey] = cachedContent;
+    }
+  }
+
+  return blocks;
+}
+
+/**
  * Clears the in-memory cache. Useful for testing.
  */
 export function clearPromptRegistryCache(): void {

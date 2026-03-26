@@ -16,7 +16,7 @@ import {
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { type RootStackParamList, type Message } from '../types';
+import { type RootStackParamList, type Message, type ParticipantRole } from '../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, minTouchSize } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
@@ -25,7 +25,7 @@ import { useChatRoom } from '../hooks/useChatRoom';
 import { requestManualEssence } from '../services/mediation';
 import PauseScreen from '../components/PauseScreen';
 import AsyncMessageWrapper from '../components/AsyncMessageWrapper';
-import { getRoom, pauseRoom, resumeRoom } from '../lib/db/rooms';
+import { getRoom, pauseRoom, resumeRoom, getMyRole } from '../lib/db/rooms';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCurrentLanguage } from '../i18n';
 import RoomTabBar, { type RoomTab } from '../components/RoomTabBar';
@@ -124,6 +124,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   // DR S4: Process contract modal state
   const [showContractModal, setShowContractModal] = useState(false);
   const [contractConfirmed, setContractConfirmed] = useState(false);
+  const [participantRole, setParticipantRole] = useState<ParticipantRole | null>(null);
 
   const visibleMessages = useMemo(() => {
     return messages.filter((messageItem) => {
@@ -193,6 +194,26 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     }, 8000);
     return () => clearTimeout(timer);
   }, [showDisclaimerDone, transitionMode, isAsyncShared, disclaimerStorageKey]);
+
+  // DR S4: Load participant role on mount
+  useEffect(() => {
+    let isMounted = true;
+
+    (async () => {
+      try {
+        const role = await getMyRole(room_id);
+        if (isMounted) {
+          setParticipantRole(role);
+        }
+      } catch (err) {
+        console.error('Failed to load participant role:', err);
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [room_id]);
 
   // DR S4: Auto-show process contract modal when entering shared room
   useEffect(() => {
@@ -525,6 +546,7 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
         roomId={room_id}
         threadId={thread_id}
         language={currentLanguage}
+        participantRole={participantRole ?? undefined}
         onConfirmed={() => {
           setContractConfirmed(true);
           setShowContractModal(false);
