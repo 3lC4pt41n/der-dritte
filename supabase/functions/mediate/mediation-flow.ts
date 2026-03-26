@@ -527,9 +527,8 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     promptOverrides = undefined;
   }
 
-  const bridgeOptions = scope === 'shared'
-    ? { ...getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment), promptOverrides }
-    : undefined;
+  const bridgeOptions =
+    scope === 'shared' ? { ...getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment), promptOverrides } : undefined;
 
   // R1: Three-stage exit gate with frame-dependent thresholds
   let exitGatePromptOverride: string | null = null;
@@ -733,13 +732,10 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   const { cleanContent: mediatorContent, hasConcreteStep } = extractConcreteStepMarker(contentForProcessing);
 
   // S6-light: Resolve target to user ID for shared bridge
-  const targetUserId = scope === 'shared' && structuredTarget !== 'both'
-    ? resolveTargetUserId(
-        structuredTarget,
-        context.participantLangs.userA?.user_id,
-        context.participantLangs.userB?.user_id,
-      )
-    : undefined;
+  const targetUserId =
+    scope === 'shared' && structuredTarget !== 'both'
+      ? resolveTargetUserId(structuredTarget, context.participantLangs.userA?.user_id, context.participantLangs.userB?.user_id)
+      : undefined;
 
   await persistSingleMediatorMessage({
     adminClient,
@@ -1065,9 +1061,7 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
     shielded: isShieldedAsync(roomTransitionMode, promptIntensityAssessment),
     // S6-light: log structured output metadata for bilingual flow
-    ...(mode === 'SHARED_BRIDGE'
-      ? { structured_parsed: bilingualReasoningCurrent !== null || bilingualReasoningOther !== null }
-      : {}),
+    ...(mode === 'SHARED_BRIDGE' ? { structured_parsed: bilingualReasoningCurrent !== null || bilingualReasoningOther !== null } : {}),
   });
 
   // S6-light: Log internal reasoning for bilingual flow

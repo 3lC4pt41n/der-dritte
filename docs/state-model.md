@@ -70,25 +70,25 @@ stateDiagram-v2
 
 ### Beschreibung der Zustände
 
-| Status | Bedeutung | Erlaubte Aktionen |
-|--------|-----------|------------------|
-| `waiting` | A hat Raum erstellt, B noch nicht beigetreten | Chat in private_a, Code-Display |
-| `private_phase` | B beigetreten, beide arbeiten privat | Chat in private_a/b, Readiness-Toggle |
-| `ready_phase` | Beide ready, vor Aktivierung shared | Chat in private_a/b, Readiness-Toggle, Activate |
-| `shared_active` | Shared Room aktiv, Mediation läuft | Chat in shared, Barrier-Gate, Exit-Gate |
-| `paused` | Raum manuell pausiert | Read-Only, Resume-Button |
-| `closed` | Mediation beendet, Post-Conflict-Summary | Read-Only, Archiv |
-| `terminated_safety` | Sicherheits-Eskalation | Read-Only, Blockiert weitere Nachrichten |
+| Status              | Bedeutung                                     | Erlaubte Aktionen                               |
+| ------------------- | --------------------------------------------- | ----------------------------------------------- |
+| `waiting`           | A hat Raum erstellt, B noch nicht beigetreten | Chat in private_a, Code-Display                 |
+| `private_phase`     | B beigetreten, beide arbeiten privat          | Chat in private_a/b, Readiness-Toggle           |
+| `ready_phase`       | Beide ready, vor Aktivierung shared           | Chat in private_a/b, Readiness-Toggle, Activate |
+| `shared_active`     | Shared Room aktiv, Mediation läuft            | Chat in shared, Barrier-Gate, Exit-Gate         |
+| `paused`            | Raum manuell pausiert                         | Read-Only, Resume-Button                        |
+| `closed`            | Mediation beendet, Post-Conflict-Summary      | Read-Only, Archiv                               |
+| `terminated_safety` | Sicherheits-Eskalation                        | Read-Only, Blockiert weitere Nachrichten        |
 
 ### Thread-Erstellungszeitpunkte
 
 Thread-Erstellung ist KRITISCH für die Architektur. Das alte System erstellte alle drei gleichzeitig bei Raumaktivierung. Das neue System staffelt:
 
-| Thread | Wann erstellt | Wie | Scope |
-|--------|---------------|-----|-------|
+| Thread      | Wann erstellt              | Wie                                 | Scope       |
+| ----------- | -------------------------- | ----------------------------------- | ----------- |
 | `private_a` | Room-Erstellung (Person A) | Trigger `on_room_created_private_a` | `private_a` |
-| `private_b` | Person B tritt bei | Teil `join_room_by_code()` RPC | `private_b` |
-| `shared` | Status → `shared_active` | Trigger `on_room_shared_active` | `shared` |
+| `private_b` | Person B tritt bei         | Teil `join_room_by_code()` RPC      | `private_b` |
+| `shared`    | Status → `shared_active`   | Trigger `on_room_shared_active`     | `shared`    |
 
 **Handoff-Code:** `docs/architecture/handoff.md`, Abschnitt "Thread Lifecycle"
 
@@ -231,6 +231,7 @@ sequenceDiagram
 12. **Response** → Frontend Realtime → UI Update
 
 **Quellcode-Referenzen:**
+
 - `index.ts` Zeile 289–309 (Barrier + Turn Lock)
 - `mediation-flow.ts` Zeile 92–150 (enforceOutputRules)
 - `mediator-turn-lock.ts` (claim/commit/fail)
@@ -288,18 +289,21 @@ stateDiagram-v2
 ### Auslösezeiten
 
 **After Private** (trigger_phase = 'after_private'):
+
 - Nach private-Phase, vor shared room opening
 - Edge Function signalisiert via `triggerGfkEssenceGeneration()`
 - Essence extrahiert aus `private_a` + `private_b` Threads
 - Persons-spezifisch (A sieht ihre Essenz, B sieht ihre Essenz)
 
 **After Shared** (trigger_phase = 'after_shared'):
+
 - Nach shared-Phase, vor Room close
 - Könnte auto-trigger sein oder manuell
 - Extrahiert aus `shared` Thread
 - Beide sehen denselben Inhalt (in ihrer Sprache)
 
 **Manual** (trigger_phase = 'manual'):
+
 - User klickt "Essenz generieren" Button
 - Edge-Function Action: `action: 'generate_essence'`
 - Kann in any phase aufgerufen werden
@@ -343,6 +347,7 @@ Neue View: `essence_cards_view` mit Security Definer:
 - **Feelings, Needs:** Nur eigene sichtbar (via `is_person_a(room_id)` Helper)
 
 **Quellcode-Referenzen:**
+
 - `essence-generator.ts` Zeile 1–100 (Generierungs-Logik)
 - `prompts/essence.ts` → `buildGfkEssencePrompt()`
 - `three-stage-rooms-spec.md` Zeile 237–299 (Schema)
@@ -440,6 +445,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 8. UI navigiert zu Shared Room
 
 **Quellcode-Referenzen:**
+
 - `handoff.md` Zeile 28–37 (Status-Übergänge)
 - `three-stage-rooms-spec.md` Zeile 165–193 (Bereitschafts-Flag + Trigger)
 
@@ -496,18 +502,20 @@ stateDiagram-v2
 
 Conflict Frames beeinflussen Exit-Gate-Schwellen:
 
-| Frame | Name | softImpulse | pauseOffer | exitTrigger | escalationExit |
-|-------|------|------------|-----------|------------|---|
-| A | Koordination (daily) | 5 | 7 | 9 | 3 |
-| B | Asymmetrie (safety) | 3 | 5 | 7 | 2 |
-| C | Intimität (truth/sep.) | 7 | 9 | 11 | 3 |
+| Frame | Name                   | softImpulse | pauseOffer | exitTrigger | escalationExit |
+| ----- | ---------------------- | ----------- | ---------- | ----------- | -------------- |
+| A     | Koordination (daily)   | 5           | 7          | 9           | 3              |
+| B     | Asymmetrie (safety)    | 3           | 5          | 7           | 2              |
+| C     | Intimität (truth/sep.) | 7           | 9          | 11          | 3              |
 
 **Beispiel Frame A** (Koordinations-Konflikt wie "Wer macht die Hausarbeit?"):
+
 - Turns 5–6: Sanfter Impuls (Mediator: "Ihr seid gerade im selben Punkt")
 - Turns 7–8: Pause-Angebot (Mediator: "Sollen wir eine Pause machen?")
 - Turn 9+: Exit/Referral (Session beendet)
 
 **Beispiel Frame B** (Asymmetrie wie "Machtungleichgewicht"):
+
 - Turns 3–4: Sanfter Impuls (früher, weil asymmetrisch ist heikler)
 - Turns 5–6: Pause-Angebot
 - Turn 7+: Exit/Referral
@@ -529,6 +537,7 @@ Stil einbauen.
 ```
 
 **Quellcode-Referenzen:**
+
 - `shared-exit-gate.ts` Zeile 18–158 (evaluateSharedExit)
 - `shared-exit-gate.ts` Zeile 37–65 (Prompt Overrides)
 
@@ -539,17 +548,20 @@ Stil einbauen.
 ### Race 1: Simultane Readiness-Signalisierung
 
 **Szenario:**
+
 - Beide Personen klicken "Bereit" gleichzeitig
 - Zwei `update_readiness(true)` RPCs laufen parallel
 - Beide Trigger `check_shared_room_readiness()` prüfen und updaten Status
 
 **Lösung:**
+
 - DB Trigger mit UNIQUE Constraint auf (room_id, ready_for_shared_room) schützt nicht (column-based unique zu simpel)
 - Stattdessen: **Trigger nutzt SERIALIZABLE oder explizites Locking** auf room_id Zeile
 - Postgres ACID garantiert, dass nur EINE Transaction zuerst Status updates
 - Zweite UPDATE sieht bereits status='ready_phase', no-op
 
 **Code-Muster:**
+
 ```sql
 BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 -- Update ready_for_shared_room
@@ -561,12 +573,14 @@ COMMIT;
 ### Race 2: Simultane Barrier + Turn Lock in Shared Room
 
 **Szenario:**
+
 - Beide Participants senden Nachricht nach "beide haben gesprochen"
 - Request A und B laufen parallel durch:
   1. ✓ Barrier-Check (shouldWait=false)
   2. ✓ Turn-Lock claim (nur A gewinnt)
 
 **Lösung:**
+
 - **Mediator Turn Lock** (`mediator_turns` Tabelle)
 - Unique Constraint auf (thread_id, turn_epoch)
 - Nur erste INSERT succeeds
@@ -575,6 +589,7 @@ COMMIT;
 - Frontend zeigt "Mediator antwortet..."
 
 **Quellcode:**
+
 ```typescript
 // mediator-turn-lock.ts Zeile 45–79
 export async function claimMediatorTurn(adminClient, roomId, threadId) {
@@ -598,18 +613,21 @@ export async function claimMediatorTurn(adminClient, roomId, threadId) {
 ### Race 3: Reconnect während Shared Room aktiv
 
 **Szenario:**
+
 - Verbindung bricht während shared_active
 - User reconnectet
 - Frontend re-syncs thread
 - Duplizierte Nachrichten möglich?
 
 **Lösung:**
+
 - **Supabase Realtime** nutzt Channel-Subscriptions mit Status-Tracking
 - Messages haben eindeutige UUIDs (client_id + server timestamp)
 - Frontend deduped via Optimistic Update + Realtime Response Matching
 - Wenn `message_id` bereits in Local State → Ignore
 
 **Code-Muster:**
+
 ```typescript
 // Frontend (React Native)
 const [messages, setMessages] = useState([]);
@@ -626,11 +644,13 @@ setMessages([...messages, { id: tempId, content, pending: true }]);
 ### Race 4: Mehrere Nachrichten vor LLM antwortet
 
 **Szenario:**
+
 - User A sendet 3 Nachrichten schnell hintereinander
 - Jede triggert Edge Function
 - LLM-Aufruf ist langsam (z.B. 5 Sekunden)
 
 **Lösung:**
+
 - **Turn Lock + Barrier Gate kombination**
 - Request 1: Barrier.shouldWait=false, Turn.claimed=true → LLM aufgerufen
 - Request 2: Barrier.shouldWait=true → persistBarrierAck(), return 200 (nur Ack)
@@ -639,6 +659,7 @@ setMessages([...messages, { id: tempId, content, pending: true }]);
 - Request 4+ : Barrier.shouldWait=false (weil LLM geantwortet), neuer Turn möglich
 
 **Sequence:**
+
 ```
 t=0s:   A spricht (Message 1)
         → Request 1: Barrier.wait=false, Turn.claimed=true, LLM START
@@ -654,6 +675,7 @@ t=5.1s: Request 2/3 retry oder neuer User B message
 ```
 
 **Quellcode-Referenzen:**
+
 - `index.ts` Zeile 262–286 (Barrier Gate)
 - `index.ts` Zeile 289–309 (Turn Lock)
 - `shared-barrier.ts` (checkSharedBarrier Logic)
@@ -687,12 +709,14 @@ Routing (selectMediationMode)
 ```
 
 Jedes Gate ist unabhängig und kann fehlschlagen:
+
 - **Barrier fehl** → 200 Ack (kein LLM)
 - **Turn-Lock fehl** → 202 turn_in_progress (kein LLM)
 - **Safety fehl** → 403 oder Referral-Nachricht
 - **Credit fehl** → 402 oder Refresh-Flow
 
 **Dokument-Referenzen:**
+
 - `handoff.md` — Überblick, Thread Lifecycle
 - `three-stage-rooms-spec.md` — Detaillierte Specs, Schema
 - `index.ts` — Implementierung der Gating-Logik

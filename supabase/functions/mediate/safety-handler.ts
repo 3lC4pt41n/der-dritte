@@ -274,7 +274,8 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
     : matchedHighRiskPattern
       ? 'human_referral'
       : 'distress_pause';
-  const matchedPattern = matchedSafetyPattern ?? matchedHighRiskPattern ?? matchedDistressPattern ?? failSafeDistressPattern ?? 'unknown_pattern';
+  const matchedPattern =
+    matchedSafetyPattern ?? matchedHighRiskPattern ?? matchedDistressPattern ?? failSafeDistressPattern ?? 'unknown_pattern';
   const safetyResponse = matchedSafetyPattern
     ? getSafetyResponse(language)
     : matchedHighRiskPattern

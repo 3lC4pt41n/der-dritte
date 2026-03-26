@@ -1508,7 +1508,8 @@ export function buildSharedBridgePrompt(
   const frameEndpoints = ov['frame_endpoints'] ?? (isGermanLanguage(language) ? FRAME_ENDPOINTS_DE : FRAME_ENDPOINTS_EN);
   const systemicSeeing = ov['systemic_seeing'] ?? (isGermanLanguage(language) ? SYSTEMIC_SEEING_DE : SYSTEMIC_SEEING_EN);
   const tempoSensing = ov['tempo_sensing'] ?? (isGermanLanguage(language) ? TEMPO_SENSING_DE : TEMPO_SENSING_EN);
-  const essenceIntroduction = ov['essence_introduction'] ?? (isGermanLanguage(language) ? ESSENCE_INTRODUCTION_DE : ESSENCE_INTRODUCTION_EN);
+  const essenceIntroduction =
+    ov['essence_introduction'] ?? (isGermanLanguage(language) ? ESSENCE_INTRODUCTION_DE : ESSENCE_INTRODUCTION_EN);
   const phaseTransparency = ov['phase_transparency'] ?? (isGermanLanguage(language) ? PHASE_TRANSPARENCY_DE : PHASE_TRANSPARENCY_EN);
   const stepTagInstruction = isGermanLanguage(language) ? STEP_TAG_INSTRUCTION_DE : STEP_TAG_INSTRUCTION_EN;
   const structuredOutput = isGermanLanguage(language) ? STRUCTURED_OUTPUT_DE : STRUCTURED_OUTPUT_EN;

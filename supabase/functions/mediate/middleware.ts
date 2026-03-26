@@ -125,7 +125,13 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     return jsonResponse(req, { error: ERROR_MESSAGES[language].invalidAction }, 400);
   }
 
-  const action = (rawAction ?? 'mediate') as 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
+  const action = (rawAction ?? 'mediate') as
+    | 'mediate'
+    | 'translate'
+    | 'bootstrap_private'
+    | 'generate_essence'
+    | 'confirm_contract'
+    | 'get_contract';
   const message = body.message;
   const messageText = typeof message === 'string' ? message.trim() : '';
 

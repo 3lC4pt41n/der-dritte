@@ -38,11 +38,7 @@ function cacheKey(blockKey: PromptBlockKey, language: string): string {
  * Fetches a single prompt block from the registry.
  * Returns the content string, or null if not found / error.
  */
-async function fetchBlock(
-  adminClient: EdgeSupabaseClient,
-  blockKey: PromptBlockKey,
-  language: string,
-): Promise<string | null> {
+async function fetchBlock(adminClient: EdgeSupabaseClient, blockKey: PromptBlockKey, language: string): Promise<string | null> {
   const key = cacheKey(blockKey, language);
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
@@ -99,10 +95,7 @@ export async function getPromptBlock(
  * Preloads all prompt blocks for a given language in a single query.
  * Call this once at the start of a mediation turn to avoid N+1 queries.
  */
-export async function preloadPromptBlocks(
-  adminClient: EdgeSupabaseClient,
-  language: SupportedLanguage | 'en',
-): Promise<void> {
+export async function preloadPromptBlocks(adminClient: EdgeSupabaseClient, language: SupportedLanguage | 'en'): Promise<void> {
   const registryLang = language === 'de' ? 'de' : 'en';
 
   try {
