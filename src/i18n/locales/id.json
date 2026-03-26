@@ -217,7 +217,9 @@
     "noTokens": "Kamu tidak punya pesan tersisa.",
     "buyMore": "Beli pesan",
     "tokensRemaining_other": "{{count}} pesan tersisa",
-    "messagesPerMonth_other": "{{count}} pesan / bulan"
+    "messagesPerMonth_other": "{{count}} pesan / bulan",
+    "tokensRemaining_one": "{{count}} pesan tersisa",
+    "messagesPerMonth_one": "{{count}} pesan / bulan"
   },
   "legal": {
     "title": "Legal",
@@ -349,7 +351,9 @@
     "resumeButton": "Lanjutkan percakapan",
     "timeAgo": "{{time}} yang lalu",
     "minutesShort_other": "{{count}} mnt",
-    "hoursShort_other": "{{count}} jam"
+    "hoursShort_other": "{{count}} jam",
+    "minutesShort_one": "{{count}} mnt",
+    "hoursShort_one": "{{count}} jam"
   },
   "shielded": {
     "disclaimer": "Pernyataanmu disaring dan dirumuskan ulang oleh mediator. Yang terdengar adalah dampaknya, bukan kata-kata persisnya."

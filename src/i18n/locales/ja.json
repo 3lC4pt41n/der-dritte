@@ -217,7 +217,9 @@
     "noTokens": "メッセージが残っていません。",
     "buyMore": "メッセージを購入",
     "tokensRemaining_other": "{{count}}件のメッセージが残っています",
-    "messagesPerMonth_other": "{{count}}件 / 月"
+    "messagesPerMonth_other": "{{count}}件 / 月",
+    "tokensRemaining_one": "{{count}}件のメッセージが残っています",
+    "messagesPerMonth_one": "{{count}}件 / 月"
   },
   "legal": {
     "title": "法的情報",
@@ -349,7 +351,9 @@
     "resumeButton": "会話を再開",
     "timeAgo": "{{time}}前",
     "minutesShort_other": "{{count}}分",
-    "hoursShort_other": "{{count}}時間"
+    "hoursShort_other": "{{count}}時間",
+    "minutesShort_one": "{{count}}分",
+    "hoursShort_one": "{{count}}時間"
   },
   "shielded": {
     "disclaimer": "あなたの発言はメディエーターによってフィルターされ、言い換えられます。正確な文言ではなく、影響が伝わります。"

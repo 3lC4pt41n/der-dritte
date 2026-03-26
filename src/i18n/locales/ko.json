@@ -217,7 +217,9 @@
     "noTokens": "남은 메시지가 없습니다.",
     "buyMore": "메시지 구매",
     "tokensRemaining_other": "{{count}}개 메시지 남음",
-    "messagesPerMonth_other": "{{count}}개 / 월"
+    "messagesPerMonth_other": "{{count}}개 / 월",
+    "tokensRemaining_one": "{{count}}개 메시지 남음",
+    "messagesPerMonth_one": "{{count}}개 / 월"
   },
   "legal": {
     "title": "법적 정보",
@@ -349,7 +351,9 @@
     "resumeButton": "대화 재개",
     "timeAgo": "{{time}} 전",
     "minutesShort_other": "{{count}}분",
-    "hoursShort_other": "{{count}}시간"
+    "hoursShort_other": "{{count}}시간",
+    "minutesShort_one": "{{count}}분",
+    "hoursShort_one": "{{count}}시간"
   },
   "shielded": {
     "disclaimer": "당신의 발언은 중재자가 필터링하고 다시 표현합니다. 정확한 문장보다 그 영향이 전달됩니다."
