@@ -28,7 +28,8 @@ function shouldMarkParaphrase(mode: MediationMode, hasEssenceContext = false): b
 }
 
 export async function persistSingleMediatorMessage(params: SingleMessageParams): Promise<void> {
-  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep, extraMetadata } = params;
+  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep, extraMetadata } =
+    params;
 
   const metadata: Record<string, unknown> = { mode };
   metadata.phase = DEFAULT_ASSISTANT_PHASE;

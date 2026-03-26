@@ -27,6 +27,7 @@ Benutzer-Message → index.ts (Action-Dispatcher)
 **Verantwortung**: Route zu speziellen Actions oder zur Standard-Mediation
 
 **Input**: `MediationRequestBody`
+
 ```typescript
 {
   room_id: string;
@@ -38,6 +39,7 @@ Benutzer-Message → index.ts (Action-Dispatcher)
 ```
 
 **Entscheidungen**:
+
 - `translate` → `handleTranslateAction()` — Nachricht in andere Sprache
 - `bootstrap_private` → `handleBootstrapPrivateAction()` — Private Phase initialisieren
 - `generate_essence` → `handleManualEssenceAction()` — Manuelle Essenz-Extraktion
@@ -45,6 +47,7 @@ Benutzer-Message → index.ts (Action-Dispatcher)
 - **Fallback**: `mediate` (Standard-Ablauf weiterleiten)
 
 **Safety-Checks vor Routing**:
+
 1. Benutzer-Message-Zahl laden (für Distress-Erkennung)
 2. Session-Termination überprüfen (R2: `terminated_safety` → sofort abbrechen)
 3. Session-Level Safety-Prüfung (3+ Incidents in Fenster → Termination)
@@ -57,6 +60,7 @@ Benutzer-Message → index.ts (Action-Dispatcher)
 **Funktion**: `selectMediationMode()`
 
 **Input**:
+
 ```typescript
 {
   roomStatus: RoomStatus;     // 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'closed' | 'paused' | 'terminated_safety'
@@ -87,6 +91,7 @@ scope === 'private'
 ```
 
 **Output**: `RouteSelectionResult`
+
 ```typescript
 { ok: true; mode: MediationMode; }
 | { ok: false; status: number; error: string; mediatorMessage?: string; }
@@ -101,11 +106,13 @@ scope === 'private'
 ### 4.1 Intensitäts-Bewertung
 
 **Input**:
+
 - `relationshipType: 'work' | 'friends' | 'partner' | 'family'`
 - Recent messages + aktuelle Message
 - Relationship Presets (in `relationship-presets.ts`)
 
 **Scoring-Logik**:
+
 ```
 rawScore = 0
 
@@ -139,6 +146,7 @@ level = mapScoreToIntensity(weightedScore):
 ```
 
 **Output**: `IntensityAssessment`
+
 ```typescript
 {
   level: IntensityLevel;
@@ -153,6 +161,7 @@ level = mapScoreToIntensity(weightedScore):
 ### 4.2 Konflikt-Klassifizierung
 
 **Muster-Kollektionen** (alle in `situation-gate.ts` als RegExp-Arrays):
+
 1. **COORDINATION_PATTERNS** → `'coordination'`
    - Aufgabenverteilung, Zeitplan, Prozess
 2. **EXPECTATION_GAP_PATTERNS** → `'expectation_gap'`
@@ -190,6 +199,7 @@ Sonst
 ```
 
 **Output**: `ConflictClassification`
+
 ```typescript
 {
   primary: ConflictType;
@@ -205,12 +215,18 @@ Sonst
 **Funktion**: `computeIntensityTrail()`
 
 Speichert Historie:
+
 ```typescript
 {
-  history: { turn: number; level: IntensityLevel; score: number }[];
-  trend: 'escalating' | 'stable' | 'deescalating';  // Vergleiche erste Hälfte vs. zweite Hälfte der letzten 5
+  history: {
+    turn: number;
+    level: IntensityLevel;
+    score: number;
+  }
+  [];
+  trend: 'escalating' | 'stable' | 'deescalating'; // Vergleiche erste Hälfte vs. zweite Hälfte der letzten 5
   peak: IntensityLevel;
-  sustained_high_turns: number;  // Aufeinanderfolgende 'high' oder 'critical'
+  sustained_high_turns: number; // Aufeinanderfolgende 'high' oder 'critical'
 }
 ```
 
@@ -235,6 +251,7 @@ Nur relevant für **Private-Phase** (entscheidet, ob zu Shared übergegangen wir
    - ODER `level === 'low'` UND erlaubt für diese Relationship-Type
 
 **Output**: `TransitionDecision`
+
 ```typescript
 {
   mode: 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL';
@@ -256,6 +273,7 @@ Nur relevant für **Private-Phase** (entscheidet, ob zu Shared übergegangen wir
 **Funktion**: `buildSingleLanguagePrompt()` oder `buildBilingualPrompts()`
 
 **Input**:
+
 ```typescript
 {
   mode: MediationMode;
@@ -277,6 +295,7 @@ Nur relevant für **Private-Phase** (entscheidet, ob zu Shared übergegangen wir
 **Modus-spezifische Entscheidungen**:
 
 ### PRIVATE_INTAKE
+
 ```
 prompt = buildPrivateIntakePrompt(language, intensityLevel, wordLimit)
   ├─ HIGH Intensity → zusätzlicher Overlay: Verlangsamen, weniger Zusammenfassung
@@ -284,6 +303,7 @@ prompt = buildPrivateIntakePrompt(language, intensityLevel, wordLimit)
 ```
 
 ### PRIVATE_PREPARE_SHARED
+
 ```
 if (privateUserMessageCount < preset.minPrivateMessages)
   return PRIVATE_INTAKE  // Noch nicht bereit
@@ -308,6 +328,7 @@ else
 ```
 
 ### SHARED_BRIDGE
+
 ```
 prompt = buildSharedBridgePrompt(
   language,
@@ -319,6 +340,7 @@ prompt = buildSharedBridgePrompt(
 ```
 
 ### DEESCALATE_REWRITE
+
 ```
 if (bilingual)
   promptCurrent = buildBilingualDeescalatePrompt(languageCurrent, languageCurrent)
@@ -328,16 +350,19 @@ else
 ```
 
 **Output**:
+
 ```typescript
 {
   prompt: string;
-  effectiveMode: MediationMode;  // Kann von angefordert abweichen (z.B. fallback zu PRIVATE_INTAKE)
+  effectiveMode: MediationMode; // Kann von angefordert abweichen (z.B. fallback zu PRIVATE_INTAKE)
   structureSurfaced: boolean;
 }
 ```
 
 ### R6: Memory Overlay
+
 Falls Speicher vorhanden:
+
 ```
 memoryOverlay = buildMemoryOverlay(language, memoryContext)
   // Preamble + formatierte Memory-Items (max 300 Token)
@@ -355,9 +380,9 @@ prompt += memoryOverlay
 
 ```typescript
 interface ExitGateConfig {
-  softImpulse: number;    // Turns ohne Schritt → Stage 1
-  pauseOffer: number;     // Turns ohne Schritt → Stage 2
-  exitTrigger: number;    // Turns ohne Schritt → Stage 3 (Exit)
+  softImpulse: number; // Turns ohne Schritt → Stage 1
+  pauseOffer: number; // Turns ohne Schritt → Stage 2
+  exitTrigger: number; // Turns ohne Schritt → Stage 3 (Exit)
   escalationExit: number; // Eskalation-Treffer → sofort Exit
 }
 
@@ -397,9 +422,10 @@ else
 ```
 
 **Output**: `SharedExitAssessment`
+
 ```typescript
 {
-  shouldExit: boolean;  // Legacy
+  shouldExit: boolean; // Legacy
   reason: 'stagnation' | 'escalation_loop' | 'referral_needed' | null;
   suggestedAction: 'pause' | 'referral' | 'continue';
   gateAction: 'continue' | 'soft_impulse' | 'pause_offer' | 'exit';
@@ -411,15 +437,15 @@ else
 
 ## 7. Alle Mediation Modes
 
-| Mode | Kontext | Prompt-Quelle | Zweck |
-|------|---------|---|---------|
-| **PRIVATE_INTAKE** | Early private phase | `private.ts` | Zuhören, Bedürfnisse erkunden |
-| **PRIVATE_PREPARE_SHARED** | Mid private phase | `private.ts` + optional `diagnostic.ts` Overlay | Vorbereitung auf Shared, Struktur-Surfacing |
-| **PRIVATE_CLARIFY** | Legacy (vor R2) | `private.ts` | (wird zu PRIVATE_PREPARE_SHARED behandelt) |
-| **DIAGNOSTIC_OUTCOME** | Nach Private → Referral | `diagnostic.ts` | Realistische Pfade, Grenzen benennen |
-| **SHARED_BRIDGE** | Active shared room | `shared.ts` | Brücke bauen, Verständnis vertiefen |
-| **DEESCALATE_REWRITE** | Eskalation in Shared | `shared.ts` (bilingual) | Sprachliche De-Eskalation |
-| **SAFE_FRAME_REFERRAL** | High-intensity private | `referral.ts` | Externe Stelle empfehlen, nicht öffnen |
+| Mode                       | Kontext                 | Prompt-Quelle                                   | Zweck                                       |
+| -------------------------- | ----------------------- | ----------------------------------------------- | ------------------------------------------- |
+| **PRIVATE_INTAKE**         | Early private phase     | `private.ts`                                    | Zuhören, Bedürfnisse erkunden               |
+| **PRIVATE_PREPARE_SHARED** | Mid private phase       | `private.ts` + optional `diagnostic.ts` Overlay | Vorbereitung auf Shared, Struktur-Surfacing |
+| **PRIVATE_CLARIFY**        | Legacy (vor R2)         | `private.ts`                                    | (wird zu PRIVATE_PREPARE_SHARED behandelt)  |
+| **DIAGNOSTIC_OUTCOME**     | Nach Private → Referral | `diagnostic.ts`                                 | Realistische Pfade, Grenzen benennen        |
+| **SHARED_BRIDGE**          | Active shared room      | `shared.ts`                                     | Brücke bauen, Verständnis vertiefen         |
+| **DEESCALATE_REWRITE**     | Eskalation in Shared    | `shared.ts` (bilingual)                         | Sprachliche De-Eskalation                   |
+| **SAFE_FRAME_REFERRAL**    | High-intensity private  | `referral.ts`                                   | Externe Stelle empfehlen, nicht öffnen      |
 
 ---
 
@@ -510,22 +536,23 @@ graph TD
 
 ## 10. Edge Cases & Guardrails
 
-| Fall | Behandlung |
-|------|-----------|
-| **Session `terminated_safety`** | Sofort 403, kein LLM-Call |
-| **3+ Safety-Incidents in Fenster** | Session-Termination + dedup guard |
-| **Raum closed/paused** | ERROR 403 via routing.ts |
-| **Asymmetrie in Private** | Prompt-Warnung: keine Symmetrie-Formeln |
-| **Deep-Process ohne Self-Clarification** | Halte in PRIVATE_INTAKE, eskaliere nicht zu PREPARE |
-| **Shared-Eskalation 3+ in 4 Messages** | Exit sofort (Frame-unabhängig) |
-| **Bilingual Memory nur mediator_only** | RLS schützt Sichtbarkeit (nicht beide sehen Privates) |
-| **Memory-Loading Fehler** | Fail-open: Mediation ohne Memory (kein Crash) |
+| Fall                                     | Behandlung                                            |
+| ---------------------------------------- | ----------------------------------------------------- |
+| **Session `terminated_safety`**          | Sofort 403, kein LLM-Call                             |
+| **3+ Safety-Incidents in Fenster**       | Session-Termination + dedup guard                     |
+| **Raum closed/paused**                   | ERROR 403 via routing.ts                              |
+| **Asymmetrie in Private**                | Prompt-Warnung: keine Symmetrie-Formeln               |
+| **Deep-Process ohne Self-Clarification** | Halte in PRIVATE_INTAKE, eskaliere nicht zu PREPARE   |
+| **Shared-Eskalation 3+ in 4 Messages**   | Exit sofort (Frame-unabhängig)                        |
+| **Bilingual Memory nur mediator_only**   | RLS schützt Sichtbarkeit (nicht beide sehen Privates) |
+| **Memory-Loading Fehler**                | Fail-open: Mediation ohne Memory (kein Crash)         |
 
 ---
 
 ## 11. Beziehungs-Presets (relationship-presets.ts)
 
 Jeder Relationship-Type hat:
+
 ```typescript
 {
   intensityModifier: number;  // Score-Gewicht
@@ -538,6 +565,7 @@ Jeder Relationship-Type hat:
 ```
 
 **Beispiel (work)**:
+
 - `intensityModifier: 1.2` (Asymmetrie-anfälliger)
 - `minPrivateMessages: 3`
 - `referralThreshold: 'high'`

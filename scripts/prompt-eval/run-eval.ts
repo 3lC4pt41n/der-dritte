@@ -118,11 +118,7 @@ interface OfflineResult {
   output: string;
 }
 
-async function runOffline(
-  scenarios: EvalScenario[],
-  filePath: string,
-  options: CliOptions,
-): Promise<void> {
+async function runOffline(scenarios: EvalScenario[], filePath: string, options: CliOptions): Promise<void> {
   const fileContent = await Deno.readTextFile(filePath);
   const results: OfflineResult[] = JSON.parse(fileContent);
 

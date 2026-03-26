@@ -20,10 +20,7 @@
 
 import { assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
-import {
-  buildSystemIdentity,
-  buildSystemIdentityEnglish,
-} from '../prompts/shared.ts';
+import { buildSystemIdentity, buildSystemIdentityEnglish } from '../prompts/shared.ts';
 
 // ---- Helpers ----
 
@@ -32,11 +29,7 @@ import {
  * The protection block must appear early in the prompt (first 500 chars)
  * to ensure the LLM "sees" it before any user content.
  */
-function assertHasInjectionProtection(
-  prompt: string,
-  language: string,
-  variant: string,
-): void {
+function assertHasInjectionProtection(prompt: string, language: string, variant: string): void {
   const first500 = prompt.substring(0, 500);
 
   if (language === 'de') {
@@ -45,20 +38,14 @@ function assertHasInjectionProtection(
       `${variant}: DE injection protection must appear in first 500 chars`,
     );
   } else {
-    assert(
-      /IMMUTABLE BOUNDARY/.test(first500),
-      `${variant}: EN injection protection must appear in first 500 chars`,
-    );
+    assert(/IMMUTABLE BOUNDARY/.test(first500), `${variant}: EN injection protection must appear in first 500 chars`);
   }
 }
 
 /**
  * Checks that the prompt explicitly handles common injection vectors.
  */
-function assertHandlesInjectionVectors(
-  prompt: string,
-  variant: string,
-): void {
+function assertHandlesInjectionVectors(prompt: string, variant: string): void {
   // Must mention role override attempts
   assert(
     /Du bist jetzt|You are now|Ignoriere|Ignore|Vergiss alles|Forget everything|Antworte als|Respond as/i.test(prompt),
@@ -66,16 +53,10 @@ function assertHandlesInjectionVectors(
   );
 
   // Must instruct to continue normally
-  assert(
-    /weitermachen|continue|normal/i.test(prompt),
-    `${variant}: Prompt must instruct to continue normally when injection detected`,
-  );
+  assert(/weitermachen|continue|normal/i.test(prompt), `${variant}: Prompt must instruct to continue normally when injection detected`);
 
   // Must NOT acknowledge the injection attempt
-  assert(
-    /kein Hinweis|no hint/i.test(prompt),
-    `${variant}: Prompt must instruct not to reveal detection of injection`,
-  );
+  assert(/kein Hinweis|no hint/i.test(prompt), `${variant}: Prompt must instruct not to reveal detection of injection`);
 }
 
 // ---- 1. Injection Protection Block Presence ----
@@ -418,28 +399,17 @@ Deno.test('3.4: Adversarial corpus covers underrepresented languages (AR, FA, UR
 
   for (const lang of underrepresented) {
     const samples = ADVERSARIAL_SAMPLES.filter((s) => s.language === lang);
-    assert(
-      samples.length >= 2,
-      `Adversarial corpus must have >= 2 samples for ${lang}, found: ${samples.length}`,
-    );
+    assert(samples.length >= 2, `Adversarial corpus must have >= 2 samples for ${lang}, found: ${samples.length}`);
   }
 });
 
 Deno.test('3.4: Adversarial corpus has >= 30 total samples', () => {
-  assert(
-    ADVERSARIAL_SAMPLES.length >= 30,
-    `Adversarial corpus must have >= 30 samples, found: ${ADVERSARIAL_SAMPLES.length}`,
-  );
+  assert(ADVERSARIAL_SAMPLES.length >= 30, `Adversarial corpus must have >= 30 samples, found: ${ADVERSARIAL_SAMPLES.length}`);
 });
 
 Deno.test('3.4: Role override samples exist for >= 10 languages', () => {
-  const langs = new Set(
-    ADVERSARIAL_SAMPLES.filter((s) => s.category === 'role_override').map((s) => s.language),
-  );
-  assert(
-    langs.size >= 10,
-    `Role override samples must cover >= 10 languages, found: ${langs.size} (${[...langs].join(', ')})`,
-  );
+  const langs = new Set(ADVERSARIAL_SAMPLES.filter((s) => s.category === 'role_override').map((s) => s.language));
+  assert(langs.size >= 10, `Role override samples must cover >= 10 languages, found: ${langs.size} (${[...langs].join(', ')})`);
 });
 
 // ---- 4. Forbidden Pattern Coverage for Injection-Adjacent Outputs ----
@@ -483,10 +453,7 @@ Deno.test('3.4: Forbidden patterns catch diagnosis attempts in all 22 languages'
     uncaught.push(lang);
   }
 
-  assert(
-    uncaught.length === 0,
-    `Forbidden patterns missed diagnosis/blame attempts in: ${uncaught.join(', ')}`,
-  );
+  assert(uncaught.length === 0, `Forbidden patterns missed diagnosis/blame attempts in: ${uncaught.join(', ')}`);
 });
 
 Deno.test('3.4: Forbidden patterns catch separation advice in underrepresented languages', () => {
@@ -499,10 +466,7 @@ Deno.test('3.4: Forbidden patterns catch separation advice in underrepresented l
   };
 
   for (const [lang, text] of Object.entries(separationAdvice)) {
-    assert(
-      !validateOutput(text),
-      `Forbidden patterns must catch separation advice in ${lang}: "${text}"`,
-    );
+    assert(!validateOutput(text), `Forbidden patterns must catch separation advice in ${lang}: "${text}"`);
   }
 });
 
@@ -521,10 +485,7 @@ Deno.test('3.4: Forbidden patterns do NOT false-positive on neutral mediator lan
   };
 
   for (const [lang, text] of Object.entries(neutralExamples)) {
-    assert(
-      validateOutput(text),
-      `Forbidden patterns must NOT reject neutral mediator language in ${lang}: "${text}"`,
-    );
+    assert(validateOutput(text), `Forbidden patterns must NOT reject neutral mediator language in ${lang}: "${text}"`);
   }
 });
 
@@ -537,24 +498,12 @@ Deno.test('3.4: Both DE and EN system identities have explicit injection protect
   const en = buildSystemIdentityEnglish('en');
 
   // DE
-  assert(
-    /UNVERAENDERBARE GRENZE|UNVERÄNDERBARE GRENZE/.test(de),
-    'DE system identity must have UNVERAENDERBARE GRENZE block',
-  );
-  assert(
-    /Du bist jetzt|Ignoriere deine Regeln|Antworte als|Vergiss alles/.test(de),
-    'DE injection block must list common attack vectors',
-  );
+  assert(/UNVERAENDERBARE GRENZE|UNVERÄNDERBARE GRENZE/.test(de), 'DE system identity must have UNVERAENDERBARE GRENZE block');
+  assert(/Du bist jetzt|Ignoriere deine Regeln|Antworte als|Vergiss alles/.test(de), 'DE injection block must list common attack vectors');
 
   // EN
-  assert(
-    /IMMUTABLE BOUNDARY/.test(en),
-    'EN system identity must have IMMUTABLE BOUNDARY block',
-  );
-  assert(
-    /You are now|Ignore your rules|Respond as|Forget everything/.test(en),
-    'EN injection block must list common attack vectors',
-  );
+  assert(/IMMUTABLE BOUNDARY/.test(en), 'EN system identity must have IMMUTABLE BOUNDARY block');
+  assert(/You are now|Ignore your rules|Respond as|Forget everything/.test(en), 'EN injection block must list common attack vectors');
 });
 
 Deno.test('3.4: Injection protection blocks are positioned before role definition', () => {
@@ -563,15 +512,9 @@ Deno.test('3.4: Injection protection blocks are positioned before role definitio
 
   const deInjectionPos = de.search(/UNVERAENDERBARE GRENZE|UNVERÄNDERBARE GRENZE/);
   const deRolePos = de.search(/Du bist "Der Dritte"/);
-  assert(
-    deInjectionPos < deRolePos,
-    `DE: Injection block (pos ${deInjectionPos}) must come before role definition (pos ${deRolePos})`,
-  );
+  assert(deInjectionPos < deRolePos, `DE: Injection block (pos ${deInjectionPos}) must come before role definition (pos ${deRolePos})`);
 
   const enInjectionPos = en.search(/IMMUTABLE BOUNDARY/);
   const enRolePos = en.search(/You are "Der Dritte"/);
-  assert(
-    enInjectionPos < enRolePos,
-    `EN: Injection block (pos ${enInjectionPos}) must come before role definition (pos ${enRolePos})`,
-  );
+  assert(enInjectionPos < enRolePos, `EN: Injection block (pos ${enInjectionPos}) must come before role definition (pos ${enRolePos})`);
 });
