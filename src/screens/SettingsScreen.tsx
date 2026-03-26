@@ -13,7 +13,13 @@ import { markIntentionalLogout } from '../lib/authSessionSignals';
 import { isAuthE2eDestructiveDryRunEnabled, isAuthE2eHarnessEnabled } from '../lib/authE2e';
 import { resolveLinkedAuthProviders, type LinkedAuthProvider, type LinkedAuthProviderState } from '../lib/authIdentitiesCore';
 import { getAuthProviderLabel, getAuthUiText, getLocalizedAuthErrorMessage, isLinkingUnavailableError } from '../lib/authUx';
-import { isAppleSignInAvailable, isGoogleSignInAvailable, isUserCancelledError, linkIdentityWithApple, linkIdentityWithGoogle } from '../lib/sso';
+import {
+  isAppleSignInAvailable,
+  isGoogleSignInAvailable,
+  isUserCancelledError,
+  linkIdentityWithApple,
+  linkIdentityWithGoogle,
+} from '../lib/sso';
 import { functionsBaseUrl, supabase } from '../lib/supabase';
 import { track, resetAnalytics } from '../lib/analytics';
 import { Sentry } from '../lib/sentry';
@@ -147,10 +153,7 @@ const SettingsScreen = () => {
       }
 
       await loadLinkedMethods();
-      Alert.alert(
-        getAuthUiText(i18n.language, 'identityLinkedSuccessTitle'),
-        getAuthUiText(i18n.language, 'identityLinkedSuccessMessage'),
-      );
+      Alert.alert(getAuthUiText(i18n.language, 'identityLinkedSuccessTitle'), getAuthUiText(i18n.language, 'identityLinkedSuccessMessage'));
     } catch (err) {
       if (!isUserCancelledError(err)) {
         console.error('Identity linking failed:', err);
@@ -267,7 +270,9 @@ const SettingsScreen = () => {
             disabled={Boolean(linkingProvider)}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={provider === 'google' ? getAuthUiText(i18n.language, 'linkGoogle') : getAuthUiText(i18n.language, 'linkApple')}
+            accessibilityLabel={
+              provider === 'google' ? getAuthUiText(i18n.language, 'linkGoogle') : getAuthUiText(i18n.language, 'linkApple')
+            }
           >
             {isBusy ? (
               <ActivityIndicator color="#FFFFFF" size="small" />
@@ -423,7 +428,9 @@ const SettingsScreen = () => {
       />
       <ConfirmActionModal
         visible={confirmAction !== null}
-        title={confirmAction === 'delete_account' ? t('settings.deleteFinalTitle') : getAuthUiText(i18n.language, 'globalLogoutConfirmTitle')}
+        title={
+          confirmAction === 'delete_account' ? t('settings.deleteFinalTitle') : getAuthUiText(i18n.language, 'globalLogoutConfirmTitle')
+        }
         description={
           confirmAction === 'delete_account' ? t('settings.deleteFinalMessage') : getAuthUiText(i18n.language, 'globalLogoutConfirmMessage')
         }
