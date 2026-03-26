@@ -215,7 +215,19 @@
     "noPackagesMessage": "لا توجد عروض متاحة حاليًا. يرجى المحاولة بعد قليل.",
     "retryLoad": "إعادة المحاولة",
     "noTokens": "لم تعد لديك رسائل متبقية.",
-    "buyMore": "شراء رسائل"
+    "buyMore": "شراء رسائل",
+    "tokensRemaining_zero": "لا رسائل متبقية",
+    "tokensRemaining_one": "رسالة واحدة متبقية",
+    "tokensRemaining_two": "رسالتان متبقيتان",
+    "tokensRemaining_few": "{{count}} رسائل متبقية",
+    "tokensRemaining_many": "{{count}} رسالة متبقية",
+    "tokensRemaining_other": "{{count}} رسالة متبقية",
+    "messagesPerMonth_zero": "لا رسائل / شهريًا",
+    "messagesPerMonth_one": "رسالة واحدة / شهريًا",
+    "messagesPerMonth_two": "رسالتان / شهريًا",
+    "messagesPerMonth_few": "{{count}} رسائل / شهريًا",
+    "messagesPerMonth_many": "{{count}} رسالة / شهريًا",
+    "messagesPerMonth_other": "{{count}} رسالة / شهريًا"
   },
   "legal": {
     "title": "قانوني",
@@ -345,7 +357,19 @@
     "pauseScreenBody": "لقد أخذت استراحة.\nخذ الوقت الذي تحتاجه.",
     "pausedSince": "متوقف منذ: {{time}}",
     "resumeButton": "استئناف المحادثة",
-    "timeAgo": "منذ {{time}}"
+    "timeAgo": "منذ {{time}}",
+    "minutesShort_zero": "{{count}} د",
+    "minutesShort_one": "دقيقة واحدة",
+    "minutesShort_two": "دقيقتان",
+    "minutesShort_few": "{{count}} دقائق",
+    "minutesShort_many": "{{count}} دقيقة",
+    "minutesShort_other": "{{count}} دقيقة",
+    "hoursShort_zero": "{{count}} س",
+    "hoursShort_one": "ساعة واحدة",
+    "hoursShort_two": "ساعتان",
+    "hoursShort_few": "{{count}} ساعات",
+    "hoursShort_many": "{{count}} ساعة",
+    "hoursShort_other": "{{count}} ساعة"
   },
   "shielded": {
     "disclaimer": "تتم تصفية أقوالكما من قبل الوسيط وإعادة صياغتها. ستسمعان الأثر، لا الكلمات الحرفية."

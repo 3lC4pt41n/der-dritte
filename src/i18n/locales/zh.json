@@ -215,7 +215,9 @@
     "noPackagesMessage": "当前没有可用优惠。请稍后再试。",
     "retryLoad": "重试",
     "noTokens": "你的消息已经用完了。",
-    "buyMore": "购买更多消息"
+    "buyMore": "购买更多消息",
+    "tokensRemaining_other": "剩余{{count}}条消息",
+    "messagesPerMonth_other": "{{count}}条 / 月"
   },
   "legal": {
     "title": "法律信息",
@@ -345,7 +347,9 @@
     "pauseScreenBody": "你已经暂停了。\n按你需要的节奏来。",
     "pausedSince": "暂停于：{{time}}",
     "resumeButton": "继续对话",
-    "timeAgo": "{{time}} 前"
+    "timeAgo": "{{time}} 前",
+    "minutesShort_other": "{{count}}分钟",
+    "hoursShort_other": "{{count}}小时"
   },
   "shielded": {
     "disclaimer": "你的表述会经过调解者筛选和改写。你会听到影响，而不是逐字原话。"

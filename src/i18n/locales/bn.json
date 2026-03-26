@@ -215,7 +215,11 @@
     "noPackagesMessage": "এই মুহূর্তে কোনো অফার উপলভ্য নয়। অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।",
     "retryLoad": "আবার চেষ্টা করুন",
     "noTokens": "আপনার আর কোনো বার্তা বাকি নেই।",
-    "buyMore": "আরও বার্তা কিনুন"
+    "buyMore": "আরও বার্তা কিনুন",
+    "tokensRemaining_one": "{{count}}টি বার্তা বাকি",
+    "tokensRemaining_other": "{{count}}টি বার্তা বাকি",
+    "messagesPerMonth_one": "{{count}}টি বার্তা / মাস",
+    "messagesPerMonth_other": "{{count}}টি বার্তা / মাস"
   },
   "legal": {
     "title": "আইনি",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "আপনি একটি বিরতি নিয়েছেন।\nআপনার যত সময় দরকার নিন।",
     "pausedSince": "বিরতি শুরু: {{time}}",
     "resumeButton": "কথোপকথন আবার শুরু করুন",
-    "timeAgo": "{{time}} আগে"
+    "timeAgo": "{{time}} আগে",
+    "minutesShort_one": "{{count}} মিনিট",
+    "minutesShort_other": "{{count}} মিনিট",
+    "hoursShort_one": "{{count}} ঘণ্টা",
+    "hoursShort_other": "{{count}} ঘণ্টা"
   },
   "shielded": {
     "disclaimer": "আপনার বক্তব্যগুলো মধ্যস্থতাকারী ফিল্টার করে পুনর্লিখন করে। আপনি প্রভাবটি শুনবেন, ঠিক শব্দগুলো নয়।"

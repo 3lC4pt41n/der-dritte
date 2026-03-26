@@ -215,7 +215,9 @@
     "noPackagesMessage": "Saat ini belum ada penawaran yang tersedia. Silakan coba lagi sebentar lagi.",
     "retryLoad": "Coba lagi",
     "noTokens": "Kamu tidak punya pesan tersisa.",
-    "buyMore": "Beli pesan"
+    "buyMore": "Beli pesan",
+    "tokensRemaining_other": "{{count}} pesan tersisa",
+    "messagesPerMonth_other": "{{count}} pesan / bulan"
   },
   "legal": {
     "title": "Legal",
@@ -345,7 +347,9 @@
     "pauseScreenBody": "Kamu sedang beristirahat.\nAmbil waktu yang kamu butuhkan.",
     "pausedSince": "Dijeda sejak: {{time}}",
     "resumeButton": "Lanjutkan percakapan",
-    "timeAgo": "{{time}} yang lalu"
+    "timeAgo": "{{time}} yang lalu",
+    "minutesShort_other": "{{count}} mnt",
+    "hoursShort_other": "{{count}} jam"
   },
   "shielded": {
     "disclaimer": "Pernyataanmu disaring dan dirumuskan ulang oleh mediator. Yang terdengar adalah dampaknya, bukan kata-kata persisnya."

@@ -215,7 +215,15 @@
     "noPackagesMessage": "Obecnie nie ma dostępnych ofert. Spróbuj ponownie za chwilę.",
     "retryLoad": "Spróbuj ponownie",
     "noTokens": "Nie masz już żadnych wiadomości.",
-    "buyMore": "Kup więcej wiadomości"
+    "buyMore": "Kup więcej wiadomości",
+    "tokensRemaining_one": "{{count}} wiadomość pozostała",
+    "tokensRemaining_few": "{{count}} wiadomości pozostałe",
+    "tokensRemaining_many": "{{count}} wiadomości pozostałych",
+    "tokensRemaining_other": "{{count}} wiadomości pozostałych",
+    "messagesPerMonth_one": "{{count}} wiadomość / miesiąc",
+    "messagesPerMonth_few": "{{count}} wiadomości / miesiąc",
+    "messagesPerMonth_many": "{{count}} wiadomości / miesiąc",
+    "messagesPerMonth_other": "{{count}} wiadomości / miesiąc"
   },
   "legal": {
     "title": "Informacje prawne",
@@ -345,7 +353,15 @@
     "pauseScreenBody": "Zrobiono przerwę.\nDaj sobie tyle czasu, ile potrzebujesz.",
     "pausedSince": "Wstrzymane od: {{time}}",
     "resumeButton": "Wznów rozmowę",
-    "timeAgo": "{{time}} temu"
+    "timeAgo": "{{time}} temu",
+    "minutesShort_one": "{{count}} min",
+    "minutesShort_few": "{{count}} min",
+    "minutesShort_many": "{{count}} min",
+    "minutesShort_other": "{{count}} min",
+    "hoursShort_one": "{{count}} godz",
+    "hoursShort_few": "{{count}} godz",
+    "hoursShort_many": "{{count}} godz",
+    "hoursShort_other": "{{count}} godz"
   },
   "shielded": {
     "disclaimer": "Twoje wypowiedzi są filtrowane przez mediatora i przeformułowywane. Druga strona usłyszy sens, a nie dosłowne słowa."

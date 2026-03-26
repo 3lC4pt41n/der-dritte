@@ -215,7 +215,11 @@
     "noPackagesMessage": "در حال حاضر پیشنهادی در دسترس نیست. لطفاً کمی بعد دوباره تلاش کن.",
     "retryLoad": "تلاش دوباره",
     "noTokens": "تو دیگر پیامی باقی‌مانده نداری.",
-    "buyMore": "خرید پیام بیشتر"
+    "buyMore": "خرید پیام بیشتر",
+    "tokensRemaining_one": "{{count}} پیام باقیمانده",
+    "tokensRemaining_other": "{{count}} پیام باقیمانده",
+    "messagesPerMonth_one": "{{count}} پیام / ماه",
+    "messagesPerMonth_other": "{{count}} پیام / ماه"
   },
   "legal": {
     "title": "حقوقی",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "تو کمی مکث کرده‌ای.\nهرقدر لازم داری زمان بردار.",
     "pausedSince": "از این زمان متوقف شده: {{time}}",
     "resumeButton": "ادامه گفت‌وگو",
-    "timeAgo": "{{time}} پیش"
+    "timeAgo": "{{time}} پیش",
+    "minutesShort_one": "{{count}} دقیقه",
+    "minutesShort_other": "{{count}} دقیقه",
+    "hoursShort_one": "{{count}} ساعت",
+    "hoursShort_other": "{{count}} ساعت"
   },
   "shielded": {
     "disclaimer": "جمله‌های تو توسط میانجی فیلتر و بازنویسی می‌شوند. اثرش منتقل می‌شود، نه عین عبارت‌ها."

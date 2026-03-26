@@ -215,7 +215,11 @@
     "noPackagesMessage": "Şu anda hiçbir teklif mevcut değil. Lütfen kısa süre sonra tekrar dene.",
     "retryLoad": "Yeniden dene",
     "noTokens": "Hiç mesaj hakkın kalmadı.",
-    "buyMore": "Mesaj satın al"
+    "buyMore": "Mesaj satın al",
+    "tokensRemaining_one": "{{count}} mesaj kaldı",
+    "tokensRemaining_other": "{{count}} mesaj kaldı",
+    "messagesPerMonth_one": "{{count}} mesaj / ay",
+    "messagesPerMonth_other": "{{count}} mesaj / ay"
   },
   "legal": {
     "title": "Yasal bilgiler",
@@ -345,7 +349,11 @@
     "pauseScreenBody": "Mola verdin.\nİhtiyacın olan kadar zaman ayır.",
     "pausedSince": "Şu zamandan beri duraklatıldı: {{time}}",
     "resumeButton": "Konuşmaya devam et",
-    "timeAgo": "{{time}} önce"
+    "timeAgo": "{{time}} önce",
+    "minutesShort_one": "{{count}} dk",
+    "minutesShort_other": "{{count}} dk",
+    "hoursShort_one": "{{count}} sa",
+    "hoursShort_other": "{{count}} sa"
   },
   "shielded": {
     "disclaimer": "İfadelerin arabulucu tarafından filtrelenir ve yeniden ifade edilir. Tam kelimeleri değil, etkisini duyarsın."

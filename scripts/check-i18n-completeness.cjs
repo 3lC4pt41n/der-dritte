@@ -23,6 +23,23 @@ const LOCALES_DIR = path.resolve(__dirname, '..', 'src', 'i18n', 'locales');
 const REFERENCE_LOCALE = 'de';
 
 // ---------------------------------------------------------------------------
+// CLDR plural suffixes — language-specific extra keys are expected
+// ---------------------------------------------------------------------------
+
+const PLURAL_SUFFIXES = ['_zero', '_one', '_two', '_few', '_many', '_other'];
+
+function isPluralSuffix(key) {
+  return PLURAL_SUFFIXES.some((s) => key.endsWith(s));
+}
+
+function getBaseKey(key) {
+  for (const s of PLURAL_SUFFIXES) {
+    if (key.endsWith(s)) return key.slice(0, -s.length);
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
@@ -91,8 +108,38 @@ for (const file of localeFiles) {
   const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   const keys = new Set(flattenKeys(data));
 
-  const missing = referenceKeys.filter((k) => !keys.has(k));
-  const extra = [...keys].filter((k) => !hasNestedKey(referenceData, k));
+  // Missing: key is in reference but not in locale.
+  // Skip plural-suffixed keys that this language might not need (CLDR rules vary).
+  // e.g. Japanese/Chinese/Korean/Indonesian don't need _one, only _other.
+  const missing = referenceKeys.filter((k) => {
+    if (keys.has(k)) return false;
+    // If this is a plural-suffixed key, only report missing if the locale
+    // has the base key (meaning it uses {{count}}) but lacks this form AND
+    // actually needs it. We can't know CLDR rules here, so we allow
+    // plural-suffixed keys to be absent if the locale has at least one
+    // other plural form for the same base key.
+    if (isPluralSuffix(k)) {
+      const base = getBaseKey(k);
+      if (base) {
+        const hasAnyPluralForm = PLURAL_SUFFIXES.some((s) => keys.has(`${base}${s}`));
+        if (hasAnyPluralForm) return false;
+      }
+    }
+    return true;
+  });
+
+  // Extra: key is in locale but not in reference.
+  // Allow plural-suffixed keys if the base key exists in reference (CLDR-specific forms).
+  const referenceKeySet = new Set(referenceKeys);
+  const extra = [...keys].filter((k) => {
+    if (hasNestedKey(referenceData, k)) return false;
+    // Allow plural variants whose base key exists in reference
+    if (isPluralSuffix(k)) {
+      const base = getBaseKey(k);
+      if (base && referenceKeySet.has(base)) return false;
+    }
+    return true;
+  });
 
   if (missing.length > 0 || extra.length > 0) {
     issues.push({ lang, missing, extra });

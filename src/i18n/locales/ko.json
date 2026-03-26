@@ -215,7 +215,9 @@
     "noPackagesMessage": "현재 제공되는 상품이 없습니다. 잠시 후 다시 시도해 주세요.",
     "retryLoad": "다시 불러오기",
     "noTokens": "남은 메시지가 없습니다.",
-    "buyMore": "메시지 구매"
+    "buyMore": "메시지 구매",
+    "tokensRemaining_other": "{{count}}개 메시지 남음",
+    "messagesPerMonth_other": "{{count}}개 / 월"
   },
   "legal": {
     "title": "법적 정보",
@@ -345,7 +347,9 @@
     "pauseScreenBody": "휴식을 시작했습니다.\n필요한 만큼 시간을 가지세요.",
     "pausedSince": "일시정지 시작: {{time}}",
     "resumeButton": "대화 재개",
-    "timeAgo": "{{time}} 전"
+    "timeAgo": "{{time}} 전",
+    "minutesShort_other": "{{count}}분",
+    "hoursShort_other": "{{count}}시간"
   },
   "shielded": {
     "disclaimer": "당신의 발언은 중재자가 필터링하고 다시 표현합니다. 정확한 문장보다 그 영향이 전달됩니다."

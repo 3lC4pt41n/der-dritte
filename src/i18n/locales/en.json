@@ -17,7 +17,10 @@
     "chatMessage": "The chat screen could not be rendered correctly. You can retry immediately.",
     "retry": "Try again"
   },
-  "languagePicker": { "title": "Choose language", "subtitle": "Select the language for the app and the mediation" },
+  "languagePicker": {
+    "title": "Choose language",
+    "subtitle": "Select the language for the app and the mediation"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "A mutual friend for understanding",
@@ -216,7 +219,11 @@
     "noPackagesMessage": "No offers are currently available. Please try again shortly.",
     "retryLoad": "Retry",
     "noTokens": "You have no messages left.",
-    "buyMore": "Buy messages"
+    "buyMore": "Buy messages",
+    "tokensRemaining_one": "{{count}} message remaining",
+    "tokensRemaining_other": "{{count}} messages remaining",
+    "messagesPerMonth_one": "{{count}} message / month",
+    "messagesPerMonth_other": "{{count}} messages / month"
   },
   "legal": {
     "title": "Legal",
@@ -371,7 +378,11 @@
     "pauseScreenBody": "You've taken a break.\nTake the time you need.",
     "pausedSince": "Paused since: {{time}}",
     "resumeButton": "Resume conversation",
-    "timeAgo": "{{time}} ago"
+    "timeAgo": "{{time}} ago",
+    "minutesShort_one": "{{count}} min",
+    "minutesShort_other": "{{count}} min",
+    "hoursShort_one": "{{count}}h",
+    "hoursShort_other": "{{count}}h"
   },
   "shielded": {
     "disclaimer": "Your statements are filtered by the mediator and rephrased. You'll hear the impact, not the exact wording."
