@@ -3,6 +3,7 @@
 // ============================================================
 
 import { Platform } from 'react-native';
+import { getWebAuthCallbackUrl } from './authRedirects';
 import { supabase } from './supabase';
 import { Sentry } from './sentry';
 
@@ -65,6 +66,17 @@ if (Platform.OS !== 'web') {
 }
 
 export async function signInWithGoogle() {
+  if (Platform.OS === 'web') {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: getWebAuthCallbackUrl(),
+      },
+    });
+    if (error) throw error;
+    return;
+  }
+
   if (!GOOGLE_WEB_CLIENT_ID) {
     const message = 'Google Sign-In is not configured. Please contact support.';
     console.error('[SSO] Google Sign-In failed: missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
@@ -87,18 +99,6 @@ export async function signInWithGoogle() {
     },
   });
 
-  // On web, use Supabase OAuth redirect flow
-  if (Platform.OS === 'web') {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin + '/auth/callback',
-      },
-    });
-    if (error) throw error;
-    return; // redirect happens automatically
-  }
-
   // Native flow via @react-native-google-signin
   // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
   const { GoogleSignin } = require('@react-native-google-signin/google-signin');
@@ -118,6 +118,46 @@ export async function signInWithGoogle() {
   return data;
 }
 
+export async function linkIdentityWithGoogle() {
+  if (Platform.OS === 'web') {
+    const { error } = await supabase.auth.linkIdentity({
+      provider: 'google',
+      options: {
+        redirectTo: getWebAuthCallbackUrl(),
+      },
+    });
+    if (error) throw error;
+    return;
+  }
+
+  if (!GOOGLE_WEB_CLIENT_ID) {
+    const message = 'Google Sign-In is not configured. Please contact support.';
+    console.error('[SSO] Google identity linking failed: missing EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
+    Sentry.captureMessage(message, {
+      level: 'error',
+      tags: { module: 'auth', provider: 'google', operation: 'linkIdentity' },
+    });
+    throw new Error(message);
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+  const { GoogleSignin } = require('@react-native-google-signin/google-signin');
+  await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+  const response = await GoogleSignin.signIn();
+
+  if (!response.data?.idToken) {
+    throw new Error('Google identity linking failed: no ID token returned');
+  }
+
+  const { data, error } = await supabase.auth.linkIdentity({
+    provider: 'google',
+    token: response.data.idToken,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
 // ---------------------------------------------------------------------------
 // Apple Sign-In
 // ---------------------------------------------------------------------------
@@ -125,6 +165,10 @@ export async function signInWithGoogle() {
 export function isAppleSignInAvailable(): boolean {
   // Apple Sign-In available on iOS (native) and web (via OAuth redirect)
   return Platform.OS === 'ios' || Platform.OS === 'web';
+}
+
+export function isGoogleSignInAvailable(): boolean {
+  return Platform.OS === 'web' || Boolean(GOOGLE_WEB_CLIENT_ID);
 }
 
 export async function signInWithApple() {
@@ -143,7 +187,7 @@ export async function signInWithApple() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'apple',
       options: {
-        redirectTo: window.location.origin + '/auth/callback',
+        redirectTo: getWebAuthCallbackUrl(),
       },
     });
     if (error) throw error;
@@ -170,6 +214,55 @@ export async function signInWithApple() {
   }
 
   const { data, error } = await supabase.auth.signInWithIdToken({
+    provider: 'apple',
+    token: credential.identityToken,
+    nonce: rawNonce,
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function linkIdentityWithApple() {
+  Sentry.addBreadcrumb({
+    category: 'auth',
+    message: 'Apple identity linking started',
+    level: 'info',
+    data: {
+      provider: 'apple',
+      platform: Platform.OS,
+    },
+  });
+
+  if (Platform.OS === 'web') {
+    const { error } = await supabase.auth.linkIdentity({
+      provider: 'apple',
+      options: {
+        redirectTo: getWebAuthCallbackUrl(),
+      },
+    });
+    if (error) throw error;
+    return;
+  }
+
+  // eslint-disable-next-line import/no-unresolved -- installed by user via npx expo install
+  const AppleAuthentication = await import('expo-apple-authentication');
+  // eslint-disable-next-line import/no-unresolved -- installed by user via npx expo install
+  const Crypto = await import('expo-crypto');
+
+  const rawNonce = Crypto.randomUUID();
+  const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+
+  const credential = await AppleAuthentication.signInAsync({
+    requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+    nonce: hashedNonce,
+  });
+
+  if (!credential.identityToken) {
+    throw new Error('Apple identity linking failed: no identity token returned');
+  }
+
+  const { data, error } = await supabase.auth.linkIdentity({
     provider: 'apple',
     token: credential.identityToken,
     nonce: rawNonce,

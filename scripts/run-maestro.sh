@@ -19,6 +19,8 @@ if [[ -z "${E2E_TEST_USER_EMAIL:-}" || -z "${E2E_TEST_USER_PASSWORD:-}" ]]; then
   exit 1
 fi
 
+export E2E_REAUTH_BYPASS_CODE="${E2E_REAUTH_BYPASS_CODE:-000000}"
+
 OUTPUT_DIR="${MAESTRO_OUTPUT_DIR:-tests/e2e/artifacts}"
 mkdir -p "${OUTPUT_DIR}"
 

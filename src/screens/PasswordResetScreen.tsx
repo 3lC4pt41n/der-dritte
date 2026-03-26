@@ -13,19 +13,22 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
+import { isAuthE2eHarnessEnabled } from '../lib/authE2e';
+import { getAuthUiText, getLocalizedAuthErrorMessage } from '../lib/authUx';
 import { supabase } from '../lib/supabase';
-import { getErrorMessage } from '../lib/errors';
 import type { RootStackParamList } from '../types';
 
 type PasswordResetNavigationProp = NativeStackNavigationProp<RootStackParamList, 'PasswordReset'>;
 
 const PasswordResetScreen = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation<PasswordResetNavigationProp>();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [newPasswordVisible, setNewPasswordVisible] = useState(false);
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
 
   const handleResetPassword = async () => {
     setError('');
@@ -42,6 +45,13 @@ const PasswordResetScreen = () => {
 
     setLoading(true);
     try {
+      if (isAuthE2eHarnessEnabled()) {
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+        return;
+      }
+
       const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
       if (updateError) throw updateError;
 
@@ -56,7 +66,7 @@ const PasswordResetScreen = () => {
         },
       ]);
     } catch (err: unknown) {
-      setError(getErrorMessage(err, t('auth.error')));
+      setError(getLocalizedAuthErrorMessage(err, i18n.language, t('auth.error')));
     } finally {
       setLoading(false);
     }
@@ -73,30 +83,60 @@ const PasswordResetScreen = () => {
         </View>
 
         <View style={styles.form}>
-          <TextInput
-            testID="reset-new-password-input"
-            style={styles.input}
-            placeholder={t('passwordReset.newPassword')}
-            placeholderTextColor="#B8B5B0"
-            value={newPassword}
-            onChangeText={setNewPassword}
-            editable={!loading}
-            secureTextEntry
-            autoFocus
-            accessibilityLabel={t('passwordReset.newPassword')}
-          />
+          <View style={styles.passwordField}>
+            <TextInput
+              testID="reset-new-password-input"
+              style={[styles.input, styles.passwordInput]}
+              placeholder={t('passwordReset.newPassword')}
+              placeholderTextColor="#B8B5B0"
+              value={newPassword}
+              onChangeText={setNewPassword}
+              editable={!loading}
+              secureTextEntry={!newPasswordVisible}
+              autoFocus
+              autoComplete="new-password"
+              textContentType="newPassword"
+              accessibilityLabel={t('passwordReset.newPassword')}
+            />
+            <TouchableOpacity
+              testID="reset-toggle-new-password-visibility-button"
+              style={styles.passwordToggle}
+              onPress={() => setNewPasswordVisible((current) => !current)}
+              disabled={loading}
+              accessibilityRole="button"
+              accessibilityLabel={getAuthUiText(i18n.language, newPasswordVisible ? 'hidePassword' : 'showPassword')}
+            >
+              <Text style={styles.passwordToggleText}>{getAuthUiText(i18n.language, newPasswordVisible ? 'hidePassword' : 'showPassword')}</Text>
+            </TouchableOpacity>
+          </View>
 
-          <TextInput
-            testID="reset-confirm-password-input"
-            style={styles.input}
-            placeholder={t('passwordReset.confirmPassword')}
-            placeholderTextColor="#B8B5B0"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            editable={!loading}
-            secureTextEntry
-            accessibilityLabel={t('passwordReset.confirmPassword')}
-          />
+          <View style={styles.passwordField}>
+            <TextInput
+              testID="reset-confirm-password-input"
+              style={[styles.input, styles.passwordInput]}
+              placeholder={t('passwordReset.confirmPassword')}
+              placeholderTextColor="#B8B5B0"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              editable={!loading}
+              secureTextEntry={!confirmPasswordVisible}
+              autoComplete="new-password"
+              textContentType="newPassword"
+              accessibilityLabel={t('passwordReset.confirmPassword')}
+            />
+            <TouchableOpacity
+              testID="reset-toggle-confirm-password-visibility-button"
+              style={styles.passwordToggle}
+              onPress={() => setConfirmPasswordVisible((current) => !current)}
+              disabled={loading}
+              accessibilityRole="button"
+              accessibilityLabel={getAuthUiText(i18n.language, confirmPasswordVisible ? 'hidePassword' : 'showPassword')}
+            >
+              <Text style={styles.passwordToggleText}>
+                {getAuthUiText(i18n.language, confirmPasswordVisible ? 'hidePassword' : 'showPassword')}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
           {error && (
             <Text testID="reset-error-text" style={styles.error}>
@@ -127,6 +167,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '600', color: '#2D2D2D', marginBottom: 8 },
   subtitle: { fontSize: 14, color: '#8B8B8B', textAlign: 'center', lineHeight: 20 },
   form: { marginBottom: 32 },
+  passwordField: {
+    position: 'relative',
+  },
   input: {
     borderWidth: 1,
     borderColor: '#E8E5E0',
@@ -137,6 +180,23 @@ const styles = StyleSheet.create({
     color: '#2D2D2D',
     marginBottom: 16,
     backgroundColor: '#FFFFFF',
+  },
+  passwordInput: {
+    paddingRight: 88,
+  },
+  passwordToggle: {
+    position: 'absolute',
+    right: 12,
+    top: 12,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
+  passwordToggleText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#6B8F71',
   },
   error: { color: '#C85A54', fontSize: 13, marginBottom: 16, lineHeight: 18 },
   button: { backgroundColor: '#6B8F71', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 8 },

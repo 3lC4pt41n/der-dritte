@@ -1,0 +1,30 @@
+appId: host.exp.exponent
+name: Auth flow (global logout requires reauth)
+---
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+- tapOn: Skip
+- runFlow: ../helpers/login.yaml
+- tapOn:
+    id: home-settings-button
+- tapOn:
+    id: settings-global-logout-button
+- assertVisible:
+    id: settings-global-logout-confirm-title
+- tapOn:
+    id: settings-global-logout-confirm-confirm-button
+- assertVisible:
+    id: auth-reauth-code-input
+- tapOn:
+    id: auth-reauth-code-input
+- inputText: ${E2E_REAUTH_BYPASS_CODE}
+- tapOn:
+    id: auth-reauth-verify-button
+- extendedWaitUntil:
+    visible:
+      id: auth-email-input
+    timeout: 30000
+- stopApp

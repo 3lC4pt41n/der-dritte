@@ -1,0 +1,30 @@
+appId: host.exp.exponent
+name: Auth flow (delete account requires reauth)
+---
+- launchApp:
+    clearState: true
+- assertVisible: Der Dritte
+- tapOn:
+    id: language-option-en
+- tapOn: Skip
+- runFlow: ../helpers/login.yaml
+- tapOn:
+    id: home-settings-button
+- tapOn:
+    id: settings-delete-account-button
+- assertVisible:
+    id: settings-delete-confirm-title
+- tapOn:
+    id: settings-delete-confirm-confirm-button
+- assertVisible:
+    id: auth-reauth-code-input
+- tapOn:
+    id: auth-reauth-code-input
+- inputText: ${E2E_REAUTH_BYPASS_CODE}
+- tapOn:
+    id: auth-reauth-verify-button
+- extendedWaitUntil:
+    visible:
+      id: auth-email-input
+    timeout: 30000
+- stopApp

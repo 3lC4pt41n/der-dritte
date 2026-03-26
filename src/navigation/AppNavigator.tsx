@@ -3,13 +3,16 @@
 // ============================================================
 
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, Platform, View, StyleSheet } from 'react-native';
 import { NavigationContainer, type NavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { type Session } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import * as Linking from 'expo-linking';
 
+import { consumeAuthCallbackUrl } from '../lib/authCallback';
+import { clearIntentionalLogout, consumeIntentionalLogout } from '../lib/authSessionSignals';
+import { getAuthUiText } from '../lib/authUx';
 import { supabase } from '../lib/supabase';
 import type { RootStackParamList } from '../types';
 
@@ -42,60 +45,100 @@ const HEADER_TINT = '#2D2D2D';
 
 // Deep linking configuration for Supabase auth callbacks
 const linking = {
-  prefixes: [Linking.createURL('/'), 'derdritte://'],
+  prefixes: [Linking.createURL('/'), 'derdritte://', 'https://app.derdritte.app', 'https://derdritte.app'],
   config: {
     screens: {
-      Auth: 'auth-callback',
       PasswordReset: 'reset-password',
     },
   },
 };
 
 export default function AppNavigator() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [passwordRecoverySignal, setPasswordRecoverySignal] = useState(0);
+  const lastHandledPasswordRecoveryRef = useRef(0);
+  const previousSessionRef = useRef<Session | null>(null);
   const navigationRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
 
   useEffect(() => {
-    // Initial session check
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setLoading(false);
-    });
+    let mounted = true;
+
+    const bootstrapSession = async () => {
+      try {
+        const initialUrl =
+          (await Linking.getInitialURL()) ?? (Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.href : null);
+        const result = await consumeAuthCallbackUrl(initialUrl);
+        if (result.actionType === 'recovery' && mounted) {
+          setPasswordRecoverySignal((current) => current + 1);
+        }
+      } catch (error) {
+        console.error('Auth callback bootstrap failed:', error);
+      }
+
+      const {
+        data: { session: initialSession },
+      } = await supabase.auth.getSession();
+
+      if (mounted) {
+        setSession(initialSession);
+        previousSessionRef.current = initialSession;
+        setLoading(false);
+      }
+    };
+
+    bootstrapSession();
 
     // Listen for auth changes — including PASSWORD_RECOVERY
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
+      const hadSession = Boolean(previousSessionRef.current);
       setSession(session);
 
-      if (event === 'PASSWORD_RECOVERY') {
-        // Navigate to password reset screen after a short delay
-        // to ensure the navigator is ready
-        setTimeout(() => {
-          navigationRef.current?.navigate('PasswordReset');
-        }, 100);
+      if (session) {
+        clearIntentionalLogout();
       }
+
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecoverySignal((current) => current + 1);
+      }
+
+      if (event === 'SIGNED_OUT' && hadSession && !consumeIntentionalLogout()) {
+        Alert.alert(getAuthUiText(i18n.language, 'sessionExpiredTitle'), getAuthUiText(i18n.language, 'sessionExpiredMessage'));
+      }
+
+      previousSessionRef.current = session;
     });
 
     // Handle incoming deep links for Supabase auth (recovery, magic links, etc.)
     const handleDeepLink = async (event: { url: string }) => {
-      const url = event.url;
-      if (url) {
-        // Supabase JS client handles the token exchange automatically
-        // when the URL contains auth parameters
-        await supabase.auth.getSession();
+      try {
+        const result = await consumeAuthCallbackUrl(event.url);
+        if (result.actionType === 'recovery' && mounted) {
+          setPasswordRecoverySignal((current) => current + 1);
+        }
+      } catch (error) {
+        console.error('Auth deep link handling failed:', error);
       }
     };
 
     const linkSubscription = Linking.addEventListener('url', handleDeepLink);
 
     return () => {
+      mounted = false;
       subscription.unsubscribe();
       linkSubscription.remove();
     };
-  }, []);
+  }, [i18n.language]);
+
+  useEffect(() => {
+    if (!loading && session && passwordRecoverySignal > lastHandledPasswordRecoveryRef.current) {
+      lastHandledPasswordRecoveryRef.current = passwordRecoverySignal;
+      navigationRef.current?.navigate('PasswordReset');
+    }
+  }, [loading, passwordRecoverySignal, session]);
 
   if (loading) {
     return (
