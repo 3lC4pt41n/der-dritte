@@ -30,6 +30,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCurrentLanguage } from '../i18n';
 import RoomTabBar, { type RoomTab } from '../components/RoomTabBar';
 import EssencePanel from '../components/EssencePanel';
+import ProcessContractModal from '../components/ProcessContractModal';
 
 type SharedRoomScreenRouteProp = RouteProp<RootStackParamList, 'SharedRoom'>;
 
@@ -120,6 +121,9 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   const [isInputDisabledByReferral, setIsInputDisabledByReferral] = useState(false);
   const [exitReferralHint, setExitReferralHint] = useState<string | null>(null);
   const [pausedSince, setPausedSince] = useState<string | null>(null);
+  // DR S4: Process contract modal state
+  const [showContractModal, setShowContractModal] = useState(false);
+  const [contractConfirmed, setContractConfirmed] = useState(false);
 
   const visibleMessages = useMemo(() => {
     return messages.filter((messageItem) => {
@@ -189,6 +193,13 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
     }, 8000);
     return () => clearTimeout(timer);
   }, [showDisclaimerDone, transitionMode, isAsyncShared, disclaimerStorageKey]);
+
+  // DR S4: Auto-show process contract modal when entering shared room
+  useEffect(() => {
+    if (roomStatus === 'shared_active' && !contractConfirmed && !loading) {
+      setShowContractModal(true);
+    }
+  }, [roomStatus, contractConfirmed, loading]);
 
   // Load pausedSince timestamp when room is paused
   useEffect(() => {
@@ -508,6 +519,18 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
           </View>
         </View>
       )}
+      {/* DR S4: Process Contract Modal */}
+      <ProcessContractModal
+        visible={showContractModal}
+        roomId={room_id}
+        threadId={thread_id}
+        language={currentLanguage}
+        onConfirmed={() => {
+          setContractConfirmed(true);
+          setShowContractModal(false);
+        }}
+        onClose={() => setShowContractModal(false)}
+      />
     </KeyboardAvoidingView>
   );
 };

@@ -11,12 +11,14 @@ import { ERROR_MESSAGES } from './prompts/shared.ts';
 import { authenticateRequest, validateRequest, isErrorResponse } from './middleware.ts';
 import { selectMediationMode } from './routing.ts';
 import { buildConversationContext } from './context-builder.ts';
-import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenceAction } from './actions.ts';
+import { handleTranslateAction, handleBootstrapPrivateAction, handleManualEssenceAction, handleConfirmContractAction, handleGetContractAction } from './actions.ts';
 import { handleSafetyIfNeeded, checkSessionSafetyTermination, getSessionTerminationMessage } from './safety-handler.ts';
 import { ensureMediationCredit } from './billing.ts';
 import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
 import { checkSharedBarrier } from './shared-barrier.ts';
 import { persistBarrierAck } from './barrier-ack.ts';
+import { claimMediatorTurn, commitMediatorTurn, failMediatorTurn } from './mediator-turn-lock.ts';
+import { isContractFullyConfirmed } from './process-contract.ts';
 import { loadSessionMemory } from './memory-loader.ts';
 import { captureEvent } from '../_shared/posthog.ts';
 
@@ -84,6 +86,26 @@ serve(async (req: Request) => {
 
     if (action === 'generate_essence') {
       return await handleManualEssenceAction({
+        req,
+        adminClient,
+        roomId: room_id,
+        language,
+      });
+    }
+
+    // DR S4: Process contract actions
+    if (action === 'confirm_contract') {
+      return await handleConfirmContractAction({
+        req,
+        adminClient,
+        roomId: room_id,
+        participantRole: participantRole,
+        language,
+      });
+    }
+
+    if (action === 'get_contract') {
+      return await handleGetContractAction({
         req,
         adminClient,
         roomId: room_id,
@@ -221,6 +243,22 @@ serve(async (req: Request) => {
     }
     const mode: MediationMode = routing.mode;
 
+    // ==================== DR S4: PROCESS CONTRACT GATE ====================
+    // In shared bridge, both participants must have confirmed the process
+    // contract before mediation can begin. If not confirmed, return early.
+    if (mode === 'SHARED_BRIDGE') {
+      const contractConfirmed = await isContractFullyConfirmed(adminClient, room_id);
+      if (!contractConfirmed) {
+        return jsonResponse(req, {
+          mediator_message: language === 'de'
+            ? 'Bevor das gemeinsame Gespräch beginnt, müssen beide Seiten die Gesprächsregeln bestätigen.'
+            : 'Before the shared conversation begins, both sides must confirm the process rules.',
+          contract_pending: true,
+        });
+      }
+    }
+    // ==================== /DR S4: PROCESS CONTRACT GATE ====================
+
     // ==================== SHARED BARRIER GATE ====================
     // In shared bridge, NEVER respond substantively until BOTH
     // participants have spoken since the last mediator response.
@@ -248,6 +286,28 @@ serve(async (req: Request) => {
     }
     // ==================== /SHARED BARRIER GATE ====================
 
+    // ==================== DR S2: MEDIATOR TURN LOCK ====================
+    // In shared bridge, atomically claim the mediator turn to prevent
+    // duplicate LLM calls when two requests pass the barrier simultaneously.
+    let mediatorTurnId: string | undefined;
+    if (mode === 'SHARED_BRIDGE') {
+      const turnClaim = await claimMediatorTurn(adminClient, room_id, thread_id);
+
+      if (!turnClaim.claimed) {
+        // Another request already claimed this turn — return 202
+        return jsonResponse(req, {
+          mediator_message: language === 'de'
+            ? 'Der Mediator antwortet gerade. Einen Moment bitte.'
+            : 'The mediator is responding. One moment please.',
+          status: 'turn_in_progress',
+          turn_epoch: turnClaim.turnEpoch,
+        }, 202);
+      }
+
+      mediatorTurnId = turnClaim.turnId;
+    }
+    // ==================== /DR S2: MEDIATOR TURN LOCK ====================
+
     const context = await buildConversationContext({
       adminClient,
       roomId: room_id,
@@ -266,41 +326,52 @@ serve(async (req: Request) => {
     });
     if (creditResponse) return creditResponse;
 
-    if (!context.bilingual || !context.currentParticipant || !context.otherParticipant) {
-      const singleLanguageResponse = await runSingleLanguageFlow({
+    // DR S2: Wrap LLM flows with turn commit/fail for shared bridge concurrency safety
+    try {
+      if (!context.bilingual || !context.currentParticipant || !context.otherParticipant) {
+        const singleLanguageResponse = await runSingleLanguageFlow({
+          adminClient,
+          roomId: room_id,
+          threadId: thread_id,
+          userId: user.id,
+          scope,
+          mode,
+          language,
+          messageText,
+          context,
+          relationshipType,
+          roomTransitionMode: transitionMode,
+          roomIntensityTrail: intensityTrail,
+          diagnosticDelivered,
+          memoryContext,
+        });
+
+        // DR S2: Commit the turn on success
+        if (mediatorTurnId) await commitMediatorTurn(adminClient, mediatorTurnId);
+        return jsonResponse(req, singleLanguageResponse);
+      }
+
+      const bilingualResponse = await runBilingualFlow({
         adminClient,
         roomId: room_id,
         threadId: thread_id,
-        userId: user.id,
-        scope,
         mode,
-        language,
         messageText,
         context,
         relationshipType,
         roomTransitionMode: transitionMode,
         roomIntensityTrail: intensityTrail,
-        diagnosticDelivered,
         memoryContext,
       });
 
-      return jsonResponse(req, singleLanguageResponse);
+      // DR S2: Commit the turn on success
+      if (mediatorTurnId) await commitMediatorTurn(adminClient, mediatorTurnId);
+      return jsonResponse(req, bilingualResponse);
+    } catch (llmError) {
+      // DR S2: Release the turn lock on LLM failure so the next request can retry
+      if (mediatorTurnId) await failMediatorTurn(adminClient, mediatorTurnId);
+      throw llmError; // Re-throw to be caught by the outer catch
     }
-
-    const bilingualResponse = await runBilingualFlow({
-      adminClient,
-      roomId: room_id,
-      threadId: thread_id,
-      mode,
-      messageText,
-      context,
-      relationshipType,
-      roomTransitionMode: transitionMode,
-      roomIntensityTrail: intensityTrail,
-      memoryContext,
-    });
-
-    return jsonResponse(req, bilingualResponse);
   } catch (error) {
     captureException(error, { functionName: 'mediate', extra: { language } });
     return jsonResponse(

@@ -16,6 +16,8 @@ interface SingleMessageParams {
   bilingual?: boolean;
   hasEssenceContext?: boolean;
   hasConcreteStep?: boolean;
+  /** S6-light: Additional metadata fields (e.g. internal_reasoning) merged into metadata */
+  extraMetadata?: Record<string, unknown>;
 }
 
 function shouldMarkParaphrase(mode: MediationMode, hasEssenceContext = false): boolean {
@@ -26,7 +28,7 @@ function shouldMarkParaphrase(mode: MediationMode, hasEssenceContext = false): b
 }
 
 export async function persistSingleMediatorMessage(params: SingleMessageParams): Promise<void> {
-  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep } = params;
+  const { adminClient, threadId, mode, content, language, targetUserId, bilingual, hasEssenceContext, hasConcreteStep, extraMetadata } = params;
 
   const metadata: Record<string, unknown> = { mode };
   metadata.phase = DEFAULT_ASSISTANT_PHASE;
@@ -37,6 +39,10 @@ export async function persistSingleMediatorMessage(params: SingleMessageParams):
   }
   if (shouldMarkParaphrase(mode, hasEssenceContext)) {
     metadata.is_paraphrase = true;
+  }
+  // S6-light: Merge extra metadata (e.g. internal_reasoning for audit)
+  if (extraMetadata) {
+    Object.assign(metadata, extraMetadata);
   }
 
   await adminClient.from('messages').insert({
@@ -59,6 +65,10 @@ interface BilingualMessagesParams {
   currentMessage: string;
   otherMessage: string;
   hasConcreteStep?: boolean;
+  /** S6-light: Additional metadata for current participant's message */
+  extraMetadataCurrent?: Record<string, unknown>;
+  /** S6-light: Additional metadata for other participant's message */
+  extraMetadataOther?: Record<string, unknown>;
 }
 
 export async function persistBilingualMediatorMessages(params: BilingualMessagesParams): Promise<void> {
@@ -73,6 +83,8 @@ export async function persistBilingualMediatorMessages(params: BilingualMessages
     currentMessage,
     otherMessage,
     hasConcreteStep,
+    extraMetadataCurrent,
+    extraMetadataOther,
   } = params;
 
   const isParaphrase = mode === 'SHARED_BRIDGE';
@@ -90,6 +102,7 @@ export async function persistBilingualMediatorMessages(params: BilingualMessages
         bilingual: true,
         ...(typeof hasConcreteStep === 'boolean' ? { has_concrete_step: hasConcreteStep } : {}),
         ...(isParaphrase ? { is_paraphrase: true } : {}),
+        ...(extraMetadataCurrent ?? {}),
       },
     },
     {
@@ -104,6 +117,7 @@ export async function persistBilingualMediatorMessages(params: BilingualMessages
         bilingual: true,
         ...(typeof hasConcreteStep === 'boolean' ? { has_concrete_step: hasConcreteStep } : {}),
         ...(isParaphrase ? { is_paraphrase: true } : {}),
+        ...(extraMetadataOther ?? {}),
       },
     },
   ]);

@@ -39,7 +39,7 @@ export interface ValidatedRequest {
   room_id: string;
   thread_id: string;
   scope: 'private' | 'shared';
-  action: 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence';
+  action: 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
   messageText: string;
   messageIdToTranslate?: string;
   language: SupportedLanguage;
@@ -118,12 +118,14 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     rawAction !== 'mediate' &&
     rawAction !== 'translate' &&
     rawAction !== 'bootstrap_private' &&
-    rawAction !== 'generate_essence'
+    rawAction !== 'generate_essence' &&
+    rawAction !== 'confirm_contract' &&
+    rawAction !== 'get_contract'
   ) {
     return jsonResponse(req, { error: ERROR_MESSAGES[language].invalidAction }, 400);
   }
 
-  const action = (rawAction ?? 'mediate') as 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence';
+  const action = (rawAction ?? 'mediate') as 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
   const message = body.message;
   const messageText = typeof message === 'string' ? message.trim() : '';
 

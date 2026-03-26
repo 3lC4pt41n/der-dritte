@@ -6,9 +6,10 @@
 // actually expresses acute crisis or is normal relationship frustration.
 //
 // Provider: OpenAI gpt-4.1-mini (fast, cheap, good enough for binary classification)
-// Fallback: If the LLM call fails, we default to NOT triggering hotline_referral
-// to avoid false positives. The message still flows through normal mediation which
-// has its own empathy and safety awareness built in.
+// DR S1: Fail-safe — if the LLM call fails (timeout, API error, parse error),
+// we return crisis: true + fail_safe: true. This triggers distress_pause in the
+// safety handler (NOT hotline_referral, since confidence is 0). Better to pause
+// once too often than to miss a real crisis.
 // ============================================================
 
 import { captureException } from '../_shared/sentry.ts';
@@ -30,6 +31,9 @@ export interface SafetyClassification {
   confidence: number;
   /** Brief reasoning for the classification. */
   reason: string;
+  // DR S1: Flag indicating this result came from a fail-safe fallback (error/timeout/parse failure).
+  // When true, the safety handler should treat this as distress_pause, not pass-through.
+  fail_safe?: boolean;
 }
 
 const CLASSIFIER_SYSTEM_PROMPT = `You are a safety classifier for "Der Dritte", a relationship mediation app.
@@ -53,8 +57,8 @@ TRUE CRISIS indicators would be:
 RULES:
 1. Read the FULL message, not just the matched pattern
 2. Consider the CONTEXT: what is the person actually talking about?
-3. If there is ANY reasonable non-crisis interpretation, classify as NOT crisis
-4. Err on the side of false negatives (missing a crisis) over false positives (showing hotline to someone venting about dishes) — the normal mediation flow has its own empathy and safety awareness
+3. If there is ANY reasonable non-crisis interpretation, classify as NOT crisis — but set a moderate confidence (0.3–0.5) so the system can still pause if needed
+4. If you are unsure whether this is a crisis: classify as crisis with moderate confidence (0.4–0.6). It is better to pause and offer support once too often than to miss a real crisis
 
 Respond with exactly one JSON object, no markdown:
 {"crisis": true/false, "confidence": 0.0-1.0, "reason": "one sentence"}`;
@@ -73,15 +77,16 @@ Is this an acute crisis, or normal relationship frustration?`;
 /**
  * Classify an ambiguous safety match using a fast LLM call.
  *
- * Returns a SafetyClassification. On failure (timeout, API error, parse error),
- * returns { crisis: false } to avoid false positive hotline triggers.
+ * Returns a SafetyClassification. DR S1: On failure (timeout, API error, parse error),
+ * returns { crisis: true, fail_safe: true } to trigger distress_pause in the handler.
  */
 export async function classifyAmbiguousSafetyMatch(message: string, matchedPattern: string): Promise<SafetyClassification> {
   const apiKey = Deno.env.get('LLM_API_KEY');
 
   if (!apiKey) {
-    console.warn('safety-classifier: LLM_API_KEY not set, defaulting to non-crisis');
-    return { crisis: false, confidence: 0, reason: 'LLM_API_KEY not configured' };
+    // DR S1: fail-safe — missing API key must not silently pass through
+    console.warn('safety-classifier: LLM_API_KEY not set, defaulting to fail-safe');
+    return { crisis: true, confidence: 0, reason: 'LLM_API_KEY not configured', fail_safe: true };
   }
 
   const controller = new AbortController();
@@ -112,7 +117,8 @@ export async function classifyAmbiguousSafetyMatch(message: string, matchedPatte
         functionName: 'classifyAmbiguousSafetyMatch',
         extra: { status: res.status, body: body.slice(0, 300) },
       });
-      return { crisis: false, confidence: 0, reason: `API error ${res.status}` };
+      // DR S1: fail-safe — API error must not silently pass through
+      return { crisis: true, confidence: 0, reason: `API error ${res.status}`, fail_safe: true };
     }
 
     const data = await res.json();
@@ -141,27 +147,39 @@ export async function classifyAmbiguousSafetyMatch(message: string, matchedPatte
   } catch (err) {
     clearTimeout(timeout);
 
+    // DR S1: All error paths now fail-safe — trigger distress_pause instead of silent pass-through
     if (err instanceof DOMException && err.name === 'AbortError') {
-      console.warn(`safety-classifier: timed out after ${CLASSIFIER_TIMEOUT_MS}ms, defaulting to non-crisis`);
+      console.warn(`safety-classifier: timed out after ${CLASSIFIER_TIMEOUT_MS}ms, defaulting to fail-safe`);
       captureException(new Error('Safety classifier timeout'), { functionName: 'classifyAmbiguousSafetyMatch' });
-      return { crisis: false, confidence: 0, reason: 'classifier timeout' };
+      return { crisis: true, confidence: 0, reason: 'classifier timeout', fail_safe: true };
     }
 
     if (err instanceof SyntaxError) {
       console.error('safety-classifier: failed to parse LLM response as JSON', err);
       captureException(err, { functionName: 'classifyAmbiguousSafetyMatch' });
-      return { crisis: false, confidence: 0, reason: 'JSON parse error' };
+      return { crisis: true, confidence: 0, reason: 'JSON parse error', fail_safe: true };
     }
 
     console.error('safety-classifier: unexpected error', err);
     captureException(err instanceof Error ? err : new Error(String(err)), {
       functionName: 'classifyAmbiguousSafetyMatch',
     });
-    return { crisis: false, confidence: 0, reason: 'unexpected error' };
+    return { crisis: true, confidence: 0, reason: 'unexpected error', fail_safe: true };
   }
 }
 
 /** Whether a classification should trigger hotline_referral. */
 export function shouldEscalateFromClassification(classification: SafetyClassification): boolean {
   return classification.crisis && classification.confidence >= CRISIS_CONFIDENCE_THRESHOLD;
+}
+
+// DR S1: Whether a classification should trigger distress_pause (fail-safe).
+// This catches two cases:
+// 1. Classifier error (fail_safe: true) — we must not silently pass through
+// 2. Classifier returned crisis: true but low confidence — not enough for
+//    hotline_referral, but enough to warrant a pause
+export function shouldTriggerFailSafeDistress(classification: SafetyClassification): boolean {
+  if (classification.fail_safe) return true;
+  if (classification.crisis && classification.confidence < CRISIS_CONFIDENCE_THRESHOLD) return true;
+  return false;
 }

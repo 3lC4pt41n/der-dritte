@@ -22,7 +22,7 @@ import {
   deliverSafetyAlert,
   clipSafetyExcerpt,
 } from './safety.ts';
-import { classifyAmbiguousSafetyMatch, shouldEscalateFromClassification } from './safety-classifier.ts';
+import { classifyAmbiguousSafetyMatch, shouldEscalateFromClassification, shouldTriggerFailSafeDistress } from './safety-classifier.ts';
 import { logMediationTurn } from './mediation-flow.ts';
 import { updateSafetyProfileOnIncident } from './memory-writer.ts';
 
@@ -89,8 +89,10 @@ export async function checkSessionSafetyTermination(
       .gte('created_at', windowStart);
 
     if (error) {
-      console.error('R2: Safety termination check failed:', error);
-      return null; // Fail-open: don't terminate on query errors
+      // DR S1: Fail-safe — if we can't check incident count, terminate defensively.
+      // A query error here likely means something is seriously wrong.
+      console.error('R2: Safety termination check failed (fail-safe → terminate):', error);
+      return isGermanLanguage(language) ? SESSION_TERMINATION_MESSAGE_DE : SESSION_TERMINATION_MESSAGE_EN;
     }
 
     if ((count ?? 0) >= SAFETY_TERMINATION_THRESHOLD) {
@@ -102,8 +104,9 @@ export async function checkSessionSafetyTermination(
 
     return null;
   } catch (err) {
-    console.error('R2: Safety termination check exception:', err);
-    return null; // Fail-open
+    // DR S1: Fail-safe — unexpected exception → terminate defensively
+    console.error('R2: Safety termination check exception (fail-safe → terminate):', err);
+    return isGermanLanguage(language) ? SESSION_TERMINATION_MESSAGE_DE : SESSION_TERMINATION_MESSAGE_EN;
   }
 }
 
@@ -138,6 +141,8 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   // ── Stage 2: Ambiguous safety patterns → LLM classifier gate ──
   let ambiguousMatch: string | null = null;
   let ambiguousClassifiedAsCrisis = false;
+  // DR S1: Track fail-safe distress triggers (classifier error or low-confidence crisis)
+  let ambiguousFailSafeDistress = false;
 
   if (!unambiguousMatch) {
     ambiguousMatch = checkAmbiguousSafetyPatterns(messageText);
@@ -153,6 +158,46 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
           `Ambiguous safety pattern "${ambiguousMatch}" classified as CRISIS ` +
             `(confidence=${classification.confidence}, reason="${classification.reason}")`,
         );
+      } else if (shouldTriggerFailSafeDistress(classification)) {
+        // DR S1: Classifier failed or returned low-confidence crisis → distress_pause
+        ambiguousFailSafeDistress = true;
+        // eslint-disable-next-line no-console
+        console.info(
+          `DR S1: Ambiguous safety pattern "${ambiguousMatch}" triggering fail-safe distress_pause ` +
+            `(fail_safe=${classification.fail_safe}, confidence=${classification.confidence}, ` +
+            `reason="${classification.reason}")`,
+        );
+
+        // Log the fail-safe incident
+        await adminClient
+          .from('safety_incidents')
+          .insert({
+            room_id: roomId,
+            thread_id: threadId,
+            user_id: userId,
+            scope,
+            language,
+            matched_pattern: ambiguousMatch,
+            message_excerpt: clipSafetyExcerpt(messageText),
+            metadata: {
+              source: 'regex+llm_classifier',
+              escalation: 'distress_pause',
+              fail_safe: true,
+              classifier_result: {
+                crisis: classification.crisis,
+                confidence: classification.confidence,
+                reason: classification.reason,
+                fail_safe: classification.fail_safe ?? false,
+              },
+            },
+            alert_status: 'skipped',
+            alert_attempted_at: new Date().toISOString(),
+          })
+          .then(({ error }) => {
+            if (error) console.error('Failed to log fail-safe safety incident:', error);
+          });
+
+        // Don't return null — fall through to trigger distress_pause below
       } else {
         // Log the match but let the message through to normal mediation
         // eslint-disable-next-line no-console
@@ -204,6 +249,7 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   // expressions like "ich kann nicht mehr" are typical entry frustration and not a
   // crisis signal. We skip distress_pause in that case and let the normal mediation
   // flow handle it with empathy. Acute safety and structural abuse are never gated.
+  // DR S1: fail-safe distress is NEVER gated by message count — classifier errors must always protect.
   const matchedDistressPattern = rawDistressPattern && userMessageCount >= DISTRESS_MIN_MESSAGE_COUNT ? rawDistressPattern : null;
 
   if (rawDistressPattern && userMessageCount < DISTRESS_MIN_MESSAGE_COUNT) {
@@ -214,16 +260,21 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
     );
   }
 
-  if (!matchedSafetyPattern && !matchedHighRiskPattern && !matchedDistressPattern) {
+  // DR S1: fail-safe distress from classifier error — treated as distress_pause
+  // regardless of other pattern matches or message count gating
+  const failSafeDistressPattern = ambiguousFailSafeDistress ? (ambiguousMatch ?? 'classifier_fail_safe') : null;
+
+  if (!matchedSafetyPattern && !matchedHighRiskPattern && !matchedDistressPattern && !failSafeDistressPattern) {
     return null;
   }
 
+  // DR S1: fail-safe distress is always distress_pause, same as regular distress
   const escalation: SafetyEscalation = matchedSafetyPattern
     ? 'hotline_referral'
     : matchedHighRiskPattern
       ? 'human_referral'
       : 'distress_pause';
-  const matchedPattern = matchedSafetyPattern ?? matchedHighRiskPattern ?? matchedDistressPattern ?? 'unknown_pattern';
+  const matchedPattern = matchedSafetyPattern ?? matchedHighRiskPattern ?? matchedDistressPattern ?? failSafeDistressPattern ?? 'unknown_pattern';
   const safetyResponse = matchedSafetyPattern
     ? getSafetyResponse(language)
     : matchedHighRiskPattern
@@ -238,8 +289,9 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   let alertDelivery: SafetyAlertDelivery = 'skipped';
   let safetyIncidentId: string | null = null;
   const baseSafetyMetadata = {
-    source: ambiguousClassifiedAsCrisis ? 'regex+llm_classifier' : 'regex',
+    source: ambiguousClassifiedAsCrisis ? 'regex+llm_classifier' : ambiguousFailSafeDistress ? 'regex+llm_classifier_fail_safe' : 'regex',
     escalation,
+    ...(ambiguousFailSafeDistress ? { fail_safe: true } : {}),
   };
   const alertAttemptedAt = shouldRaiseHotlineAlert ? null : new Date().toISOString();
 

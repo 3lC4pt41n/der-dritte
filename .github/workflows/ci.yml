@@ -37,6 +37,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check i18n key completeness
+        continue-on-error: true
+        run: npm run test:i18n
+
       - name: Run ESLint (zero warnings)
         run: npm run lint
 

@@ -395,5 +395,15 @@
     "statusPaused": "Pausiert",
     "statusCompleted": "Abgeschlossen",
     "statusReferral": "Weiterverweis"
+  },
+  "processContract": {
+    "title": "Gesprächsregeln",
+    "description": "Bevor das gemeinsame Gespräch beginnt, bestätigt bitte diese Regeln. Sie helfen, den Raum sicher und respektvoll zu halten.",
+    "confirm": "Ich stimme zu",
+    "confirmed": "Bestätigt",
+    "notReady": "Noch nicht",
+    "waitingForPartner": "Du hast bestätigt. Warte auf die andere Person...",
+    "loadError": "Die Gesprächsregeln konnten nicht geladen werden.",
+    "confirmError": "Die Bestätigung konnte nicht gespeichert werden. Bitte versuche es erneut."
   }
 }

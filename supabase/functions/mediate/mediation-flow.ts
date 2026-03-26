@@ -38,9 +38,10 @@ import {
 } from './essence-generator.ts';
 import { assessIntensity, computeIntensityTrail, evaluateTransition, transitionModePriority } from './situation-gate.ts';
 import { ERROR_MESSAGES } from './prompts/shared.ts';
-import type { SharedBridgePromptOptions } from './prompts/shared.ts';
+import type { SharedBridgePromptOptions, PromptBlockOverrides } from './prompts/shared.ts';
 import { evaluateSharedExit } from './shared-exit-gate.ts';
 import { buildMemoryOverlay } from './prompts/memory.ts';
+import { preloadPromptBlocks } from './prompt-registry.ts';
 
 // ---- Structured Turn Logging ----
 
@@ -65,6 +66,10 @@ export interface MediationTurnLog {
   diagnostic_delivered?: boolean;
   shielded?: boolean;
   exit_reason?: 'stagnation' | 'escalation_loop' | 'referral_needed';
+  /** S6-light: structured output target (both/person_a/person_b) */
+  structured_target?: StructuredTarget;
+  /** S6-light: whether structured JSON parsing succeeded */
+  structured_parsed?: boolean;
 }
 
 // eslint-disable-next-line no-console
@@ -135,6 +140,69 @@ function getLastConcreteStep(context: ConversationContextResult): boolean {
   }
 
   return extractConcreteStepMarker(lastMediatorMessage.content).hasConcreteStep ?? true;
+}
+
+// ---- S6-light: Structured Shared Output Parsing ----
+
+type StructuredTarget = 'both' | 'person_a' | 'person_b';
+
+interface StructuredSharedOutput {
+  target: StructuredTarget;
+  content: string;
+  internal_reasoning: string | null;
+}
+
+/**
+ * Attempts to parse the LLM's shared bridge output as a JSON envelope.
+ * Falls back gracefully to raw freitext if parsing fails.
+ */
+function parseStructuredSharedOutput(raw: string): StructuredSharedOutput {
+  const trimmed = raw.trim();
+
+  // Try to extract JSON — the LLM might wrap it in markdown code fences
+  let jsonStr = trimmed;
+  const fenceMatch = trimmed.match(/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/);
+  if (fenceMatch) {
+    jsonStr = fenceMatch[1].trim();
+  }
+
+  try {
+    const parsed = JSON.parse(jsonStr);
+
+    // Validate required fields
+    if (typeof parsed.content !== 'string' || !parsed.content.trim()) {
+      console.warn('S6-light: Parsed JSON but "content" is missing or empty, falling back to raw');
+      return { target: 'both', content: raw, internal_reasoning: null };
+    }
+
+    const validTargets: StructuredTarget[] = ['both', 'person_a', 'person_b'];
+    const target: StructuredTarget = validTargets.includes(parsed.target) ? parsed.target : 'both';
+    const internalReasoning = typeof parsed.internal_reasoning === 'string' ? parsed.internal_reasoning : null;
+
+    return {
+      target,
+      content: parsed.content,
+      internal_reasoning: internalReasoning,
+    };
+  } catch {
+    // JSON parse failed — graceful fallback to raw freitext
+    console.info('S6-light: LLM did not return valid JSON, using raw freitext fallback');
+    return { target: 'both', content: raw, internal_reasoning: null };
+  }
+}
+
+/**
+ * Maps a structured target (person_a/person_b) to a target_user_id.
+ * Returns undefined for 'both' (no targeting).
+ */
+function resolveTargetUserId(
+  target: StructuredTarget,
+  userAId: string | null | undefined,
+  userBId: string | null | undefined,
+): string | undefined {
+  if (target === 'person_a' && userAId) return userAId;
+  if (target === 'person_b' && userBId) return userBId;
+  return undefined;
 }
 
 function isShieldedAsync(transitionMode: TransitionMode | null, intensityAssessment: IntensityAssessment | null): boolean {
@@ -445,7 +513,22 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     roomIntensityTrail,
   );
   const diagnosticAlreadyDelivered = diagnosticDelivered || wasDiagnosticAlreadyDeliveredInThread(context);
-  const bridgeOptions = scope === 'shared' ? getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment) : undefined;
+
+  // Prompt registry: preload DB-managed prompt blocks for shared bridge mode.
+  // Non-blocking: if the preload fails, code constants are used as fallback.
+  let promptOverrides: PromptBlockOverrides | undefined;
+  if (scope === 'shared') {
+    await preloadPromptBlocks(adminClient, language).catch(() => {});
+    // The preload populates an in-memory cache; getPromptBlock() in shared.ts
+    // reads from it via the overrides map. For now, we pass undefined and let
+    // the prompt builder use its own fallback constants. When we wire up
+    // getPromptBlock() calls, this will be the bridge point.
+    promptOverrides = undefined;
+  }
+
+  const bridgeOptions = scope === 'shared'
+    ? { ...getBridgePromptOptions(roomTransitionMode, promptIntensityAssessment), promptOverrides }
+    : undefined;
 
   // R1: Three-stage exit gate with frame-dependent thresholds
   let exitGatePromptOverride: string | null = null;
@@ -632,7 +715,30 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     mediatorMessage = buildMediatorLlmFallback(scope, language);
   }
 
-  const { cleanContent: mediatorContent, hasConcreteStep } = extractConcreteStepMarker(mediatorMessage);
+  // S6-light: Parse structured output for shared bridge mode
+  let structuredTarget: StructuredTarget = 'both';
+  let internalReasoning: string | null = null;
+  let contentForProcessing: string;
+
+  if (scope === 'shared' && activeMode === 'SHARED_BRIDGE' && !llmFallbackUsed) {
+    const structured = parseStructuredSharedOutput(mediatorMessage);
+    structuredTarget = structured.target;
+    internalReasoning = structured.internal_reasoning;
+    contentForProcessing = structured.content;
+  } else {
+    contentForProcessing = mediatorMessage;
+  }
+
+  const { cleanContent: mediatorContent, hasConcreteStep } = extractConcreteStepMarker(contentForProcessing);
+
+  // S6-light: Resolve target to user ID for shared bridge
+  const targetUserId = scope === 'shared' && structuredTarget !== 'both'
+    ? resolveTargetUserId(
+        structuredTarget,
+        context.participantLangs.userA?.user_id,
+        context.participantLangs.userB?.user_id,
+      )
+    : undefined;
 
   await persistSingleMediatorMessage({
     adminClient,
@@ -641,6 +747,8 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     content: mediatorContent,
     hasEssenceContext: context.hasEssenceContext,
     hasConcreteStep: effectiveMode === 'SHARED_BRIDGE' ? (llmFallbackUsed ? false : (hasConcreteStep ?? true)) : undefined,
+    targetUserId,
+    extraMetadata: internalReasoning ? { internal_reasoning: internalReasoning } : undefined,
   });
 
   if (!(scope === 'private' && effectiveMode === 'PRIVATE_PREPARE_SHARED' && !deliveredDiagnostic)) {
@@ -694,7 +802,19 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
     intensity_signals: intensityAssessment?.signals,
     ...getTurnLogMetadata(intensityAssessment ?? null, intensityTrail, usedStructureSurfacing, deliveredDiagnostic),
     shielded: isShieldedAsync(transitionMode, intensityAssessment ?? null),
+    // S6-light: log structured output metadata
+    ...(scope === 'shared' && activeMode === 'SHARED_BRIDGE'
+      ? {
+          structured_target: structuredTarget,
+          structured_parsed: internalReasoning !== null || structuredTarget !== 'both',
+        }
+      : {}),
   });
+
+  // S6-light: Log internal reasoning separately (not in structured turn log to avoid bloat)
+  if (internalReasoning) {
+    console.info(`[s6-reasoning] room=${roomId} target=${structuredTarget} reasoning=${internalReasoning}`);
+  }
 
   return {
     mediator_message: mediatorContent,
@@ -878,8 +998,26 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     validatedOther = buildPausePrompt(langOther);
   }
 
-  const parsedCurrent = extractConcreteStepMarker(validatedCurrent);
-  const parsedOther = extractConcreteStepMarker(validatedOther);
+  // S6-light: Parse structured output for bilingual shared bridge
+  let bilingualReasoningCurrent: string | null = null;
+  let bilingualReasoningOther: string | null = null;
+  let contentCurrent: string;
+  let contentOther: string;
+
+  if (mode === 'SHARED_BRIDGE' && !llmFallbackUsed) {
+    const structuredCurrent = parseStructuredSharedOutput(validatedCurrent);
+    const structuredOther = parseStructuredSharedOutput(validatedOther);
+    bilingualReasoningCurrent = structuredCurrent.internal_reasoning;
+    bilingualReasoningOther = structuredOther.internal_reasoning;
+    contentCurrent = structuredCurrent.content;
+    contentOther = structuredOther.content;
+  } else {
+    contentCurrent = validatedCurrent;
+    contentOther = validatedOther;
+  }
+
+  const parsedCurrent = extractConcreteStepMarker(contentCurrent);
+  const parsedOther = extractConcreteStepMarker(contentOther);
   const hasConcreteStep = llmFallbackUsed ? false : (parsedCurrent.hasConcreteStep ?? parsedOther.hasConcreteStep ?? true);
 
   await persistBilingualMediatorMessages({
@@ -893,6 +1031,8 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     currentMessage: parsedCurrent.cleanContent,
     otherMessage: parsedOther.cleanContent,
     hasConcreteStep: mode === 'SHARED_BRIDGE' ? hasConcreteStep : undefined,
+    extraMetadataCurrent: bilingualReasoningCurrent ? { internal_reasoning: bilingualReasoningCurrent } : undefined,
+    extraMetadataOther: bilingualReasoningOther ? { internal_reasoning: bilingualReasoningOther } : undefined,
   });
 
   await persistIntensityState(adminClient, roomId, promptIntensityAssessment, promptIntensityTrail);
@@ -923,7 +1063,19 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     intensity_signals: promptIntensityAssessment.signals,
     ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
     shielded: isShieldedAsync(roomTransitionMode, promptIntensityAssessment),
+    // S6-light: log structured output metadata for bilingual flow
+    ...(mode === 'SHARED_BRIDGE'
+      ? { structured_parsed: bilingualReasoningCurrent !== null || bilingualReasoningOther !== null }
+      : {}),
   });
+
+  // S6-light: Log internal reasoning for bilingual flow
+  if (bilingualReasoningCurrent) {
+    console.info(`[s6-reasoning] room=${roomId} lang=${langCurrent} reasoning=${bilingualReasoningCurrent}`);
+  }
+  if (bilingualReasoningOther) {
+    console.info(`[s6-reasoning] room=${roomId} lang=${langOther} reasoning=${bilingualReasoningOther}`);
+  }
 
   return {
     mediator_message: parsedCurrent.cleanContent,

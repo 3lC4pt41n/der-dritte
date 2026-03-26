@@ -395,5 +395,15 @@
     "statusPaused": "Paused",
     "statusCompleted": "Completed",
     "statusReferral": "Referral"
+  },
+  "processContract": {
+    "title": "Conversation Rules",
+    "description": "Before the shared conversation begins, please confirm these rules. They help keep the space safe and respectful.",
+    "confirm": "I agree",
+    "confirmed": "Confirmed",
+    "notReady": "Not yet",
+    "waitingForPartner": "You've confirmed. Waiting for the other person...",
+    "loadError": "Could not load conversation rules.",
+    "confirmError": "Could not save your confirmation. Please try again."
   }
 }

@@ -9,6 +9,7 @@ import { ERROR_MESSAGES } from './prompts/shared.ts';
 import { callLLM } from './llm.ts';
 import { buildPrivateBootstrapGreeting, buildTranslationPrompt } from './prompts/private.ts';
 import { getParticipantLanguages, triggerGfkEssenceGeneration } from './essence-generator.ts';
+import { confirmProcessContract, getProcessContract, getLocalizedRules } from './process-contract.ts';
 
 interface TranslateActionParams {
   req: Request;
@@ -151,5 +152,75 @@ export async function handleManualEssenceAction(params: ManualEssenceActionParam
   return jsonResponse(req, {
     requested: true,
     trigger_phase: 'manual',
+  });
+}
+
+// ---- DR S4: Process Contract Confirmation ----
+
+interface ConfirmContractActionParams {
+  req: Request;
+  adminClient: EdgeSupabaseClient;
+  roomId: string;
+  participantRole: RoomParticipantRole;
+  language: SupportedLanguage;
+}
+
+export async function handleConfirmContractAction(params: ConfirmContractActionParams): Promise<Response> {
+  const { req, adminClient, roomId, participantRole, language } = params;
+
+  if (participantRole !== 'participant_a' && participantRole !== 'participant_b') {
+    return jsonResponse(req, {
+      error: language === 'de' ? 'Nur Teilnehmer können bestätigen.' : 'Only participants can confirm.',
+    }, 403);
+  }
+
+  const updated = await confirmProcessContract(adminClient, roomId, participantRole);
+
+  if (!updated) {
+    return jsonResponse(req, {
+      error: language === 'de'
+        ? 'Prozess-Vertrag konnte nicht bestätigt werden.'
+        : 'Process contract could not be confirmed.',
+    }, 500);
+  }
+
+  const bothConfirmed = updated.confirmed_a && updated.confirmed_b;
+
+  return jsonResponse(req, {
+    confirmed: true,
+    both_confirmed: bothConfirmed,
+    contract: {
+      rules: getLocalizedRules(updated.rules, language),
+      confirmed_a: updated.confirmed_a,
+      confirmed_b: updated.confirmed_b,
+    },
+  });
+}
+
+// ---- DR S4: Get Process Contract (for UI rendering) ----
+
+interface GetContractActionParams {
+  req: Request;
+  adminClient: EdgeSupabaseClient;
+  roomId: string;
+  language: SupportedLanguage;
+}
+
+export async function handleGetContractAction(params: GetContractActionParams): Promise<Response> {
+  const { req, adminClient, roomId, language } = params;
+
+  const contract = await getProcessContract(adminClient, roomId);
+
+  if (!contract) {
+    return jsonResponse(req, { contract: null });
+  }
+
+  return jsonResponse(req, {
+    contract: {
+      id: contract.id,
+      rules: getLocalizedRules(contract.rules, language),
+      confirmed_a: contract.confirmed_a,
+      confirmed_b: contract.confirmed_b,
+    },
   });
 }
