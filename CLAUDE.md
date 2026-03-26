@@ -6,19 +6,19 @@ KI-Mediations-App auf Basis der Gewaltfreien Kommunikation (GFK/NVC). Zwei Mensc
 
 ## Tech-Stack
 
-| Layer          | Technologie                                              | Version                    |
-| -------------- | -------------------------------------------------------- | -------------------------- |
-| Frontend       | React Native + Expo                                      | RN 0.83.2, Expo SDK 55     |
-| Navigation     | React Navigation                                         | 7.x                        |
-| State          | React Hooks + Supabase Realtime                          | —                          |
-| Backend        | Supabase (Auth, Postgres, RLS, Realtime, Edge Functions) | supabase-js 2.49           |
-| Edge Functions | Deno (TypeScript)                                        | —                          |
-| LLM            | OpenAI-kompatibel (konfigurierbar via Env)               | —                          |
-| Payments       | RevenueCat                                               | react-native-purchases 9.x |
-| i18n           | i18next + react-i18next                                  | 25.x                       |
-| Analytics      | PostHog + Sentry                                         | —                          |
-| Auth           | Email + Google SSO + Apple Sign-In                       | —                          |
-| CI/CD          | GitHub Actions + EAS Build                               | 8 Workflows                |
+| Layer | Technologie | Version |
+|-------|-------------|----------|
+| Frontend | React Native + Expo | RN 0.83.2, Expo SDK 55 |
+| Navigation | React Navigation | 7.x |
+| State | React Hooks + Supabase Realtime | — |
+| Backend | Supabase (Auth, Postgres, RLS, Realtime, Edge Functions) | supabase-js 2.49 |
+| Edge Functions | Deno (TypeScript) | — |
+| LLM | OpenAI-kompatibel (konfigurierbar via Env) | — |
+| Payments | RevenueCat | react-native-purchases 9.x |
+| i18n | i18next + react-i18next | 25.x |
+| Analytics | PostHog + Sentry | — |
+| Auth | Email + Google SSO + Apple Sign-In | — |
+| CI/CD | GitHub Actions + EAS Build | 8 Workflows |
 
 ## Ordnerstruktur
 
@@ -90,14 +90,14 @@ Person A chattet sofort privat mit Der Dritte. Person B wird eingeladen, bekommt
 
 ## Don't-Touch-Liste
 
-| Datei/Modul                                    | Grund                                                                                                                         |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Datei/Modul | Grund |
+|---|---|
 | `supabase/functions/mediate/prompts/shared.ts` | `buildSharedBridgePrompt()` und `buildDeescalateRewritePrompt()` sind auditiert und stabil. Änderungen nur mit Prompt-Review. |
-| `supabase/functions/mediate/safety.ts`         | 80+ Safety-Patterns in 21 Sprachen. Änderungen nur mit Safety-Audit.                                                          |
-| `supabase/migrations/`                         | Bestehende Migrations NIEMALS ändern. Nur neue hinzufügen.                                                                    |
-| RLS-Policies                                   | Nur mit explizitem Security-Review ändern.                                                                                    |
-| `config/forbidden-patterns.ts`                 | Output-Guardrails. Nur erweitern, nie einschränken ohne Review.                                                               |
-| Google SSO URL-Scheme                          | Wird via Build-Pipeline injiziert, NICHT in `app.json` committen.                                                             |
+| `supabase/functions/mediate/safety.ts` | 80+ Safety-Patterns in 21 Sprachen. Änderungen nur mit Safety-Audit. |
+| `supabase/migrations/` | Bestehende Migrations NIEMALS ändern. Nur neue hinzufügen. |
+| RLS-Policies | Nur mit explizitem Security-Review ändern. |
+| `config/forbidden-patterns.ts` | Output-Guardrails. Nur erweitern, nie einschränken ohne Review. |
+| Google SSO URL-Scheme | Wird via Build-Pipeline injiziert, NICHT in `app.json` committen. |
 
 ## Bekannte Schulden
 

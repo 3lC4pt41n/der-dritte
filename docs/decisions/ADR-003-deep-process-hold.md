@@ -5,14 +5,13 @@
 
 ## Kontext
 
-Der Dritte erkennt „deep-process" Signale: Vertrauensbruch, Scham, Intimität, Machtdynamiken. Diese Themen erfordern intensive Erkundung (PRIVATE_INTAKE), bevor eine Zusammenfassung für den gemeinsamen Raum sinnvoll ist.
+Der Dritte erkennt deep-process Signale: Vertrauensbruch, Scham, Intimität, Machtdynamiken. Diese Themen erfordern intensive Erkundung (PRIVATE_INTAKE), bevor eine Zusammenfassung für den gemeinsamen Raum sinnvoll ist.
 
 Frühere Architektur: sobald `deep_process_active: true`, sofort nach 2-3 private Nachrichten zu PRIVATE_PREPARE_SHARED übergehen und eine Zusammenfassung verdichten.
 
-**Problem:** Verdichtete Essences klingen mechanisch, wenn die emotionale Komplexität nicht vollständig durchgearbeitet wurde. Ein „Vertrauensbruch" in 3 Sätzen zusammengefasst kann re-traumatisieren, wenn die verletzt Person nicht ihre ganze Geschichte erzählt hat.
+**Problem:** Verdichtete Essences klingen mechanisch, wenn die emotionale Komplexität nicht vollständig durchgearbeitet wurde. Ein "Vertrauensbruch" in 3 Sätzen zusammengefasst kann re-traumatisieren, wenn die verletzt Person nicht ihre ganze Geschichte erzählt hat.
 
 **Code-Beweise:**
-
 - `stage-routing.ts` (line 21): `hasDeepProcessSignals()` exportiert
 - `types.ts` (lines 86-93): `IntensityAssessment` mit `deep_process_active: boolean`
 - `situation-gate.ts` (lines 26+): Pattern-Matching für trust_break, shame, sexualized_dynamics
@@ -20,13 +19,11 @@ Frühere Architektur: sobald `deep_process_active: true`, sofort nach 2-3 privat
 ## Entscheidung
 
 Wenn `deep_process_active: true` UND `privateUserMessageCount < 4`:
-
 - Bleiben in PRIVATE_INTAKE
 - Keine Transition zu PRIVATE_PREPARE_SHARED
 - Mindestens 4 User-Nachrichten sammeln, um hinreichende Tiefe zu sichern
 
 Pseudocode:
-
 ```
 if (deepProcessActive && messageCount < minDeepProcessMessages) {
   stayInMode(PRIVATE_INTAKE)
@@ -39,14 +36,12 @@ if (deepProcessActive && messageCount < minDeepProcessMessages) {
 ## Konsequenzen
 
 ### Positiv
-
 - Verhindert oberflächliche, verletzende Zusammenfassungen
 - Menschen können ihre volle Geschichte erzählen
 - Größere Wahrscheinlichkeit echter Heilung
 - Mediator-Essences werden substanzieller und weniger "template-like"
 
 ### Negativ
-
 - Längere private Phase (mehrere Runden)
 - Nutzer könnte die Verzögerung als Desinteresse interpretieren
 - Schwierig zu kommunizieren: "Wir halten inne, um wirklich zu verstehen"
