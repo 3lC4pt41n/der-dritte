@@ -210,10 +210,7 @@ const AuthScreen = () => {
   };
 
   const isValid =
-    email.trim().length > 0 &&
-    isLikelyValidEmail(email) &&
-    password.length >= 6 &&
-    (mode === 'login' || displayName.trim().length > 0);
+    email.trim().length > 0 && isLikelyValidEmail(email) && password.length >= 6 && (mode === 'login' || displayName.trim().length > 0);
   const isAnyLoading = loading || ssoLoading !== null;
 
   return (
@@ -332,7 +329,9 @@ const AuthScreen = () => {
               accessibilityRole="button"
               accessibilityLabel={getAuthUiText(i18n.language, passwordVisible ? 'hidePassword' : 'showPassword')}
             >
-              <Text style={styles.passwordToggleText}>{getAuthUiText(i18n.language, passwordVisible ? 'hidePassword' : 'showPassword')}</Text>
+              <Text style={styles.passwordToggleText}>
+                {getAuthUiText(i18n.language, passwordVisible ? 'hidePassword' : 'showPassword')}
+              </Text>
             </TouchableOpacity>
           </View>
 

@@ -32,12 +32,7 @@ const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
           </Text>
           <Text style={styles.description}>{description}</Text>
           <View style={styles.actions}>
-            <TouchableOpacity
-              testID={`${testIDPrefix}-cancel-button`}
-              style={styles.cancelButton}
-              onPress={onClose}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity testID={`${testIDPrefix}-cancel-button`} style={styles.cancelButton} onPress={onClose} activeOpacity={0.7}>
               <Text style={styles.cancelText}>{t('common.cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
