@@ -277,6 +277,39 @@ function printSummary(report) {
   }
 }
 
+// ---- CI Gate: fail on safety-critical issues ----
+
+function countBlockingIssues(report) {
+  let blocking = 0;
+  const details = [];
+
+  for (const [lang, lr] of Object.entries(report.locales)) {
+    // Safety-critical keys with empty values → blocking
+    const emptySafety = lr.safety_critical_issues.filter((s) => !s.has_value);
+    if (emptySafety.length > 0) {
+      blocking += emptySafety.length;
+      details.push(`[${lang}] ${emptySafety.length} empty safety-critical key(s)`);
+    }
+
+    // Placeholder mismatches in safety-critical keys → blocking
+    const safetyKeys = new Set(lr.safety_critical_issues.map((s) => s.key));
+    const safetyPlaceholderErrors = lr.placeholder_mismatches.filter((p) => safetyKeys.has(p.key));
+    if (safetyPlaceholderErrors.length > 0) {
+      blocking += safetyPlaceholderErrors.length;
+      details.push(`[${lang}] ${safetyPlaceholderErrors.length} placeholder mismatch(es) in safety keys`);
+    }
+
+    // Missing safety-critical keys → blocking
+    const missingSafety = lr.missing_keys.filter((k) => SAFETY_CRITICAL_PATTERNS.some((p) => p.test(k)));
+    if (missingSafety.length > 0) {
+      blocking += missingSafety.length;
+      details.push(`[${lang}] ${missingSafety.length} missing safety-critical key(s)`);
+    }
+  }
+
+  return { blocking, details };
+}
+
 // ---- Main ----
 const report = audit();
 
@@ -284,4 +317,14 @@ if (JSON_OUTPUT) {
   console.log(JSON.stringify(report, null, 2));
 } else {
   printSummary(report);
+}
+
+// CI gate: exit 1 if any safety-critical issues are blocking
+const { blocking, details } = countBlockingIssues(report);
+if (blocking > 0) {
+  console.error(`\n❌ CI GATE FAILED: ${blocking} safety-critical translation issue(s):`);
+  for (const d of details) {
+    console.error(`   ${d}`);
+  }
+  process.exit(1);
 }

@@ -42,8 +42,13 @@ export function buildMemoryOverlay(language: SupportedLanguage, memory: MemoryCo
     return '';
   }
 
-  const preamble = isGermanLanguage(language) ? PREAMBLE_DE : PREAMBLE_EN;
   const memoryItems = formatMemoryItems(language, memory);
+
+  // If no actionable memory items were produced (e.g. safetyProfile with 0 incidents),
+  // return empty to avoid emitting a preamble with no content.
+  if (!memoryItems.trim()) return '';
+
+  const preamble = isGermanLanguage(language) ? PREAMBLE_DE : PREAMBLE_EN;
 
   // Enforce token budget: trim from the end if necessary
   let combined = `${preamble}\n\n${memoryItems}`;
