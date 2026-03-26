@@ -57,7 +57,10 @@ Deno.test('CONTRACT-3: ASYNC_SHARED adds async-specific rule', async () => {
 
   // ASYNC should have at least one rule that LIVE doesn't
   const asyncOnly = asyncKeys.filter((k) => !liveKeys.includes(k));
-  assert(asyncOnly.length > 0 || asyncRules.length >= liveRules.length, 'ASYNC mode must add mode-specific rules or be at least as comprehensive');
+  assert(
+    asyncOnly.length > 0 || asyncRules.length >= liveRules.length,
+    'ASYNC mode must add mode-specific rules or be at least as comprehensive',
+  );
 });
 
 Deno.test('CONTRACT-3: SAFE_FRAME_REFERRAL adds referral-specific rule', async () => {
@@ -65,10 +68,7 @@ Deno.test('CONTRACT-3: SAFE_FRAME_REFERRAL adds referral-specific rule', async (
   const baseRules = generateProcessRules(null, null, null);
   const referralRules = generateProcessRules('SAFE_FRAME_REFERRAL', null, null);
 
-  assert(
-    referralRules.length >= baseRules.length,
-    'SAFE_FRAME_REFERRAL must have at least as many rules as base',
-  );
+  assert(referralRules.length >= baseRules.length, 'SAFE_FRAME_REFERRAL must have at least as many rules as base');
 });
 
 // ---- CONTRACT-4: Relationship Type Rules ----
@@ -78,10 +78,7 @@ Deno.test('CONTRACT-4: Partner relationship adds partner-specific rule', async (
   const baseRules = generateProcessRules(null, null, null);
   const partnerRules = generateProcessRules(null, null, 'partner');
 
-  assert(
-    partnerRules.length > baseRules.length,
-    'Partner relationship must add at least one extra rule',
-  );
+  assert(partnerRules.length > baseRules.length, 'Partner relationship must add at least one extra rule');
 });
 
 Deno.test('CONTRACT-4: Work relationship adds work-specific rule', async () => {
@@ -89,10 +86,7 @@ Deno.test('CONTRACT-4: Work relationship adds work-specific rule', async () => {
   const baseRules = generateProcessRules(null, null, null);
   const workRules = generateProcessRules(null, null, 'work');
 
-  assert(
-    workRules.length > baseRules.length,
-    'Work relationship must add at least one extra rule',
-  );
+  assert(workRules.length > baseRules.length, 'Work relationship must add at least one extra rule');
 });
 
 Deno.test('CONTRACT-4: Family relationship adds family-specific rule', async () => {
@@ -100,10 +94,7 @@ Deno.test('CONTRACT-4: Family relationship adds family-specific rule', async () 
   const baseRules = generateProcessRules(null, null, null);
   const familyRules = generateProcessRules(null, null, 'family');
 
-  assert(
-    familyRules.length > baseRules.length,
-    'Family relationship must add at least one extra rule',
-  );
+  assert(familyRules.length > baseRules.length, 'Family relationship must add at least one extra rule');
 });
 
 // ---- CONTRACT-5: Localization ----
@@ -182,11 +173,7 @@ Deno.test('CONTRACT-8: Rule keys are unique within a generated set', async () =>
   ] as const;
 
   for (const c of combos) {
-    const rules = generateProcessRules(
-      c.mode as never,
-      c.frame as never,
-      c.rel as never,
-    );
+    const rules = generateProcessRules(c.mode as never, c.frame as never, c.rel as never);
     const keys = rules.map((r) => r.key);
     const uniqueKeys = new Set(keys);
     assertEquals(keys.length, uniqueKeys.size, `Duplicate keys found for combo: ${JSON.stringify(c)}`);
