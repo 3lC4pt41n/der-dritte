@@ -19,6 +19,7 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { captureException } from '../_shared/sentry.ts';
+import { getParticipantLanguages } from '../mediate/essence-generator.ts';
 import { extractAndPersistMemory } from '../mediate/memory-writer.ts';
 import type { EdgeSupabaseClient, SupportedLanguage } from '../mediate/types.ts';
 
@@ -36,6 +37,35 @@ interface _ExtractMemoryResponse {
   error?: string;
 }
 
+const SUPPORTED_LANGUAGES = [
+  'de',
+  'en',
+  'el',
+  'sq',
+  'ro',
+  'bg',
+  'es',
+  'fr',
+  'it',
+  'ru',
+  'pt',
+  'tr',
+  'ar',
+  'he',
+  'hi',
+  'bn',
+  'ja',
+  'ko',
+  'zh',
+  'id',
+  'fa',
+  'ur',
+  'nl',
+  'da',
+  'pl',
+  'uk',
+] as const satisfies readonly SupportedLanguage[];
+
 // ---- Helper: Validate Bearer Token ----
 
 function validateBearerToken(req: Request): boolean {
@@ -51,6 +81,39 @@ function validateBearerToken(req: Request): boolean {
   // This is safe because the trigger is internal (pg_net) and the
   // secret is configured via Supabase settings
   return token === serviceKey && serviceKey.length > 0;
+}
+
+function isSupportedLanguage(value: string): value is SupportedLanguage {
+  return (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
+}
+
+async function resolveExtractionLanguage(
+  adminClient: EdgeSupabaseClient,
+  roomId: string,
+  explicitLanguage?: string,
+): Promise<SupportedLanguage> {
+  const rawLang = (explicitLanguage ?? '').trim();
+  if (isSupportedLanguage(rawLang)) {
+    return rawLang;
+  }
+
+  const participantLangs = await getParticipantLanguages(adminClient, roomId);
+  const inferredLanguages = [participantLangs.userA?.language, participantLangs.userB?.language].filter(
+    (value): value is SupportedLanguage => typeof value === 'string' && value.length > 0,
+  );
+
+  if (inferredLanguages.length === 0) {
+    return 'de';
+  }
+
+  const uniqueLanguages = [...new Set(inferredLanguages)];
+  if (uniqueLanguages.length === 1) {
+    return uniqueLanguages[0];
+  }
+
+  // Memory extraction prompts are written in DE/EN only; mixed-language rooms
+  // should use EN as the shared fallback instead of silently defaulting to DE.
+  return 'en';
 }
 
 // ---- Main Handler ----
@@ -96,35 +159,6 @@ serve(async (req: Request): Promise<Response> => {
       return jsonResponse(req, { error: 'Missing room_id', success: false }, 400);
     }
 
-    // Resolve language: accept all SupportedLanguage values, default non-DE to 'en'
-    // (memory extraction prompts are only DE/EN, so non-DE languages use EN)
-    const SUPPORTED_LANGUAGES: readonly string[] = [
-      'de',
-      'en',
-      'es',
-      'fr',
-      'it',
-      'ru',
-      'pt',
-      'tr',
-      'ar',
-      'he',
-      'hi',
-      'bn',
-      'ja',
-      'ko',
-      'zh',
-      'id',
-      'fa',
-      'ur',
-      'nl',
-      'da',
-      'pl',
-      'uk',
-    ];
-    const rawLang = (payload.language ?? '').trim();
-    const language: SupportedLanguage = SUPPORTED_LANGUAGES.includes(rawLang) ? (rawLang as SupportedLanguage) : 'en';
-
     // Create admin client
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -135,6 +169,7 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     const adminClient: EdgeSupabaseClient = createClient(supabaseUrl, supabaseServiceKey);
+    const language = await resolveExtractionLanguage(adminClient, roomId, payload.language);
 
     // Call memory extraction
     // eslint-disable-next-line no-console

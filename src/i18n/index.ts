@@ -5,6 +5,10 @@ import { getLocales } from 'expo-localization';
 
 import de from './locales/de.json';
 import en from './locales/en.json';
+import el from './locales/el.json';
+import sq from './locales/sq.json';
+import ro from './locales/ro.json';
+import bg from './locales/bg.json';
 import nl from './locales/nl.json';
 import da from './locales/da.json';
 import pl from './locales/pl.json';
@@ -29,6 +33,10 @@ import ur from './locales/ur.json';
 export const SUPPORTED_LANGUAGES = {
   de: { label: 'Deutsch', flag: '🇩🇪' },
   en: { label: 'English', flag: '🇬🇧' },
+  el: { label: 'Ελληνικά', flag: '🇬🇷' },
+  sq: { label: 'Shqip', flag: '🇦🇱' },
+  ro: { label: 'Română', flag: '🇷🇴' },
+  bg: { label: 'Български', flag: '🇧🇬' },
   nl: { label: 'Nederlands', flag: '🇳🇱' },
   da: { label: 'Dansk', flag: '🇩🇰' },
   pl: { label: 'Polski', flag: '🇵🇱' },
@@ -106,6 +114,10 @@ function getDeviceLanguage(): SupportedLanguage {
 const resources = {
   de: { translation: de },
   en: { translation: en },
+  el: { translation: el },
+  sq: { translation: sq },
+  ro: { translation: ro },
+  bg: { translation: bg },
   nl: { translation: nl },
   da: { translation: da },
   pl: { translation: pl },
@@ -144,6 +156,10 @@ i18n.use(initReactI18next).init({
 export const DATE_LOCALES: Record<SupportedLanguage, string> = {
   de: 'de-DE',
   en: 'en-US',
+  el: 'el-GR',
+  sq: 'sq-AL',
+  ro: 'ro-RO',
+  bg: 'bg-BG',
   nl: 'nl-NL',
   da: 'da-DK',
   pl: 'pl-PL',

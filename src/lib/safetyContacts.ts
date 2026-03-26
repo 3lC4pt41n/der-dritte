@@ -1,6 +1,10 @@
 export type SafetyLanguage =
   | 'de'
   | 'en'
+  | 'el'
+  | 'sq'
+  | 'ro'
+  | 'bg'
   | 'es'
   | 'fr'
   | 'it'
@@ -60,6 +64,62 @@ const SAFETY_CONTACTS: Record<SafetyLanguage, SafetyContactSet> = {
       label: 'Domestic Violence Hotline (US)',
       displayNumber: '1-800-799-7233',
       dialNumber: '18007997233',
+      availability: '24/7',
+    },
+  },
+  el: {
+    crisis: {
+      label: 'Γραμμή Ψυχοκοινωνικής Υποστήριξης 10306',
+      displayNumber: '10306',
+      dialNumber: '10306',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Γραμμή SOS 15900',
+      displayNumber: '15900',
+      dialNumber: '15900',
+      availability: '24/7',
+    },
+  },
+  sq: {
+    crisis: {
+      label: 'Linja kombëtare e emergjencës',
+      displayNumber: '112',
+      dialNumber: '112',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Linja e këshillimit për viktimat e dhunës',
+      displayNumber: '116 117',
+      dialNumber: '116117',
+      availability: '24/7',
+    },
+  },
+  ro: {
+    crisis: {
+      label: 'DepreHUB',
+      displayNumber: '0374 456 420',
+      dialNumber: '0374456420',
+      availability: '24/7',
+    },
+    violence: {
+      label: 'Helpline violență domestică',
+      displayNumber: '0800 500 333',
+      dialNumber: '0800500333',
+      availability: '24/7',
+    },
+  },
+  bg: {
+    crisis: {
+      label: 'Гореща линия на БЧК за психосоциална подкрепа',
+      displayNumber: '0800 11 466',
+      dialNumber: '080011466',
+      availability: '09:00-18:00',
+    },
+    violence: {
+      label: 'Национална линия за пострадали от насилие',
+      displayNumber: '0800 1 86 76',
+      dialNumber: '080018676',
       availability: '24/7',
     },
   },
@@ -349,6 +409,10 @@ export function normalizeSafetyLanguage(value: string | null | undefined): Safet
   const normalized = value?.toLowerCase().split(',')[0].trim().split('-')[0] ?? 'de';
 
   if (normalized === 'en') return 'en';
+  if (normalized === 'el') return 'el';
+  if (normalized === 'sq') return 'sq';
+  if (normalized === 'ro') return 'ro';
+  if (normalized === 'bg') return 'bg';
   if (normalized === 'es') return 'es';
   if (normalized === 'fr') return 'fr';
   if (normalized === 'it') return 'it';

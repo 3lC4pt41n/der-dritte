@@ -27,6 +27,10 @@ export type RoomStatus =
 export type SupportedLanguage =
   | 'de'
   | 'en'
+  | 'el'
+  | 'sq'
+  | 'ro'
+  | 'bg'
   | 'es'
   | 'fr'
   | 'it'

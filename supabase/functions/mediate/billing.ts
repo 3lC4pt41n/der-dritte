@@ -4,6 +4,10 @@ import type { EdgeSupabaseClient, SupportedLanguage } from './types.ts';
 const NO_CREDITS_MESSAGES: Record<SupportedLanguage, string> = {
   de: 'Du hast kein Nachrichtenguthaben mehr.',
   en: 'You have no message credits left.',
+  el: 'Δεν σου έχουν απομείνει μονάδες μηνυμάτων.',
+  sq: 'Nuk të kanë mbetur më kredi mesazhesh.',
+  ro: 'Nu mai ai credite pentru mesaje.',
+  bg: 'Нямаш останали кредити за съобщения.',
   es: 'No te quedan mensajes.',
   fr: "Tu n'as plus de credits de message.",
   it: 'Non hai piu crediti messaggio.',

@@ -328,3 +328,71 @@ test('maps a post-persist no-credit mediation error to no_tokens', async () => {
   assert.equal(harness.state.messages[0].id, 'msg-1');
   assert.equal(harness.state.mediatorTyping, false);
 });
+
+test('surfaces contract_pending as a local control message', async () => {
+  const harness = createHarness({
+    dependencies: {
+      mediate: async () => ({
+        contract_pending: true,
+        mediator_message: 'Bitte erst den Vertrag bestaetigen.',
+      }),
+    },
+  });
+
+  const result = await executeSendMessageFlow({
+    context: harness.context,
+    dependencies: harness.dependencies,
+    mutations: harness.mutations,
+  });
+
+  assert.deepEqual(result, { status: 'contract_pending', mediatorMessage: 'Bitte erst den Vertrag bestaetigen.' });
+  assert.equal(harness.state.messages.length, 2);
+  assert.equal(harness.state.messages[1].sender_type, 'mediator');
+  assert.deepEqual(harness.state.messages[1].metadata, { phase: 'contract_pending', local: true });
+  assert.equal(harness.state.mediatorTyping, false);
+});
+
+test('surfaces turn_in_progress as a local control message without failing the send', async () => {
+  const harness = createHarness({
+    dependencies: {
+      mediate: async () => ({
+        status: 'turn_in_progress',
+        mediator_message: 'Der Mediator antwortet gerade.',
+      }),
+    },
+  });
+
+  const result = await executeSendMessageFlow({
+    context: harness.context,
+    dependencies: harness.dependencies,
+    mutations: harness.mutations,
+  });
+
+  assert.deepEqual(result, { status: 'sent', suggestedRewrites: [] });
+  assert.equal(harness.state.messages.length, 2);
+  assert.equal(harness.state.messages[1].sender_type, 'mediator');
+  assert.deepEqual(harness.state.messages[1].metadata, { phase: 'turn_in_progress', local: true });
+  assert.equal(harness.state.mediatorTyping, false);
+});
+
+test('does not inject a local barrier_active ack because the server persists it', async () => {
+  const harness = createHarness({
+    dependencies: {
+      mediate: async () => ({
+        barrier_active: true,
+        mediator_message: 'Danke, ich warte auf die andere Seite.',
+      }),
+    },
+  });
+
+  const result = await executeSendMessageFlow({
+    context: harness.context,
+    dependencies: harness.dependencies,
+    mutations: harness.mutations,
+  });
+
+  assert.deepEqual(result, { status: 'sent', suggestedRewrites: [] });
+  assert.equal(harness.state.messages.length, 1);
+  assert.equal(harness.state.messages[0].id, 'msg-1');
+  assert.equal(harness.state.mediatorTyping, false);
+});
