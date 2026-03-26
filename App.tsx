@@ -77,21 +77,18 @@ function App() {
     };
     initCurrentSession();
 
-    // Listen for auth changes to init later if not logged in yet
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const handlePostAuthSessionWork = async (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
       const storedLanguage = await bootstrapPromise;
 
+      if (cancelled) {
+        return;
+      }
+
       if (!session?.user) {
-        clearSentryUser();
-        resetAnalytics();
         await resetPurchasesUser();
         return;
       }
-      // Set Sentry + Analytics user context
-      setSentryUser(session.user.id, session.user.email);
-      identifyUser(session.user.id, { email: session.user.email ?? '' });
+
       try {
         await initPurchases(session.user.id);
         await syncProfileFromAuthMetadata(session.user);
@@ -101,6 +98,25 @@ function App() {
       } catch (error) {
         console.error('Post-auth init error:', error);
       }
+    };
+
+    // Listen for auth changes to init later if not logged in yet
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        clearSentryUser();
+        resetAnalytics();
+      } else {
+        // Keep the auth callback synchronous. Supabase documents async callbacks
+        // with nested Supabase calls as a deadlock risk on the shared client.
+        setSentryUser(session.user.id, session.user.email);
+        identifyUser(session.user.id, { email: session.user.email ?? '' });
+      }
+
+      setTimeout(() => {
+        void handlePostAuthSessionWork(session);
+      }, 0);
     });
 
     return () => {
