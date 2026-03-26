@@ -8,7 +8,9 @@
     "logout": "Cerrar sesión",
     "loading": "Cargando...",
     "derDritte": "Der Dritte",
-    "version": "Versión {{number}}"
+    "version": "Versión {{number}}",
+    "cancel": "Cancelar",
+    "save": "Guardar"
   },
   "errorBoundary": {
     "chatTitle": "Algo salió mal",
@@ -237,7 +239,8 @@
     "legal": "Legal",
     "settings": "Ajustes",
     "passwordReset": "Nueva contraseña",
-    "essenceTimeline": "Esencias"
+    "essenceTimeline": "Esencias",
+    "memoryInsight": "Mis recuerdos"
   },
   "settings": {
     "language": "Idioma",
@@ -366,5 +369,44 @@
     "statusPaused": "En pausa",
     "statusCompleted": "Completada",
     "statusReferral": "Derivación"
+  },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Esencias"
+  },
+  "memoryConsent": {
+    "title": "Memoria y privacidad",
+    "settingsDesc": "Gestionar la memoria de sesión y los perfiles de seguridad",
+    "description": "Der Dritte puede recordar patrones de conversaciones anteriores para apoyarte mejor. Tú decides si se guardan estos recuerdos y cómo.",
+    "consentLabel": "Memoria de sesión",
+    "consentHint": "Permite al mediador reconocer patrones de sesiones anteriores e incorporarlos con cuidado. Sin citas textuales, solo observaciones estructuradas.",
+    "safetyLabel": "Oponerse al perfil de seguridad",
+    "safetyHint": "Se opone al almacenamiento de datos de escalada de seguridad (RGPD art. 21). Esto puede afectar la protección en sesiones futuras.",
+    "infoText": "Tus recuerdos se almacenan como observaciones estructuradas — nunca como citas textuales. Puedes eliminarlos en cualquier momento. Los perfiles de seguridad se eliminan automáticamente después de 12 meses. Base legal: Art. 6(1)(a) (consentimiento) y Art. 6(1)(f) (interés legítimo para perfiles de seguridad)."
+  },
+  "memoryInsight": {
+    "title": "Mis recuerdos",
+    "settingsDesc": "Ver y gestionar tus recuerdos almacenados",
+    "emptyTitle": "Sin recuerdos aún",
+    "emptyDesc": "Der Dritte aún no ha almacenado recuerdos. Se crean a partir de resúmenes de sesión cuando se cierra una sala.",
+    "deleteTitle": "¿Eliminar recuerdo?",
+    "deleteMessage": "Este recuerdo se eliminará permanentemente.",
+    "deleteConfirm": "Eliminar",
+    "deleteOne": "Eliminar",
+    "deleteError": "No se pudo eliminar el recuerdo. Inténtalo de nuevo.",
+    "deleteAllTitle": "¿Eliminar todos los recuerdos?",
+    "deleteAllMessage": "Todos tus recuerdos se eliminarán permanentemente. Esto no se puede deshacer.",
+    "deleteAllConfirm": "Eliminar todo",
+    "deleteAll": "Eliminar todos los recuerdos"
+  },
+  "processContract": {
+    "title": "Reglas de conversación",
+    "description": "Antes de que comience la conversación compartida, confirma estas reglas. Ayudan a mantener un espacio seguro y respetuoso.",
+    "confirm": "Acepto",
+    "confirmed": "Confirmado",
+    "notReady": "Aún no",
+    "waitingForPartner": "Has confirmado. Esperando a la otra persona...",
+    "loadError": "No se pudieron cargar las reglas de conversación.",
+    "confirmError": "No se pudo guardar la confirmación. Inténtalo de nuevo."
   }
 }

@@ -8,7 +8,9 @@
     "logout": "Sair",
     "loading": "Carregando...",
     "derDritte": "Der Dritte",
-    "version": "Versão {{number}}"
+    "version": "Versão {{number}}",
+    "cancel": "Cancelar",
+    "save": "Salvar"
   },
   "errorBoundary": {
     "chatTitle": "Algo deu errado",
@@ -237,7 +239,8 @@
     "legal": "Legal",
     "settings": "Configurações",
     "passwordReset": "Nova senha",
-    "essenceTimeline": "Essências"
+    "essenceTimeline": "Essências",
+    "memoryInsight": "Minhas memórias"
   },
   "settings": {
     "language": "Idioma",
@@ -366,5 +369,44 @@
     "statusPaused": "Pausado",
     "statusCompleted": "Concluído",
     "statusReferral": "Encaminhamento"
+  },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Essências"
+  },
+  "memoryConsent": {
+    "title": "Memória e privacidade",
+    "settingsDesc": "Gerenciar memória de sessão e perfis de segurança",
+    "description": "Der Dritte pode lembrar padrões de conversas anteriores para apoiá-lo melhor. Você decide se e como essas memórias são armazenadas.",
+    "consentLabel": "Memória de sessão",
+    "consentHint": "Permite ao mediador reconhecer padrões de sessões anteriores e incorporá-los com cuidado. Sem citações literais, apenas observações estruturadas.",
+    "safetyLabel": "Opor-se ao perfil de segurança",
+    "safetyHint": "Opõe-se ao armazenamento de dados de escalada de segurança (RGPD art. 21). Isso pode afetar a proteção em sessões futuras.",
+    "infoText": "Suas memórias são armazenadas como observações estruturadas — nunca como citações literais. Você pode excluí-las a qualquer momento. Perfis de segurança são excluídos automaticamente após 12 meses. Base legal: Art. 6(1)(a) (consentimento) e Art. 6(1)(f) (interesse legítimo para perfis de segurança)."
+  },
+  "memoryInsight": {
+    "title": "Minhas memórias",
+    "settingsDesc": "Visualizar e gerenciar suas memórias armazenadas",
+    "emptyTitle": "Nenhuma memória ainda",
+    "emptyDesc": "Der Dritte ainda não armazenou memórias. Elas são criadas a partir de resumos de sessão após o fechamento de uma sala.",
+    "deleteTitle": "Excluir memória?",
+    "deleteMessage": "Esta memória será excluída permanentemente.",
+    "deleteConfirm": "Excluir",
+    "deleteOne": "Excluir",
+    "deleteError": "Não foi possível excluir a memória. Tente novamente.",
+    "deleteAllTitle": "Excluir todas as memórias?",
+    "deleteAllMessage": "Todas as suas memórias serão excluídas permanentemente. Isso não pode ser desfeito.",
+    "deleteAllConfirm": "Excluir tudo",
+    "deleteAll": "Excluir todas as memórias"
+  },
+  "processContract": {
+    "title": "Regras da conversa",
+    "description": "Antes de começar a conversa compartilhada, confirme estas regras. Elas ajudam a manter um espaço seguro e respeitoso.",
+    "confirm": "Concordo",
+    "confirmed": "Confirmado",
+    "notReady": "Ainda não",
+    "waitingForPartner": "Você confirmou. Aguardando a outra pessoa...",
+    "loadError": "Não foi possível carregar as regras da conversa.",
+    "confirmError": "Não foi possível salvar a confirmação. Tente novamente."
   }
 }

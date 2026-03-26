@@ -8,14 +8,19 @@
     "logout": "Esci",
     "loading": "Caricamento...",
     "derDritte": "Der Dritte",
-    "version": "Versione {{number}}"
+    "version": "Versione {{number}}",
+    "cancel": "Annulla",
+    "save": "Salva"
   },
   "errorBoundary": {
     "chatTitle": "Qualcosa è andato storto",
     "chatMessage": "La schermata della chat non può essere caricata correttamente. Puoi riprovare subito.",
     "retry": "Riprova"
   },
-  "languagePicker": { "title": "Scegli la lingua", "subtitle": "Seleziona la lingua per l'app e la mediazione" },
+  "languagePicker": {
+    "title": "Scegli la lingua",
+    "subtitle": "Seleziona la lingua per l'app e la mediazione"
+  },
   "auth": {
     "title": "Der Dritte",
     "subtitle": "Un amico comune per la comprensione",
@@ -123,7 +128,7 @@
     "resuming": "Ripresa...",
     "viewAllEssences": "Visualizza tutte le essenze",
     "referralTitle": "Supporto consigliato",
-    "referralDescription": "La stanza condivisa non si aprir\u00e0 per questa situazione. Der Dritte consiglia un contesto umano sicuro.",
+    "referralDescription": "La stanza condivisa non si aprirà per questa situazione. Der Dritte consiglia un contesto umano sicuro.",
     "asyncTitle": "Stanza condivisa asincrona",
     "asyncDescription": "La stanza condivisa si apre in differita. Non serve rispondere in tempo reale."
   },
@@ -141,7 +146,7 @@
     "translating": "Traduzione in corso...",
     "translation": "Traduzione",
     "paraphraseHint": "L'altra persona intende:",
-    "deescalatedHint": "Nota: questo messaggio \u00e8 stato attenuato.",
+    "deescalatedHint": "Nota: questo messaggio è stato attenuato.",
     "readOnlyPaused": "Questa stanza è in pausa. L'invio è attualmente disattivato.",
     "readOnlyClosed": "Questa stanza è chiusa. Non è più possibile inviare messaggi.",
     "readOnlyWaiting": "Questa stanza è in attesa di entrambi i partecipanti. L'invio non è ancora disponibile.",
@@ -151,9 +156,9 @@
     "showOriginal": "Mostra originale",
     "otherParticipantMessage": "Messaggio dall'altro partecipante",
     "referralTitle": "Supporto consigliato",
-    "referralDescription": "La stanza condivisa non si aprir\u00e0 per questa situazione. Il passo successivo \u00e8 un contesto umano sicuro.",
+    "referralDescription": "La stanza condivisa non si aprirà per questa situazione. Il passo successivo è un contesto umano sicuro.",
     "asyncTitle": "Stanza condivisa asincrona",
-    "asyncDescription": "Quando sarete entrambi pronti, la stanza condivisa si aprir\u00e0 in differita invece che in tempo reale.",
+    "asyncDescription": "Quando sarete entrambi pronti, la stanza condivisa si aprirà in differita invece che in tempo reale.",
     "manualEssenceCta": "Proponi essenza",
     "manualEssenceLoading": "Generazione essenza...",
     "manualEssenceTitle": "Essenza richiesta",
@@ -234,7 +239,8 @@
     "legal": "Legale",
     "settings": "Impostazioni",
     "passwordReset": "Nuova password",
-    "essenceTimeline": "Essenze"
+    "essenceTimeline": "Essenze",
+    "memoryInsight": "I miei ricordi"
   },
   "settings": {
     "language": "Lingua",
@@ -289,7 +295,7 @@
     "waitingForPartner": "In attesa del tuo partner...",
     "privatePhaseActive": "Fase privata attiva",
     "waitingForPartnerReady": "Sei pronto. In attesa del tuo partner...",
-    "partnerIsReady": "Il tuo partner \u00e8 pronto. Sei pronto anche tu?",
+    "partnerIsReady": "Il tuo partner è pronto. Sei pronto anche tu?",
     "bothReady": "Siete entrambi pronti!",
     "readyForShared": "Pronto per la conversazione comune",
     "retractReady": "Non ancora pronto",
@@ -363,5 +369,44 @@
     "statusPaused": "In pausa",
     "statusCompleted": "Completata",
     "statusReferral": "Invio"
+  },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Essenze"
+  },
+  "memoryConsent": {
+    "title": "Memoria e privacy",
+    "settingsDesc": "Gestisci la memoria della sessione e i profili di sicurezza",
+    "description": "Der Dritte può ricordare schemi dalle conversazioni precedenti per supportarti meglio. Decidi tu se e come questi ricordi vengono salvati.",
+    "consentLabel": "Memoria della sessione",
+    "consentHint": "Permette al mediatore di riconoscere schemi dalle sessioni precedenti e integrarli con delicatezza. Nessuna citazione testuale, solo osservazioni strutturate.",
+    "safetyLabel": "Opposizione al profilo di sicurezza",
+    "safetyHint": "Si oppone alla memorizzazione dei dati di escalation di sicurezza (GDPR art. 21). Questo può influire sulla protezione nelle sessioni future.",
+    "infoText": "I tuoi ricordi vengono salvati come osservazioni strutturate — mai come citazioni testuali. Puoi eliminarli in qualsiasi momento. I profili di sicurezza vengono eliminati automaticamente dopo 12 mesi. Base giuridica: Art. 6(1)(a) (consenso) e Art. 6(1)(f) (interesse legittimo per i profili di sicurezza)."
+  },
+  "memoryInsight": {
+    "title": "I miei ricordi",
+    "settingsDesc": "Visualizza e gestisci i tuoi ricordi salvati",
+    "emptyTitle": "Nessun ricordo",
+    "emptyDesc": "Der Dritte non ha ancora salvato ricordi. Vengono creati dai riepiloghi delle sessioni dopo la chiusura di una stanza.",
+    "deleteTitle": "Eliminare il ricordo?",
+    "deleteMessage": "Questo ricordo verrà eliminato definitivamente.",
+    "deleteConfirm": "Elimina",
+    "deleteOne": "Elimina",
+    "deleteError": "Impossibile eliminare il ricordo. Riprova.",
+    "deleteAllTitle": "Eliminare tutti i ricordi?",
+    "deleteAllMessage": "Tutti i tuoi ricordi verranno eliminati definitivamente. Questa azione non può essere annullata.",
+    "deleteAllConfirm": "Elimina tutto",
+    "deleteAll": "Elimina tutti i ricordi"
+  },
+  "processContract": {
+    "title": "Regole della conversazione",
+    "description": "Prima che inizi la conversazione condivisa, conferma queste regole. Aiutano a mantenere uno spazio sicuro e rispettoso.",
+    "confirm": "Accetto",
+    "confirmed": "Confermato",
+    "notReady": "Non ancora",
+    "waitingForPartner": "Hai confermato. In attesa dell'altra persona...",
+    "loadError": "Impossibile caricare le regole della conversazione.",
+    "confirmError": "Impossibile salvare la conferma. Riprova."
   }
 }

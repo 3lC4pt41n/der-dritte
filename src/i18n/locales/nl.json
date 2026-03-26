@@ -8,7 +8,9 @@
     "logout": "Uitloggen",
     "loading": "Laden...",
     "derDritte": "Der Dritte",
-    "version": "Versie {{number}}"
+    "version": "Versie {{number}}",
+    "cancel": "Annuleren",
+    "save": "Opslaan"
   },
   "errorBoundary": {
     "chatTitle": "Er ging iets mis",
@@ -237,7 +239,8 @@
     "legal": "Juridisch",
     "settings": "Instellingen",
     "passwordReset": "Nieuw wachtwoord",
-    "essenceTimeline": "Essenties"
+    "essenceTimeline": "Essenties",
+    "memoryInsight": "Mijn herinneringen"
   },
   "settings": {
     "language": "Taal",
@@ -366,5 +369,44 @@
     "statusPaused": "Gepauzeerd",
     "statusCompleted": "Voltooid",
     "statusReferral": "Verwijzing"
+  },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Essenties"
+  },
+  "memoryConsent": {
+    "title": "Geheugen en privacy",
+    "settingsDesc": "Beheer sessiegeheugen en veiligheidsprofielen",
+    "description": "Der Dritte kan patronen uit eerdere gesprekken onthouden om je beter te ondersteunen. Jij bepaalt of en hoe deze herinneringen worden opgeslagen.",
+    "consentLabel": "Sessiegeheugen",
+    "consentHint": "Staat de mediator toe patronen uit eerdere sessies te herkennen en zachtjes te integreren. Geen letterlijke citaten, alleen gestructureerde observaties.",
+    "safetyLabel": "Bezwaar tegen veiligheidsprofiel",
+    "safetyHint": "Maakt bezwaar tegen opslag van veiligheidsescalatiegegevens (AVG art. 21). Dit kan de bescherming in toekomstige sessies beïnvloeden.",
+    "infoText": "Je herinneringen worden opgeslagen als gestructureerde observaties — nooit als letterlijke citaten. Je kunt ze op elk moment verwijderen. Veiligheidsprofielen worden automatisch na 12 maanden verwijderd. Rechtsgrondslag: Art. 6(1)(a) (toestemming) en Art. 6(1)(f) (gerechtvaardigd belang voor veiligheidsprofielen)."
+  },
+  "memoryInsight": {
+    "title": "Mijn herinneringen",
+    "settingsDesc": "Bekijk en beheer je opgeslagen herinneringen",
+    "emptyTitle": "Nog geen herinneringen",
+    "emptyDesc": "Der Dritte heeft nog geen herinneringen opgeslagen. Ze worden aangemaakt uit sessiesamenvattingen nadat een kamer is gesloten.",
+    "deleteTitle": "Herinnering verwijderen?",
+    "deleteMessage": "Deze herinnering wordt permanent verwijderd.",
+    "deleteConfirm": "Verwijderen",
+    "deleteOne": "Verwijderen",
+    "deleteError": "Herinnering kon niet worden verwijderd. Probeer het opnieuw.",
+    "deleteAllTitle": "Alle herinneringen verwijderen?",
+    "deleteAllMessage": "Al je herinneringen worden permanent verwijderd. Dit kan niet ongedaan worden gemaakt.",
+    "deleteAllConfirm": "Alles verwijderen",
+    "deleteAll": "Alle herinneringen verwijderen"
+  },
+  "processContract": {
+    "title": "Gespreksregels",
+    "description": "Bevestig deze regels voordat het gedeelde gesprek begint. Ze helpen de ruimte veilig en respectvol te houden.",
+    "confirm": "Ik ga akkoord",
+    "confirmed": "Bevestigd",
+    "notReady": "Nog niet",
+    "waitingForPartner": "Je hebt bevestigd. Wachten op de andere persoon...",
+    "loadError": "Gespreksregels konden niet worden geladen.",
+    "confirmError": "Bevestiging kon niet worden opgeslagen. Probeer het opnieuw."
   }
 }

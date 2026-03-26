@@ -8,7 +8,9 @@
     "logout": "Keluar",
     "loading": "Memuat...",
     "derDritte": "Der Dritte",
-    "version": "Versi {{number}}"
+    "version": "Versi {{number}}",
+    "cancel": "Batal",
+    "save": "Simpan"
   },
   "errorBoundary": {
     "chatTitle": "Terjadi masalah",
@@ -237,7 +239,8 @@
     "legal": "Legal",
     "settings": "Pengaturan",
     "passwordReset": "Kata Sandi Baru",
-    "essenceTimeline": "Esensi"
+    "essenceTimeline": "Esensi",
+    "memoryInsight": "Kenangan saya"
   },
   "settings": {
     "language": "Bahasa",
@@ -366,5 +369,44 @@
     "statusPaused": "Dijeda",
     "statusCompleted": "Selesai",
     "statusReferral": "Rujukan"
+  },
+  "roomTabs": {
+    "chat": "Obrolan",
+    "essences": "Esensi"
+  },
+  "memoryConsent": {
+    "title": "Memori dan privasi",
+    "settingsDesc": "Kelola memori sesi dan profil keamanan",
+    "description": "Der Dritte dapat mengingat pola dari percakapan sebelumnya untuk mendukung Anda dengan lebih baik. Anda yang memutuskan apakah dan bagaimana kenangan ini disimpan.",
+    "consentLabel": "Memori sesi",
+    "consentHint": "Memungkinkan mediator mengenali pola dari sesi sebelumnya dan memasukkannya dengan lembut. Tanpa kutipan langsung, hanya observasi terstruktur.",
+    "safetyLabel": "Menolak profil keamanan",
+    "safetyHint": "Menolak penyimpanan data eskalasi keamanan (GDPR Pasal 21). Ini dapat memengaruhi perlindungan di sesi mendatang.",
+    "infoText": "Kenangan Anda disimpan sebagai observasi terstruktur — bukan kutipan langsung. Anda dapat menghapusnya kapan saja. Profil keamanan dihapus secara otomatis setelah 12 bulan. Dasar hukum: Pasal 6(1)(a) (persetujuan) dan Pasal 6(1)(f) (kepentingan sah untuk profil keamanan)."
+  },
+  "memoryInsight": {
+    "title": "Kenangan saya",
+    "settingsDesc": "Lihat dan kelola kenangan tersimpan Anda",
+    "emptyTitle": "Belum ada kenangan",
+    "emptyDesc": "Der Dritte belum menyimpan kenangan apa pun. Kenangan dibuat dari ringkasan sesi setelah ruangan ditutup.",
+    "deleteTitle": "Hapus kenangan?",
+    "deleteMessage": "Kenangan ini akan dihapus secara permanen.",
+    "deleteConfirm": "Hapus",
+    "deleteOne": "Hapus",
+    "deleteError": "Tidak dapat menghapus kenangan. Silakan coba lagi.",
+    "deleteAllTitle": "Hapus semua kenangan?",
+    "deleteAllMessage": "Semua kenangan Anda akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+    "deleteAllConfirm": "Hapus semua",
+    "deleteAll": "Hapus semua kenangan"
+  },
+  "processContract": {
+    "title": "Aturan percakapan",
+    "description": "Sebelum percakapan bersama dimulai, harap konfirmasi aturan ini. Aturan ini membantu menjaga ruang tetap aman dan saling menghormati.",
+    "confirm": "Saya setuju",
+    "confirmed": "Dikonfirmasi",
+    "notReady": "Belum",
+    "waitingForPartner": "Anda telah mengonfirmasi. Menunggu orang lain...",
+    "loadError": "Tidak dapat memuat aturan percakapan.",
+    "confirmError": "Tidak dapat menyimpan konfirmasi. Silakan coba lagi."
   }
 }

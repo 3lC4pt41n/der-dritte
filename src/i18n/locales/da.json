@@ -8,7 +8,9 @@
     "logout": "Log ud",
     "loading": "Indlæser...",
     "derDritte": "Der Dritte",
-    "version": "Version {{number}}"
+    "version": "Version {{number}}",
+    "cancel": "Annullér",
+    "save": "Gem"
   },
   "errorBoundary": {
     "chatTitle": "Noget gik galt",
@@ -237,7 +239,8 @@
     "legal": "Juridisk",
     "settings": "Indstillinger",
     "passwordReset": "Ny adgangskode",
-    "essenceTimeline": "Essensuddrag"
+    "essenceTimeline": "Essensuddrag",
+    "memoryInsight": "Mine erindringer"
   },
   "settings": {
     "language": "Sprog",
@@ -366,5 +369,44 @@
     "statusPaused": "Pauset",
     "statusCompleted": "Afsluttet",
     "statusReferral": "Henvisning"
+  },
+  "roomTabs": {
+    "chat": "Chat",
+    "essences": "Essenser"
+  },
+  "memoryConsent": {
+    "title": "Hukommelse og privatliv",
+    "settingsDesc": "Administrér sessionshukommelse og sikkerhedsprofiler",
+    "description": "Der Dritte kan huske mønstre fra tidligere samtaler for bedre at kunne støtte dig. Du bestemmer, om og hvordan disse erindringer gemmes.",
+    "consentLabel": "Sessionshukommelse",
+    "consentHint": "Tillader mediatoren at genkende mønstre fra tidligere sessioner og forsigtigt inddrage dem. Ingen ordret citering, kun strukturerede observationer.",
+    "safetyLabel": "Indsigelse mod sikkerhedsprofil",
+    "safetyHint": "Gør indsigelse mod lagring af sikkerhedseskaleringsdata (GDPR art. 21). Dette kan påvirke beskyttelsen i fremtidige sessioner.",
+    "infoText": "Dine erindringer gemmes som strukturerede observationer — aldrig som ordret citater. Du kan slette dem når som helst. Sikkerhedsprofiler slettes automatisk efter 12 måneder. Retsgrundlag: Art. 6(1)(a) (samtykke) og Art. 6(1)(f) (berettiget interesse for sikkerhedsprofiler)."
+  },
+  "memoryInsight": {
+    "title": "Mine erindringer",
+    "settingsDesc": "Se og administrér dine gemte erindringer",
+    "emptyTitle": "Ingen erindringer endnu",
+    "emptyDesc": "Der Dritte har endnu ikke gemt nogen erindringer. De oprettes fra sessionsoversigter, når et rum lukkes.",
+    "deleteTitle": "Slet erindring?",
+    "deleteMessage": "Denne erindring vil blive permanent slettet.",
+    "deleteConfirm": "Slet",
+    "deleteOne": "Slet",
+    "deleteError": "Erindringen kunne ikke slettes. Prøv igen.",
+    "deleteAllTitle": "Slet alle erindringer?",
+    "deleteAllMessage": "Alle dine erindringer vil blive permanent slettet. Dette kan ikke fortrydes.",
+    "deleteAllConfirm": "Slet alle",
+    "deleteAll": "Slet alle erindringer"
+  },
+  "processContract": {
+    "title": "Samtaleregler",
+    "description": "Før den fælles samtale begynder, bedes I bekræfte disse regler. De hjælper med at holde rummet sikkert og respektfuldt.",
+    "confirm": "Jeg accepterer",
+    "confirmed": "Bekræftet",
+    "notReady": "Ikke endnu",
+    "waitingForPartner": "Du har bekræftet. Venter på den anden person...",
+    "loadError": "Samtalereglerne kunne ikke indlæses.",
+    "confirmError": "Bekræftelsen kunne ikke gemmes. Prøv igen."
   }
 }

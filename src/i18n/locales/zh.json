@@ -8,7 +8,9 @@
     "logout": "退出登录",
     "loading": "加载中...",
     "derDritte": "Der Dritte",
-    "version": "版本 {{number}}"
+    "version": "版本 {{number}}",
+    "cancel": "取消",
+    "save": "保存"
   },
   "errorBoundary": {
     "chatTitle": "出了点问题",
@@ -237,7 +239,8 @@
     "legal": "法律",
     "settings": "设置",
     "passwordReset": "新密码",
-    "essenceTimeline": "精华摘要"
+    "essenceTimeline": "精华摘要",
+    "memoryInsight": "我的记忆"
   },
   "settings": {
     "language": "语言",
@@ -366,5 +369,44 @@
     "statusPaused": "已暂停",
     "statusCompleted": "已完成",
     "statusReferral": "已转介"
+  },
+  "roomTabs": {
+    "chat": "聊天",
+    "essences": "精华"
+  },
+  "memoryConsent": {
+    "title": "记忆与隐私",
+    "settingsDesc": "管理会话记忆和安全配置",
+    "description": "Der Dritte可以记住之前对话中的模式，以更好地支持你。你决定是否以及如何保存这些记忆。",
+    "consentLabel": "会话记忆",
+    "consentHint": "允许调解员识别以前会话的模式并温和地纳入其中。不使用逐字引用，仅使用结构化观察。",
+    "safetyLabel": "反对安全配置",
+    "safetyHint": "反对存储安全升级数据（GDPR第21条）。这可能会影响未来会话中的保护。",
+    "infoText": "您的记忆以结构化观察的形式存储——从不以逐字引用的形式。您可以随时删除它们。安全配置会在12个月后自动删除。法律依据：第6条(1)(a)（同意）和第6条(1)(f)（安全配置的合法利益）。"
+  },
+  "memoryInsight": {
+    "title": "我的记忆",
+    "settingsDesc": "查看和管理您保存的记忆",
+    "emptyTitle": "暂无记忆",
+    "emptyDesc": "Der Dritte尚未存储任何记忆。它们在房间关闭后从会话摘要中创建。",
+    "deleteTitle": "删除记忆？",
+    "deleteMessage": "此记忆将被永久删除。",
+    "deleteConfirm": "删除",
+    "deleteOne": "删除",
+    "deleteError": "无法删除记忆。请重试。",
+    "deleteAllTitle": "删除所有记忆？",
+    "deleteAllMessage": "您的所有记忆将被永久删除。此操作无法撤消。",
+    "deleteAllConfirm": "全部删除",
+    "deleteAll": "删除所有记忆"
+  },
+  "processContract": {
+    "title": "对话规则",
+    "description": "在共享对话开始之前，请确认这些规则。它们有助于保持一个安全和尊重的空间。",
+    "confirm": "我同意",
+    "confirmed": "已确认",
+    "notReady": "还没准备好",
+    "waitingForPartner": "您已确认。等待对方...",
+    "loadError": "无法加载对话规则。",
+    "confirmError": "无法保存确认。请重试。"
   }
 }
