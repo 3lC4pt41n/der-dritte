@@ -26,6 +26,7 @@ import { persistBarrierAck } from './barrier-ack.ts';
 import { claimMediatorTurn, commitMediatorTurn, failMediatorTurn } from './mediator-turn-lock.ts';
 import { isContractFullyConfirmed, createProcessContract, getProcessContract } from './process-contract.ts';
 import { loadSessionMemory } from './memory-loader.ts';
+import { getControlMessage } from './control-messages.ts';
 import { captureEvent } from '../_shared/posthog.ts';
 
 serve(async (req: Request) => {
@@ -287,10 +288,7 @@ serve(async (req: Request) => {
       const contractConfirmed = await isContractFullyConfirmed(adminClient, room_id);
       if (!contractConfirmed) {
         return jsonResponse(req, {
-          mediator_message:
-            language === 'de'
-              ? 'Bevor das gemeinsame Gespräch beginnt, müssen beide Seiten die Gesprächsregeln bestätigen.'
-              : 'Before the shared conversation begins, both sides must confirm the process rules.',
+          mediator_message: getControlMessage('contract_pending', language),
           contract_pending: true,
         });
       }
@@ -336,8 +334,7 @@ serve(async (req: Request) => {
         return jsonResponse(
           req,
           {
-            mediator_message:
-              language === 'de' ? 'Der Mediator antwortet gerade. Einen Moment bitte.' : 'The mediator is responding. One moment please.',
+            mediator_message: getControlMessage('turn_in_progress', language),
             status: 'turn_in_progress',
             turn_epoch: turnClaim.turnEpoch,
           },

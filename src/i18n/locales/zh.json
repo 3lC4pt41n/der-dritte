@@ -217,7 +217,9 @@
     "noTokens": "你的消息已经用完了。",
     "buyMore": "购买更多消息",
     "tokensRemaining_other": "剩余{{count}}条消息",
-    "messagesPerMonth_other": "{{count}}条 / 月"
+    "messagesPerMonth_other": "{{count}}条 / 月",
+    "tokensRemaining_one": "剩余{{count}}条消息",
+    "messagesPerMonth_one": "{{count}}条 / 月"
   },
   "legal": {
     "title": "法律信息",
@@ -349,7 +351,9 @@
     "resumeButton": "继续对话",
     "timeAgo": "{{time}} 前",
     "minutesShort_other": "{{count}}分钟",
-    "hoursShort_other": "{{count}}小时"
+    "hoursShort_other": "{{count}}小时",
+    "minutesShort_one": "{{count}}分钟",
+    "hoursShort_one": "{{count}}小时"
   },
   "shielded": {
     "disclaimer": "你的表述会经过调解者筛选和改写。你会听到影响，而不是逐字原话。"

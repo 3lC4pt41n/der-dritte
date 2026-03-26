@@ -131,24 +131,35 @@ export async function executeSendMessageFlow({
       accessToken,
     });
 
-    // Handle contract-pending gate response: server returns JSON with
-    // contract_pending=true and a mediator_message but does NOT persist it.
-    // The client must surface this message to the user.
+    // Handle non-LLM control responses from the server: contract_pending,
+    // turn_in_progress, and barrier_active. These return a mediator_message
+    // but do NOT persist it server-side — the client injects it locally.
     const payload = mediationPayload as Record<string, unknown> | null;
-    if (payload?.contract_pending === true && typeof payload.mediator_message === 'string') {
+    if (
+      typeof payload?.mediator_message === 'string' &&
+      (payload.contract_pending === true || payload.status === 'turn_in_progress' || payload.barrier_active === true)
+    ) {
       mutations.setMediatorTyping(false);
-      // Inject the server's explanation as a local mediator message so the user sees feedback
-      const contractMessage: Message = {
-        id: `contract-pending-${dependencies.now()}`,
+      const phase = payload.contract_pending
+        ? 'contract_pending'
+        : payload.status === 'turn_in_progress'
+          ? 'turn_in_progress'
+          : 'barrier_ack';
+      const controlMessage: Message = {
+        id: `control-${phase}-${dependencies.now()}`,
         thread_id: context.threadId,
         sender_type: 'mediator',
         sender_user_id: null,
         content: payload.mediator_message,
-        metadata: { phase: 'contract_pending', local: true },
+        metadata: { phase, local: true },
         created_at: dependencies.nowIso(),
       };
-      mutations.appendMessage(contractMessage);
-      return { status: 'contract_pending', mediatorMessage: payload.mediator_message };
+      mutations.appendMessage(controlMessage);
+      if (payload.contract_pending === true) {
+        return { status: 'contract_pending', mediatorMessage: payload.mediator_message };
+      }
+      // turn_in_progress and barrier_active are transient — treat as 'sent'
+      return { status: 'sent', suggestedRewrites: [] };
     }
 
     const suggestedRewrites = context.scope === 'shared' ? dependencies.parseSuggestedRewrites(mediationPayload) : [];

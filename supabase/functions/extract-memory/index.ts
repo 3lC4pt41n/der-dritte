@@ -96,10 +96,34 @@ serve(async (req: Request): Promise<Response> => {
       return jsonResponse(req, { error: 'Missing room_id', success: false }, 400);
     }
 
-    // Resolve language (defaults to 'de')
-    const language: SupportedLanguage = ['de', 'en', 'fr', 'es', 'it'].includes(payload.language ?? '')
-      ? (payload.language as SupportedLanguage)
-      : 'de';
+    // Resolve language: accept all SupportedLanguage values, default non-DE to 'en'
+    // (memory extraction prompts are only DE/EN, so non-DE languages use EN)
+    const SUPPORTED_LANGUAGES: readonly string[] = [
+      'de',
+      'en',
+      'es',
+      'fr',
+      'it',
+      'ru',
+      'pt',
+      'tr',
+      'ar',
+      'he',
+      'hi',
+      'bn',
+      'ja',
+      'ko',
+      'zh',
+      'id',
+      'fa',
+      'ur',
+      'nl',
+      'da',
+      'pl',
+      'uk',
+    ];
+    const rawLang = (payload.language ?? '').trim();
+    const language: SupportedLanguage = SUPPORTED_LANGUAGES.includes(rawLang) ? (rawLang as SupportedLanguage) : 'en';
 
     // Create admin client
     const supabaseUrl = Deno.env.get('SUPABASE_URL');

@@ -4,7 +4,15 @@
 
 // ---- Database Enums ----
 
-export type RoomStatus = 'waiting' | 'private_phase' | 'ready_phase' | 'shared_active' | 'active' | 'paused' | 'closed' | 'terminated_safety';
+export type RoomStatus =
+  | 'waiting'
+  | 'private_phase'
+  | 'ready_phase'
+  | 'shared_active'
+  | 'active'
+  | 'paused'
+  | 'closed'
+  | 'terminated_safety';
 export type ParticipantRole = 'participant_a' | 'participant_b';
 export type ThreadScope = 'private_a' | 'private_b' | 'shared';
 export type SenderType = 'user' | 'mediator';
