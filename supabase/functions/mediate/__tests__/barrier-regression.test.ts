@@ -105,9 +105,7 @@ Deno.test('BARRIER-5: DB query should exclude barrier_ack using metadata filter'
   ];
 
   // Filter out barrier_ack messages
-  const substantive = messages.filter(
-    (m) => (m.metadata as Record<string, unknown>)?.phase !== 'barrier_ack',
-  );
+  const substantive = messages.filter((m) => (m.metadata as Record<string, unknown>)?.phase !== 'barrier_ack');
 
   // The last substantive message should be the one with phase = 'final_answer'
   assertEquals(substantive.length, 1, 'Must have exactly 1 substantive message');
@@ -123,9 +121,7 @@ Deno.test('BARRIER-6: Idempotent ACK check - last message is barrier_ack, skip i
     sender_type: 'mediator',
   };
 
-  const isLastMessageBarrierAck =
-    mostRecentMessage &&
-    (mostRecentMessage.metadata as Record<string, unknown>)?.phase === 'barrier_ack';
+  const isLastMessageBarrierAck = mostRecentMessage && (mostRecentMessage.metadata as Record<string, unknown>)?.phase === 'barrier_ack';
 
   assert(isLastMessageBarrierAck, 'Last message is a barrier_ack');
   assert(!isLastMessageBarrierAck === false, 'Logic is sound: if true, skip insert');
@@ -137,9 +133,7 @@ Deno.test('BARRIER-6: Idempotent ACK check - last message is substantive, insert
     sender_type: 'mediator',
   };
 
-  const isLastMessageBarrierAck =
-    mostRecentMessage &&
-    (mostRecentMessage.metadata as Record<string, unknown>)?.phase === 'barrier_ack';
+  const isLastMessageBarrierAck = mostRecentMessage && (mostRecentMessage.metadata as Record<string, unknown>)?.phase === 'barrier_ack';
 
   assert(!isLastMessageBarrierAck, 'Last message is NOT a barrier_ack');
   assert(isLastMessageBarrierAck === false, 'Logic is sound: if false, insert ACK');
@@ -162,9 +156,7 @@ Deno.test('BARRIER-7: Thread with only ACKs falls back to epoch zero cutoff', ()
     { id: '1', created_at: '2026-03-26T12:01:00Z', metadata: { phase: 'barrier_ack' } },
   ];
 
-  const substantive = messages.filter(
-    (m) => (m.metadata as Record<string, unknown>)?.phase !== 'barrier_ack',
-  );
+  const substantive = messages.filter((m) => (m.metadata as Record<string, unknown>)?.phase !== 'barrier_ack');
   const lastSubstantiveMediator = substantive[0] ?? null;
   const cutoff = lastSubstantiveMediator?.created_at ?? '1970-01-01T00:00:00Z';
 
