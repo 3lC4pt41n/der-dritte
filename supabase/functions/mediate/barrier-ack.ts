@@ -61,9 +61,7 @@ export async function persistBarrierAck(adminClient: EdgeSupabaseClient, threadI
     .limit(1);
 
   const mostRecentMessage = recentMessages?.[0];
-  const isLastMessageBarrierAck =
-    mostRecentMessage &&
-    (mostRecentMessage.metadata as Record<string, unknown>)?.phase === 'barrier_ack';
+  const isLastMessageBarrierAck = mostRecentMessage && (mostRecentMessage.metadata as Record<string, unknown>)?.phase === 'barrier_ack';
 
   // Only insert if the last message is not already a barrier_ack
   if (!isLastMessageBarrierAck) {
