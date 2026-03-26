@@ -29,7 +29,7 @@ interface MediationRequestPayload {
   scope: MediationScope;
   language: string;
   message?: string;
-  action?: 'mediate' | 'bootstrap_private' | 'generate_essence';
+  action?: 'mediate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
   /** R6 A/B-Test: 'treatment' enables memory, 'control' disables it */
   memory_ab_group?: string;
 }
@@ -159,5 +159,54 @@ export async function requestManualEssence({ roomId, threadId, scope, language }
       language,
     },
     'Manual essence request failed',
+  );
+}
+
+// ---- DR S4: Process Contract API ----
+
+export interface ProcessContractResponse {
+  contract: {
+    id?: string;
+    rules: string[];
+    confirmed_a: boolean;
+    confirmed_b: boolean;
+  } | null;
+  confirmed?: boolean;
+  both_confirmed?: boolean;
+}
+
+export async function getProcessContract(params: {
+  roomId: string;
+  threadId: string;
+  language: string;
+}): Promise<ProcessContractResponse> {
+  return postMediationRequest<ProcessContractResponse>(
+    {
+      room_id: params.roomId,
+      thread_id: params.threadId,
+      message: '',
+      scope: 'shared',
+      action: 'get_contract',
+      language: params.language,
+    },
+    'Get process contract failed',
+  );
+}
+
+export async function confirmProcessContract(params: {
+  roomId: string;
+  threadId: string;
+  language: string;
+}): Promise<ProcessContractResponse> {
+  return postMediationRequest<ProcessContractResponse>(
+    {
+      room_id: params.roomId,
+      thread_id: params.threadId,
+      message: '',
+      scope: 'shared',
+      action: 'confirm_contract',
+      language: params.language,
+    },
+    'Confirm process contract failed',
   );
 }

@@ -178,8 +178,17 @@ Reply EXCLUSIVELY in the following JSON format:
   "needs_b": "...",
   "common_ground": { "lang_a": "...", "lang_b": "..." },
   "next_step": { "lang_a": "...", "lang_b": "..." },
-  "safe_frame_reason": "..."
+  "safe_frame_reason": "...",
+  "evidence_indices": {
+    "observation": [0, 3],
+    "feelings_a": [1],
+    "feelings_b": [4],
+    "needs_a": [1, 2],
+    "needs_b": [4, 5]
+  }
 }
+
+The "evidence_indices" field maps each essence field to the 0-based message indices (from the conversation provided above) that most strongly support it. Return 1-3 indices per field. This is for internal audit only and will NOT be shown to users.
 
 Rules:
 - NEVER quote verbatim from private conversations

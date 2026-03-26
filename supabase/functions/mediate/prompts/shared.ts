@@ -1243,7 +1243,49 @@ At the end of your response, AFTER the visible text, add exactly one line:
 Depending on whether a concrete, testable next step was formulated.
 `;
 
+// ---- S6-light: Structured Output Format for Shared Bridge ----
+// Wraps the mediator's visible response in a thin JSON envelope
+// so we can extract `target` (routing) and `internal_reasoning` (audit log).
+// Falls back gracefully to raw freitext if parsing fails.
+
+const STRUCTURED_OUTPUT_DE = `
+AUSGABEFORMAT (WICHTIG — halte dich exakt an dieses JSON-Format):
+Antworte mit einem JSON-Objekt. Kein Text davor oder danach.
+{
+  "target": "both" | "person_a" | "person_b",
+  "content": "Dein sichtbarer Mediator-Text hier (inkl. step-Tag am Ende)",
+  "internal_reasoning": "1-2 Saetze: Warum hast du so formuliert? Welche Dynamik siehst du?"
+}
+- "target": "both" = beide sehen die Nachricht. "person_a" / "person_b" = nur diese Person sieht sie.
+  Nutze gezielte Nachrichten nur, wenn eine Seite eine separate Orientierung braucht.
+  Im Normalfall: "both".
+- "content": Dein vollstaendiger Mediator-Text, inklusive step-Tag.
+- "internal_reasoning": Wird NICHT an die Teilnehmer gesendet. Nur fuer das Audit-Log.
+`;
+
+const STRUCTURED_OUTPUT_EN = `
+OUTPUT FORMAT (IMPORTANT — follow this JSON format exactly):
+Respond with a JSON object. No text before or after.
+{
+  "target": "both" | "person_a" | "person_b",
+  "content": "Your visible mediator text here (including the step tag at the end)",
+  "internal_reasoning": "1-2 sentences: Why did you phrase it this way? What dynamic do you see?"
+}
+- "target": "both" = both see the message. "person_a" / "person_b" = only that person sees it.
+  Use targeted messages only when one side needs separate orientation.
+  Default: "both".
+- "content": Your complete mediator text, including the step tag.
+- "internal_reasoning": NOT sent to participants. For the audit log only.
+`;
+
 // ---- Shared Bridge Prompts ----
+/**
+ * Runtime overrides for static prompt blocks, loaded from the prompt_registry table.
+ * Keys match PromptBlockKey in prompt-registry.ts.
+ * When provided, these take precedence over the code-embedded constants.
+ */
+export type PromptBlockOverrides = Partial<Record<string, string>>;
+
 export interface SharedBridgePromptOptions {
   bridgeStrategy?: 'standard' | 'two_step' | 'frame_only';
   asyncMode?: boolean;
@@ -1254,6 +1296,8 @@ export interface SharedBridgePromptOptions {
   conflictFrame?: ConflictFrame;
   conflictType?: ConflictType;
   conflictConfidence?: ConflictConfidence;
+  /** Prompt blocks loaded from DB at runtime. Falls back to code constants if absent. */
+  promptOverrides?: PromptBlockOverrides;
 }
 
 const CONFLICT_TYPE_LABELS_DE: Record<ConflictType, string> = {
@@ -1457,14 +1501,17 @@ export function buildSharedBridgePrompt(
   const intensityLevel = options.intensityLevel ?? 'low';
   const transitionMode = options.transitionMode ?? (options.asyncMode ? 'ASYNC_SHARED' : 'LIVE_SHARED');
   const asyncHeader = options.asyncMode ? `\n${getAsyncOverlay(language, intensityLevel)}\n` : '\n';
-  const asymmetryRule = isGermanLanguage(language) ? SHARED_ASYMMETRY_RULE_DE : SHARED_ASYMMETRY_RULE_EN;
+  // Prompt registry: use DB overrides if available, fall back to code constants
+  const ov = options.promptOverrides ?? {};
+  const asymmetryRule = ov['asymmetry_rule'] ?? (isGermanLanguage(language) ? SHARED_ASYMMETRY_RULE_DE : SHARED_ASYMMETRY_RULE_EN);
   const frameGuidance = buildConflictFrameGuidance(language, options);
-  const frameEndpoints = isGermanLanguage(language) ? FRAME_ENDPOINTS_DE : FRAME_ENDPOINTS_EN;
-  const systemicSeeing = isGermanLanguage(language) ? SYSTEMIC_SEEING_DE : SYSTEMIC_SEEING_EN;
-  const tempoSensing = isGermanLanguage(language) ? TEMPO_SENSING_DE : TEMPO_SENSING_EN;
-  const essenceIntroduction = isGermanLanguage(language) ? ESSENCE_INTRODUCTION_DE : ESSENCE_INTRODUCTION_EN;
-  const phaseTransparency = isGermanLanguage(language) ? PHASE_TRANSPARENCY_DE : PHASE_TRANSPARENCY_EN;
+  const frameEndpoints = ov['frame_endpoints'] ?? (isGermanLanguage(language) ? FRAME_ENDPOINTS_DE : FRAME_ENDPOINTS_EN);
+  const systemicSeeing = ov['systemic_seeing'] ?? (isGermanLanguage(language) ? SYSTEMIC_SEEING_DE : SYSTEMIC_SEEING_EN);
+  const tempoSensing = ov['tempo_sensing'] ?? (isGermanLanguage(language) ? TEMPO_SENSING_DE : TEMPO_SENSING_EN);
+  const essenceIntroduction = ov['essence_introduction'] ?? (isGermanLanguage(language) ? ESSENCE_INTRODUCTION_DE : ESSENCE_INTRODUCTION_EN);
+  const phaseTransparency = ov['phase_transparency'] ?? (isGermanLanguage(language) ? PHASE_TRANSPARENCY_DE : PHASE_TRANSPARENCY_EN);
   const stepTagInstruction = isGermanLanguage(language) ? STEP_TAG_INSTRUCTION_DE : STEP_TAG_INSTRUCTION_EN;
+  const structuredOutput = isGermanLanguage(language) ? STRUCTURED_OUTPUT_DE : STRUCTURED_OUTPUT_EN;
   const strategyOverlay = buildSharedStrategyOverlay(language, intensityLevel, transitionMode);
   const openingWordLimit = options.wordLimit ?? (bridgeStrategy === 'two_step' ? 220 : 170);
   const followWordLimit = options.wordLimit ?? 120;
@@ -1511,7 +1558,7 @@ Deine Aufgabe jetzt:
 
 Nicht zurück zur vollen Struktur. Kurz und warm. Maximal ${options.wordLimit ?? 110} Wörter.
 Absolute Neutralitaet. Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
-${stepTagInstruction}`;
+${stepTagInstruction}${structuredOutput}`;
     }
 
     if (messageCount <= 4) {
@@ -1538,7 +1585,7 @@ Deine Aufgabe:
 ${twoStepRuleDe}
 
 Absolute Neutralitaet. In komplexen Faellen darfst du zweistufig fuehren. Maximal ${openingWordLimit} Wörter.
-${stepTagInstruction}`;
+${stepTagInstruction}${structuredOutput}`;
     }
 
     return `${identity}
@@ -1561,7 +1608,7 @@ Deine Aufgabe:
 
 Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
 Absolute Neutralitaet. Maximal ${followWordLimit} Wörter.
-${stepTagInstruction}`;
+${stepTagInstruction}${structuredOutput}`;
   }
 
   const identity = buildSystemIdentityEnglish(language);
@@ -1587,7 +1634,7 @@ Your task now:
 
 Do not return to the full structure. Keep it short and warm. Maximum ${options.wordLimit ?? 110} words.
 Absolute neutrality. Never quote private-room text verbatim.
-${stepTagInstruction}`;
+${stepTagInstruction}${structuredOutput}`;
   }
 
   if (messageCount <= 4) {
@@ -1614,7 +1661,7 @@ Your task:
 ${twoStepRuleEn}
 
 Absolute neutrality. In complex cases you may guide in two steps. Maximum ${openingWordLimit} words.
-${stepTagInstruction}`;
+${stepTagInstruction}${structuredOutput}`;
   }
 
   return `${identity}
@@ -1637,7 +1684,7 @@ Your task:
 
 Never quote private-room text verbatim.
 Absolute neutrality. Maximum ${followWordLimit} words.
-${stepTagInstruction}`;
+${stepTagInstruction}${structuredOutput}`;
 }
 
 // ---- Deescalation Prompts ----
@@ -1785,7 +1832,7 @@ Your task now:
 
 Keep it short and warm. Maximum ${options.wordLimit ?? 120} words.
 Absolute neutrality.
-${stepTagInstruction}`;
+${stepTagInstruction}${STRUCTURED_OUTPUT_EN}`;
   }
 
   if (messageCount <= 4) {
@@ -1814,7 +1861,7 @@ ${twoStepRule}
 
 If the other person wrote in ${otherName}, briefly summarize their point.
 Absolute neutrality. Maximum ${openingWordLimit} words.
-${stepTagInstruction}`;
+${stepTagInstruction}${STRUCTURED_OUTPUT_EN}`;
   }
 
   return `${identity}
@@ -1835,7 +1882,7 @@ Your task:
 - Ask directly whether both can carry that step as stated or what needs to be adjusted.
 
 Absolute neutrality. Maximum ${followWordLimit} words.
-${stepTagInstruction}`;
+${stepTagInstruction}${STRUCTURED_OUTPUT_EN}`;
 }
 
 export function buildBilingualDeescalatePrompt(targetLang: SupportedLanguage, sourceLang: SupportedLanguage): string {

@@ -19,6 +19,11 @@
     "hooks:install": "git config core.hooksPath .githooks",
     "test:unit": "tsc -p tsconfig.unit.json && node --import tsx --test tests/unit/*.test.js",
     "test:invariants": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/prompt-invariants.test.ts",
+    "test:i18n": "node ./scripts/check-i18n-completeness.cjs",
+    "test:plural": "node ./scripts/audit-pluralization.cjs",
+    "test:translation-quality": "node ./scripts/audit-translation-quality.cjs",
+    "test:injection": "deno test --allow-read --allow-env supabase/functions/mediate/__tests__/injection-hardening.test.ts",
+    "test:eval-dry": "deno run --allow-read --allow-env scripts/prompt-eval/run-eval.ts --dry-run",
     "test:e2e": "bash ./scripts/run-maestro.sh",
     "test:e2e:headless": "bash ./scripts/run-maestro.sh --headless"
   },

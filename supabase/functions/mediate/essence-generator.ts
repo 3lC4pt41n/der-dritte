@@ -477,6 +477,44 @@ interface GfkEssencePayload {
   common_ground: { lang_a: string; lang_b: string } | null;
   next_step: { lang_a: string; lang_b: string } | null;
   safe_frame_reason?: string | null;
+  // DR S3: Evidence indices — 0-based message positions that support each field
+  evidence_indices?: {
+    observation?: number[];
+    feelings_a?: number[];
+    feelings_b?: number[];
+    needs_a?: number[];
+    needs_b?: number[];
+  };
+}
+
+// DR S3: Message with its UUID for evidence linking
+interface MessageWithId {
+  id: string;
+  content: string;
+  sender_type?: string;
+}
+
+// DR S3: Collect all unique evidence indices from the payload and map to message UUIDs
+function mapEvidenceIndicesToIds(
+  evidenceIndices: GfkEssencePayload['evidence_indices'] | undefined,
+  allMessages: MessageWithId[] | undefined,
+): string[] {
+  if (!evidenceIndices || !allMessages?.length) return [];
+
+  const uniqueIndices = new Set<number>();
+  for (const indices of Object.values(evidenceIndices)) {
+    if (Array.isArray(indices)) {
+      for (const idx of indices) {
+        if (typeof idx === 'number' && idx >= 0 && idx < allMessages.length) {
+          uniqueIndices.add(idx);
+        }
+      }
+    }
+  }
+
+  return Array.from(uniqueIndices)
+    .sort((a, b) => a - b)
+    .map((idx) => allMessages[idx].id);
 }
 
 function parseGfkEssencePayload(raw: string): GfkEssencePayload | null {
@@ -514,6 +552,8 @@ export async function generateGfkEssenceCard(
     common_ground: string | null;
     safe_frame_reason?: string | null;
   }>,
+  // DR S3: Optional message-with-ID arrays for evidence linking
+  allMessagesWithIds?: MessageWithId[],
 ): Promise<void> {
   try {
     const contextParts: string[] = [];
@@ -550,6 +590,9 @@ export async function generateGfkEssenceCard(
 
     if (!payload) return;
 
+    // DR S3: Map evidence_indices to source_message_ids (UUIDs)
+    const sourceMessageIds = mapEvidenceIndicesToIds(payload.evidence_indices, allMessagesWithIds);
+
     const { data: insertedCard, error: insertCardError } = await adminClient
       .from('essence_cards')
       .insert({
@@ -566,6 +609,7 @@ export async function generateGfkEssenceCard(
         next_step_person_a_lang: payload.next_step?.lang_a ?? null,
         next_step_person_b_lang: payload.next_step?.lang_b ?? null,
         safe_frame_reason: asNonEmptyString(payload.safe_frame_reason),
+        source_message_ids: sourceMessageIds,
       })
       .select('id')
       .maybeSingle();
@@ -619,38 +663,62 @@ export async function triggerGfkEssenceGeneration(
       threadMap.set(t.scope, t.id);
     }
 
-    // 2. Fetch user messages from private threads
-    const fetchUserMessages = async (threadId: string | undefined): Promise<string[]> => {
+    // 2. Fetch user messages from private threads (with IDs for evidence linking)
+    // DR S3: Now fetching id alongside content for source_message_ids audit trail
+    const fetchUserMessages = async (threadId: string | undefined): Promise<MessageWithId[]> => {
       if (!threadId) return [];
       const { data } = await adminClient
         .from('messages')
-        .select('content')
+        .select('id, content')
         .eq('thread_id', threadId)
         .eq('sender_type', 'user')
         .order('created_at', { ascending: true })
         .limit(20);
-      return ((data || []) as Array<{ content: string }>).map((row) => row.content);
+      return ((data || []) as Array<{ id: string; content: string }>).map((row) => ({
+        id: row.id,
+        content: row.content,
+      }));
     };
 
-    const [privateMessagesA, privateMessagesB] = await Promise.all([
+    const [privateMessagesAWithIds, privateMessagesBWithIds] = await Promise.all([
       fetchUserMessages(threadMap.get('private_a')),
       fetchUserMessages(threadMap.get('private_b')),
     ]);
 
-    // 3. Fetch shared messages (all sender types for context)
+    // Extract plain content arrays for backward compatibility
+    const privateMessagesA = privateMessagesAWithIds.map((m) => m.content);
+    const privateMessagesB = privateMessagesBWithIds.map((m) => m.content);
+
+    // 3. Fetch shared messages (all sender types for context, with IDs)
     let sharedMessages: string[] = [];
+    let sharedMessagesWithIds: MessageWithId[] = [];
     const sharedThreadId = threadMap.get('shared');
     if (sharedThreadId) {
       const { data } = await adminClient
         .from('messages')
-        .select('sender_type, content')
+        .select('id, sender_type, content')
         .eq('thread_id', sharedThreadId)
         .order('created_at', { ascending: true })
         .limit(20);
-      sharedMessages = ((data || []) as Array<{ sender_type: string; content: string }>).map(
+      const rows = (data || []) as Array<{ id: string; sender_type: string; content: string }>;
+      sharedMessages = rows.map(
         (row) => `${row.sender_type === 'user' ? 'Participant' : 'Mediator'}: ${row.content}`,
       );
+      sharedMessagesWithIds = rows.map((row) => ({
+        id: row.id,
+        content: row.content,
+        sender_type: row.sender_type,
+      }));
     }
+
+    // DR S3: Build combined ordered message list for evidence index → UUID mapping
+    // Order matters: private A messages, then private B messages, then shared messages
+    // This must match the order they appear in the prompt context
+    const allMessagesWithIds: MessageWithId[] = [
+      ...privateMessagesAWithIds,
+      ...privateMessagesBWithIds,
+      ...sharedMessagesWithIds,
+    ];
 
     // 4. Check minimum message thresholds
     if (triggerPhase === 'after_private') {
@@ -692,7 +760,7 @@ export async function triggerGfkEssenceGeneration(
       safe_frame_reason: row.safe_frame_reason,
     }));
 
-    // 6. Generate
+    // 6. Generate (DR S3: pass allMessagesWithIds for evidence linking)
     await generateGfkEssenceCard(
       adminClient,
       roomId,
@@ -703,6 +771,7 @@ export async function triggerGfkEssenceGeneration(
       languageA,
       languageB,
       previousCards,
+      allMessagesWithIds,
     );
   } catch (error) {
     console.error('GFK essence trigger orchestration failed:', error);
