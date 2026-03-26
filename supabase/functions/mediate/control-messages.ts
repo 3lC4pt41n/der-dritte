@@ -1,7 +1,7 @@
 // ============================================================
 // DR: Localized control messages for shared room gates
 // ============================================================
-// Provides user-facing control messages in all 22 supported languages.
+// Provides user-facing control messages in all 26 supported languages.
 // Used by index.ts for contract_pending, turn_in_progress, and similar
 // non-LLM responses that need to be localized.
 // ============================================================
@@ -18,6 +18,10 @@ const MESSAGES: Record<ControlMessageKey, Partial<Record<SupportedLanguage, stri
   contract_pending: {
     de: 'Bevor das gemeinsame Gespräch beginnt, müssen beide Seiten die Gesprächsregeln bestätigen.',
     en: 'Before the shared conversation begins, both sides must confirm the process rules.',
+    el: 'Πριν αρχίσει η κοινή συνομιλία, και οι δύο πλευρές πρέπει να επιβεβαιώσουν τους κανόνες της διαδικασίας.',
+    sq: 'Përpara se të fillojë biseda e përbashkët, të dyja palët duhet të konfirmojnë rregullat e procesit.',
+    ro: 'Înainte să înceapă conversația comună, ambele părți trebuie să confirme regulile procesului.',
+    bg: 'Преди да започне общият разговор, и двете страни трябва да потвърдят правилата на процеса.',
     es: 'Antes de comenzar la conversación compartida, ambas partes deben confirmar las reglas del proceso.',
     fr: 'Avant le début de la conversation commune, les deux parties doivent confirmer les règles du processus.',
     it: 'Prima di iniziare la conversazione condivisa, entrambe le parti devono confermare le regole del processo.',
@@ -42,6 +46,10 @@ const MESSAGES: Record<ControlMessageKey, Partial<Record<SupportedLanguage, stri
   turn_in_progress: {
     de: 'Der Mediator antwortet gerade. Einen Moment bitte.',
     en: 'The mediator is responding. One moment please.',
+    el: 'Ο διαμεσολαβητής απαντά αυτή τη στιγμή. Περίμενε λίγο.',
+    sq: 'Ndërmjetësi po përgjigjet tani. Të lutem prit një moment.',
+    ro: 'Mediatorul răspunde chiar acum. Te rog așteaptă puțin.',
+    bg: 'Посредникът отговаря в момента. Моля, изчакай за момент.',
     es: 'El mediador está respondiendo. Un momento, por favor.',
     fr: "Le médiateur est en train de répondre. Un instant, s'il vous plaît.",
     it: 'Il mediatore sta rispondendo. Un momento, per favore.',

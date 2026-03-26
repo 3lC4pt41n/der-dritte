@@ -276,6 +276,10 @@ function getRateLimitMessage(language: SupportedLanguage): string {
   const messages: Record<SupportedLanguage, string> = {
     de: 'Du schreibst gerade sehr schnell. Mach bitte eine kurze Pause und versuche es gleich noch einmal.',
     en: 'You are sending very quickly right now. Please take a short pause and try again in a moment.',
+    el: 'Στέλνεις πολύ γρήγορα αυτή τη στιγμή. Κάνε μια μικρή παύση και προσπάθησε ξανά σε λίγο.',
+    sq: 'Po dërgon shumë shpejt tani. Bëj një pauzë të shkurtër dhe provo sërish pas pak.',
+    ro: 'Trimiți foarte repede acum. Te rog ia o scurtă pauză și încearcă din nou imediat.',
+    bg: 'В момента изпращаш много бързо. Направи кратка пауза и опитай отново след малко.',
     es: 'Estás enviando mensajes muy rápido. Haz una pausa breve e inténtalo de nuevo en un momento.',
     fr: 'Tu envoies des messages très vite en ce moment. Fais une courte pause puis réessaie dans un instant.',
     it: 'Stai inviando messaggi molto velocemente. Fai una breve pausa e riprova tra poco.',

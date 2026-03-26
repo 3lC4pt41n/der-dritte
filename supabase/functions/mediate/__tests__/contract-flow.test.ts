@@ -121,6 +121,28 @@ Deno.test('CONTRACT-5: getLocalizedRules returns EN strings for en', async () =>
   }
 });
 
+Deno.test('CONTRACT-5: getLocalizedRules returns RO strings for ro when available', async () => {
+  const { generateProcessRules, getLocalizedRules } = await import('../process-contract.ts');
+  const rules = generateProcessRules(null, null, null);
+  const localized = getLocalizedRules(rules, 'ro' as never);
+
+  assertEquals(localized.length, rules.length, 'Same number of localized rules');
+  for (let i = 0; i < rules.length; i++) {
+    assertEquals(localized[i], rules[i].text_ro, `Rule ${i} must use RO text`);
+  }
+});
+
+Deno.test('CONTRACT-5: getLocalizedRules returns BG strings for bg when available', async () => {
+  const { generateProcessRules, getLocalizedRules } = await import('../process-contract.ts');
+  const rules = generateProcessRules(null, null, null);
+  const localized = getLocalizedRules(rules, 'bg' as never);
+
+  assertEquals(localized.length, rules.length, 'Same number of localized rules');
+  for (let i = 0; i < rules.length; i++) {
+    assertEquals(localized[i], rules[i].text_bg, `Rule ${i} must use BG text`);
+  }
+});
+
 // ---- CONTRACT-6: ProcessContract Interface Shape ----
 
 Deno.test('CONTRACT-6: ProcessContract interface has required fields', () => {

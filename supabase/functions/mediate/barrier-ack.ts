@@ -15,6 +15,10 @@ import type { EdgeSupabaseClient, SupportedLanguage } from './types.ts';
 const BARRIER_ACK_MESSAGES: Record<string, string> = {
   de: 'Danke, das ist angekommen. Sobald die andere Seite auch geantwortet hat, fasse ich zusammen.',
   en: "Thanks, I've got it. Once the other side has responded too, I'll bring it together.",
+  el: 'Ευχαριστώ, το έλαβα. Μόλις απαντήσει και η άλλη πλευρά, θα το συνθέσω.',
+  sq: 'Faleminderit, e mora. Sapo të përgjigjet edhe pala tjetër, do ta përmbledh.',
+  ro: 'Mulțumesc, am primit. De îndată ce răspunde și cealaltă parte, voi face o sinteză.',
+  bg: 'Благодаря, получих го. Щом и другата страна отговори, ще направя обобщение.',
   es: 'Gracias, lo tengo. En cuanto la otra parte también haya respondido, haré una síntesis.',
   fr: "Merci, c'est noté. Dès que l'autre côté aura aussi répondu, je ferai la synthèse.",
   it: "Grazie, ho capito. Non appena anche l'altra parte avrà risposto, farò una sintesi.",

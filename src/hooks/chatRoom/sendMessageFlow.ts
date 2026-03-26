@@ -131,20 +131,20 @@ export async function executeSendMessageFlow({
       accessToken,
     });
 
-    // Handle non-LLM control responses from the server: contract_pending,
-    // turn_in_progress, and barrier_active. These return a mediator_message
-    // but do NOT persist it server-side — the client injects it locally.
+    // Handle non-LLM control responses from the server.
+    // contract_pending and turn_in_progress are not persisted server-side,
+    // so the client surfaces them as local mediator messages.
+    // barrier_active already persists/deduplicates the ACK on the server,
+    // so injecting it again client-side would create duplicate visible ACKs.
     const payload = mediationPayload as Record<string, unknown> | null;
-    if (
-      typeof payload?.mediator_message === 'string' &&
-      (payload.contract_pending === true || payload.status === 'turn_in_progress' || payload.barrier_active === true)
-    ) {
+    if (typeof payload?.mediator_message === 'string' && payload.barrier_active === true) {
       mutations.setMediatorTyping(false);
-      const phase = payload.contract_pending
-        ? 'contract_pending'
-        : payload.status === 'turn_in_progress'
-          ? 'turn_in_progress'
-          : 'barrier_ack';
+      return { status: 'sent', suggestedRewrites: [] };
+    }
+
+    if (typeof payload?.mediator_message === 'string' && (payload.contract_pending === true || payload.status === 'turn_in_progress')) {
+      mutations.setMediatorTyping(false);
+      const phase = payload.contract_pending ? 'contract_pending' : 'turn_in_progress';
       const controlMessage: Message = {
         id: `control-${phase}-${dependencies.now()}`,
         thread_id: context.threadId,
@@ -158,7 +158,7 @@ export async function executeSendMessageFlow({
       if (payload.contract_pending === true) {
         return { status: 'contract_pending', mediatorMessage: payload.mediator_message };
       }
-      // turn_in_progress and barrier_active are transient — treat as 'sent'
+      // turn_in_progress is transient — treat as 'sent'
       return { status: 'sent', suggestedRewrites: [] };
     }
 

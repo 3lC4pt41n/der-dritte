@@ -426,6 +426,10 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
   const voluntarySentence: Record<SupportedLanguage, string> = {
     de: ' Du bestimmst Tempo und Tiefe. Du kannst jederzeit stoppen oder pausieren.',
     en: ' You set the pace and depth. You can stop or pause at any time.',
+    el: ' Εσύ καθορίζεις τον ρυθμό και το βάθος. Μπορείς να σταματήσεις ή να κάνεις παύση οποιαδήποτε στιγμή.',
+    sq: ' Ti e përcakton ritmin dhe thellësinë. Mund të ndalosh ose të bësh pauzë në çdo moment.',
+    ro: ' Tu stabilești ritmul și profunzimea. Poți opri sau pune pe pauză oricând.',
+    bg: ' Ти определяш темпото и дълбочината. Можеш да спреш или да направиш пауза по всяко време.',
     es: ' Tu decides el ritmo y la profundidad. Puedes parar o pausar en cualquier momento.',
     fr: ' Tu decides du rythme et de la profondeur. Tu peux arreter ou faire une pause à tout moment.',
     it: ' Tu decidi il ritmo e la profondita. Puoi fermarti o fare una pausa in qualsiasi momento.',
@@ -458,6 +462,26 @@ export function buildPrivateBootstrapGreeting(language: SupportedLanguage, role:
     return isA
       ? `Hello, I'm Der Dritte. I'm fully here with you and listening calmly.${vol} If you want, what is weighing on you most right now?`
       : `I'm glad you're here. I'm Der Dritte. This is your space to share your side without judgment and without passing anything on.${vol} What feels most important to you right now?`;
+  }
+  if (language === 'el') {
+    return isA
+      ? `Γεια, είμαι ο Der Dritte. Είμαι εδώ μαζί σου και σε ακούω ήρεμα.${vol} Αν θέλεις, τι σε βαραίνει περισσότερο αυτή τη στιγμή;`
+      : `Χαίρομαι που είσαι εδώ. Είμαι ο Der Dritte. Αυτός είναι ο χώρος σου για να δείξεις τη δική σου οπτική χωρίς κρίση και χωρίς να μεταφερθεί κάτι αυτούσιο.${vol} Τι είναι πιο σημαντικό για σένα τώρα;`;
+  }
+  if (language === 'sq') {
+    return isA
+      ? `Përshëndetje, jam Der Dritte. Jam këtu me ty dhe po të dëgjoj me qetësi.${vol} Nëse do, çfarë po të rëndon më shumë tani?`
+      : `Mirë që je këtu. Jam Der Dritte. Kjo është hapësira jote për të treguar këndvështrimin tënd pa gjykim dhe pa përcjellë gjëra fjalë për fjalë.${vol} Çfarë është më e rëndësishme për ty tani?`;
+  }
+  if (language === 'ro') {
+    return isA
+      ? `Bună, sunt Der Dritte. Sunt aici cu tine și te ascult cu calm.${vol} Dacă vrei, ce apasă cel mai greu pe tine acum?`
+      : `Mă bucur că ești aici. Sunt Der Dritte. Acesta este spațiul tău pentru a-ți arăta perspectiva fără judecată și fără ca ceva să fie transmis literal mai departe.${vol} Ce este cel mai important pentru tine acum?`;
+  }
+  if (language === 'bg') {
+    return isA
+      ? `Здравей, аз съм Der Dritte. Тук съм с теб и те слушам спокойно.${vol} Ако искаш, какво ти тежи най-много в момента?`
+      : `Радвам се, че си тук. Аз съм Der Dritte. Това е твоето пространство, в което можеш да покажеш своята гледна точка без оценка и без нищо да се предава буквално нататък.${vol} Какво е най-важно за теб точно сега?`;
   }
   if (language === 'es') {
     return isA
