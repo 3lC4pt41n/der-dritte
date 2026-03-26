@@ -48,6 +48,8 @@ const PasswordResetScreen = () => {
       if (isAuthE2eHarnessEnabled()) {
         if (navigation.canGoBack()) {
           navigation.goBack();
+        } else {
+          navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
         }
         return;
       }
@@ -61,6 +63,8 @@ const PasswordResetScreen = () => {
           onPress: () => {
             if (navigation.canGoBack()) {
               navigation.goBack();
+            } else {
+              navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
             }
           },
         },

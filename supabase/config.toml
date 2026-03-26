@@ -10,7 +10,7 @@ major_version = 17
 [auth]
 enabled = true
 site_url = "https://app.derdritte.app"
-additional_redirect_urls = ["https://app.derdritte.app/auth-callback", "https://derdritte.app/auth/callback", "http://localhost:8081/auth-callback", "http://localhost:19006/auth-callback", "derdritte://auth-callback", "derdritte://reset-password"]
+additional_redirect_urls = ["https://app.derdritte.app/auth-callback", "https://app.derdritte.app/auth/callback", "https://derdritte.app/auth/callback", "http://localhost:8081/auth-callback", "http://localhost:8081/auth/callback", "http://localhost:19006/auth-callback", "derdritte://auth-callback", "derdritte://reset-password"]
 
 [auth.email]
 enable_signup = true
