@@ -76,7 +76,7 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
         }
       }
     },
-    [roomId, threadId, language, onConfirmed, t]
+    [roomId, threadId, language, onConfirmed, t],
   );
 
   useEffect(() => {
