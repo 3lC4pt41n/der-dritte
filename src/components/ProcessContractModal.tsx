@@ -147,7 +147,7 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
           ) : error ? (
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>{error}</Text>
-              <TouchableOpacity style={styles.retryButton} onPress={loadContract} activeOpacity={0.7}>
+              <TouchableOpacity style={styles.retryButton} onPress={() => loadContract()} activeOpacity={0.7}>
                 <Text style={styles.retryText}>{t('common.retry')}</Text>
               </TouchableOpacity>
             </View>
