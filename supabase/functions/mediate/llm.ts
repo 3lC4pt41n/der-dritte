@@ -39,6 +39,9 @@ interface ResponsesApiUsage {
   input_tokens?: number;
   output_tokens?: number;
   total_tokens?: number;
+  output_tokens_details?: {
+    reasoning_tokens?: number;
+  } | null;
 }
 
 interface ResponsesApiResponse {
@@ -130,6 +133,26 @@ function extractResponseText(data: ResponsesApiResponse): string | null {
   return contentParts.join('\n\n');
 }
 
+function isMaxTokensTruncated(data: ResponsesApiResponse): boolean {
+  return data.status === 'incomplete' && data.incomplete_details?.reason === 'max_output_tokens';
+}
+
+function exhaustedVisibleOutputBudget(data: ResponsesApiResponse): boolean {
+  return extractResponseText(data) === null && isMaxTokensTruncated(data);
+}
+
+function getExpandedRetryBudget(
+  maxTokens: number,
+  reasoningEffort: ReasoningEffort,
+): { maxTokens: number; reasoningEffort: ReasoningEffort } {
+  return {
+    // Private transition prompts can legitimately spend a few hundred tokens on reasoning.
+    // Retry with a floor of 900 so the model still has room to emit visible text afterwards.
+    maxTokens: Math.max(Math.round(maxTokens * 2), maxTokens + 300, 900),
+    reasoningEffort: reasoningEffort === 'none' ? 'none' : 'low',
+  };
+}
+
 /**
  * Logs token usage metrics for monitoring and alerting.
  * Emits a structured JSON line that can be picked up by log-based dashboards
@@ -192,6 +215,57 @@ export async function callLLM(system: string, messages: ConversationMessage[], t
 
   let lastError: Error | null = null;
 
+  async function retryWithExpandedBudget(expandedTokens: number, expandedReasoningEffort: ReasoningEffort): Promise<string | null> {
+    const expandedPayload = JSON.stringify({
+      model,
+      instructions: system,
+      input: buildResponsesInput(messages),
+      reasoning: { effort: expandedReasoningEffort },
+      max_output_tokens: expandedTokens,
+    });
+
+    const retryController = new AbortController();
+    const retryTimeout = setTimeout(() => retryController.abort(), LLM_TIMEOUT_MS);
+
+    try {
+      const retryRes = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: expandedPayload,
+        signal: retryController.signal,
+      });
+      clearTimeout(retryTimeout);
+
+      if (!retryRes.ok) {
+        return null;
+      }
+
+      const retryData = (await retryRes.json()) as ResponsesApiResponse;
+      const retryContent = extractResponseText(retryData);
+
+      if (retryContent) {
+        const retryTruncated = isMaxTokensTruncated(retryData);
+        logTokenUsage(system, expandedTokens, retryData.usage, model, retryTruncated);
+        return retryContent;
+      }
+
+      if (exhaustedVisibleOutputBudget(retryData) && expandedReasoningEffort !== 'none') {
+        const secondPassBudget = getExpandedRetryBudget(expandedTokens, 'none');
+        if (secondPassBudget.maxTokens > expandedTokens || secondPassBudget.reasoningEffort !== expandedReasoningEffort) {
+          return await retryWithExpandedBudget(secondPassBudget.maxTokens, secondPassBudget.reasoningEffort);
+        }
+      }
+
+      return null;
+    } catch {
+      clearTimeout(retryTimeout);
+      return null;
+    }
+  }
+
   for (let attempt = 0; attempt <= LLM_MAX_RETRIES; attempt++) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
@@ -235,6 +309,32 @@ export async function callLLM(system: string, messages: ConversationMessage[], t
 
       const data = (await res.json()) as ResponsesApiResponse;
       const content = extractResponseText(data);
+      const wasMaxTokensTruncated = isMaxTokensTruncated(data);
+
+      if (!content && exhaustedVisibleOutputBudget(data) && attempt < LLM_MAX_RETRIES) {
+        const retryBudget = getExpandedRetryBudget(maxTokens, reasoningEffort);
+        console.warn(
+          `LLM response used the visible output budget for reasoning only at ${maxTokens} tokens ` +
+            `(attempt ${attempt + 1}), retrying with ${retryBudget.maxTokens} tokens and ${retryBudget.reasoningEffort} reasoning.`,
+        );
+        captureException(new Error(`LLM response exhausted visible output budget at ${maxTokens} max_output_tokens`), {
+          functionName: 'callLLM',
+          extra: {
+            attempt: attempt + 1,
+            maxTokens,
+            retryMaxTokens: retryBudget.maxTokens,
+            reasoningEffort,
+            retryReasoningEffort: retryBudget.reasoningEffort,
+            reasoningTokens: data.usage?.output_tokens_details?.reasoning_tokens ?? null,
+          },
+        });
+
+        const retriedContent = await retryWithExpandedBudget(retryBudget.maxTokens, retryBudget.reasoningEffort);
+        if (retriedContent) {
+          return retriedContent;
+        }
+      }
+
       if (!content) {
         const responseBody = truncateForLogs(JSON.stringify(data));
         const err = new Error(`LLM API returned unexpected response shape: ${responseBody}`);
@@ -251,7 +351,6 @@ export async function callLLM(system: string, messages: ConversationMessage[], t
       }
 
       // Token budget monitoring
-      const wasMaxTokensTruncated = data.status === 'incomplete' && data.incomplete_details?.reason === 'max_output_tokens';
       logTokenUsage(system, maxTokens, data.usage, model, wasMaxTokensTruncated);
 
       // Detect truncation: if the response was cut off due to max_output_tokens,
@@ -265,41 +364,9 @@ export async function callLLM(system: string, messages: ConversationMessage[], t
           extra: { maxTokens, expandedTokens, attempt: attempt + 1 },
         });
         // Rebuild payload with higher token budget for the retry
-        const expandedPayload = JSON.stringify({
-          model,
-          instructions: system,
-          input: buildResponsesInput(messages),
-          reasoning: { effort: reasoningEffort },
-          max_output_tokens: expandedTokens,
-        });
-        // Replace the payload for the next attempt by overwriting the outer
-        // loop variable via a one-shot retry (we can't reassign const, so
-        // we do a direct recursive-style fetch here).
-        clearTimeout(timeout);
-        const retryController = new AbortController();
-        const retryTimeout = setTimeout(() => retryController.abort(), LLM_TIMEOUT_MS);
-        try {
-          const retryRes = await fetch(apiUrl, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${apiKey}`,
-            },
-            body: expandedPayload,
-            signal: retryController.signal,
-          });
-          clearTimeout(retryTimeout);
-          if (retryRes.ok) {
-            const retryData = (await retryRes.json()) as ResponsesApiResponse;
-            const retryContent = extractResponseText(retryData);
-            if (retryContent) {
-              const retryTruncated = retryData.status === 'incomplete' && retryData.incomplete_details?.reason === 'max_output_tokens';
-              logTokenUsage(system, expandedTokens, retryData.usage, model, retryTruncated);
-              return retryContent;
-            }
-          }
-        } catch {
-          clearTimeout(retryTimeout);
+        const retryContent = await retryWithExpandedBudget(expandedTokens, reasoningEffort);
+        if (retryContent) {
+          return retryContent;
         }
         // If the expanded retry also failed, return the original truncated
         // content rather than losing the message entirely.
@@ -332,6 +399,7 @@ export async function callLLM(system: string, messages: ConversationMessage[], t
 // Re-exported here for backward compatibility.
 
 export { FORBIDDEN_OUTPUT, validateOutput, forbiddenOutputRetryNotice } from './config/forbidden-patterns.ts';
+export { exhaustedVisibleOutputBudget, getExpandedRetryBudget, isMaxTokensTruncated };
 
 export function extractRewrites(mediatorMessage: string): string[] | undefined {
   const matches = mediatorMessage.match(/"([^"]+)"/g);
