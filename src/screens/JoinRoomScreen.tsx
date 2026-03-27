@@ -4,7 +4,7 @@ import { type RouteProp } from '@react-navigation/native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RootStackParamList } from '../types';
-import { joinRoom, JoinRoomError, normalizeInviteCode, getThread } from '../lib/db/rooms';
+import { joinRoom, JoinRoomError, normalizeInviteCode, formatInviteCodeForDisplay, getThread } from '../lib/db/rooms';
 import { track } from '../lib/analytics';
 
 type JoinRoomScreenRouteProp = RouteProp<RootStackParamList, 'JoinRoom'>;
@@ -19,8 +19,6 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
   const { t } = useTranslation();
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const formatInviteCodeForInput = (value: string): string => normalizeInviteCode(value).toUpperCase();
 
   const getJoinErrorMessage = (error: unknown): string => {
     if (error instanceof JoinRoomError) {
@@ -42,7 +40,7 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
 
   useEffect(() => {
     if (route.params?.invite_code) {
-      setInviteCode(formatInviteCodeForInput(route.params.invite_code));
+      setInviteCode(formatInviteCodeForDisplay(route.params.invite_code));
     }
   }, [route.params?.invite_code]);
 
@@ -85,7 +83,7 @@ const JoinRoomScreen: React.FC<Props> = ({ route, navigation }) => {
             placeholder={t('joinRoom.codePlaceholder')}
             placeholderTextColor="#999"
             value={inviteCode}
-            onChangeText={(value) => setInviteCode(formatInviteCodeForInput(value))}
+            onChangeText={(value) => setInviteCode(formatInviteCodeForDisplay(value))}
             editable={!loading}
             autoCapitalize="characters"
             autoCorrect={false}

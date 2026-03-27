@@ -46,6 +46,17 @@ interface AuthHookPayload {
   };
 }
 
+const OTP_COPY: Record<string, { hint: string; label: string }> = {
+  de: {
+    label: 'Einmalcode',
+    hint: 'Du kannst alternativ diesen Code direkt in der App eingeben.',
+  },
+  en: {
+    label: 'One-time code',
+    hint: 'You can also enter this code directly in the app.',
+  },
+};
+
 // ---- Helpers ----
 
 function getEmailDomain(email: string): string | undefined {
@@ -85,6 +96,10 @@ function buildErrorContext(payload: AuthHookPayload, extra?: Record<string, unkn
       ...extra,
     },
   };
+}
+
+function getOtpCopy(language: SupportedLanguage): { hint: string; label: string } {
+  return OTP_COPY[language] ?? OTP_COPY.en;
 }
 
 /** Map Supabase's email_action_type string to our typed action. */
@@ -189,6 +204,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Get localized content
     const content = getEmailContent(language, action);
+    const otpCopy = getOtpCopy(language);
 
     // Build confirmation URL
     const confirmationUrl = buildConfirmationUrl(payload);
@@ -202,6 +218,9 @@ serve(async (req: Request): Promise<Response> => {
       ctaUrl: confirmationUrl,
       ctaLabel: content.ctaLabel,
       fallbackText: content.fallbackText,
+      otpCode: action === 'magiclink' ? payload.email_data.token : undefined,
+      otpHint: action === 'magiclink' ? otpCopy.hint : undefined,
+      otpLabel: action === 'magiclink' ? otpCopy.label : undefined,
       footerIgnore: content.footerIgnore,
       footerTagline: content.footerTagline,
       footerLegal: content.footerLegal,

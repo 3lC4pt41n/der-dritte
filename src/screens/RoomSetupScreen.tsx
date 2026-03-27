@@ -15,7 +15,7 @@ import {
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { type RelationshipType, type RootStackParamList } from '../types';
-import { createRoom, getThread } from '../lib/db/rooms';
+import { createRoom, formatInviteCodeForDisplay, getThread } from '../lib/db/rooms';
 import { track } from '../lib/analytics';
 import RelationshipTypePicker from '../components/RelationshipTypePicker';
 
@@ -59,7 +59,7 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleCopyInviteCode = () => {
     if (!createdRoom) return;
-    Clipboard.setString(createdRoom.invite_code);
+    Clipboard.setString(formatInviteCodeForDisplay(createdRoom.invite_code));
     Alert.alert(t('roomSetup.copied'));
   };
 
@@ -67,7 +67,7 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
     if (!createdRoom) return;
     try {
       await Share.share({
-        message: t('roomSetup.shareMessage', { code: createdRoom.invite_code }),
+        message: t('roomSetup.shareMessage', { code: formatInviteCodeForDisplay(createdRoom.invite_code) }),
       });
     } catch (error) {
       console.error('Share invite code failed:', error);
@@ -109,7 +109,7 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.codeContainer}>
               <Text style={styles.codeLabel}>{t('roomSetup.inviteCode')}</Text>
               <Text testID="roomsetup-invite-code" style={styles.code}>
-                {createdRoom.invite_code}
+                {formatInviteCodeForDisplay(createdRoom.invite_code)}
               </Text>
               <Text style={styles.codeHint}>{t('roomSetup.shareHint')}</Text>
             </View>

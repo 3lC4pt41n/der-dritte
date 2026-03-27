@@ -4,15 +4,10 @@
 
 import { supabase } from '../supabase';
 import type { Room, RoomWithParticipants, RoomState, Thread, ParticipantRole, RelationshipType, TransitionMode } from '../../types';
+import { normalizeInviteCode } from '../inviteCode';
 
 export type JoinRoomErrorCode = 'not_found' | 'already_active' | 'already_joined' | 'own_room' | 'unknown';
-
-export function normalizeInviteCode(inviteCode: string): string {
-  return inviteCode
-    .trim()
-    .replace(/[^a-zA-Z0-9]/g, '')
-    .toLowerCase();
-}
+export { formatInviteCodeForDisplay, normalizeInviteCode } from '../inviteCode';
 
 export class JoinRoomError extends Error {
   code: JoinRoomErrorCode;
