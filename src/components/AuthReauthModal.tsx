@@ -9,6 +9,8 @@ import { getAuthUiText, getLocalizedAuthErrorMessage } from '../lib/authUx';
 
 export type SensitiveReauthAction = 'delete_account' | 'global_logout';
 
+const REAUTH_RESEND_COOLDOWN_MS = 60_000;
+
 interface AuthReauthModalProps {
   action: SensitiveReauthAction | null;
   email: string | null;
@@ -24,11 +26,16 @@ const AuthReauthModal: React.FC<AuthReauthModalProps> = ({ action, email, onClos
   const [requesting, setRequesting] = useState(false);
   const [sent, setSent] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [resendAvailableAt, setResendAvailableAt] = useState(0);
+  const [nowTs, setNowTs] = useState(() => Date.now());
 
   const description =
     action === 'delete_account'
       ? getAuthUiText(i18n.language, 'reauthDescriptionDeleteAccount')
       : getAuthUiText(i18n.language, 'reauthDescriptionGlobalLogout');
+
+  const secondsUntilResend = Math.max(0, Math.ceil((resendAvailableAt - nowTs) / 1000));
+  const resendOnCooldown = secondsUntilResend > 0;
 
   const requestCode = useCallback(async () => {
     if (!email) {
@@ -42,14 +49,23 @@ const AuthReauthModal: React.FC<AuthReauthModalProps> = ({ action, email, onClos
     try {
       if (isAuthE2eHarnessEnabled()) {
         setSent(true);
+        setResendAvailableAt(Date.now() + REAUTH_RESEND_COOLDOWN_MS);
+        setNowTs(Date.now());
         track('auth_reauth_requested', { action, mode: 'e2e_harness' });
         return;
       }
 
-      const { error: reauthError } = await supabase.auth.reauthenticate();
+      const { error: reauthError } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: false,
+        },
+      });
       if (reauthError) throw reauthError;
 
       setSent(true);
+      setResendAvailableAt(Date.now() + REAUTH_RESEND_COOLDOWN_MS);
+      setNowTs(Date.now());
       track('auth_reauth_requested', { action });
     } catch (err) {
       console.error('Reauthentication request failed:', err);
@@ -61,6 +77,18 @@ const AuthReauthModal: React.FC<AuthReauthModalProps> = ({ action, email, onClos
       setRequesting(false);
     }
   }, [action, email, i18n.language, t]);
+
+  useEffect(() => {
+    if (!visible || !resendOnCooldown) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setNowTs(Date.now());
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [resendOnCooldown, visible]);
 
   useEffect(() => {
     if (!visible) {
@@ -75,13 +103,18 @@ const AuthReauthModal: React.FC<AuthReauthModalProps> = ({ action, email, onClos
     setCode('');
     setError('');
     setSent(false);
+    setNowTs(Date.now());
 
     if (email) {
+      if (Date.now() < resendAvailableAt) {
+        setSent(true);
+        return;
+      }
       void requestCode();
     } else {
       setError(getAuthUiText(i18n.language, 'reauthMissingEmail'));
     }
-  }, [email, i18n.language, requestCode, visible]);
+  }, [email, i18n.language, requestCode, resendAvailableAt, visible]);
 
   const handleVerify = async () => {
     const normalizedCode = code.trim().replace(/\s+/g, '');
@@ -171,13 +204,17 @@ const AuthReauthModal: React.FC<AuthReauthModalProps> = ({ action, email, onClos
               onPress={() => {
                 void requestCode();
               }}
-              disabled={requesting || verifying}
+              disabled={requesting || verifying || resendOnCooldown}
               activeOpacity={0.7}
             >
               {requesting ? (
                 <ActivityIndicator color="#6B8F71" size="small" />
               ) : (
-                <Text style={styles.secondaryButtonText}>{getAuthUiText(i18n.language, 'reauthResendCode')}</Text>
+                <Text style={styles.secondaryButtonText}>
+                  {resendOnCooldown
+                    ? `${getAuthUiText(i18n.language, 'reauthResendCode')} (${secondsUntilResend}s)`
+                    : getAuthUiText(i18n.language, 'reauthResendCode')}
+                </Text>
               )}
             </TouchableOpacity>
 

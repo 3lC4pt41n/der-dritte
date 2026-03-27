@@ -14,6 +14,9 @@ interface TemplateParams {
   ctaUrl: string;
   ctaLabel: string;
   fallbackText: string;
+  otpCode?: string;
+  otpHint?: string;
+  otpLabel?: string;
   footerIgnore: string;
   footerTagline: string;
   footerLegal: string;
@@ -32,6 +35,18 @@ export function buildEmailHtml(p: TemplateParams): string {
       return `<p style="margin:0 0 ${marginBottom};color:#5a5a5a;font-size:15px;line-height:24px">${line}</p>`;
     })
     .join('\n                      ');
+
+  const otpSection =
+    p.otpCode && p.otpLabel
+      ? `
+                      <div style="margin:24px auto 0;max-width:320px;border:1px solid #e8e5e0;border-radius:14px;background-color:#f5f3f0;padding:20px 16px;text-align:center">
+                        <p style="margin:0 0 10px;color:#6b6b6b;font-size:13px;line-height:18px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">${p.otpLabel}</p>
+                        <p style="margin:0;color:#2d2d2d;font-size:32px;line-height:36px;font-weight:700;letter-spacing:0.28em;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace">
+                          ${p.otpCode}
+                        </p>
+                        ${p.otpHint ? `<p style="margin:12px 0 0;color:#8b8b8b;font-size:12px;line-height:18px">${p.otpHint}</p>` : ''}
+                      </div>`
+      : '';
 
   return `<!doctype html>
 <html lang="${p.lang}">
@@ -115,6 +130,7 @@ export function buildEmailHtml(p: TemplateParams): string {
                           </td>
                         </tr>
                       </table>
+                      ${otpSection}
                       <p style="margin:24px 0 0;color:#b8b5b0;font-size:12px;line-height:20px;text-align:center;word-break:break-all">
                         ${p.fallbackText}<br />
                         <a href="${p.ctaUrl}" style="color:#8b8b8b">${p.ctaUrl}</a>

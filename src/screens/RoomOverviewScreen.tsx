@@ -13,7 +13,16 @@ import {
   type Essence,
   type EssenceCard,
 } from '../types';
-import { getRoom, getMyRole, getRoomState, setReadyForSharedRoom, activateSharedRoom, pauseRoom, resumeRoom } from '../lib/db/rooms';
+import {
+  getRoom,
+  getMyRole,
+  getRoomState,
+  setReadyForSharedRoom,
+  activateSharedRoom,
+  pauseRoom,
+  resumeRoom,
+  formatInviteCodeForDisplay,
+} from '../lib/db/rooms';
 import { getEssences, subscribeToEssences, getEssenceCards, subscribeToEssenceCards } from '../lib/db/essences';
 import { supabase } from '../lib/supabase';
 import EssenceCardComponent from '../components/EssenceCard';
@@ -190,7 +199,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
 
   const handleCopyInviteCode = () => {
     if (!room?.invite_code) return;
-    Clipboard.setString(room.invite_code);
+    Clipboard.setString(formatInviteCodeForDisplay(room.invite_code));
     Alert.alert(t('roomOverview.copied'));
   };
 
@@ -198,7 +207,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     if (!room?.invite_code) return;
     try {
       await Share.share({
-        message: t('roomOverview.shareMessage', { code: room.invite_code }),
+        message: t('roomOverview.shareMessage', { code: formatInviteCodeForDisplay(room.invite_code) }),
       });
     } catch (error) {
       console.error('Share invite code failed:', error);
@@ -311,7 +320,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
     <View style={styles.waitingBox}>
       {!partnerJoined && <Text style={styles.waitingText}>{t('roomOverview.waiting')}</Text>}
       <Text style={styles.inviteCodeLabel}>{t('roomOverview.inviteCode')}</Text>
-      <Text style={styles.inviteCode}>{room.invite_code}</Text>
+      <Text style={styles.inviteCode}>{formatInviteCodeForDisplay(room.invite_code)}</Text>
       <Text style={styles.inviteHint}>{t('roomOverview.shareHint')}</Text>
       <View style={styles.waitingActions}>
         <TouchableOpacity
