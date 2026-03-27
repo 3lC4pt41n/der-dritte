@@ -5,7 +5,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { corsPreflightResponse, isOriginAllowed, jsonResponse } from '../_shared/cors.ts';
 import { captureException } from '../_shared/sentry.ts';
-import type { MediationMode, MemoryContext, SupportedLanguage, TransitionMode, ConflictFrame, RelationshipType } from './types.ts';
+import type { MediationMode, MemoryContext, SupportedLanguage } from './types.ts';
 import { checkEscalation } from './safety.ts';
 import { ERROR_MESSAGES } from './prompts/shared.ts';
 import { authenticateRequest, validateRequest, isErrorResponse } from './middleware.ts';
@@ -24,7 +24,7 @@ import { runSingleLanguageFlow, runBilingualFlow } from './mediation-flow.ts';
 import { checkSharedBarrier } from './shared-barrier.ts';
 import { persistBarrierAck } from './barrier-ack.ts';
 import { claimMediatorTurn, commitMediatorTurn, failMediatorTurn } from './mediator-turn-lock.ts';
-import { isContractFullyConfirmed, createProcessContract, getProcessContract } from './process-contract.ts';
+import { isContractFullyConfirmed, ensureProcessContractExists } from './process-contract.ts';
 import { loadSessionMemory } from './memory-loader.ts';
 import { getControlMessage } from './control-messages.ts';
 import { captureEvent } from '../_shared/posthog.ts';
@@ -255,29 +255,7 @@ serve(async (req: Request) => {
     // On first SHARED_BRIDGE request, auto-create the contract if it doesn't exist.
     // This ensures the contract is always present before the gate check.
     if (mode === 'SHARED_BRIDGE') {
-      const existing = await getProcessContract(adminClient, room_id);
-      if (!existing) {
-        // Get room metadata for context-aware rules
-        const { data: roomMeta } = await adminClient
-          .from('rooms')
-          .select('intensity_assessment, relationship_type, transition_mode')
-          .eq('id', room_id)
-          .maybeSingle();
-
-        const intensityAssessment = roomMeta?.intensity_assessment as Record<string, unknown> | null;
-        const conflictFrame = (intensityAssessment?.conflict_classification as Record<string, unknown>)?.frame as string | null;
-        // Read transition_mode from the room column (authoritative), NOT from intensity_assessment JSON
-        const transitionMode = (roomMeta?.transition_mode as string | null) ?? null;
-        const relationshipType = roomMeta?.relationship_type as string | null;
-
-        await createProcessContract(
-          adminClient,
-          room_id,
-          transitionMode as TransitionMode | null,
-          conflictFrame as ConflictFrame | null,
-          relationshipType as RelationshipType | null,
-        );
-      }
+      await ensureProcessContractExists(adminClient, room_id);
     }
     // ==================== /DR S4: PROCESS CONTRACT AUTO-CREATE ====================
 

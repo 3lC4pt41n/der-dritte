@@ -58,6 +58,13 @@ const ROOM_METADATA_SELECT_WITHOUT_DIAGNOSTIC = 'status, relationship_type, tran
 const ROOM_METADATA_SELECT_LEGACY = 'status, relationship_type, transition_mode, intensity_assessment';
 const ROOM_METADATA_SELECT_MINIMAL = 'status';
 
+function shouldApplyRateLimit(action: ValidatedRequest['action']): boolean {
+  // Rate limiting is meant to throttle actual mediation turns.
+  // Control actions must stay responsive so users can open the
+  // shared room, confirm rules, or recover from UI retries.
+  return action === 'mediate';
+}
+
 // ---- Auth ----
 
 export function authenticateRequest(req: Request): AuthenticatedContext | Response {
@@ -139,17 +146,20 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
   }
 
-  // Rate limit
-  const rateLimitResult = await checkRateLimit(ctx.adminClient, user.id);
-  if (rateLimitResult === null) {
-    return jsonResponse(
-      req,
-      { error: ERROR_MESSAGES[language].internalError, mediator_message: ERROR_MESSAGES[language].internalErrorMessage },
-      503,
-    );
-  }
-  if (!rateLimitResult) {
-    return jsonResponse(req, { error: ERROR_MESSAGES[language].tooManyRequests, mediator_message: getRateLimitMessage(language) }, 429);
+  // Rate limit only actual mediation turns. Control actions like
+  // contract confirmation must never be blocked by chat throughput.
+  if (shouldApplyRateLimit(action)) {
+    const rateLimitResult = await checkRateLimit(ctx.adminClient, user.id);
+    if (rateLimitResult === null) {
+      return jsonResponse(
+        req,
+        { error: ERROR_MESSAGES[language].internalError, mediator_message: ERROR_MESSAGES[language].internalErrorMessage },
+        503,
+      );
+    }
+    if (!rateLimitResult) {
+      return jsonResponse(req, { error: ERROR_MESSAGES[language].tooManyRequests, mediator_message: getRateLimitMessage(language) }, 429);
+    }
   }
 
   // Participant check
@@ -307,3 +317,5 @@ function getRateLimitMessage(language: SupportedLanguage): string {
 export function isErrorResponse(value: ValidatedRequest | Response): value is Response {
   return value instanceof Response;
 }
+
+export { shouldApplyRateLimit };

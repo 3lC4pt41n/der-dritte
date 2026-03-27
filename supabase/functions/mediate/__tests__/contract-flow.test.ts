@@ -201,3 +201,129 @@ Deno.test('CONTRACT-8: Rule keys are unique within a generated set', async () =>
     assertEquals(keys.length, uniqueKeys.size, `Duplicate keys found for combo: ${JSON.stringify(c)}`);
   }
 });
+
+function createFakeAdminClient(options: { existingContract?: Record<string, unknown> | null; roomMeta?: Record<string, unknown> | null }) {
+  let contract = options.existingContract ?? null;
+  let roomQueries = 0;
+  let upserts = 0;
+
+  const client = {
+    from(table: string) {
+      if (table === 'process_contracts') {
+        return {
+          select() {
+            return this;
+          },
+          eq() {
+            return this;
+          },
+          maybeSingle: async () => ({ data: contract, error: null }),
+          upsert(payload: Record<string, unknown>) {
+            upserts += 1;
+            contract = {
+              id: 'generated-contract',
+              room_id: payload.room_id,
+              rules: payload.rules,
+              confirmed_a: payload.confirmed_a,
+              confirmed_b: payload.confirmed_b,
+              confirmed_a_at: payload.confirmed_a_at,
+              confirmed_b_at: payload.confirmed_b_at,
+            };
+
+            return {
+              select() {
+                return {
+                  single: async () => ({ data: contract, error: null }),
+                };
+              },
+            };
+          },
+        };
+      }
+
+      if (table === 'rooms') {
+        return {
+          select() {
+            return this;
+          },
+          eq() {
+            return this;
+          },
+          maybeSingle: async () => {
+            roomQueries += 1;
+            return {
+              data: options.roomMeta ?? null,
+              error: null,
+            };
+          },
+        };
+      }
+
+      throw new Error(`Unexpected table in fake admin client: ${table}`);
+    },
+  };
+
+  return {
+    client,
+    stats: {
+      get roomQueries() {
+        return roomQueries;
+      },
+      get upserts() {
+        return upserts;
+      },
+    },
+  };
+}
+
+// ---- CONTRACT-9: Auto-create on initial get/confirm paths ----
+
+Deno.test('CONTRACT-9: ensureProcessContractExists creates a contract from room context when missing', async () => {
+  const { ensureProcessContractExists } = await import('../process-contract.ts');
+  const fake = createFakeAdminClient({
+    roomMeta: {
+      transition_mode: 'LIVE_SHARED',
+      relationship_type: 'partner',
+      intensity_assessment: {
+        conflict_classification: {
+          frame: 'B',
+        },
+      },
+    },
+  });
+
+  const contract = await ensureProcessContractExists(fake.client as never, 'room-1');
+
+  assert(contract, 'Contract should be created when missing');
+  const keys = contract.rules.map((rule: { key: string }) => rule.key);
+  assert(keys.includes('live_turns'), 'Mode-specific rules should be included');
+  assert(keys.includes('safety'), 'Frame-specific rules should be included');
+  assert(keys.includes('no_winning'), 'Relationship-specific rules should be included');
+  assertEquals(fake.stats.roomQueries, 1, 'Room metadata should be loaded once');
+  assertEquals(fake.stats.upserts, 1, 'Contract should be persisted once');
+});
+
+Deno.test('CONTRACT-9: ensureProcessContractExists reuses an existing contract without recreation', async () => {
+  const { ensureProcessContractExists } = await import('../process-contract.ts');
+  const existingContract = {
+    id: 'contract-1',
+    room_id: 'room-1',
+    rules: [{ key: 'voluntary', text_de: 'x', text_en: 'y' }],
+    confirmed_a: false,
+    confirmed_b: false,
+    confirmed_a_at: null,
+    confirmed_b_at: null,
+  };
+  const fake = createFakeAdminClient({
+    existingContract,
+    roomMeta: {
+      transition_mode: 'ASYNC_SHARED',
+    },
+  });
+
+  const contract = await ensureProcessContractExists(fake.client as never, 'room-1');
+
+  assertEquals(contract, existingContract);
+  assertEquals(fake.stats.roomQueries, 0, 'No room metadata lookup is needed when the contract already exists');
+  assertEquals(fake.stats.upserts, 0, 'Existing contracts must not be recreated');
+});

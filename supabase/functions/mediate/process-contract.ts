@@ -197,6 +197,52 @@ export async function createProcessContract(
   return data as ProcessContract;
 }
 
+interface RoomContractContextRow {
+  intensity_assessment?: {
+    conflict_classification?: {
+      frame?: string | null;
+    } | null;
+  } | null;
+  relationship_type?: string | null;
+  transition_mode?: string | null;
+}
+
+/**
+ * DR S4: Ensure a room has a process contract before the UI tries to render
+ * or confirm it. This is required because the modal can open before the first
+ * shared mediation turn runs, so the late gate in index.ts would be too late.
+ */
+export async function ensureProcessContractExists(adminClient: EdgeSupabaseClient, roomId: string): Promise<ProcessContract | null> {
+  const existing = await getProcessContract(adminClient, roomId);
+  if (existing) {
+    return existing;
+  }
+
+  const { data: roomMeta, error: roomMetaError } = await adminClient
+    .from('rooms')
+    .select('intensity_assessment, relationship_type, transition_mode')
+    .eq('id', roomId)
+    .maybeSingle();
+
+  if (roomMetaError) {
+    console.error('DR S4: Failed to load room metadata for process contract:', roomMetaError);
+    return null;
+  }
+
+  const typedRoomMeta = (roomMeta ?? null) as RoomContractContextRow | null;
+  const conflictFrame = typedRoomMeta?.intensity_assessment?.conflict_classification?.frame ?? null;
+  const transitionMode = typedRoomMeta?.transition_mode ?? null;
+  const relationshipType = typedRoomMeta?.relationship_type ?? null;
+
+  return await createProcessContract(
+    adminClient,
+    roomId,
+    transitionMode as TransitionMode | null,
+    conflictFrame as ConflictFrame | null,
+    relationshipType as RelationshipType | null,
+  );
+}
+
 /**
  * DR S4: Confirm the process contract for a participant.
  * Returns the updated contract, or null on error.
