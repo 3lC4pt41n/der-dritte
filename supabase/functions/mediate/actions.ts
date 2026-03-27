@@ -9,7 +9,7 @@ import { ERROR_MESSAGES } from './prompts/shared.ts';
 import { callLLM } from './llm.ts';
 import { buildPrivateBootstrapGreeting, buildTranslationPrompt } from './prompts/private.ts';
 import { getParticipantLanguages, triggerGfkEssenceGeneration } from './essence-generator.ts';
-import { confirmProcessContract, getProcessContract, getLocalizedRules } from './process-contract.ts';
+import { confirmProcessContract, ensureProcessContractExists, getLocalizedRules } from './process-contract.ts';
 
 interface TranslateActionParams {
   req: Request;
@@ -178,6 +178,17 @@ export async function handleConfirmContractAction(params: ConfirmContractActionP
     );
   }
 
+  const existing = await ensureProcessContractExists(adminClient, roomId);
+  if (!existing) {
+    return jsonResponse(
+      req,
+      {
+        error: language === 'de' ? 'Prozess-Vertrag konnte nicht geladen werden.' : 'Process contract could not be loaded.',
+      },
+      500,
+    );
+  }
+
   const updated = await confirmProcessContract(adminClient, roomId, participantRole);
 
   if (!updated) {
@@ -217,10 +228,16 @@ interface GetContractActionParams {
 export async function handleGetContractAction(params: GetContractActionParams): Promise<Response> {
   const { req, adminClient, roomId, participantRole, language } = params;
 
-  const contract = await getProcessContract(adminClient, roomId);
+  const contract = await ensureProcessContractExists(adminClient, roomId);
 
   if (!contract) {
-    return jsonResponse(req, { contract: null, my_role: participantRole });
+    return jsonResponse(
+      req,
+      {
+        error: language === 'de' ? 'Prozess-Vertrag konnte nicht geladen werden.' : 'Process contract could not be loaded.',
+      },
+      500,
+    );
   }
 
   return jsonResponse(req, {

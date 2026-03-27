@@ -31,7 +31,7 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
   onConfirmed,
   onClose,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [rules, setRules] = useState<string[]>([]);
@@ -134,6 +134,14 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
   const myConfirmed = myRole ? (myRole === 'participant_a' ? confirmedA : confirmedB) : false;
   const partnerConfirmed = myRole ? (myRole === 'participant_a' ? confirmedB : confirmedA) : false;
   const waitingForPartner = myConfirmed && !partnerConfirmed;
+  const retryLabel = (() => {
+    const translated = t('common.retry');
+    if (translated !== 'common.retry') {
+      return translated;
+    }
+
+    return i18n.language.toLowerCase().startsWith('de') ? 'Erneut versuchen' : 'Try again';
+  })();
 
   return (
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
@@ -148,7 +156,7 @@ const ProcessContractModal: React.FC<ProcessContractModalProps> = ({
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>{error}</Text>
               <TouchableOpacity style={styles.retryButton} onPress={() => loadContract()} activeOpacity={0.7}>
-                <Text style={styles.retryText}>{t('common.retry')}</Text>
+                <Text style={styles.retryText}>{retryLabel}</Text>
               </TouchableOpacity>
             </View>
           ) : (
