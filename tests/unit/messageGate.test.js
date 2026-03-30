@@ -203,7 +203,7 @@ test('mediates an insult even if trail would also trigger interjection', async (
     sustained_high_turns: 3,
   };
 
-  const result = evaluateSharedMessage('Du bist so ein Idiot!', [], 'partner', trail);
+  const result = evaluateSharedMessage('Du Idiot, halt dein Maul!', [], 'partner', trail);
 
   assert.equal(result.shouldMediate, true);
   // Escalation or insult detection takes precedence over trail-based interjection
