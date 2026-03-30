@@ -164,9 +164,7 @@ export function evaluateSharedMessage(
   const text = message.trim();
 
   // 1. Escalation patterns (from safety.ts) → mediate
-  const recentUserTexts = recentMessages
-    .filter((m) => m.sender_type === 'user')
-    .map((m) => m.content);
+  const recentUserTexts = recentMessages.filter((m) => m.sender_type === 'user').map((m) => m.content);
   const isEscalating = checkEscalation(text, recentUserTexts);
   if (isEscalating) {
     const hits = ESCALATION_PATTERNS.filter((p) => p.test(text));
@@ -221,11 +219,7 @@ export function evaluateSharedMessage(
 
   // 5. Retrospective escalation: trail shows upward trend across recent messages
   //    but the current single message is benign → interject, don't mediate
-  if (
-    currentTrail &&
-    currentTrail.trend === 'escalating' &&
-    currentTrail.sustained_high_turns >= 2
-  ) {
+  if (currentTrail && currentTrail.trend === 'escalating' && currentTrail.sustained_high_turns >= 2) {
     signals.push(`trail_trend:${currentTrail.trend}`);
     signals.push(`sustained_high:${currentTrail.sustained_high_turns}`);
     return {

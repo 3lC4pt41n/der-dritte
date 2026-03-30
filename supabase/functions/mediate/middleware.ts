@@ -39,7 +39,15 @@ export interface ValidatedRequest {
   room_id: string;
   thread_id: string;
   scope: 'private' | 'shared';
-  action: 'mediate' | 'translate' | 'bootstrap_private' | 'bootstrap_shared' | 'send_shared' | 'generate_essence' | 'confirm_contract' | 'get_contract';
+  action:
+    | 'mediate'
+    | 'translate'
+    | 'bootstrap_private'
+    | 'bootstrap_shared'
+    | 'send_shared'
+    | 'generate_essence'
+    | 'confirm_contract'
+    | 'get_contract';
   messageText: string;
   messageIdToTranslate?: string;
   language: SupportedLanguage;

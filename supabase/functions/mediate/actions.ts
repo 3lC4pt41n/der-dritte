@@ -3,7 +3,14 @@
 // ============================================================
 
 import { jsonResponse } from '../_shared/cors.ts';
-import type { EdgeSupabaseClient, IntensityTrail, MessageForTranslationRow, MessageVisibility, SharedMode, SupportedLanguage } from './types.ts';
+import type {
+  EdgeSupabaseClient,
+  IntensityTrail,
+  MessageForTranslationRow,
+  MessageVisibility,
+  SharedMode,
+  SupportedLanguage,
+} from './types.ts';
 import type { RoomParticipantRole } from './threadAccess.ts';
 import { ERROR_MESSAGES } from './prompts/shared.ts';
 import { callLLM } from './llm.ts';
@@ -291,11 +298,7 @@ export async function handleBootstrapSharedAction(params: BootstrapSharedActionP
   }
 
   // Fetch the room title for context in the greeting
-  const { data: roomRow } = await adminClient
-    .from('rooms')
-    .select('title, transition_mode')
-    .eq('id', roomId)
-    .maybeSingle();
+  const { data: roomRow } = await adminClient.from('rooms').select('title, transition_mode').eq('id', roomId).maybeSingle();
 
   const roomTitle = (roomRow as { title?: string } | null)?.title ?? undefined;
   const transitionMode = (roomRow as { transition_mode?: string } | null)?.transition_mode ?? undefined;

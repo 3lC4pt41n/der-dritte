@@ -307,12 +307,9 @@ serve(async (req: Request) => {
     // the missing participant's position.
     if (mode === 'SHARED_BRIDGE') {
       // Load shared_mode for barrier check (sync = barrier active, async = bypass)
-      const { data: sharedModeRow } = await adminClient
-        .from('rooms')
-        .select('shared_mode')
-        .eq('id', room_id)
-        .maybeSingle();
-      const resolvedSharedMode = (sharedModeRow as { shared_mode?: string } | null)?.shared_mode === 'async' ? 'async' as const : 'sync' as const;
+      const { data: sharedModeRow } = await adminClient.from('rooms').select('shared_mode').eq('id', room_id).maybeSingle();
+      const resolvedSharedMode =
+        (sharedModeRow as { shared_mode?: string } | null)?.shared_mode === 'async' ? ('async' as const) : ('sync' as const);
 
       const barrier = await checkSharedBarrier(adminClient, thread_id, room_id, resolvedSharedMode);
 
