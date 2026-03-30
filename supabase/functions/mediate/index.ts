@@ -14,6 +14,8 @@ import { buildConversationContext } from './context-builder.ts';
 import {
   handleTranslateAction,
   handleBootstrapPrivateAction,
+  handleBootstrapSharedAction,
+  handleSendSharedAction,
   handleManualEssenceAction,
   handleConfirmContractAction,
   handleGetContractAction,
@@ -87,6 +89,31 @@ serve(async (req: Request) => {
         scope,
         threadId: thread_id,
         participantRole,
+        language,
+      });
+    }
+
+    if (action === 'bootstrap_shared') {
+      return await handleBootstrapSharedAction({
+        req,
+        adminClient,
+        scope,
+        threadId: thread_id,
+        roomId: room_id,
+        language,
+      });
+    }
+
+    // Shared Room v2: Per-Message Gate — client sends shared messages through
+    // this action instead of inserting directly into the messages table.
+    if (action === 'send_shared') {
+      return await handleSendSharedAction({
+        req,
+        adminClient,
+        userId: user.id,
+        roomId: room_id,
+        threadId: thread_id,
+        messageText,
         language,
       });
     }
@@ -279,7 +306,15 @@ serve(async (req: Request) => {
     // This prevents race conditions where the LLM hallucinates
     // the missing participant's position.
     if (mode === 'SHARED_BRIDGE') {
-      const barrier = await checkSharedBarrier(adminClient, thread_id, room_id);
+      // Load shared_mode for barrier check (sync = barrier active, async = bypass)
+      const { data: sharedModeRow } = await adminClient
+        .from('rooms')
+        .select('shared_mode')
+        .eq('id', room_id)
+        .maybeSingle();
+      const resolvedSharedMode = (sharedModeRow as { shared_mode?: string } | null)?.shared_mode === 'async' ? 'async' as const : 'sync' as const;
+
+      const barrier = await checkSharedBarrier(adminClient, thread_id, room_id, resolvedSharedMode);
 
       if (barrier.shouldWait) {
         const ackContent = await persistBarrierAck(adminClient, thread_id, language);

@@ -39,7 +39,7 @@ export interface ValidatedRequest {
   room_id: string;
   thread_id: string;
   scope: 'private' | 'shared';
-  action: 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
+  action: 'mediate' | 'translate' | 'bootstrap_private' | 'bootstrap_shared' | 'send_shared' | 'generate_essence' | 'confirm_contract' | 'get_contract';
   messageText: string;
   messageIdToTranslate?: string;
   language: SupportedLanguage;
@@ -125,6 +125,8 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     rawAction !== 'mediate' &&
     rawAction !== 'translate' &&
     rawAction !== 'bootstrap_private' &&
+    rawAction !== 'bootstrap_shared' &&
+    rawAction !== 'send_shared' &&
     rawAction !== 'generate_essence' &&
     rawAction !== 'confirm_contract' &&
     rawAction !== 'get_contract'
@@ -136,13 +138,15 @@ export async function validateRequest(req: Request, ctx: AuthenticatedContext): 
     | 'mediate'
     | 'translate'
     | 'bootstrap_private'
+    | 'bootstrap_shared'
+    | 'send_shared'
     | 'generate_essence'
     | 'confirm_contract'
     | 'get_contract';
   const message = body.message;
   const messageText = typeof message === 'string' ? message.trim() : '';
 
-  if (action === 'mediate' && !messageText) {
+  if ((action === 'mediate' || action === 'send_shared') && !messageText) {
     return jsonResponse(req, { error: ERROR_MESSAGES[language].missingParams }, 400);
   }
 
