@@ -22,7 +22,7 @@ import { colors, minTouchSize } from '../theme';
 import SafetyBanner from '../components/SafetyBanner';
 import ScreenErrorBoundary from '../components/ScreenErrorBoundary';
 import { useChatRoom } from '../hooks/useChatRoom';
-import { requestManualEssence } from '../services/mediation';
+import { requestManualEssence, bootstrapSharedGreetingRequest } from '../services/mediation';
 import PauseScreen from '../components/PauseScreen';
 import AsyncMessageWrapper from '../components/AsyncMessageWrapper';
 import { getRoom, pauseRoom, resumeRoom, getMyRole } from '../lib/db/rooms';
@@ -131,9 +131,12 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       // Hide machine translation helper messages; shared room should stay mediator-led.
       if (isTranslationMediatorMessage(messageItem)) return false;
 
-      // Show only own user messages. Foreign user messages are intentionally hidden.
       if (messageItem.sender_type === 'user') {
-        return messageItem.sender_user_id === currentUserId;
+        // Own messages: always visible
+        if (messageItem.sender_user_id === currentUserId) return true;
+        // Other participant's messages: visible only when gate passed them as direct
+        // (RLS enforces this at DB level too — defense in depth)
+        return messageItem.visibility === 'direct';
       }
 
       // Show untargeted mediator messages and mediator messages targeted to me.
@@ -221,6 +224,21 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
       setShowContractModal(true);
     }
   }, [roomStatus, contractConfirmed, loading]);
+
+  // Bootstrap shared room opening statement: triggers when contract is already
+  // confirmed (e.g. page reload, second participant entering) and no mediator
+  // messages exist yet. Idempotent — server skips if a message already exists.
+  useEffect(() => {
+    if (!contractConfirmed || loading) return;
+    const hasMediatorMessage = messages.some((m) => m.sender_type === 'mediator');
+    if (hasMediatorMessage) return;
+
+    void bootstrapSharedGreetingRequest({
+      roomId: room_id,
+      threadId: thread_id,
+      language: currentLanguage,
+    }).catch((err) => console.warn('Shared bootstrap failed (non-blocking):', err));
+  }, [contractConfirmed, loading, messages, room_id, thread_id, currentLanguage]);
 
   // Load pausedSince timestamp when room is paused
   useEffect(() => {
@@ -334,8 +352,10 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
   const renderMessage: ListRenderItem<Message> = ({ item }) => {
     const isMediator = item.sender_type === 'mediator';
     const isUserOwn = item.sender_user_id === currentUserId;
+    const isOtherUser = item.sender_type === 'user' && !isUserOwn;
     const showDeescalationHint = isBilingualDeescalationMessage(item);
     const showParaphraseHint = isParaphraseMessage(item);
+    const showMediatedHint = isMediator && (item.metadata as Record<string, unknown> | null)?.gate_mediated === true;
 
     const wrapAsync = (node: React.ReactElement) => {
       if (!isAsyncShared) return node;
@@ -354,15 +374,31 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
             {showParaphraseHint && <Text style={styles.paraphraseHint}>{t('chat.paraphraseHint')}</Text>}
             {showDeescalationHint && <Text style={styles.deescalationHint}>{t('chat.deescalatedHint')}</Text>}
             <Text style={styles.mediatorMessageText}>{item.content}</Text>
+            {showMediatedHint && <Text style={styles.mediatedHint}>{t('chat.mediatedHint')}</Text>}
           </View>
         </View>,
       );
     }
+
+    // Other participant's direct messages (Shared Room v2)
+    if (isOtherUser) {
+      return wrapAsync(
+        <View style={[styles.messageRow, styles.otherMessageRow]}>
+          <View style={styles.messageStack}>
+            <View style={[styles.messageBubble, styles.otherDirectBubble]}>
+              <Text style={styles.otherDirectSenderHint}>{t('chat.otherParticipant')}</Text>
+              <Text style={styles.messageText}>{item.content}</Text>
+            </View>
+          </View>
+        </View>,
+      );
+    }
+
     return wrapAsync(
-      <View style={[styles.messageRow, isUserOwn ? styles.userMessageRow : styles.otherMessageRow]}>
+      <View style={[styles.messageRow, styles.userMessageRow]}>
         <View style={styles.messageStack}>
-          <View style={[styles.messageBubble, isUserOwn ? styles.userBubble : styles.otherBubble]}>
-            <Text style={[styles.messageText, isUserOwn && styles.userMessageText]}>{item.content}</Text>
+          <View style={[styles.messageBubble, styles.userBubble]}>
+            <Text style={[styles.messageText, styles.userMessageText]}>{item.content}</Text>
           </View>
         </View>
       </View>,
@@ -550,6 +586,12 @@ const SharedRoomScreenContent: React.FC<Props> = ({ route }) => {
         onConfirmed={() => {
           setContractConfirmed(true);
           setShowContractModal(false);
+          // Trigger shared room opening statement from mediator (idempotent — skips if already exists)
+          void bootstrapSharedGreetingRequest({
+            roomId: room_id,
+            threadId: thread_id,
+            language: currentLanguage,
+          }).catch((err) => console.warn('Shared bootstrap failed (non-blocking):', err));
         }}
         onClose={() => setShowContractModal(false)}
       />
@@ -785,6 +827,23 @@ const styles = StyleSheet.create({
   shieldedMediatorBubble: {
     borderWidth: 1,
     borderColor: colors.warningBorder,
+  },
+  mediatedHint: {
+    fontSize: 11,
+    color: colors.textTertiary,
+    marginTop: 6,
+    fontStyle: 'italic',
+  },
+  otherDirectBubble: {
+    backgroundColor: colors.surfaceMuted,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.border,
+  },
+  otherDirectSenderHint: {
+    fontSize: 11,
+    color: colors.textTertiary,
+    fontWeight: '600',
+    marginBottom: 4,
   },
   asyncWaitingContainer: {
     paddingHorizontal: 16,

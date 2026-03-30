@@ -29,7 +29,7 @@ interface MediationRequestPayload {
   scope: MediationScope;
   language: string;
   message?: string;
-  action?: 'mediate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
+  action?: 'mediate' | 'bootstrap_private' | 'bootstrap_shared' | 'send_shared' | 'generate_essence' | 'confirm_contract' | 'get_contract';
   /** R6 A/B-Test: 'treatment' enables memory, 'control' disables it */
   memory_ab_group?: string;
 }
@@ -145,6 +145,50 @@ export async function bootstrapPrivateGreetingRequest(payload: { roomId: string;
       language: payload.language,
     },
     'Private bootstrap failed',
+  );
+}
+
+export async function bootstrapSharedGreetingRequest(payload: { roomId: string; threadId: string; language: string }): Promise<void> {
+  await postMediationRequest(
+    {
+      room_id: payload.roomId,
+      thread_id: payload.threadId,
+      message: '',
+      scope: 'shared',
+      action: 'bootstrap_shared',
+      language: payload.language,
+    },
+    'Shared bootstrap failed',
+  );
+}
+
+// ---- Shared Room v2: Per-Message Gate ----
+
+export interface SendSharedResponse {
+  message_id: string;
+  visibility: 'direct' | 'mediated';
+  gate_result: string;
+  shared_mode?: 'sync' | 'async';
+  mediator_reframe?: boolean;
+  reframe_error?: boolean;
+}
+
+export async function sendSharedMessage(payload: {
+  roomId: string;
+  threadId: string;
+  message: string;
+  language: string;
+}): Promise<SendSharedResponse> {
+  return postMediationRequest<SendSharedResponse>(
+    {
+      room_id: payload.roomId,
+      thread_id: payload.threadId,
+      message: payload.message,
+      scope: 'shared',
+      action: 'send_shared',
+      language: payload.language,
+    },
+    'Send shared message failed',
   );
 }
 

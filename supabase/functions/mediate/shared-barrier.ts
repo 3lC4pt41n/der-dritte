@@ -1,15 +1,20 @@
 // ============================================================
 // DER DRITTE – Shared Bridge Barrier Gate
 // ============================================================
-// In shared bridge mode, the mediator MUST wait until both
+// In shared bridge SYNC mode, the mediator MUST wait until both
 // participants have responded since the last substantive
 // mediator message before generating a new response.
 //
+// In ASYNC mode, the barrier is BYPASSED — the mediator responds
+// after each individual message.
+//
 // This prevents race conditions where the LLM sees only one
 // side's input and hallucinates the other side's position.
+//
+// Shared Room v2: Added shared_mode awareness (sync/async).
 // ============================================================
 
-import type { EdgeSupabaseClient } from './types.ts';
+import type { EdgeSupabaseClient, SharedMode } from './types.ts';
 
 export interface BarrierCheckResult {
   /** true → send ACK only, do NOT call the LLM */
@@ -25,18 +30,36 @@ export interface BarrierCheckResult {
  * since the last substantive (non-ACK) mediator message in the
  * shared thread.
  *
- * Core rule: In shared bridge, the mediator never responds
+ * Core rule: In shared bridge SYNC mode, the mediator never responds
  * substantively to just one side.
+ *
+ * In ASYNC mode, this function always returns shouldWait: false.
  */
-export async function checkSharedBarrier(adminClient: EdgeSupabaseClient, threadId: string, roomId: string): Promise<BarrierCheckResult> {
-  // 1. Find the last substantive mediator message (exclude barrier_ack at the DB level).
-  //    Use a JSON containment filter to exclude messages where metadata->phase = 'barrier_ack'.
+export async function checkSharedBarrier(
+  adminClient: EdgeSupabaseClient,
+  threadId: string,
+  roomId: string,
+  sharedMode?: SharedMode,
+): Promise<BarrierCheckResult> {
+  // Async mode: bypass barrier entirely — mediator responds to each message
+  if (sharedMode === 'async') {
+    return {
+      shouldWait: false,
+      distinctSenderCount: 1, // Not meaningful in async
+    };
+  }
+
+  // 1. Find the last substantive mediator message (exclude barrier_ack, bootstrap, and gate messages at the DB level).
+  //    Use a JSON containment filter to exclude non-substantive messages.
   const { data: lastMediatorRows } = await adminClient
     .from('messages')
     .select('created_at')
     .eq('thread_id', threadId)
     .eq('sender_type', 'mediator')
     .not('metadata->>phase', 'eq', 'barrier_ack')
+    .not('metadata->>bootstrap', 'eq', 'true')
+    .not('metadata->>gate_mediated', 'eq', 'true')
+    .not('metadata->>gate_interjection', 'eq', 'true')
     .order('created_at', { ascending: false })
     .limit(1);
 

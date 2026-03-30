@@ -8,7 +8,7 @@ import { track } from '../lib/analytics';
 import { getErrorMessage } from '../lib/errors';
 import { Sentry } from '../lib/sentry';
 import { executeSendMessageFlow, type ChatScope, type ReadOnlyReason, type SendChatMessageResult } from './chatRoom/sendMessageFlow';
-import { invokeMediationRequest } from '../services/mediation';
+import { invokeMediationRequest, sendSharedMessage } from '../services/mediation';
 import { useAppStateReconnect } from './useAppStateReconnect';
 import type { IntensityAssessment, Message, RoomStatus, TransitionMode } from '../types';
 
@@ -369,6 +369,8 @@ export function useChatRoom({ roomId, threadId, scope }: UseChatRoomOptions) {
             scope: nextScope,
             language,
           }),
+        sendShared: async ({ roomId: r, threadId: t, message: m, language: l }) =>
+          sendSharedMessage({ roomId: r, threadId: t, message: m, language: l }),
         parseSuggestedRewrites,
       },
       mutations: {

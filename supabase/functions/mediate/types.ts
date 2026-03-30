@@ -54,7 +54,9 @@ export type SupportedLanguage =
 export type SafetyEscalation = 'hotline_referral' | 'human_referral' | 'distress_pause';
 export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
 export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';
-export type TransitionMode = 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL';
+export type TransitionMode = 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL' | 'SHARED';
+export type SharedMode = 'sync' | 'async';
+export type MessageVisibility = 'direct' | 'mediated';
 export type ConflictType =
   | 'coordination'
   | 'expectation_gap'
@@ -81,7 +83,7 @@ export interface MediationRequestBody {
   message: string;
   scope: 'private' | 'shared';
   language?: string;
-  action?: 'mediate' | 'translate' | 'bootstrap_private' | 'generate_essence' | 'confirm_contract' | 'get_contract';
+  action?: 'mediate' | 'translate' | 'bootstrap_private' | 'bootstrap_shared' | 'send_shared' | 'generate_essence' | 'confirm_contract' | 'get_contract';
   message_id?: string;
   /** R6 A/B-Test: 'treatment' enables memory, 'control' disables it */
   memory_ab_group?: string;

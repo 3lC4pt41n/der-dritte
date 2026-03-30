@@ -36,6 +36,13 @@ interface SendMessageFlowDependencies {
     language: string;
     accessToken: string | null;
   }) => Promise<unknown>;
+  /** Shared Room v2: send message through the per-message gate */
+  sendShared?: (request: {
+    roomId: string;
+    threadId: string;
+    message: string;
+    language: string;
+  }) => Promise<{ message_id: string; visibility: string }>;
   parseSuggestedRewrites: (payload: unknown) => string[];
 }
 
@@ -116,6 +123,40 @@ export async function executeSendMessageFlow({
 
     mutations.appendMessage(optimisticMessage);
 
+    // Shared Room v2: in shared scope, the Edge Function handles both
+    // message insertion and gate evaluation. No client-side insert needed.
+    if (context.scope === 'shared' && dependencies.sendShared) {
+      mutations.setMediatorTyping(true);
+
+      const sharedResult = await dependencies.sendShared({
+        roomId: context.roomId,
+        threadId: context.threadId,
+        message: userMessage,
+        language: context.language,
+      });
+
+      // The message was inserted server-side; the optimistic message will be
+      // replaced by the realtime subscription update. Mark as persisted so
+      // cleanup doesn't remove the optimistic bubble on error.
+      messagePersisted = true;
+      mutations.setMediatorTyping(false);
+
+      // Replace optimistic with a synthetic saved message (real one arrives via realtime)
+      const syntheticSaved: Message = {
+        id: sharedResult.message_id,
+        thread_id: context.threadId,
+        sender_type: 'user',
+        sender_user_id: senderUserId,
+        content: userMessage,
+        metadata: { gate_visibility: sharedResult.visibility },
+        created_at: dependencies.nowIso(),
+      };
+      mutations.replaceOptimisticMessage(optimisticMessageId, syntheticSaved);
+
+      return { status: 'sent', suggestedRewrites: [] };
+    }
+
+    // Private scope: client inserts directly, then calls mediate
     const savedUserMessage = await dependencies.persistUserMessage(context.threadId, userMessage, senderUserId);
     mutations.replaceOptimisticMessage(optimisticMessageId, savedUserMessage);
 
