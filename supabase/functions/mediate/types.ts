@@ -83,7 +83,15 @@ export interface MediationRequestBody {
   message: string;
   scope: 'private' | 'shared';
   language?: string;
-  action?: 'mediate' | 'translate' | 'bootstrap_private' | 'bootstrap_shared' | 'send_shared' | 'generate_essence' | 'confirm_contract' | 'get_contract';
+  action?:
+    | 'mediate'
+    | 'translate'
+    | 'bootstrap_private'
+    | 'bootstrap_shared'
+    | 'send_shared'
+    | 'generate_essence'
+    | 'confirm_contract'
+    | 'get_contract';
   message_id?: string;
   /** R6 A/B-Test: 'treatment' enables memory, 'control' disables it */
   memory_ab_group?: string;
