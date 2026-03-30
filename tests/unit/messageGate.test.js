@@ -103,7 +103,7 @@ test('mediates a direct insult (DE)', async () => {
 test('mediates shut up (EN)', async () => {
   const { evaluateSharedMessage } = await importModule(gatePath);
 
-  const result = evaluateSharedMessage('Shut up, I don\'t want to hear it.', [], 'friends', null);
+  const result = evaluateSharedMessage("Shut up, I don't want to hear it.", [], 'friends', null);
 
   assert.equal(result.shouldMediate, true);
   assert.equal(result.reason, 'insult_detected');
