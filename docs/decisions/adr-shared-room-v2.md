@@ -14,12 +14,13 @@ Die aktuelle Shared-Room-Architektur hat drei Modi (LIVE_SHARED, ASYNC_SHARED, S
 
 Jede Nachricht im Shared Room wird **einzeln evaluiert** und bekommt ein Visibility-Flag:
 
-| `visibility` | Bedeutung | Was die andere Person sieht |
-|---|---|---|
-| `direct` | Nachricht ist unkritisch | **Rohnachricht** des Gegenübers (eigene Bubble, anderer Style) |
-| `mediated` | Nachricht enthält Eskalation, Anklage, oder hohe Intensität | Nur die **Mediator-Zusammenfassung/-Umformulierung** |
+| `visibility` | Bedeutung                                                   | Was die andere Person sieht                                    |
+| ------------ | ----------------------------------------------------------- | -------------------------------------------------------------- |
+| `direct`     | Nachricht ist unkritisch                                    | **Rohnachricht** des Gegenübers (eigene Bubble, anderer Style) |
+| `mediated`   | Nachricht enthält Eskalation, Anklage, oder hohe Intensität | Nur die **Mediator-Zusammenfassung/-Umformulierung**           |
 
 Die Entscheidung trifft die Edge Function pro Nachricht, basierend auf den bestehenden Signalen:
+
 - `checkEscalation()` aus `safety.ts`
 - `assessIntensity()` aus `situation-gate.ts` (letzte 4 Nachrichten)
 - Spezifische Regex-Patterns für Anschuldigungen, Beleidigungen, Vorwürfe
@@ -29,12 +30,14 @@ Die Entscheidung trifft die Edge Function pro Nachricht, basierend auf den beste
 ### 2. Message Insertion wandert in die Edge Function
 
 **Aktuell (v1):**
+
 ```
 Client → supabase.from('messages').insert() → DB
 Client → POST /mediate → Edge Function → Mediator-Antwort → DB
 ```
 
 **Neu (v2):**
+
 ```
 Client → POST /mediate (action: 'send_shared') → Edge Function
   → Evaluate Message
@@ -50,12 +53,14 @@ Im Private Room bleibt alles wie bisher (Client insertet direkt).
 ### 3. Echtes Sync und Async
 
 **Synchron (beide online):**
+
 - Barrier Gate bleibt aktiv: Mediator wartet auf beide Beiträge pro Runde
 - Direkte Nachrichten erscheinen sofort bei der anderen Person (Realtime)
 - Mediierte Nachrichten erscheinen als Mediator-Bubble
 - Mediator fasst nach beiden Beiträgen zusammen und leitet weiter
 
 **Asynchron (zeitversetzt):**
+
 - Kein Barrier Gate — Mediator antwortet nach JEDER Nachricht
 - Person A schreibt, Mediator antwortet, Person A geht offline
 - Stunden/Tage später: Person B öffnet den Raum, sieht Mediator-Zusammenfassung
@@ -63,6 +68,7 @@ Im Private Room bleibt alles wie bisher (Client insertet direkt).
 - Der Mediator überbrückt die zeitliche Lücke mit Kontext
 
 **Wann welcher Modus:**
+
 - Default: Synchron (wenn beide in den Raum kommen, Barrier aktiv)
 - Switch zu Async: Wenn ein Teilnehmer >X Minuten inaktiv ist, oder explizit per "Pause"-Button
 - Switch zurück zu Sync: Wenn beide wieder aktiv sind
@@ -70,6 +76,7 @@ Im Private Room bleibt alles wie bisher (Client insertet direkt).
 ### 4. Mediator-Eröffnung mit Kontext
 
 Der Mediator eröffnet den Shared Room immer mit einer LLM-generierten Begrüßung, die:
+
 - Bestätigt, dass er ausführlich mit beiden gesprochen hat
 - Den Kernkonflikt (ohne vertrauliche Details!) benennt
 - Die Gesprächsstruktur erklärt
@@ -193,9 +200,7 @@ export async function handleSendSharedAction(params: {
   });
 
   // 3. Check recipient full_mediation override
-  const recipientOverride = await getRecipientFullMediation(
-    params.adminClient, params.roomId, params.userId
-  );
+  const recipientOverride = await getRecipientFullMediation(params.adminClient, params.roomId, params.userId);
   const finalVisibility = recipientOverride ? 'mediated' : visibility;
 
   // 4. If mediated → generate mediator reframe (LLM call)
@@ -211,18 +216,14 @@ Neues Modul: `supabase/functions/mediate/message-gate.ts`
 
 ```typescript
 interface GateResult {
-  shouldMediate: boolean;    // Nachricht umformulieren?
-  shouldInterject: boolean;  // Mediator-Einwurf nach der Nachricht?
-  reason: string;            // logging
-  signals: string[];         // welche Patterns gematcht haben
+  shouldMediate: boolean; // Nachricht umformulieren?
+  shouldInterject: boolean; // Mediator-Einwurf nach der Nachricht?
+  reason: string; // logging
+  signals: string[]; // welche Patterns gematcht haben
   intensity: IntensityLevel;
 }
 
-export function evaluateSharedMessage(
-  message: string,
-  recentMessages: ThreadMessageRow[],
-  relationshipType: RelationshipType,
-): GateResult {
+export function evaluateSharedMessage(message: string, recentMessages: ThreadMessageRow[], relationshipType: RelationshipType): GateResult {
   // 1. Safety patterns (unambiguous) → immer mediated
   // 2. Escalation check → mediated
   // 3. Accusation/blame patterns (neues Pattern-Set) → mediated
@@ -232,6 +233,7 @@ export function evaluateSharedMessage(
 ```
 
 **Pattern-Kategorien für Mediation:**
+
 - Direkte Anschuldigungen: "du hast gelogen", "du bist schuld"
 - Globale Aussagen: "du immer", "du nie"
 - Beleidigungen / Abwertungen
@@ -239,6 +241,7 @@ export function evaluateSharedMessage(
 - Ultimaten: "wenn du nicht X, dann Y"
 
 **Nicht mediiert werden:**
+
 - Faktenaussagen: "Die Küche war gestern nicht aufgeräumt"
 - Ich-Botschaften: "Ich fühle mich unwohl wenn..."
 - Fragen: "Wie siehst du das?"
@@ -293,6 +296,7 @@ const visibleMessages = useMemo(() => {
 #### 2.3 Neues UI-Element: Nachricht des Gegenübers
 
 Neue Bubble-Style für direkte Nachrichten des Gegenübers:
+
 - Position: links (wie Mediator, aber andere Farbe)
 - Kein Name (Datenschutz — beide wissen wer der andere ist)
 - Dezente visuelle Unterscheidung zu Mediator-Bubbles
@@ -331,6 +335,7 @@ Regeln:
 #### 3.2 Sync-Modus: Mediator nach beiden Beiträgen
 
 Im Sync-Modus bleibt die Barrier aktiv. Nachdem beide geschrieben haben:
+
 - Direktnachrichten sind bereits sichtbar
 - Mediierte Nachrichten wurden bereits umformuliert
 - Der Mediator fasst die Runde zusammen, identifiziert Gemeinsamkeiten, leitet weiter
@@ -339,6 +344,7 @@ Im Sync-Modus bleibt die Barrier aktiv. Nachdem beide geschrieben haben:
 #### 3.3 Async-Modus: Mediator als Brücke
 
 Im Async-Modus antwortet der Mediator nach jeder Nachricht:
+
 - Fasst zusammen, was die Person gesagt hat
 - Stellt Rückfragen
 - Wenn die andere Person zurückkommt: "Seit deinem letzten Besuch hat [Person] geschrieben. Hier ist die Zusammenfassung..."
@@ -349,6 +355,7 @@ Im Async-Modus antwortet der Mediator nach jeder Nachricht:
 Ersetze die statische Bootstrap-Begrüßung durch eine LLM-generierte:
 
 **Input an das LLM:**
+
 - Konflikttyp (aus `conflict_classification`)
 - Beziehungstyp
 - Anzahl Private-Nachrichten pro Person
@@ -356,12 +363,14 @@ Ersetze die statische Bootstrap-Begrüßung durch eine LLM-generierte:
 - Sprache(n)
 
 **Output:**
+
 - Begrüßung die bestätigt, dass der Mediator mit beiden gesprochen hat
 - Nennt das Thema abstrakt ("Es geht um Kommunikation im Zusammenleben" statt "Person A sagt du räumst nie auf")
 - Lädt Person B explizit ein, wenn deren Private Phase kürzer war
 - Erklärt die Gesprächsregeln
 
 **Guardrail:** Prompt enthält explizite Verbote:
+
 - "Nenne KEINE spezifischen Aussagen aus den privaten Gesprächen"
 - "Nenne KEINE Gefühle die eine Person geäußert hat"
 - "Nenne KEINE konkreten Vorfälle die erzählt wurden"
@@ -370,12 +379,12 @@ Ersetze die statische Bootstrap-Begrüßung durch eine LLM-generierte:
 
 #### 4.1 `transition_mode` Vereinfachung
 
-| Alt | Neu | Verhalten |
-|---|---|---|
-| `LIVE_SHARED` | (entfällt) | → `shared_mode: 'sync'` |
-| `ASYNC_SHARED` | (entfällt) | → `shared_mode: 'async'` |
+| Alt                                        | Neu        | Verhalten                              |
+| ------------------------------------------ | ---------- | -------------------------------------- |
+| `LIVE_SHARED`                              | (entfällt) | → `shared_mode: 'sync'`                |
+| `ASYNC_SHARED`                             | (entfällt) | → `shared_mode: 'async'`               |
 | `ASYNC_SHARED + high intensity` (Shielded) | (entfällt) | → Message Gate evaluiert pro Nachricht |
-| `SAFE_FRAME_REFERRAL` | Bleibt | Keine Änderung (Room wird geschlossen) |
+| `SAFE_FRAME_REFERRAL`                      | Bleibt     | Keine Änderung (Room wird geschlossen) |
 
 `transition_mode` auf der Room-Ebene wird auf `'SHARED'` oder `'SAFE_FRAME_REFERRAL'` reduziert.
 Die Intensitäts-Bewertung bleibt — sie fließt in den Message Gate Evaluator ein statt in einen Room-weiten Modus.
@@ -393,11 +402,13 @@ Die Intensitäts-Bewertung bleibt — sie fließt in den Message Gate Evaluator 
 ## Migrationsstrategie
 
 **Rückwärtskompatibilität:**
+
 - `visibility = NULL` (alle bestehenden Nachrichten) → verhalten sich wie bisher (nur eigene sichtbar)
 - `transition_mode` bleibt als Column, wird aber nicht mehr für LIVE/ASYNC Unterscheidung genutzt
 - Frontend-Filter bleibt als Defense-in-Depth, RLS ist die Authority
 
 **Rollout:**
+
 1. Migration deployen (neue Columns, RLS-Update) — **kein Breaking Change**
 2. Edge Function mit `send_shared` Action deployen
 3. Frontend-Update: Shared Room nutzt `send_shared`, zeigt `direct`-Nachrichten
@@ -409,43 +420,47 @@ Die Intensitäts-Bewertung bleibt — sie fließt in den Message Gate Evaluator 
 ## Betroffene Dateien
 
 ### Edge Function (supabase/functions/mediate/)
-| Datei | Änderung |
-|---|---|
-| `index.ts` | Neues Routing für `send_shared` Action |
-| `actions.ts` | Neuer `handleSendSharedAction()` Handler |
-| `middleware.ts` | `send_shared` in Action-Union |
-| `types.ts` | `send_shared` in `MediationRequestBody`, `GateResult` Type |
-| **NEU** `message-gate.ts` | Per-Message Evaluator mit Trail-Check + `shouldInterject` |
-| **NEU** `prompts/mediated-reframe.ts` | Prompt für Umformulierung mediierter Nachrichten |
-| **NEU** `prompts/interjection.ts` | Prompt für proaktiven Mediator-Einwurf bei retrospektiver Eskalation |
-| `prompts/shared-bootstrap.ts` | Statisch → LLM-generiert |
-| `shared-barrier.ts` | Nur im Sync-Modus aktiv, Async-Check |
-| `mediation-flow.ts` | `getBridgePromptOptions()` vereinfachen, `isShieldedAsync()` entfernen |
-| `stage-routing.ts` | Shared-Prompt-Bau ohne Modus-Switches |
-| `prompts/shared.ts` | Async-Overlay, Shielded-Overlay entfernen; neuer Abschnitt für Gate-Kontext |
-| `situation-gate.ts` | `buildTransitionDecision()` → nur noch SHARED vs SAFE_FRAME_REFERRAL |
+
+| Datei                                 | Änderung                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------- |
+| `index.ts`                            | Neues Routing für `send_shared` Action                                      |
+| `actions.ts`                          | Neuer `handleSendSharedAction()` Handler                                    |
+| `middleware.ts`                       | `send_shared` in Action-Union                                               |
+| `types.ts`                            | `send_shared` in `MediationRequestBody`, `GateResult` Type                  |
+| **NEU** `message-gate.ts`             | Per-Message Evaluator mit Trail-Check + `shouldInterject`                   |
+| **NEU** `prompts/mediated-reframe.ts` | Prompt für Umformulierung mediierter Nachrichten                            |
+| **NEU** `prompts/interjection.ts`     | Prompt für proaktiven Mediator-Einwurf bei retrospektiver Eskalation        |
+| `prompts/shared-bootstrap.ts`         | Statisch → LLM-generiert                                                    |
+| `shared-barrier.ts`                   | Nur im Sync-Modus aktiv, Async-Check                                        |
+| `mediation-flow.ts`                   | `getBridgePromptOptions()` vereinfachen, `isShieldedAsync()` entfernen      |
+| `stage-routing.ts`                    | Shared-Prompt-Bau ohne Modus-Switches                                       |
+| `prompts/shared.ts`                   | Async-Overlay, Shielded-Overlay entfernen; neuer Abschnitt für Gate-Kontext |
+| `situation-gate.ts`                   | `buildTransitionDecision()` → nur noch SHARED vs SAFE_FRAME_REFERRAL        |
 
 ### Frontend (src/)
-| Datei | Änderung |
-|---|---|
-| `hooks/chatRoom/sendMessageFlow.ts` | Scope-abhängiger Insert (shared → Edge Function) |
-| `hooks/useChatRoom.ts` | Neuer `sendShared()` Dependency |
-| `screens/SharedRoomScreen.tsx` | Gegenüber-Nachrichten anzeigen, Async-Banner |
-| `services/mediation.ts` | `sendSharedMessage()` Service-Funktion |
+
+| Datei                                | Änderung                                              |
+| ------------------------------------ | ----------------------------------------------------- |
+| `hooks/chatRoom/sendMessageFlow.ts`  | Scope-abhängiger Insert (shared → Edge Function)      |
+| `hooks/useChatRoom.ts`               | Neuer `sendShared()` Dependency                       |
+| `screens/SharedRoomScreen.tsx`       | Gegenüber-Nachrichten anzeigen, Async-Banner          |
+| `services/mediation.ts`              | `sendSharedMessage()` Service-Funktion                |
 | `components/AsyncMessageWrapper.tsx` | Nur noch für echtes Async, nicht als Modus-Dekoration |
-| `types.ts` | `Message.visibility` Feld |
+| `types.ts`                           | `Message.visibility` Feld                             |
 
 ### Migrations (supabase/migrations/)
-| Datei | Inhalt |
-|---|---|
+
+| Datei                                 | Inhalt                                                |
+| ------------------------------------- | ----------------------------------------------------- |
 | **NEU** `YYYYMMDD_shared_room_v2.sql` | `visibility` Column, RLS-Update, `shared_mode` Column |
 
 ### Tests
-| Datei | Änderung |
-|---|---|
-| **NEU** `tests/unit/message-gate.test.ts` | Gate-Evaluator Tests |
+
+| Datei                                           | Änderung                            |
+| ----------------------------------------------- | ----------------------------------- |
+| **NEU** `tests/unit/message-gate.test.ts`       | Gate-Evaluator Tests                |
 | **NEU** `tests/unit/send-shared-action.test.ts` | Integration-Test für den neuen Flow |
-| `tests/unit/shared-barrier.test.ts` | Anpassen für Sync-Only Barrier |
+| `tests/unit/shared-barrier.test.ts`             | Anpassen für Sync-Only Barrier      |
 
 ---
 
@@ -465,11 +480,12 @@ Die Intensitäts-Bewertung bleibt — sie fließt in den Message Gate Evaluator 
 
 Wenn der Message Gate eine Nachricht als `mediated` einstuft und der Mediator sie umformuliert, sieht die empfangende Person einen dezenten Hinweis unterhalb der Mediator-Bubble:
 
-> *„Der Dritte hat diese Aussage in eigenen Worten zusammengefasst."*
+> _„Der Dritte hat diese Aussage in eigenen Worten zusammengefasst."_
 
 **Begründung:** Transparenz ist ein Kernprinzip der GFK. Wenn der Mediator Inhalte verändert, ohne das kenntlich zu machen, untergräbt das das Vertrauen in den Prozess. Die Person soll wissen, dass sie eine Interpretation liest, nicht die Originalworte — genau wie in einer realen Mediation, wo der Mediator sagt: „Wenn ich das richtig verstehe, meinst du…"
 
 **Implementierung:**
+
 - Mediator-Bubble bekommt ein `metadata.gate_mediated: true` Flag
 - `SharedRoomScreen.tsx` rendert bei diesem Flag einen `<Text style={styles.mediatedHint}>` unterhalb des Bubble-Texts
 - Hint-Text kommt aus i18n (`chat.mediatedHint`)
@@ -482,6 +498,7 @@ Jeder Teilnehmer kann jederzeit in den „Alles mediiert"-Modus wechseln. Das be
 **Begründung:** Manche Menschen fühlen sich in einer Konfliktsituation grundsätzlich unsicher und wollen nicht riskieren, dass eine Formulierung durchkommt, die sie triggert. Das ist ein legitimes Schutzbedürfnis. Da der Modus pro Person gilt und die andere Seite nichts davon erfährt, entsteht kein Machtgefälle.
 
 **Implementierung:**
+
 - Neues Feld `room_participants.full_mediation` (boolean, default `false`)
 - Toggle im SharedRoom-Header (Zahnrad-Icon oder Shield-Icon)
 - Bestätigungsdialog: „Möchtest du, dass alle Nachrichten deines Gegenübers vom Mediator zusammengefasst werden? Du kannst das jederzeit wieder ändern."
@@ -489,6 +506,7 @@ Jeder Teilnehmer kann jederzeit in den „Alles mediiert"-Modus wechseln. Das be
 - RLS-Policy bleibt unverändert (filtert bereits nach `visibility`)
 
 **Migration:**
+
 ```sql
 ALTER TABLE public.room_participants
   ADD COLUMN full_mediation BOOLEAN DEFAULT false;
@@ -519,15 +537,12 @@ function evaluateSharedMessage(
 
   // Retrospektive Eskalation: Trail zeigt Aufwärtstrend
   // obwohl aktuelle Nachricht einzeln betrachtet unkritisch ist
-  if (currentTrail?.trend === 'escalating' &&
-      currentTrail.sustained_high_turns >= 2 &&
-      !shouldMediate) {
+  if (currentTrail?.trend === 'escalating' && currentTrail.sustained_high_turns >= 2 && !shouldMediate) {
     return {
-      shouldMediate: false,       // Nachricht bleibt direct
-      shouldInterject: true,      // Mediator schaltet sich ein
+      shouldMediate: false, // Nachricht bleibt direct
+      shouldInterject: true, // Mediator schaltet sich ein
       reason: 'retrospective_escalation_trend',
-      signals: [`trail_trend:${currentTrail.trend}`,
-                `sustained_high:${currentTrail.sustained_high_turns}`],
+      signals: [`trail_trend:${currentTrail.trend}`, `sustained_high:${currentTrail.sustained_high_turns}`],
       intensity: assessment.level,
     };
   }
@@ -535,9 +550,10 @@ function evaluateSharedMessage(
 ```
 
 **Neuer GateResult-Typ:**
+
 ```typescript
 interface GateResult {
-  shouldMediate: boolean;   // Nachricht umformulieren?
+  shouldMediate: boolean; // Nachricht umformulieren?
   shouldInterject: boolean; // Mediator-Einwurf nach der Nachricht?
   reason: string;
   signals: string[];
@@ -546,6 +562,7 @@ interface GateResult {
 ```
 
 **Drei Reaktionsstufen:**
+
 1. **`shouldMediate: false, shouldInterject: false`** → Nachricht geht `direct` durch, kein Mediator-Kommentar
 2. **`shouldMediate: false, shouldInterject: true`** → Nachricht geht `direct` durch, aber der Mediator postet danach einen moderierenden Einwurf: „Ich merke, dass die Spannung steigt. Lasst uns kurz innehalten — was braucht ihr gerade beide?"
 3. **`shouldMediate: true`** → Nachricht wird umformuliert, Gegenüber sieht nur die Mediator-Version
@@ -575,24 +592,27 @@ Du zitierst KEINE spezifischen Aussagen. Du beschreibst nur die Dynamik.
 Zusätzlich zu den in Phase 1–4 genannten Dateien:
 
 ### Für Transparenz-Label (Entscheidung 1)
-| Datei | Änderung |
-|---|---|
+
+| Datei                              | Änderung                                                          |
+| ---------------------------------- | ----------------------------------------------------------------- |
 | `src/screens/SharedRoomScreen.tsx` | `mediatedHint` unter Mediator-Bubble bei `gate_mediated` Metadata |
-| `src/i18n/locales/*.json` | Neuer Key `chat.mediatedHint` in allen 21 Sprachen |
+| `src/i18n/locales/*.json`          | Neuer Key `chat.mediatedHint` in allen 21 Sprachen                |
 
 ### Für Vollmediation-Opt-in (Entscheidung 2)
-| Datei | Änderung |
-|---|---|
-| **NEU** Migration `_full_mediation.sql` | `room_participants.full_mediation` Column |
-| `src/screens/SharedRoomScreen.tsx` | Toggle-Button im Header |
-| `src/lib/db/rooms.ts` | `setFullMediation()` / `getFullMediation()` Queries |
-| `supabase/functions/mediate/message-gate.ts` | Empfänger-Check auf `full_mediation` |
-| `src/i18n/locales/*.json` | Keys für Toggle-Dialog |
+
+| Datei                                        | Änderung                                            |
+| -------------------------------------------- | --------------------------------------------------- |
+| **NEU** Migration `_full_mediation.sql`      | `room_participants.full_mediation` Column           |
+| `src/screens/SharedRoomScreen.tsx`           | Toggle-Button im Header                             |
+| `src/lib/db/rooms.ts`                        | `setFullMediation()` / `getFullMediation()` Queries |
+| `supabase/functions/mediate/message-gate.ts` | Empfänger-Check auf `full_mediation`                |
+| `src/i18n/locales/*.json`                    | Keys für Toggle-Dialog                              |
 
 ### Für Retrospektive Eskalation (Entscheidung 3)
-| Datei | Änderung |
-|---|---|
-| `supabase/functions/mediate/message-gate.ts` | Trail-Check, `shouldInterject` in GateResult |
-| **NEU** `supabase/functions/mediate/prompts/interjection.ts` | Prompt für Mediator-Einwurf |
-| `supabase/functions/mediate/actions.ts` | `handleSendSharedAction` handled Interjection-Fall |
-| **NEU** `tests/unit/message-gate-retrospective.test.ts` | Tests für Trail-basierte Eskalation |
+
+| Datei                                                        | Änderung                                           |
+| ------------------------------------------------------------ | -------------------------------------------------- |
+| `supabase/functions/mediate/message-gate.ts`                 | Trail-Check, `shouldInterject` in GateResult       |
+| **NEU** `supabase/functions/mediate/prompts/interjection.ts` | Prompt für Mediator-Einwurf                        |
+| `supabase/functions/mediate/actions.ts`                      | `handleSendSharedAction` handled Interjection-Fall |
+| **NEU** `tests/unit/message-gate-retrospective.test.ts`      | Tests für Trail-basierte Eskalation                |

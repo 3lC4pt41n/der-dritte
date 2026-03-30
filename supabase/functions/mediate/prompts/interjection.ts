@@ -11,10 +11,7 @@
 
 import type { SupportedLanguage } from '../types.ts';
 
-export function buildInterjectionPrompt(
-  language: SupportedLanguage,
-  trailSignals: string[],
-): string {
+export function buildInterjectionPrompt(language: SupportedLanguage, trailSignals: string[]): string {
   const signalContext = trailSignals.join(', ');
 
   if (language === 'de') {

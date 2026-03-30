@@ -20,11 +20,7 @@ import { isGermanLanguage } from './shared.ts';
  * 4. Invites both to share their perspective
  * 5. Explains async turn-taking if applicable
  */
-export function buildSharedBootstrapGreeting(
-  language: SupportedLanguage,
-  roomTitle?: string,
-  isAsync = false,
-): string {
+export function buildSharedBootstrapGreeting(language: SupportedLanguage, roomTitle?: string, isAsync = false): string {
   if (isGermanLanguage(language)) {
     const topicLine = roomTitle ? `\n\nEuer Thema: „${roomTitle}".` : '';
     const asyncNote = isAsync
