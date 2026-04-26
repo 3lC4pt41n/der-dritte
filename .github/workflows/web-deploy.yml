@@ -3,8 +3,18 @@ name: Web Build & Deploy
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+    paths:
+      - 'App.tsx'
+      - 'src/**'
+      - 'assets/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'app.json'
+      - '.github/workflows/web-deploy.yml'
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -13,6 +23,9 @@ env:
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
   EXPO_PUBLIC_REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
   EXPO_PUBLIC_REVENUECAT_GOOGLE_API_KEY: ${{ secrets.REVENUECAT_GOOGLE_API_KEY }}
+  EXPO_PUBLIC_POSTHOG_API_KEY: ${{ secrets.EXPO_PUBLIC_POSTHOG_API_KEY || secrets.POSTHOG_API_KEY }}
+  EXPO_PUBLIC_POSTHOG_HOST: https://eu.i.posthog.com
+  EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.EXPO_PUBLIC_SENTRY_DSN || secrets.SENTRY_DSN }}
 
 concurrency:
   group: web-deploy-${{ github.ref }}
@@ -51,6 +64,18 @@ jobs:
           base_url="https://${SUPABASE_PROJECT_ID}.supabase.co"
           echo "EXPO_PUBLIC_SUPABASE_URL=${base_url}" >> "$GITHUB_ENV"
           echo "EXPO_PUBLIC_API_URL=${base_url}/functions/v1" >> "$GITHUB_ENV"
+
+      - name: Validate frontend analytics env
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "${EXPO_PUBLIC_POSTHOG_API_KEY:-}" ]] || missing+=("EXPO_PUBLIC_POSTHOG_API_KEY")
+          [[ -n "${EXPO_PUBLIC_POSTHOG_HOST:-}" ]] || missing+=("EXPO_PUBLIC_POSTHOG_HOST")
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing required GitHub secret/env for web analytics: ${missing[*]}"
+            exit 1
+          fi
 
       - name: Export web build
         run: npx expo export --platform web --output-dir dist
