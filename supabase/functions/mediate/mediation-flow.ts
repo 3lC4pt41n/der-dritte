@@ -3,6 +3,7 @@
 // ============================================================
 
 import { captureException } from '../_shared/sentry.ts';
+import { captureEvent } from '../_shared/posthog.ts';
 import type {
   AssistantMessagePhase,
   ConflictConfidence,
@@ -73,10 +74,47 @@ export interface MediationTurnLog {
 }
 
 // eslint-disable-next-line no-console
-const mediationTurnLogger = console.info.bind(console);
+let mediationTurnLogger = console.info.bind(console);
+let mediationTurnCaptureEvent = captureEvent;
 
-export function logMediationTurn(log: MediationTurnLog): void {
+export function resolveMediationTurnDistinctId(log: Pick<MediationTurnLog, 'room_id'>, distinctId?: string | null): string {
+  const candidate = distinctId?.trim();
+  if (candidate) {
+    return candidate;
+  }
+
+  const roomId = log.room_id.trim();
+  return roomId || 'edge-anonymous';
+}
+
+export function setMediationTurnLoggerForTest(logger: (message: string) => void): void {
+  mediationTurnLogger = logger;
+}
+
+export function setMediationTurnCaptureEventForTest(capture: typeof captureEvent): void {
+  mediationTurnCaptureEvent = capture;
+}
+
+export function resetMediationTurnTestHooks(): void {
+  mediationTurnLogger = console.info.bind(console);
+  mediationTurnCaptureEvent = captureEvent;
+}
+
+export function logMediationTurn(log: MediationTurnLog, distinctId?: string | null): void {
   mediationTurnLogger(`[mediation-turn-log] ${JSON.stringify(log)}`);
+
+  try {
+    mediationTurnCaptureEvent({
+      distinctId: resolveMediationTurnDistinctId(log, distinctId),
+      event: 'mediation_turn',
+      properties: {
+        ...log,
+        source: 'edge_mediate',
+      },
+    });
+  } catch (err) {
+    console.warn('[mediation-turn-log] PostHog capture failed:', err);
+  }
 }
 
 // Prompt version constants for tracking
@@ -566,20 +604,23 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
         hasConcreteStep: false,
       });
 
-      logMediationTurn({
-        room_id: roomId,
-        scope,
-        mode: 'SHARED_BRIDGE',
-        prompt_version: 'shared_exit_gate:v3.0',
-        safety_flag: 'none',
-        essence_card_created: false,
-        transition_mode: nextTransitionMode ?? undefined,
-        intensity_level: promptIntensityAssessment.level,
-        intensity_signals: promptIntensityAssessment.signals,
-        ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
-        shielded: isShieldedAsync(nextTransitionMode, promptIntensityAssessment),
-        exit_reason: exitAssessment.reason,
-      });
+      logMediationTurn(
+        {
+          room_id: roomId,
+          scope,
+          mode: 'SHARED_BRIDGE',
+          prompt_version: 'shared_exit_gate:v3.0',
+          safety_flag: 'none',
+          essence_card_created: false,
+          transition_mode: nextTransitionMode ?? undefined,
+          intensity_level: promptIntensityAssessment.level,
+          intensity_signals: promptIntensityAssessment.signals,
+          ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
+          shielded: isShieldedAsync(nextTransitionMode, promptIntensityAssessment),
+          exit_reason: exitAssessment.reason,
+        },
+        userId,
+      );
 
       return {
         mediator_message: mediatorMessage,
@@ -800,26 +841,29 @@ export async function runSingleLanguageFlow(params: RunSingleLanguageFlowParams)
   }
 
   // Structured turn logging for future A/B testing
-  logMediationTurn({
-    room_id: roomId,
-    scope,
-    mode: activeMode,
-    prompt_version: PROMPT_VERSIONS[activeMode] ?? `${activeMode}:unknown`,
-    safety_flag: 'none',
-    essence_card_created: essenceCardCreated,
-    transition_mode: transitionMode ?? undefined,
-    intensity_level: intensityAssessment?.level,
-    intensity_signals: intensityAssessment?.signals,
-    ...getTurnLogMetadata(intensityAssessment ?? null, intensityTrail, usedStructureSurfacing, deliveredDiagnostic),
-    shielded: isShieldedAsync(transitionMode, intensityAssessment ?? null),
-    // S6-light: log structured output metadata
-    ...(scope === 'shared' && activeMode === 'SHARED_BRIDGE'
-      ? {
-          structured_target: structuredTarget,
-          structured_parsed: internalReasoning !== null || structuredTarget !== 'both',
-        }
-      : {}),
-  });
+  logMediationTurn(
+    {
+      room_id: roomId,
+      scope,
+      mode: activeMode,
+      prompt_version: PROMPT_VERSIONS[activeMode] ?? `${activeMode}:unknown`,
+      safety_flag: 'none',
+      essence_card_created: essenceCardCreated,
+      transition_mode: transitionMode ?? undefined,
+      intensity_level: intensityAssessment?.level,
+      intensity_signals: intensityAssessment?.signals,
+      ...getTurnLogMetadata(intensityAssessment ?? null, intensityTrail, usedStructureSurfacing, deliveredDiagnostic),
+      shielded: isShieldedAsync(transitionMode, intensityAssessment ?? null),
+      // S6-light: log structured output metadata
+      ...(scope === 'shared' && activeMode === 'SHARED_BRIDGE'
+        ? {
+            structured_target: structuredTarget,
+            structured_parsed: internalReasoning !== null || structuredTarget !== 'both',
+          }
+        : {}),
+    },
+    userId,
+  );
 
   // S6-light: Log internal reasoning separately (not in structured turn log to avoid bloat)
   if (internalReasoning) {
@@ -839,6 +883,7 @@ interface RunBilingualFlowParams {
   adminClient: EdgeSupabaseClient;
   roomId: string;
   threadId: string;
+  userId: string;
   mode: MediationMode;
   messageText: string;
   context: ConversationContextResult;
@@ -860,6 +905,7 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     adminClient,
     roomId,
     threadId,
+    userId,
     mode,
     messageText,
     context,
@@ -939,20 +985,23 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
       hasConcreteStep: false,
     });
 
-    logMediationTurn({
-      room_id: roomId,
-      scope: 'shared',
-      mode: 'SHARED_BRIDGE',
-      prompt_version: 'shared_exit_gate:v3.0',
-      safety_flag: 'none',
-      essence_card_created: false,
-      transition_mode: nextTransitionMode ?? undefined,
-      intensity_level: promptIntensityAssessment.level,
-      intensity_signals: promptIntensityAssessment.signals,
-      ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
-      shielded: isShieldedAsync(nextTransitionMode, promptIntensityAssessment),
-      exit_reason: exitAssessment.reason,
-    });
+    logMediationTurn(
+      {
+        room_id: roomId,
+        scope: 'shared',
+        mode: 'SHARED_BRIDGE',
+        prompt_version: 'shared_exit_gate:v3.0',
+        safety_flag: 'none',
+        essence_card_created: false,
+        transition_mode: nextTransitionMode ?? undefined,
+        intensity_level: promptIntensityAssessment.level,
+        intensity_signals: promptIntensityAssessment.signals,
+        ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
+        shielded: isShieldedAsync(nextTransitionMode, promptIntensityAssessment),
+        exit_reason: exitAssessment.reason,
+      },
+      userId,
+    );
 
     return {
       mediator_message: currentMessage,
@@ -1099,21 +1148,24 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
   );
 
   // Structured turn logging for future A/B testing
-  logMediationTurn({
-    room_id: roomId,
-    scope: 'shared',
-    mode,
-    prompt_version: PROMPT_VERSIONS[mode] ?? `${mode}:unknown`,
-    safety_flag: 'none',
-    essence_card_created: true,
-    transition_mode: roomTransitionMode ?? undefined,
-    intensity_level: promptIntensityAssessment.level,
-    intensity_signals: promptIntensityAssessment.signals,
-    ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
-    shielded: isShieldedAsync(roomTransitionMode, promptIntensityAssessment),
-    // S6-light: log structured output metadata for bilingual flow
-    ...(mode === 'SHARED_BRIDGE' ? { structured_parsed: bilingualReasoningCurrent !== null || bilingualReasoningOther !== null } : {}),
-  });
+  logMediationTurn(
+    {
+      room_id: roomId,
+      scope: 'shared',
+      mode,
+      prompt_version: PROMPT_VERSIONS[mode] ?? `${mode}:unknown`,
+      safety_flag: 'none',
+      essence_card_created: true,
+      transition_mode: roomTransitionMode ?? undefined,
+      intensity_level: promptIntensityAssessment.level,
+      intensity_signals: promptIntensityAssessment.signals,
+      ...getTurnLogMetadata(promptIntensityAssessment, promptIntensityTrail),
+      shielded: isShieldedAsync(roomTransitionMode, promptIntensityAssessment),
+      // S6-light: log structured output metadata for bilingual flow
+      ...(mode === 'SHARED_BRIDGE' ? { structured_parsed: bilingualReasoningCurrent !== null || bilingualReasoningOther !== null } : {}),
+    },
+    userId,
+  );
 
   // S6-light: Log internal reasoning for bilingual flow
   if (bilingualReasoningCurrent) {

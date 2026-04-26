@@ -403,6 +403,7 @@ serve(async (req: Request) => {
         adminClient,
         roomId: room_id,
         threadId: thread_id,
+        userId: user.id,
         mode,
         messageText,
         context,
