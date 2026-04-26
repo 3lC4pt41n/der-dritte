@@ -96,6 +96,7 @@ export function setMediationTurnCaptureEventForTest(capture: typeof captureEvent
 }
 
 export function resetMediationTurnTestHooks(): void {
+  // eslint-disable-next-line no-console
   mediationTurnLogger = console.info.bind(console);
   mediationTurnCaptureEvent = captureEvent;
 }
