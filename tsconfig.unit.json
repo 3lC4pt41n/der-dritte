@@ -9,6 +9,6 @@
     "outDir": "./node_modules/.cache/unit-tests",
     "rootDir": "./src"
   },
-  "include": ["src/hooks/chatRoom/**/*.ts"],
+  "include": ["src/hooks/chatRoom/**/*.ts", "src/lib/identityHash.ts"],
   "exclude": ["node_modules", "supabase/**", ".expo/**", "android/**", "ios/**"]
 }

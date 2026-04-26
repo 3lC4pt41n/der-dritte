@@ -17,12 +17,24 @@ import OnboardingScreen from './src/screens/OnboardingScreen';
 import { PostHogProvider } from 'posthog-react-native';
 import { initSentry, setSentryUser, clearSentryUser, Sentry } from './src/lib/sentry';
 import { initAnalytics, identify as identifyUser, resetAnalytics, track, getPostHogClient } from './src/lib/analytics';
+import { hashEmailForAnalytics } from './src/lib/identityHash';
 
 const ONBOARDING_KEY = '@derdritte/onboarding_completed';
 
 // Initialize Sentry and Analytics as early as possible
 initSentry();
 initAnalytics();
+
+async function buildAnalyticsIdentityTraits(email?: string | null): Promise<{ email_hash: string }> {
+  if (!email) return { email_hash: '' };
+
+  try {
+    return { email_hash: await hashEmailForAnalytics(email) };
+  } catch (error) {
+    console.error('Analytics email hash error:', error);
+    return { email_hash: '' };
+  }
+}
 
 function App() {
   const { t } = useTranslation();
@@ -33,6 +45,7 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
+    let analyticsIdentifyRun = 0;
 
     const bootstrapPromise = (async () => {
       const [storedLanguage, onboardingState] = await Promise.all([getStoredLanguage(), AsyncStorage.getItem(ONBOARDING_KEY)]);
@@ -63,8 +76,12 @@ function App() {
           data: { session },
         } = await supabase.auth.getSession();
         if (session?.user) {
+          const identifyRun = ++analyticsIdentifyRun;
           setSentryUser(session.user.id, session.user.email);
-          identifyUser(session.user.id, { email: session.user.email ?? '' });
+          const traits = await buildAnalyticsIdentityTraits(session.user.email);
+          if (!cancelled && identifyRun === analyticsIdentifyRun) {
+            identifyUser(session.user.id, traits);
+          }
           await initPurchases(session.user.id);
           await syncProfileFromAuthMetadata(session.user);
           if (storedLanguage) {
@@ -105,13 +122,23 @@ function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session?.user) {
+        analyticsIdentifyRun += 1;
         clearSentryUser();
         resetAnalytics();
       } else {
         // Keep the auth callback synchronous. Supabase documents async callbacks
         // with nested Supabase calls as a deadlock risk on the shared client.
+        const identifyRun = ++analyticsIdentifyRun;
         setSentryUser(session.user.id, session.user.email);
-        identifyUser(session.user.id, { email: session.user.email ?? '' });
+        void buildAnalyticsIdentityTraits(session.user.email)
+          .then((traits) => {
+            if (!cancelled && identifyRun === analyticsIdentifyRun) {
+              identifyUser(session.user.id, traits);
+            }
+          })
+          .catch((error) => {
+            console.error('Analytics identify error:', error);
+          });
       }
 
       setTimeout(() => {
