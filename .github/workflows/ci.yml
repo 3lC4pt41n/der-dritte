@@ -95,6 +95,9 @@ jobs:
       - name: Run TypeScript check
         run: npm run typecheck
 
+      - name: Run frontend PostHog workflow guard
+        run: npm run test:posthog-frontend
+
       - name: Run Edge Function type check
         run: npm run test:edge
 

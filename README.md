@@ -271,8 +271,8 @@ npm run web
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`      | optional            | zusaetzlicher iOS Client fuer Google Sign-In                  |
 | `EXPO_PUBLIC_SENTRY_DSN`                | empfohlen           | Client-Side Sentry                                            |
 | `EXPO_PUBLIC_SENTRY_ENABLE_IN_DEV`      | optional            | aktiviert Sentry lokal in Dev Builds                          |
-| `EXPO_PUBLIC_POSTHOG_API_KEY`           | optional            | Analytics via PostHog HTTP API                                |
-| `EXPO_PUBLIC_POSTHOG_HOST`              | optional            | Default ist `https://eu.i.posthog.com`                        |
+| `EXPO_PUBLIC_POSTHOG_API_KEY`           | ja fuer Beta        | Analytics via PostHog Frontend SDK                            |
+| `EXPO_PUBLIC_POSTHOG_HOST`              | empfohlen           | Default ist `https://eu.i.posthog.com`                        |
 | `EXPO_PUBLIC_LEGAL_BASE_URL`            | optional            | Base-URL fuer gehostete Legal-Seiten                          |
 
 Hinweise:

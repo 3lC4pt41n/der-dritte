@@ -14,6 +14,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test:db:security": "node ./scripts/check-supabase-security.cjs",
+    "test:posthog-frontend": "node ./scripts/check-posthog-frontend.cjs",
     "test:edge": "bash ./scripts/check-edge.sh",
     "build:check": "bash ./scripts/validate-build.sh",
     "hooks:install": "git config core.hooksPath .githooks",

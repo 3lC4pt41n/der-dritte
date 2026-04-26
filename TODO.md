@@ -81,6 +81,13 @@
 - [ ] Side-Project-Stunden-Realität dokumentiert (mind. 2 Wochen Tracking)
 - [ ] Tim hat die Diagnose gelesen und freigegeben
 
+## 🔥 NEW Pre-Beta-Blocker (entdeckt 2026-04-26 via Cowork-Browser-Automation)
+
+- [x] ~~Frontend-PostHog-Tracking ist auf Web kaputt — Root-Cause IDENTIFIZIERT (2026-04-26 Cowork-Audit von web-deploy.yml + git tags).~~ Codex-Fix umgesetzt: Web-Deploy triggert jetzt auf relevante Pushes nach `main`, exportiert `EXPO_PUBLIC_POSTHOG_API_KEY`/`EXPO_PUBLIC_POSTHOG_HOST`, akzeptiert `POSTHOG_API_KEY` als Fallback und validiert den Key hart vor `expo export`. EAS Build/Update bekommen dieselbe Frontend-Env. Re-Test in PostHog nach Deploy bleibt offen. — Owner: Codex (Fix) / Tim oder Cowork (Re-Test)
+- [x] ~~Web-Deploy-Pipeline veraltet (5 Wochen, 64 Commits Lücke).~~ Push-to-main-Trigger für relevante Web-App-Dateien ergänzt.
+- [ ] **GitHub-Secrets Inventar prüfen (Tim-Aufgabe)**: Mindestens `EXPO_PUBLIC_POSTHOG_API_KEY` oder `POSTHOG_API_KEY` muss als Repo-Secret vorhanden sein; optional `EXPO_PUBLIC_SENTRY_DSN` oder `SENTRY_DSN`. `EXPO_PUBLIC_POSTHOG_HOST` ist im Workflow auf `https://eu.i.posthog.com` gesetzt. — Owner: Tim — ETA: vor nächstem Web-Deploy
+- [ ] **PostHog-Funnel-Setup ist BLOCKIERT bis Re-Test grün ist.** Code-Fix ist da; jetzt Web-Deploy laufen lassen und Cowork-Browser-Automation erneut ausführen. Sobald Frontend-Events im Activity-Log auftauchen, Funnel-Setup starten. — Owner: Cowork (wartet auf Deploy/Re-Test) — ETA: nach Frontend-Fix-Deploy
+
 ## 🚧 Blocker
 
 - **TODO.md-Reset durch Branch-Merge** (heute aufgetaucht, rekonstruiert). Falls noch andere Files betroffen sind, vor Sessionende verifizieren.
