@@ -6,6 +6,7 @@
 //
 // Required Supabase Secrets:
 //   REVENUECAT_WEBHOOK_SECRET – shared secret for Authorization header
+//   ALLOW_SANDBOX_WEBHOOK    – set to "true" only on staging/test projects
 //   SUPABASE_SERVICE_ROLE_KEY – auto-set by Supabase
 //   SUPABASE_URL             – auto-set by Supabase
 // ============================================================
@@ -165,6 +166,8 @@ interface Database {
 // ---------------------------------------------------------------------------
 
 /** Resolve a store product ID to our canonical RC product ID. */
+type EnvReader = (key: string) => string | undefined;
+
 export function resolveProductId(rawProductId: string): string | null {
   // Direct match (RC product ID)
   if (CONSUMABLE_PRODUCTS[rawProductId] !== undefined) return rawProductId;
@@ -180,13 +183,18 @@ export function resolveProductId(rawProductId: string): string | null {
   return null;
 }
 
-function getAdminClient() {
+export function getAdminClient() {
   return createClient<Database>(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 
-type AdminClient = ReturnType<typeof getAdminClient>;
+export type AdminClient = ReturnType<typeof getAdminClient>;
+
+export interface RevenueCatWebhookHandlerDeps {
+  getEnv: EnvReader;
+  getAdminClient: () => AdminClient;
+}
 
 function isValidUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -197,6 +205,14 @@ function jsonResp(body: unknown, status = 200) {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
+}
+
+export function allowSandboxWebhook(getEnv: EnvReader = (key) => Deno.env.get(key) ?? undefined): boolean {
+  return getEnv('ALLOW_SANDBOX_WEBHOOK') === 'true';
+}
+
+export function shouldSkipSandboxEvent(event: RevenueCatEvent, getEnv?: EnvReader): boolean {
+  return event.environment === 'SANDBOX' && !allowSandboxWebhook(getEnv);
 }
 
 // ---------------------------------------------------------------------------
@@ -397,107 +413,124 @@ export async function handleSubscriptionRefund(sb: AdminClient, userId: string, 
 // Main handler
 // ---------------------------------------------------------------------------
 
-export const handler = async (req: Request) => {
-  // CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'authorization, content-type',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      },
-    });
-  }
-
-  if (req.method !== 'POST') {
-    return jsonResp({ error: 'Method not allowed' }, 405);
-  }
-
-  // Verify authorization
-  const secret = Deno.env.get('REVENUECAT_WEBHOOK_SECRET');
-  if (secret) {
-    const auth = req.headers.get('authorization') ?? '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7) : auth;
-    if (token !== secret) {
-      console.warn('[webhook] Unauthorized request');
-      return jsonResp({ error: 'Unauthorized' }, 401);
-    }
-  }
-
-  try {
-    const { event } = (await req.json()) as RevenueCatWebhookPayload;
-
-    if (!event) {
-      return jsonResp({ error: 'No event in payload' }, 400);
-    }
-
-    // eslint-disable-next-line no-console
-    console.log(`[webhook] ${event.type} | product=${event.product_id} | user=${event.app_user_id}`);
-
-    // Skip anonymous users
-    const userId = event.app_user_id;
-    if (!userId || userId.startsWith('$RCAnonymousID:') || !isValidUuid(userId)) {
-      return jsonResp({ ok: true, skipped: true, reason: 'unresolvable_user' });
-    }
-
-    // Resolve product
-    const productId = resolveProductId(event.product_id);
-    if (!productId) {
-      console.warn(`[webhook] Unknown product: ${event.product_id}`);
-      return jsonResp({ ok: true, skipped: true, reason: 'unknown_product' });
-    }
-
-    const sb = getAdminClient();
-    const isConsumable = CONSUMABLE_PRODUCTS[productId] !== undefined;
-    const isSub = SUBSCRIPTION_PRODUCTS[productId] !== undefined;
-
-    switch (event.type) {
-      // --- Purchases ---
-      case 'INITIAL_PURCHASE':
-      case 'NON_RENEWING_PURCHASE':
-        if (isConsumable) await handleConsumablePurchase(sb, userId, productId, event);
-        if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
-        break;
-
-      // --- Subscription lifecycle ---
-      case 'RENEWAL':
-        if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
-        break;
-
-      case 'PRODUCT_CHANGE':
-        if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
-        break;
-
-      case 'CANCELLATION':
-        // User cancelled but subscription is still active until expiry – do nothing
-        // eslint-disable-next-line no-console
-        console.log(`[webhook] Cancellation noted (active until expiry) → ${userId}`);
-        break;
-
-      case 'EXPIRATION':
-        if (isSub) await handleSubscriptionExpiration(sb, userId, productId);
-        break;
-
-      case 'BILLING_ISSUE':
-        console.warn(`[webhook] Billing issue → ${userId} (${productId})`);
-        break;
-
-      case 'REFUND':
-        if (isConsumable) await handleConsumableRefund(sb, userId, productId, event);
-        if (isSub) await handleSubscriptionRefund(sb, userId, productId, event);
-        break;
-
-      default:
-        // eslint-disable-next-line no-console
-        console.log(`[webhook] Unhandled event: ${event.type}`);
-    }
-
-    return jsonResp({ ok: true });
-  } catch (err) {
-    console.error('[webhook] Error:', err);
-    return jsonResp({ error: 'Internal server error', message: (err as Error).message }, 500);
-  }
+const defaultHandlerDeps: RevenueCatWebhookHandlerDeps = {
+  getEnv: (key) => Deno.env.get(key) ?? undefined,
+  getAdminClient,
 };
+
+export function createRevenueCatWebhookHandler(deps: Partial<RevenueCatWebhookHandlerDeps> = {}): (req: Request) => Promise<Response> {
+  const runtime = { ...defaultHandlerDeps, ...deps };
+
+  return async (req: Request): Promise<Response> => {
+    // CORS preflight
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Headers': 'authorization, content-type',
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        },
+      });
+    }
+
+    if (req.method !== 'POST') {
+      return jsonResp({ error: 'Method not allowed' }, 405);
+    }
+
+    // Verify authorization
+    const secret = runtime.getEnv('REVENUECAT_WEBHOOK_SECRET');
+    if (secret) {
+      const auth = req.headers.get('authorization') ?? '';
+      const token = auth.startsWith('Bearer ') ? auth.slice(7) : auth;
+      if (token !== secret) {
+        console.warn('[webhook] Unauthorized request');
+        return jsonResp({ error: 'Unauthorized' }, 401);
+      }
+    }
+
+    try {
+      const { event } = (await req.json()) as RevenueCatWebhookPayload;
+
+      if (!event) {
+        return jsonResp({ error: 'No event in payload' }, 400);
+      }
+
+      // eslint-disable-next-line no-console
+      console.log(`[webhook] ${event.type} | product=${event.product_id} | user=${event.app_user_id}`);
+
+      // Skip anonymous users
+      const userId = event.app_user_id;
+      if (!userId || userId.startsWith('$RCAnonymousID:') || !isValidUuid(userId)) {
+        return jsonResp({ ok: true, skipped: true, reason: 'unresolvable_user' });
+      }
+
+      // Resolve product
+      const productId = resolveProductId(event.product_id);
+      if (!productId) {
+        console.warn(`[webhook] Unknown product: ${event.product_id}`);
+        return jsonResp({ ok: true, skipped: true, reason: 'unknown_product' });
+      }
+
+      if (shouldSkipSandboxEvent(event, runtime.getEnv)) {
+        // eslint-disable-next-line no-console
+        console.log(`[webhook] Sandbox event skipped: ${event.type} | product=${event.product_id} | user=${userId}`);
+        return jsonResp({ ok: true, skipped: true, reason: 'sandbox', environment: event.environment });
+      }
+
+      const sb = runtime.getAdminClient();
+      const isConsumable = CONSUMABLE_PRODUCTS[productId] !== undefined;
+      const isSub = SUBSCRIPTION_PRODUCTS[productId] !== undefined;
+
+      switch (event.type) {
+        // --- Purchases ---
+        case 'INITIAL_PURCHASE':
+        case 'NON_RENEWING_PURCHASE':
+          if (isConsumable) await handleConsumablePurchase(sb, userId, productId, event);
+          if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
+          break;
+
+        // --- Subscription lifecycle ---
+        case 'RENEWAL':
+          if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
+          break;
+
+        case 'PRODUCT_CHANGE':
+          if (isSub) await handleSubscriptionStart(sb, userId, productId, event);
+          break;
+
+        case 'CANCELLATION':
+          // User cancelled but subscription is still active until expiry – do nothing
+          // eslint-disable-next-line no-console
+          console.log(`[webhook] Cancellation noted (active until expiry) → ${userId}`);
+          break;
+
+        case 'EXPIRATION':
+          if (isSub) await handleSubscriptionExpiration(sb, userId, productId);
+          break;
+
+        case 'BILLING_ISSUE':
+          console.warn(`[webhook] Billing issue → ${userId} (${productId})`);
+          break;
+
+        case 'REFUND':
+          if (isConsumable) await handleConsumableRefund(sb, userId, productId, event);
+          if (isSub) await handleSubscriptionRefund(sb, userId, productId, event);
+          break;
+
+        default:
+          // eslint-disable-next-line no-console
+          console.log(`[webhook] Unhandled event: ${event.type}`);
+      }
+
+      return jsonResp({ ok: true });
+    } catch (err) {
+      console.error('[webhook] Error:', err);
+      return jsonResp({ error: 'Internal server error', message: (err as Error).message }, 500);
+    }
+  };
+}
+
+export const handler = createRevenueCatWebhookHandler();
 
 if (import.meta.main) {
   Deno.serve(handler);
