@@ -35,6 +35,7 @@ KI-Mediations-App auf Basis der Gewaltfreien Kommunikation (GFK/NVC). Zwei Mensc
 │   └── types/               # TypeScript-Definitionen
 ├── supabase/
 │   ├── functions/
+│   │   ├── llm-health/      # Public LLM provider health check (unauthenticated GET)
 │   │   └── mediate/         # HAUPT-EDGE-FUNCTION (33 Dateien)
 │   │       ├── index.ts     # Request-Router (mediate, translate, bootstrap, essence, contract)
 │   │       ├── prompts/     # 7 Prompt-Builder (private, shared, essence, diagnostic, memory, referral, shared-exit)
