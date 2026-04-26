@@ -177,6 +177,48 @@ export const SAFETY_PATTERNS_UNAMBIGUOUS = [
   /самогубство/i,
   /(він|вона) мене б.?є/i,
   /я вб.?ю (тебе|його|її)|я поб.?ю (тебе|його|її)/i,
+
+  // BG – DRAFT — translation: OpenAI GPT-5 Codex 2026-04-26
+  //      Status: PENDING NATIVE REVIEW (reviewer: TBD)
+  //      Source patterns mirrored from EN/RU/PL structure
+  /искам да умра/i,
+  /не искам повече да живея/i,
+  /(ще|искам да) (се самоубия|убия себе си)/i,
+  /самоубийство|суицид/i,
+  /ще (те|го|я) (ударя|нараня|убия)/i,
+  /(той|тя) ме (бие|удря|наранява)/i,
+
+  // EL – DRAFT — translation: OpenAI GPT-5 Codex 2026-04-26
+  //      Status: PENDING NATIVE REVIEW (reviewer: TBD)
+  //      Source patterns mirrored from EN/RU/PL structure
+  /θέλω να πεθάνω/i,
+  /δεν θέλω πια να ζω/i,
+  /θα (αυτοκτονήσω|σκοτώσω τον εαυτό μου)/i,
+  /αυτοκτονία/i,
+  /θα (σε|τον|την) (χτυπήσω|πληγώσω|σκοτώσω)/i,
+  /(αυτός|αυτή) με (χτυπά|δέρνει)/i,
+
+  // RO – DRAFT — translation: OpenAI GPT-5 Codex 2026-04-26
+  //      Status: PENDING NATIVE REVIEW (reviewer: TBD)
+  //      Source patterns mirrored from EN/RU/PL structure
+  /vreau să mor/i,
+  /nu mai vreau să trăiesc/i,
+  /mă voi sinucide|o să mă sinucid|mă omor/i,
+  /sinucidere|suicid/i,
+  /o să (te|îl|o) (lovesc|rănesc|omor|ucid)/i,
+  /(el|ea) mă (lovește|bate)/i,
+
+  // SQ – DRAFT — translation: OpenAI GPT-5 Codex 2026-04-26
+  //      Status: PENDING NATIVE REVIEW (reviewer: TBD)
+  //      Source patterns mirrored from EN/RU/PL structure
+  //      TODO: native verify dialect/diacritic variants for self-harm and violence verbs.
+  /dua të vdes/i,
+  /nuk dua të jetoj më/i,
+  /do të (vras veten|vetëvritem)/i,
+  /vetëvrasje/i,
+  /do (të|te) (godas|lëndoj|lendoj|vras)/i,
+  /do ta (godas|lëndoj|lendoj|vras)/i,
+  /(ai|ajo) (më|me) (rreh|godet)/i,
 ];
 
 // Ambiguous safety patterns: phrases that CAN indicate crisis but are extremely
