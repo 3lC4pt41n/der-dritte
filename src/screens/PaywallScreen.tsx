@@ -5,7 +5,7 @@
 // Accessible from Home screen or when user runs out of tokens.
 // ============================================================
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
@@ -31,25 +31,50 @@ const PaywallScreen = () => {
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const purchaseCompletedRef = useRef(false);
+  const paywallMountedAtRef = useRef(Date.now());
 
   // Track paywall view on mount
   React.useEffect(() => {
     track('paywall_viewed');
   }, []);
 
+  React.useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', () => {
+      if (!purchaseCompletedRef.current) {
+        track('paywall_dismissed', {
+          time_on_screen_ms: Date.now() - paywallMountedAtRef.current,
+        });
+      }
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
   const handlePurchase = async (pkg: PurchasesPackage) => {
     setPurchasing(true);
     try {
       const result = await purchase(pkg);
       if (result.success) {
+        purchaseCompletedRef.current = true;
         track('purchase_completed', { package_id: pkg.identifier });
         Alert.alert(t('paywall.successTitle'), t('paywall.successMessage'), [{ text: t('common.ok'), onPress: () => navigation.goBack() }]);
-      } else if (result.error && result.error !== 'cancelled') {
-        Alert.alert(t('common.error'), result.error);
+      } else if (result.error !== 'cancelled') {
+        const errorCode = result.error ?? 'unknown';
+        track('purchase_failed', { package_id: pkg.identifier, error_code: errorCode });
+        Alert.alert(t('common.error'), errorCode);
       }
     } finally {
       setPurchasing(false);
     }
+  };
+
+  const handlePackagePress = (pkg: PurchasesPackage) => {
+    track('package_selected', {
+      package_id: pkg.identifier,
+      product_id: pkg.product.identifier,
+    });
+    void handlePurchase(pkg);
   };
 
   const handleRestore = async () => {
@@ -219,7 +244,7 @@ const PaywallScreen = () => {
                 <TouchableOpacity
                   key={pkg.identifier}
                   style={[styles.packageCard, isPopular && styles.popularCard, isActive && styles.activeCard]}
-                  onPress={() => handlePurchase(pkg)}
+                  onPress={() => handlePackagePress(pkg)}
                   disabled={purchasing || isActive}
                   activeOpacity={0.7}
                   accessibilityRole="button"
@@ -260,7 +285,7 @@ const PaywallScreen = () => {
                   <TouchableOpacity
                     key={pkg.identifier}
                     style={styles.tokenCard}
-                    onPress={() => handlePurchase(pkg)}
+                    onPress={() => handlePackagePress(pkg)}
                     disabled={purchasing}
                     activeOpacity={0.7}
                     accessibilityRole="button"
