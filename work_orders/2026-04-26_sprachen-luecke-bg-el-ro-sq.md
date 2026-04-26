@@ -3,7 +3,7 @@
 **Datum**: 2026-04-26
 **Autor**: Cowork (im Auftrag von Tim Mergenthaler)
 **Ausführender**: Codex
-**Status**: 📥 Open — für Codex zur Bearbeitung freigegeben
+**Status**: ✅ Draft geliefert — Codex-PR #36, Commit `484f7a1`; Native-Review bleibt Pflicht
 **Phase**: parallel zu Phase 1 (Diagnose). Kein Phase-1-Blocker.
 **Native-Review**: Tim outsourct extern (4 × Native Speaker für `bg`, `el`, `ro`, `sq`). Codex liefert **Drafts mit Quellenangabe**, NICHT final-merge-fähigen Code für Safety.
 
@@ -111,12 +111,16 @@ In `supabase/functions/mediate/safety.ts` für die 4 fehlenden Sprachen Crisis-D
 Neue Test-Datei: `supabase/functions/mediate/__tests__/safety-bg-el-ro-sq.test.ts`
 
 Pro Sprache mindestens:
+
 - 3 Positive-Cases (Pattern matcht crisis text)
 - 3 Negative-Cases (Pattern matcht NICHT alltägliche Frustration)
 
 Initial mit:
+
 ```typescript
-Deno.test.ignore("BG: explicit self-harm trigger", () => { /* … */ });
+Deno.test.ignore('BG: explicit self-harm trigger', () => {
+  /* … */
+});
 ```
 
 Reviewer (Native Speaker) aktiviert die Tests nach Approval.

@@ -24,14 +24,14 @@ KI-Mediations-App auf Basis der Gewaltfreien Kommunikation (GFK/NVC). Zwei Mensc
 
 ```
 ├── src/
-│   ├── components/          # 16 UI-Komponenten (EssenceCard, SafetyBanner, ReadinessCard, ...)
+│   ├── components/          # 18 UI-Komponenten (EssenceCard, SafetyBanner, ReadinessCard, ...)
 │   ├── screens/             # 16 Screens (Auth, Home, PrivateRoom, SharedRoom, Paywall, ...)
 │   ├── hooks/               # React Hooks (useChatRoom, usePurchases, useAppStateReconnect)
 │   ├── lib/                 # Bibliotheken (supabase, sso, purchases, analytics, sentry)
 │   │   └── db/              # DB-Helfer (essences.ts, messages.ts, rooms.ts)
 │   ├── services/            # API-Clients (mediation.ts)
 │   ├── navigation/          # AppNavigator mit Deep-Linking
-│   ├── i18n/locales/        # 21 Sprach-JSON-Dateien
+│   ├── i18n/locales/        # 26 Sprach-JSON-Dateien
 │   └── types/               # TypeScript-Definitionen
 ├── supabase/
 │   ├── functions/
@@ -43,7 +43,7 @@ KI-Mediations-App auf Basis der Gewaltfreien Kommunikation (GFK/NVC). Zwei Mensc
 │   │       ├── __tests__/   # Edge-Function-Tests (Deno)
 │   │       ├── situation-gate.ts    # Konfliktklassifikation + Transition-Mode
 │   │       ├── stage-routing.ts     # Prompt-Auswahl-Logik
-│   │       ├── safety.ts           # 80+ Regex-Patterns (21 Sprachen) + LLM-Classifier
+│   │       ├── safety.ts           # 80+ Regex-Patterns (22 Sprachen abgedeckt, App hat 26 → bg/el/ro/sq fehlen) + LLM-Classifier
 │   │       ├── mediation-flow.ts   # Einsprachig/Bilingual-Orchestrierung
 │   │       ├── essence-generator.ts # GFK-Essenzkarten-Erstellung
 │   │       └── [20 weitere Module]
@@ -52,7 +52,7 @@ KI-Mediations-App auf Basis der Gewaltfreien Kommunikation (GFK/NVC). Zwei Mensc
 │   ├── unit/                # 15 Node.js-Unit-Tests
 │   └── e2e/                 # Maestro-E2E-Flows (YAML)
 ├── scripts/                 # Build-/Audit-/Eval-Skripte
-├── emails/                  # 21 lokalisierte E-Mail-Templates
+├── emails/                  # 22 lokalisierte E-Mail-Templates (App hat 26 Sprachen → 4 ohne Email-Coverage: bg, el, ro, sq)
 ├── docs/                    # Architektur, Audits, Legal, Operations, Prompt-Quality
 └── .github/workflows/       # 8 CI/CD-Pipelines
 ```
@@ -81,20 +81,27 @@ Person A chattet sofort privat mit Der Dritte. Person B wird eingeladen, bekommt
 - **Tests:** Jede Routing-Änderung braucht Unit-Test in `tests/unit/`
 - **Formatting:** Prettier + ESLint, Pre-Commit-Hooks aktiv
 
-## Aktiver Sprint (Stand: 2026-03-25)
+## Aktiver Sprint (Stand: 2026-04-26 — Wiederaufnahme nach Pause)
 
-- R6 Session Memory (A/B-Test via PostHog Feature Flags) — implementiert
-- Prompt Registry (dynamische Prompt-Verwaltung via DB) — implementiert
-- Process Contracts (Mediationsvertrag-Bestätigung) — implementiert
-- Mediator Turn Lock (Concurrency-Kontrolle) — implementiert
-- Strukturintelligenz-Upgrade (diese Dokumentation) — in Arbeit
+> **Pause Mär/Apr 2026**: Repo lag ca. 4 Wochen still wegen anderer Tim-Themen (Content Finder, Leonidas, Analytics System). Letzte produktive Migration: 2026-03-29 (`shared_room_v2`). Wiederaufnahme 2026-04-26 mit Doku-Reorganisation und Launch-Phase-1-Start (siehe `LAUNCH_DIAGNOSE.md` und `TODO.md`).
+
+- R6 Session Memory (A/B-Test via PostHog Feature Flags) — implementiert (verifizieren in Phase 1.1)
+- Prompt Registry (dynamische Prompt-Verwaltung via DB) — implementiert (verifizieren in Phase 1.1)
+- Process Contracts (Mediationsvertrag-Bestätigung) — implementiert (Migration `process_contracts` vorhanden)
+- Mediator Turn Lock (Concurrency-Kontrolle) — implementiert (verifizieren in Phase 1.1)
+- Strukturintelligenz-Upgrade — Status seit 25.03. unklar, in Phase 1.1 klären
+- Shared Room v2 (per-message gate, real sync/async, i18n) — Migration 2026-03-29, nach Pause-Wiederaufnahme abschließen?
+
+## Aktueller Fokus: Launch-Vorbereitung (Phase 1 — Diagnose)
+
+Side-Projekt-Realität: 3-5h/Woche. Phase-Gate-Disziplin via `der-dritte-launch` Skill. Single Source of Truth für Launch-Status: `TODO.md` im Repo-Root.
 
 ## Don't-Touch-Liste
 
 | Datei/Modul                                    | Grund                                                                                                                         |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `supabase/functions/mediate/prompts/shared.ts` | `buildSharedBridgePrompt()` und `buildDeescalateRewritePrompt()` sind auditiert und stabil. Änderungen nur mit Prompt-Review. |
-| `supabase/functions/mediate/safety.ts`         | 80+ Safety-Patterns in 21 Sprachen. Änderungen nur mit Safety-Audit.                                                          |
+| `supabase/functions/mediate/safety.ts`         | 80+ Safety-Patterns für 22 von 26 App-Sprachen abgedeckt (Lücke: bg, el, ro, sq). Änderungen nur mit Safety-Audit.            |
 | `supabase/migrations/`                         | Bestehende Migrations NIEMALS ändern. Nur neue hinzufügen.                                                                    |
 | RLS-Policies                                   | Nur mit explizitem Security-Review ändern.                                                                                    |
 | `config/forbidden-patterns.ts`                 | Output-Guardrails. Nur erweitern, nie einschränken ohne Review.                                                               |
@@ -102,10 +109,18 @@ Person A chattet sofort privat mit Der Dritte. Person B wird eingeladen, bekommt
 
 ## Bekannte Schulden
 
-- **Root-Cleanup:** 17 Audit-/Analyse-Markdowns im Root-Verzeichnis (sollten nach `docs/audits/` verschoben werden)
 - **Barrel-Exports:** Keine `index.ts` in `src/lib/`, `src/hooks/`, `src/components/`
 - **Coverage:** Keine automatische Test-Coverage-Messung
 - **Simulations-Suite:** Persona-basierte Mediations-Szenarien existieren als Konzept, aber nicht als ausführbare Tests
+- **Sprachen-Lücke (identisch in beiden Bereichen):** 4 Sprachen ohne Coverage in `safety.ts` UND `emails/`: `bg`, `el`, `ro`, `sq`. Vor Launch entweder schließen (Übersetzungen + Native-Review) oder für Launch ausschließen.
+- **REVENUECAT_WEBHOOK_SECRET Production-Verifikation:** Webhook-Auth wird komplett übersprungen, wenn ENV nicht gesetzt ist (`if (secret) { ... }` in `revenuecat-webhook/index.ts`). Vor Production: Secret in Supabase setzen + verifizieren.
+- **REFUND-Event nicht behandelt:** RevenueCat-Webhook hat keinen `case 'REFUND'` — bei Apple/Google-Refunds bleiben dem User die gemintten Tokens. Pre-Launch fixen.
+- **Sandbox-Events nicht gefiltert:** Webhook unterscheidet nicht zwischen `event.environment === 'SANDBOX'` und `'PRODUCTION'`. TestFlight-Käufe → reale Token-Mints. Pre-Launch fixen.
+
+## Launch-Vorbereitung
+
+- [`TODO.md`](TODO.md) — Single Source of Truth für Launch-Tasks und Phase-Status
+- [`LAUNCH_DIAGNOSE.md`](LAUNCH_DIAGNOSE.md) — Phase-1-Repo-/Compliance-/Business-Audit (in Arbeit)
 
 ## Weiterführend
 
