@@ -12,11 +12,11 @@
 
 - [ ] Stunden-Tracking: heute Abend reale Stunden-Bilanz für KW17 in Decisions Log vermerken — Owner: Tim — ETA: 2026-04-26 abends
 - [ ] Tim beantwortet die "Offene Fragen" zu Frontend (5) und Backend (6) in `LAUNCH_DIAGNOSE.md` — Owner: Tim — ETA: 2026-05-03 (Sonntag)
-- [ ] git-State aufräumen: feature-branch `feature/safety-patterns-bg-el-ro-sq` wurde mit main gemerged, aber dabei ging die TODO.md zurück. Klären, ob noch andere Files betroffen sind (uncommitted Diff verifizieren). — Owner: Tim — ETA: heute Abend
+- [x] ~~git-State aufräumen: LAUNCH_DIAGNOSE.md nach Branch-Switch aus Commit `46e3af0` wiederhergestellt und zusammen mit TODO.md gesichert.~~ — abgeschlossen 2026-04-26
 
 ## 📅 Next (KW18-19)
 
-- [ ] LAUNCH_DIAGNOSE.md Abschnitt 1.1 Analytics-Section befüllen (PostHog Event-Inventar, Funnel-Hypothese) — Owner: Cowork (führt) / Tim (verifiziert) — ETA: 2026-04-30
+- [x] ~~LAUNCH_DIAGNOSE.md Abschnitt 1.1 Analytics-Section befüllen~~ — abgeschlossen 2026-04-26 (Cowork). 21 Events inventarisiert (19 Frontend + 2 Edge), 5 Funnel-Hypothesen, 5 Pre-Beta-Risiken. Wichtigster Befund: **Email als identify-Trait → PII in PostHog** (Privacy-Policy-Pflicht für 1.2). Funnel-Lücken: kein `paywall_dismissed`, `package_selected`, `purchase_failed`, `invite_sent`, `onboarding_started` — Conversion-Loss-Diagnose unmöglich.
 - [ ] LAUNCH_DIAGNOSE.md Abschnitt 1.2 Compliance & Store-Readiness — Owner: Tim (Privacy/ToS-Audit) + Cowork (Checkliste) — ETA: 2026-05-10
 - [ ] LAUNCH_DIAGNOSE.md Abschnitt 1.3 Business-Diagnose: EINE Zielgruppe entscheiden, EIN Pain Point, Pricing-Hypothese, Trial-Conversion-Hypothese — Owner: Tim (Entscheidungen) — ETA: 2026-05-10
 - [ ] Top-5-Launch-Blocker priorisieren — Owner: Cowork (Vorschlag) / Tim (Entscheidung) — ETA: 2026-05-15
@@ -68,7 +68,7 @@
 
 (siehe `references/phase_1_diagnose.md` im Skill für Details)
 
-- [ ] Repo-Audit vollständig (Frontend ✅, Backend ✅, **LLM ✅**, **Payments ✅**, Analytics ❌, Feature-Matrix 🟢 (1 Feld offen: `Referral`))
+- [x] Repo-Audit vollständig (Frontend ✅, Backend ✅, LLM ✅, Payments ✅, **Analytics ✅**, Feature-Matrix 🟢, 1 Feld noch offen: `Referral`)
 - [ ] Compliance-Check vollständig (1.2): Privacy, ToS, GDPR, Apple/Google Review-Risiken
 - [ ] Business-Diagnose vollständig (1.3): EINE Zielgruppe, EIN Pain Point, Differenzierung, Pricing-Hypothese, Trial-Conversion-Hypothese
 - [ ] LAUNCH_DIAGNOSE.md im Repo vollständig (1.1 ~85% / 1.2 0% / 1.3 0%)
