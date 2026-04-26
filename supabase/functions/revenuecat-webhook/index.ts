@@ -55,6 +55,7 @@ interface RevenueCatEvent {
   period_type?: string;
   transaction_id?: string;
   original_transaction_id?: string;
+  cancel_reason?: string;
   [key: string]: unknown;
 }
 
@@ -164,7 +165,7 @@ interface Database {
 // ---------------------------------------------------------------------------
 
 /** Resolve a store product ID to our canonical RC product ID. */
-function resolveProductId(rawProductId: string): string | null {
+export function resolveProductId(rawProductId: string): string | null {
   // Direct match (RC product ID)
   if (CONSUMABLE_PRODUCTS[rawProductId] !== undefined) return rawProductId;
   if (SUBSCRIPTION_PRODUCTS[rawProductId] !== undefined) return rawProductId;
@@ -313,11 +314,90 @@ async function handleSubscriptionExpiration(sb: AdminClient, userId: string, pro
   console.log(`[webhook] Subscription expired → ${userId} (${productId})`);
 }
 
+export async function handleConsumableRefund(sb: AdminClient, userId: string, productId: string, event: RevenueCatEvent) {
+  const amount = CONSUMABLE_PRODUCTS[productId];
+  if (!amount) return;
+
+  await ensureRow(sb, userId);
+
+  const { data: row } = await sb.from('user_tokens').select('purchased_balance').eq('user_id', userId).single();
+  const currentPurchased = row?.purchased_balance ?? 0;
+  const clampedRefund = Math.min(amount, currentPurchased);
+
+  const metadata: TokenMetadata = {
+    product_id: productId,
+    store: event.store,
+    transaction_id: event.transaction_id,
+    environment: event.environment,
+    rc_event_type: event.type,
+    cancel_reason: event.cancel_reason,
+    requested_refund: amount,
+    clamped_to: clampedRefund,
+  };
+
+  if (clampedRefund <= 0) {
+    console.warn(`[webhook] REFUND noop (purchased_balance=${currentPurchased}, refund=${amount}) → ${userId} (${productId})`);
+    await logTransaction(sb, userId, 'refund', 0, {
+      ...metadata,
+      reason: 'insufficient_balance',
+    });
+    return;
+  }
+
+  const nextPurchasedBalance = currentPurchased - clampedRefund;
+  const { error } = await sb
+    .from('user_tokens')
+    .update({ purchased_balance: nextPurchasedBalance, updated_at: new Date().toISOString() })
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('[webhook] purchased_balance refund update failed:', error);
+    throw new Error(`Failed to refund ${clampedRefund} tokens for ${userId}`);
+  }
+
+  await logTransaction(sb, userId, 'refund', -clampedRefund, metadata);
+
+  // eslint-disable-next-line no-console
+  console.log(`[webhook] Refunded ${clampedRefund}/${amount} purchased tokens ← ${userId} (${productId})`);
+}
+
+export async function handleSubscriptionRefund(sb: AdminClient, userId: string, productId: string, event: RevenueCatEvent) {
+  const sub = SUBSCRIPTION_PRODUCTS[productId];
+  if (!sub) return;
+
+  await ensureRow(sb, userId);
+
+  const updates: Database['public']['Tables']['user_tokens']['Update'] = sub.unlimited
+    ? { has_unlimited_access: false, updated_at: new Date().toISOString() }
+    : { subscription_balance: 0, updated_at: new Date().toISOString() };
+
+  const { error } = await sb.from('user_tokens').update(updates).eq('user_id', userId);
+
+  if (error) {
+    console.error('[webhook] subscription refund update failed:', error);
+    throw new Error(`Failed to revoke subscription refund for ${userId}`);
+  }
+
+  await logTransaction(sb, userId, 'refund', sub.unlimited ? 0 : -sub.balance, {
+    product_id: productId,
+    store: event.store,
+    transaction_id: event.transaction_id,
+    environment: event.environment,
+    rc_event_type: event.type,
+    cancel_reason: event.cancel_reason,
+    unlimited: sub.unlimited,
+    revoked_balance: sub.balance,
+  });
+
+  // eslint-disable-next-line no-console
+  console.log(`[webhook] Subscription REFUND → ${userId} (${productId}) — entitlement revoked`);
+}
+
 // ---------------------------------------------------------------------------
 // Main handler
 // ---------------------------------------------------------------------------
 
-Deno.serve(async (req: Request) => {
+export const handler = async (req: Request) => {
   // CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', {
@@ -402,6 +482,11 @@ Deno.serve(async (req: Request) => {
         console.warn(`[webhook] Billing issue → ${userId} (${productId})`);
         break;
 
+      case 'REFUND':
+        if (isConsumable) await handleConsumableRefund(sb, userId, productId, event);
+        if (isSub) await handleSubscriptionRefund(sb, userId, productId, event);
+        break;
+
       default:
         // eslint-disable-next-line no-console
         console.log(`[webhook] Unhandled event: ${event.type}`);
@@ -412,4 +497,8 @@ Deno.serve(async (req: Request) => {
     console.error('[webhook] Error:', err);
     return jsonResp({ error: 'Internal server error', message: (err as Error).message }, 500);
   }
-});
+};
+
+if (import.meta.main) {
+  Deno.serve(handler);
+}
