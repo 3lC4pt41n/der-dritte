@@ -11,7 +11,7 @@
 //   SUPABASE_URL             – auto-set by Supabase
 // ============================================================
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.0';
 
 // ---------------------------------------------------------------------------
 // Product → token mapping
