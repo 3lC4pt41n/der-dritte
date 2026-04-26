@@ -38,7 +38,7 @@ Deno.test('S2: TurnClaimResult shape — rejected result has no turnId', () => {
 // ---- S2: Migration SQL structure test ----
 
 Deno.test('S2: Migration file contains unique constraint', async () => {
-  const migrationPath = new URL('../../../../migrations/20260324200000_mediator_turn_lock.sql', import.meta.url).pathname;
+  const migrationPath = new URL('../../../migrations/20260324200000_mediator_turn_lock.sql', import.meta.url).pathname;
 
   const sql = await Deno.readTextFile(migrationPath);
 
