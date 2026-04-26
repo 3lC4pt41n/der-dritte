@@ -1,6 +1,6 @@
 {
   "name": "der-dritte",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "Ein gemeinsamer digitaler Freund zur Verständigung zwischen Menschen",
   "main": "index.js",
   "scripts": {
