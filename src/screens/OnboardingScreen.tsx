@@ -3,10 +3,11 @@
 // Shown once after first registration. 3 steps explaining the app.
 // ============================================================
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable, useWindowDimensions, Platform, type ListRenderItem } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, minTouchSize } from '../theme';
+import { track } from '../lib/analytics';
 
 interface OnboardingStep {
   key: string;
@@ -32,6 +33,10 @@ export default function OnboardingScreen({ onComplete }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const isLast = currentIndex === STEPS.length - 1;
+
+  useEffect(() => {
+    track('onboarding_started');
+  }, []);
 
   const handleNext = () => {
     if (isLast) {

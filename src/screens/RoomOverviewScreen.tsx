@@ -25,6 +25,7 @@ import {
 } from '../lib/db/rooms';
 import { getEssences, subscribeToEssences, getEssenceCards, subscribeToEssenceCards } from '../lib/db/essences';
 import { supabase } from '../lib/supabase';
+import { track } from '../lib/analytics';
 import EssenceCardComponent from '../components/EssenceCard';
 import GfkEssenceCard from '../components/GfkEssenceCard';
 import ReadinessCard from '../components/ReadinessCard';
@@ -200,6 +201,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
   const handleCopyInviteCode = () => {
     if (!room?.invite_code) return;
     Clipboard.setString(formatInviteCodeForDisplay(room.invite_code));
+    track('invite_sent', { room_id, method: 'copy', source: 'overview' });
     Alert.alert(t('roomOverview.copied'));
   };
 
@@ -209,6 +211,7 @@ export default function RoomOverviewScreen({ route, navigation }: Props) {
       await Share.share({
         message: t('roomOverview.shareMessage', { code: formatInviteCodeForDisplay(room.invite_code) }),
       });
+      track('invite_sent', { room_id, method: 'share', source: 'overview' });
     } catch (error) {
       console.error('Share invite code failed:', error);
     }

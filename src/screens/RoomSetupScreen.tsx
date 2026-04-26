@@ -60,6 +60,7 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
   const handleCopyInviteCode = () => {
     if (!createdRoom) return;
     Clipboard.setString(formatInviteCodeForDisplay(createdRoom.invite_code));
+    track('invite_sent', { room_id: createdRoom.id, method: 'copy', source: 'setup_screen' });
     Alert.alert(t('roomSetup.copied'));
   };
 
@@ -69,6 +70,7 @@ const RoomSetupScreen: React.FC<Props> = ({ navigation }) => {
       await Share.share({
         message: t('roomSetup.shareMessage', { code: formatInviteCodeForDisplay(createdRoom.invite_code) }),
       });
+      track('invite_sent', { room_id: createdRoom.id, method: 'share', source: 'setup_screen' });
     } catch (error) {
       console.error('Share invite code failed:', error);
     }
