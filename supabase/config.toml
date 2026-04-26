@@ -25,3 +25,6 @@ verify_jwt = true
 
 [functions.send-auth-email]
 verify_jwt = false  # Called by Supabase Auth Hook (not user JWT)
+
+[functions.llm-health]
+verify_jwt = false  # Public monitoring endpoint; no user JWT expected

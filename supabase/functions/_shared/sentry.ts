@@ -14,6 +14,13 @@ interface SentryDsnParts {
   projectId: string;
 }
 
+interface SentryBreadcrumb {
+  category?: string;
+  level?: 'debug' | 'info' | 'warning' | 'error' | 'fatal';
+  message?: string;
+  data?: Record<string, unknown>;
+}
+
 function parseDsn(dsn: string): SentryDsnParts | null {
   try {
     const url = new URL(dsn);
@@ -39,6 +46,7 @@ export function captureException(
     functionName?: string;
     userId?: string;
     extra?: Record<string, unknown>;
+    breadcrumbs?: SentryBreadcrumb[];
   },
 ): void {
   const message = error instanceof Error ? error.message : String(error);
@@ -65,6 +73,14 @@ export function captureException(
     },
     user: context?.userId ? { id: context.userId } : undefined,
     extra: context?.extra,
+    breadcrumbs: context?.breadcrumbs
+      ? {
+          values: context.breadcrumbs.map((breadcrumb) => ({
+            timestamp,
+            ...breadcrumb,
+          })),
+        }
+      : undefined,
     exception: {
       values: [
         {
