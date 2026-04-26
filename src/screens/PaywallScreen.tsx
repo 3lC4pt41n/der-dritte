@@ -7,8 +7,7 @@
 
 import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
-import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
+import { type NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { colors, minTouchSize } from '../theme';
 
@@ -20,11 +19,10 @@ import { TOKEN_PACKAGES, SUB_TOKEN_LIMITS, resolveCanonicalProductId } from '../
 import { track } from '../lib/analytics';
 import type { RootStackParamList } from '../types';
 
-type PaywallNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Paywall'>;
+type PaywallScreenProps = NativeStackScreenProps<RootStackParamList, 'Paywall'>;
 
-const PaywallScreen = () => {
+const PaywallScreen = ({ navigation }: PaywallScreenProps) => {
   const { t } = useTranslation();
-  const navigation = useNavigation<PaywallNavigationProp>();
   const { offering, loadingOfferings, offeringError, isSubscribed, activeSubId, isUnlimited, tokenBalance, purchase, restore, reload } =
     usePurchases();
 

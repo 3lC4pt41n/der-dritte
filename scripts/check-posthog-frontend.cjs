@@ -24,8 +24,26 @@ function requirePattern(filePath, pattern, description, issues) {
   }
 }
 
+function forbidPattern(filePath, pattern, description, issues) {
+  const content = readRepoFile(filePath);
+  if (pattern.test(content)) {
+    issues.push(`${filePath}: forbidden ${description}`);
+  }
+}
+
+function requireDependency(packageName, issues) {
+  const pkg = JSON.parse(readRepoFile('package.json'));
+  if (!pkg.dependencies?.[packageName]) {
+    issues.push(`package.json: missing ${packageName} dependency`);
+  }
+}
+
 function runStaticWorkflowChecks() {
   const issues = [];
+
+  requireDependency('posthog-js', issues);
+  requirePattern('src/lib/analytics.ts', /Platform\.OS\s*===\s*'web'[\s\S]*require\('posthog-js'\)/, 'posthog-js web SDK branch', issues);
+  forbidPattern('App.tsx', /PostHogProvider/, 'PostHogProvider import/render in app root', issues);
 
   for (const workflowPath of ['.github/workflows/web-deploy.yml', '.github/workflows/eas-build.yml', '.github/workflows/eas-update.yml']) {
     requirePattern(

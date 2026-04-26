@@ -1,48 +1,72 @@
 // ============================================================
-// DER DRITTE – Analytics Module (PostHog React Native SDK)
+// DER DRITTE – Analytics Module (PostHog SDK)
 // ============================================================
-// Full PostHog SDK integration with feature flags, auto-capture,
-// and persistent event queueing. All callsites continue to use
-// the same `track`, `identify`, `resetAnalytics` API surface.
+// Platform-specific PostHog integration with feature flags and
+// persistent event queueing. All callsites continue to use the
+// same `track`, `identify`, `resetAnalytics` API surface.
 // ============================================================
 
-import PostHog from 'posthog-react-native';
+import { Platform } from 'react-native';
+import type PostHogNative from 'posthog-react-native';
+import type { PostHogOptions as NativePostHogOptions } from 'posthog-react-native';
+import type { PostHog as PostHogWeb } from 'posthog-js';
 
 type EventProperties = Record<string, string | number | boolean | null>;
+type NativePostHogConstructor = new (apiKey: string, options?: NativePostHogOptions) => PostHogNative;
+type AnalyticsClient = { platform: 'native'; client: PostHogNative } | { platform: 'web'; client: PostHogWeb };
+type PostHogWebModule = { default: PostHogWeb };
 
 const POSTHOG_API_KEY = process.env.EXPO_PUBLIC_POSTHOG_API_KEY ?? '';
 const POSTHOG_HOST = process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
 
-let _client: PostHog | null = null;
+let _client: AnalyticsClient | null = null;
 
 /**
  * Initialize PostHog. Call once at app start.
  * No-op when EXPO_PUBLIC_POSTHOG_API_KEY is not set.
  */
 export function initAnalytics(): void {
+  if (_client) return;
+
   if (!POSTHOG_API_KEY) {
     if (__DEV__) console.log('[Analytics] No API key – tracking disabled'); // eslint-disable-line no-console
     return;
   }
 
-  _client = new PostHog(POSTHOG_API_KEY, {
-    host: POSTHOG_HOST,
-    // Flush events every 30s or when 20 events are queued
-    flushAt: 20,
-    flushInterval: 30000,
-    // Automatically load feature flags on init and on identify
-    preloadFeatureFlags: true,
-  });
+  if (Platform.OS === 'web') {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+    const posthog = (require('posthog-js') as PostHogWebModule).default;
+    posthog.init(POSTHOG_API_KEY, {
+      api_host: POSTHOG_HOST,
+      autocapture: false,
+      capture_pageview: false,
+      person_profiles: 'identified_only',
+    });
+    _client = { platform: 'web', client: posthog };
+  } else {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+    const PostHog = (require('posthog-react-native') as { default: NativePostHogConstructor }).default;
+    _client = {
+      platform: 'native',
+      client: new PostHog(POSTHOG_API_KEY, {
+        host: POSTHOG_HOST,
+        // Flush events every 30s or when 20 events are queued
+        flushAt: 20,
+        flushInterval: 30000,
+        // Automatically load feature flags on init and on identify
+        preloadFeatureFlags: true,
+      }),
+    };
+  }
 
   if (__DEV__) console.log('[Analytics] PostHog SDK initialized'); // eslint-disable-line no-console
 }
 
 /**
- * Returns the PostHog client instance (or null if not initialized).
- * Used by PostHogProvider and feature flag hooks.
+ * Returns the platform-specific PostHog client instance (or null if not initialized).
  */
-export function getPostHogClient(): PostHog | null {
-  return _client;
+export function getPostHogClient(): AnalyticsClient['client'] | null {
+  return _client?.client ?? null;
 }
 
 /**
@@ -53,7 +77,7 @@ export function identify(userId: string, traits?: EventProperties): void {
     if (__DEV__) console.log('[Analytics] identify', userId, traits); // eslint-disable-line no-console
     return;
   }
-  _client.identify(userId, traits);
+  _client.client.identify(userId, traits);
 }
 
 /**
@@ -61,7 +85,7 @@ export function identify(userId: string, traits?: EventProperties): void {
  */
 export function resetAnalytics(): void {
   if (!_client) return;
-  _client.reset();
+  _client.client.reset();
 }
 
 /**
@@ -72,7 +96,7 @@ export function track(event: string, properties?: EventProperties): void {
     if (__DEV__) console.log('[Analytics] track', event, properties); // eslint-disable-line no-console
     return;
   }
-  _client.capture(event, properties ?? undefined);
+  _client.client.capture(event, properties ?? undefined);
 }
 
 /**
@@ -81,7 +105,7 @@ export function track(event: string, properties?: EventProperties): void {
  */
 export function getFeatureFlag(flag: string): boolean | string | undefined {
   if (!_client) return undefined;
-  return _client.getFeatureFlag(flag);
+  return _client.client.getFeatureFlag(flag);
 }
 
 /**
@@ -90,7 +114,7 @@ export function getFeatureFlag(flag: string): boolean | string | undefined {
  */
 export function isFeatureEnabled(flag: string): boolean {
   if (!_client) return false;
-  return _client.getFeatureFlag(flag) === true;
+  return _client.client.getFeatureFlag(flag) === true;
 }
 
 /**
@@ -99,5 +123,9 @@ export function isFeatureEnabled(flag: string): boolean {
  */
 export async function reloadFeatureFlags(): Promise<void> {
   if (!_client) return;
-  await _client.reloadFeatureFlagsAsync();
+  if (_client.platform === 'native') {
+    await _client.client.reloadFeatureFlagsAsync();
+    return;
+  }
+  _client.client.reloadFeatureFlags();
 }
