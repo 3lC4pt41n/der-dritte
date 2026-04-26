@@ -109,6 +109,7 @@
         "npm:expo-updates@~55.0.13",
         "npm:expo@~55.0.6",
         "npm:i18next@^25.8.18",
+        "npm:posthog-js@1.180.0",
         "npm:posthog-react-native@^4.37.6",
         "npm:prettier@^3.8.1",
         "npm:react-dom@19.2.0",
