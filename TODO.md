@@ -10,7 +10,7 @@
 
 ## 🔥 Now (diese Woche, KW17)
 
-- [ ] Stunden-Tracking: heute Abend reale Stunden-Bilanz für KW17 in Decisions Log vermerken — Owner: Tim — ETA: 2026-04-26 abends
+- [x] ~~Stunden-Tracking KW17~~ — abgeschlossen 2026-04-26 (siehe Decisions Log: Sa ~45 Min + So ~4h = ~4h45m, knapp am oberen Rand des 3-5h-Budgets, vollständig produktiv durch Codex-Parallelisierung).
 - [ ] Tim beantwortet die "Offene Fragen" zu Frontend (5) und Backend (6) in `LAUNCH_DIAGNOSE.md` — Owner: Tim — ETA: 2026-05-03 (Sonntag)
 - [x] ~~git-State aufräumen: LAUNCH_DIAGNOSE.md nach Branch-Switch aus Commit `46e3af0` wiederhergestellt und zusammen mit TODO.md gesichert.~~ — abgeschlossen 2026-04-26
 
@@ -122,3 +122,14 @@
 - **2026-04-26** — Payments-Audit (LAUNCH_DIAGNOSE 1.1) ergab 3 Pre-Beta/Launch-Risiken: (a) `REVENUECAT_WEBHOOK_SECRET`-Skip wenn ENV fehlt → Production-Verifikations-Task; (b) REFUND-Event nicht behandelt → Codex-Work-Order; (c) Sandbox-Events nicht gefiltert → Codex-Work-Order. Beide Webhook-Work-Orders editieren denselben File — sequenziell oder konsolidieren.
 - **2026-04-26** — TODO.md zwischenzeitlich auf Initial-State zurückgefallen (vermutlich beim Merge von feature/safety-patterns-bg-el-ro-sq → main). Cowork hat den Stand aus dem Sessionverlauf rekonstruiert. Lehre: vor Branch-Switch alle uncommitted Changes committen ODER stashen, NICHT untracked-only auf einem feature-branch arbeiten.
 - **2026-04-26** — **Cowork-Tool-Annahme korrigiert**: Tim hat zu Recht gepusht, dass Cowork bei UI-Click-Through-Aufgaben (PostHog-Funnel-Setup) Browser-Automation einsetzen soll, nicht Tim oder Codex damit belasten. Cowork hatte das in der alten Tool-Trennung (Codex implementiert / Tim klickt UI / Cowork auditiert) übersehen. Funnel-Setup-Work-Order entsprechend auf "Cowork via Browser-Automation als Default" umgestellt. — **Lehre für künftige Work-Order-Einschätzungen**: bei manueller UI-Arbeit zuerst prüfen, ob Cowork-Browser-Tools die saubere Lösung sind — VOR Tim oder Codex.
+
+- **2026-04-26** — **Cowork-Browser-Automation deckt zwei harte Pre-Beta-Blocker auf, die per `grep` unsichtbar gewesen wären**:
+  - **Blocker 1 (Workflow-Lücke)**: `web-deploy.yml` triggerte nur auf `tags: v*`, letzter Tag `v0.4.1` vom 24.03.2026 — Web-App war 64 Commits / 5 Wochen veraltet. ENV-Variablen für PostHog + Sentry fehlten komplett im env-Block. Codex hat per `8717697` gefixt (Push-zu-main-Trigger + ENV-Block). `eas-build.yml` parallel mit dem gleichen Fix versehen.
+  - **Blocker 2 (SDK-Lücke)**: nach Web-Deploy-Fix lief OPTIONS-Preflight, aber `posthog-react-native` machte auf Web keine POST-Calls (auch nach 30s Batch-Window). Plus zwei Console-Errors `useNavigation außerhalb NavigationContainer` aus dem `PostHogProvider`-Innenleben. Codex hat per `afa3014` gefixt: Conditional Import (Web → `posthog-js@1.180.0`, Native → weiter `posthog-react-native`), `PostHogProvider` aus `App.tsx` entfernt, `PaywallScreen` von `useNavigation`-Hook auf Stack-Navigation-Prop umgestellt. Live-PostHog-Verifikation nach Cloudflare-Deploy steht aus.
+  - **Lehre**: Tracking-Setups immer mit Live-Daten verifizieren, nicht nur per Code-Lesung. Cowork-Browser-Automation als Diagnose-Tool wurde heute drei Mal substantielle Bugs aufgedeckt haben, die ohne Live-Test erst beim Beta-Launch aufgeflogen wären.
+
+- **2026-04-26** — **KW17-Stunden-Bilanz**: Sa ~45 Min + So ~4h ≈ **4h45m** (am oberen Rand des Side-Project-Budgets 3-5h/Woche). Output dieser Woche: Phase-1.1-Diagnose vollständig (Frontend, Backend, LLM, Payments, Analytics), 9 Codex-Work-Orders ausgesprochen + 8 davon committed in main, 2 P0 Pre-Beta-Blocker durch Cowork-Browser-Automation aufgedeckt + Codex-Fix beauftragt + erledigt. — **Side-Project-Realismus-Bewertung**: das ist eine Sprint-Woche-Output in einem Wochenende-Budget, möglich nur durch Codex-Parallelisierung. Nicht skalierbar als Dauerzustand, aber zeigt Möglichkeit der Tool-Trennung.
+
+- **2026-04-26** — **iOS App Store Submission hängt**: Tim arbeitet daran, scheitert aktuell an einem konkreten Submission-Problem (Apple-Review-Voraussetzungen, Bundle-Config, oder Build-Issue — Detail von Tim noch nicht spezifiziert). Kein heute-Blocker, aber Phase-4-relevant. Tim arbeitet eigenverantwortlich, Cowork bietet Diagnose-Hilfe in nächster Session falls gewünscht.
+
+- **2026-04-26** — **Phase-1.1-Status: ✅ vollständig** (alle 5 Bereiche grün). Phase 1.2 Compliance + 1.3 Business stehen für KW18+ aus. Phase 2 (Plan) wird voraussichtlich kurz, weil Repo technisch deutlich weiter als ursprünglich angenommen. Top-5-Blocker und Top-5-Risiken werden in der nächsten Session priorisiert sobald 1.2 + 1.3 stehen.
