@@ -8,6 +8,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, Scr
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { type UserIdentity } from '@supabase/supabase-js';
 import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { markIntentionalLogout } from '../lib/authSessionSignals';
 import { isAuthE2eDestructiveDryRunEnabled, isAuthE2eHarnessEnabled } from '../lib/authE2e';
@@ -39,6 +40,7 @@ const EMPTY_LINKED_METHODS: LinkedAuthProviderState = {
 const SettingsScreen = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<SettingsNavigationProp>();
+  const insets = useSafeAreaInsets();
   const [deleting, setDeleting] = useState(false);
   const [memoryModalVisible, setMemoryModalVisible] = useState(false);
   const [loadingMethods, setLoadingMethods] = useState(true);
@@ -288,7 +290,11 @@ const SettingsScreen = () => {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={[styles.container, { paddingBottom: 32 + insets.bottom }]}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* Language */}
       <TouchableOpacity
         testID="settings-language-button"
@@ -447,8 +453,12 @@ const SettingsScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
+  scrollView: {
     flex: 1,
+    backgroundColor: '#FAFAF8',
+  },
+  container: {
+    flexGrow: 1,
     backgroundColor: '#FAFAF8',
     padding: 24,
   },
