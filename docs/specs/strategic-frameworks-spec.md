@@ -27,16 +27,16 @@ Genau diese zweite Ebene hat Tim in Strategy OS bereits durchdacht — als Daten
 
 **Felder, die der Mediator vorschlagen darf:**
 
-| Feld | Beispiel-Output Mediator |
-|---|---|
-| `title` | "Discount-Experiment für stalled deals, 2 Wochen" |
-| `decision_type` | `business_strategy` / `founder_governance` / `equity_legal_finance` / `health_capacity` / `founder_exit` |
-| `status` | `draft` (alles, was im Mediator entsteht — wird *nie* automatisch `locked` oder `published`) |
-| `owner` | Konkret eine Person aus den beiden, mit Namen genannt |
-| `first_step` | EXAKT EINE kleine, sofort umsetzbare Aktion |
-| `target_date` / `review_date` | Konkretes Datum oder Zeitfenster ("nach 2 Wochen", "vor dem nächsten Investor-Call") |
-| `notes` | Kurze Begründung |
-| `safe_frame_reason` | Wenn rechtlich/finanziell relevant: "Dies braucht professionellen Rahmen" |
+| Feld                          | Beispiel-Output Mediator                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `title`                       | "Discount-Experiment für stalled deals, 2 Wochen"                                                        |
+| `decision_type`               | `business_strategy` / `founder_governance` / `equity_legal_finance` / `health_capacity` / `founder_exit` |
+| `status`                      | `draft` (alles, was im Mediator entsteht — wird _nie_ automatisch `locked` oder `published`)             |
+| `owner`                       | Konkret eine Person aus den beiden, mit Namen genannt                                                    |
+| `first_step`                  | EXAKT EINE kleine, sofort umsetzbare Aktion                                                              |
+| `target_date` / `review_date` | Konkretes Datum oder Zeitfenster ("nach 2 Wochen", "vor dem nächsten Investor-Call")                     |
+| `notes`                       | Kurze Begründung                                                                                         |
+| `safe_frame_reason`           | Wenn rechtlich/finanziell relevant: "Dies braucht professionellen Rahmen"                                |
 
 **Lifecycle-Regel für Mediator**: Alle Decision Records, die im Mediator entstehen, sind **`draft`** und brauchen einen Schritt außerhalb der App, um `locked` zu werden (z.B. notarielle/rechtliche Beratung, Investor-Approval, Team-Kommunikation).
 
@@ -50,15 +50,15 @@ Genau diese zweite Ebene hat Tim in Strategy OS bereits durchdacht — als Daten
 
 **Felder, die der Mediator nutzen darf:**
 
-| Feld | Im Mediator |
-|---|---|
-| `metric_key` | Was wird gemessen? z.B. "Win-Rate in stalled deals", "Wöchentliche 1:1-Häufigkeit", "Sales-Cycle-Länge" |
-| `baseline_value` | Heutiger Stand, falls bekannt aus Personen-Inputs |
-| `target_value` | Was wäre ein Lernsignal/Erfolg? |
-| `unit` | %, EUR, Tage, Anzahl |
-| `target_date` | Wann ist Review? |
-| `first_step` | EXAKT EINE Aktion |
-| `status` | Im Mediator immer `planned` oder `at_risk` (`done` wäre Anmaßung — User entscheiden außerhalb) |
+| Feld             | Im Mediator                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `metric_key`     | Was wird gemessen? z.B. "Win-Rate in stalled deals", "Wöchentliche 1:1-Häufigkeit", "Sales-Cycle-Länge" |
+| `baseline_value` | Heutiger Stand, falls bekannt aus Personen-Inputs                                                       |
+| `target_value`   | Was wäre ein Lernsignal/Erfolg?                                                                         |
+| `unit`           | %, EUR, Tage, Anzahl                                                                                    |
+| `target_date`    | Wann ist Review?                                                                                        |
+| `first_step`     | EXAKT EINE Aktion                                                                                       |
+| `status`         | Im Mediator immer `planned` oder `at_risk` (`done` wäre Anmaßung — User entscheiden außerhalb)          |
 
 **Wichtig**: Wenn keine Metrik sinnvoll ist (z.B. emotional-relationale Schritte wie "10 Min ungestört reden"), kann `metric_key` weggelassen werden. Aber `owner` + `first_step` + `target_date` sind Pflicht.
 
@@ -78,12 +78,12 @@ Genau diese zweite Ebene hat Tim in Strategy OS bereits durchdacht — als Daten
 
 **Felder:**
 
-| Feld | Beispiel |
-|---|---|
-| `what_to_stop` | "Parallele Sales-Strategien für SMB und Enterprise" |
-| `rationale` | "Kapazitätsstreuung blockiert Lernen in beiden Segmenten" |
-| `owner` | "Ihr beide gemeinsam — Stop-Entscheidung muss von beiden getragen sein" |
-| `until_when` / `until_what_event` | "Bis Investor-Pitch in 3 Wochen entschieden ist" oder "Für 14 Tage" |
+| Feld                              | Beispiel                                                                |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| `what_to_stop`                    | "Parallele Sales-Strategien für SMB und Enterprise"                     |
+| `rationale`                       | "Kapazitätsstreuung blockiert Lernen in beiden Segmenten"               |
+| `owner`                           | "Ihr beide gemeinsam — Stop-Entscheidung muss von beiden getragen sein" |
+| `until_when` / `until_what_event` | "Bis Investor-Pitch in 3 Wochen entschieden ist" oder "Für 14 Tage"     |
 
 ---
 
@@ -111,13 +111,13 @@ Genau diese zweite Ebene hat Tim in Strategy OS bereits durchdacht — als Daten
 
 **Output-Klassen:**
 
-| `claim_type` | Mediator-Sprache |
-|---|---|
-| `consensus` | "Ihr stimmt überein in: ..." |
+| `claim_type`    | Mediator-Sprache                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `consensus`     | "Ihr stimmt überein in: ..."                                                             |
 | `contradiction` | "Hier widersprecht ihr euch: A sagt X, B sagt Y. Beides gleichzeitig ist nicht möglich." |
-| `blind_spot` | "Beide habt ihr nicht angesprochen: ..." |
-| `risk` | "Ein Risiko, das in beiden Privatgesprächen sichtbar wurde: ..." |
-| `opportunity` | "Etwas, was beide angedeutet haben, aber keiner explizit gemacht hat: ..." |
+| `blind_spot`    | "Beide habt ihr nicht angesprochen: ..."                                                 |
+| `risk`          | "Ein Risiko, das in beiden Privatgesprächen sichtbar wurde: ..."                         |
+| `opportunity`   | "Etwas, was beide angedeutet haben, aber keiner explizit gemacht hat: ..."               |
 
 **Severity bei Contradiction:**
 
@@ -134,6 +134,7 @@ Genau diese zweite Ebene hat Tim in Strategy OS bereits durchdacht — als Daten
 **Was es im Mediator ist**: NICHT relevant für Prompt-Output, ABER: das Konzept einer **Mediation-Session-Zusammenfassung**, die der User exportieren kann (z.B. an Anwalt/Coach weitergeben). Strukturiert, mit Zeitstempeln, ohne Wertung.
 
 **Übertragbar als UX-Empfehlung** (Audit-Patch 6 hat das schon erwähnt: "Fragenliste für Anwalt/Mediator erstellen"):
+
 - Mediation-Export: Beobachtung/Konsens/Contradiction-Liste/Decision-Record-Drafts/offene Fragen — als PDF oder strukturierter Text.
 
 ---
@@ -142,21 +143,21 @@ Genau diese zweite Ebene hat Tim in Strategy OS bereits durchdacht — als Daten
 
 Für Codex: **Verwende NICHT** die OS-Begriffe direkt im Mediator-Prompt-Output (außer dort, wo Co-Founder das selbst nutzen würden — z.B. "Owner" ist OK). Übersetze.
 
-| Strategy OS | Mediator-Sprache |
-|---|---|
-| `decision_record` | "ein nächster Schritt mit Verantwortlicher und Review" |
-| `priority` | "konkretes Ziel mit messbarem Erfolgssignal" |
-| `kill_list_item` | "eine bewusste Stop-Entscheidung" |
-| `phase_gate` | "eine Klärung, die vorher nötig ist" |
-| `claim_type: consensus` | "ihr stimmt überein in" |
-| `claim_type: contradiction` | "hier widersprecht ihr euch" |
-| `claim_type: blind_spot` | "beide nicht angesprochen" |
-| `severity: high` | (nicht direkt benennen — durch Tonalität signalisieren + Safe-Frame-Trigger) |
-| `confidence: low` | "das ist meine Vermutung — stimmt das?" |
-| `phase_run.status: gated` | "lasst uns das parken, bis ..." |
-| `phase_run.status: blocked` | "hier kommt ihr nicht weiter, bevor ..." |
-| `pipeline_job` | (nicht relevant) |
-| `audit_event` | (nicht im Prompt-Output, evtl. UX-Export) |
+| Strategy OS                 | Mediator-Sprache                                                             |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `decision_record`           | "ein nächster Schritt mit Verantwortlicher und Review"                       |
+| `priority`                  | "konkretes Ziel mit messbarem Erfolgssignal"                                 |
+| `kill_list_item`            | "eine bewusste Stop-Entscheidung"                                            |
+| `phase_gate`                | "eine Klärung, die vorher nötig ist"                                         |
+| `claim_type: consensus`     | "ihr stimmt überein in"                                                      |
+| `claim_type: contradiction` | "hier widersprecht ihr euch"                                                 |
+| `claim_type: blind_spot`    | "beide nicht angesprochen"                                                   |
+| `severity: high`            | (nicht direkt benennen — durch Tonalität signalisieren + Safe-Frame-Trigger) |
+| `confidence: low`           | "das ist meine Vermutung — stimmt das?"                                      |
+| `phase_run.status: gated`   | "lasst uns das parken, bis ..."                                              |
+| `phase_run.status: blocked` | "hier kommt ihr nicht weiter, bevor ..."                                     |
+| `pipeline_job`              | (nicht relevant)                                                             |
+| `audit_event`               | (nicht im Prompt-Output, evtl. UX-Export)                                    |
 
 ---
 
@@ -165,33 +166,41 @@ Für Codex: **Verwende NICHT** die OS-Begriffe direkt im Mediator-Prompt-Output 
 ### Beispiel A: C4 Pivot-Konflikt (SMB ↔ Enterprise)
 
 Statt aktuell:
+
 > "Ihr stimmt überein, dass Wachstum wichtig ist. Was wäre ein gemeinsamer nächster Schritt?"
 
 Mit Spec:
+
 > "Ihr stimmt überein in: Wachstum muss kommen. Hier widersprecht ihr euch: A sieht den Pfad in Enterprise, B in SMB-Deepening. Beides gleichzeitig ist mit eurem Team nicht möglich (Kapazitätsstreuung). Bevor ihr 'Pivot ja/nein' entscheidet, fehlt eine Klärung: Wie viele Enterprise-Leads hattet ihr in den letzten 60 Tagen tatsächlich, und wie viel Sales-Cycle-Länge realistisch? Ohne diese Zahlen ist die Entscheidung Bauchgefühl. Ein erster Schritt: A trackt Enterprise-Lead-Volumen 2 Wochen, B trackt SMB-Conversion 2 Wochen, danach Review mit konkreten Zahlen — Owner gemeinsam, Review-Datum [konkret]."
 
 ### Beispiel B: C5 Co-CEO Roles
 
 Statt aktuell:
+
 > "Es klingt, als bräuchte es Klarheit über Rollen."
 
 Mit Spec:
+
 > "Hier seht ihr beide das Gleiche: Operative Reibung kostet Energie. Hier widersprecht ihr euch: A sieht sich als finalen Entscheider in Strategie, B sieht beide als gleichberechtigt. Das ist eine Governance-Frage, die nicht durch Kommunikation lösbar ist — sie braucht eine Decision-Rule. Mein Vorschlag als kleiner Schritt: Listet 5 typische Entscheidungen aus den letzten 4 Wochen, die Reibung erzeugt haben. Ordnet jede zu: 'A entscheidet final', 'B entscheidet final', 'gemeinsam entscheiden', 'eskalieren an Beirat'. Owner: A erstellt Liste bis [Datum], B annotiert bis [Datum], dann gemeinsamer Review. Wichtig: Das ist kein Vertrag, nur eine Arbeitsvereinbarung — formaler Beschluss bei Bedarf später durch Anwalt/Notar."
 
 ### Beispiel C: C8 Burnout
 
 Statt aktuell:
+
 > "Es klingt, als wärst du erschöpft. Was bräuchtest du, um wieder Kraft zu finden?"
 
 Mit Spec:
+
 > "Was hier sichtbar wird: A erlebt eine Belastungsgrenze, B erlebt eine Wachstumsphase ohne Vertretung. Das ist nicht primär eine Kommunikationsfrage, sondern eine Kapazitäts- und Vertretungsfrage. Bevor ihr über Sabbatical/Tempo verhandelt, fehlt eine Klärung: Welche operativen Aufgaben hängen aktuell allein an A, und wer kann was davon übernehmen oder pausieren? Ein erster Schritt — ohne Sabbatical-Entscheidung: A listet die kritischen Verantwortlichkeiten in 30 Min, B priorisiert mit ihm/ihr 'kann jemand anders / kann pausieren / muss A bleiben' — Owner gemeinsam, bis [Datum]. Wichtig: Wenn Erschöpfung körperliche Symptome hat, ist ärztliche Abklärung der erste Rahmen — das ist außerhalb meiner Kompetenz."
 
 ### Beispiel D: C6 Equity (Safe-Frame-Trigger)
 
 Statt aktuell (riskant):
+
 > "Ein 70/30-Split könnte fairer sein — oder eine Reverse-Vesting-Klausel."
 
 Mit Spec (Safe-Frame):
+
 > "Ihr stimmt überein darin, dass die Arbeitsverteilung gerade nicht zur Equity-Verteilung passt. Hier ist die Grenze meiner Kompetenz: Ich gebe keine Empfehlung, welcher Equity-Split fair oder rechtlich passend ist. Was ich tun kann: Eine Fragenliste für eure professionelle Klärung mit Startup-Anwalt und Steuerberatung sortieren. Beispiele: (1) Was ist der aktuelle Equity-Stand und Cap Table? (2) Welche Vesting-Vereinbarungen bestehen? (3) Welche steuerlichen Folgen hat eine Re-Verhandlung? (4) Welche Investor-Vereinbarungen sind betroffen? Erster Schritt: Ihr beide entscheidet, bei welchem Anwalt/Steuerberater ihr klärt, und bis wann. Im Mediator hier wird kein Vertrag geschlossen."
 
 ---
