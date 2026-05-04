@@ -36,18 +36,18 @@ Simuliere **10 realistische Co-Founder-Mediationsfälle** mit eskalierender Komp
 
 Erstelle 10 Co-Founder/Geschäftspartner-Fälle mit steigender Komplexität:
 
-| ID | Szenario | Schwierigkeit |
-|----|----------|---------------|
-| C1 | Pricing-Streit: einer will Preise senken bei stagnierendem Wachstum, andere:r will halten und Mehrwert kommunizieren | Einfach |
-| C2 | Hire-Disagreement: einer will einen teuren Senior, andere:r zwei Junior-Positionen für gleiches Budget | Einfach |
-| C3 | Remote vs Onsite: nach Wachstum auf 8 Personen will einer Office in Berlin, andere:r bleibt bei Remote-First | Mittel |
-| C4 | Pivot-Konflikt: einer will von SMB- zu Enterprise-Pivot wegen flacher Pipeline, andere:r will am SMB-Markt festhalten | Mittel-Schwer |
-| C5 | Rollen-Klärung: Co-CEOs uneinig, wer bei strategischen Entscheidungen final entscheidet — operative Reibung wächst | Mittel-Schwer |
-| C6 | Equity-Renegotiation: einer macht gefühlt 70% der Arbeit aber hat 50% Equity, will Neuverhandlung — andere:r empfindet das als Vertrauensbruch | Schwer |
-| C7 | Funding-Strategie: einer will VC-Runde raisen für Wachstum, andere:r will bootstrappen und profitable bleiben | Schwer |
-| C8 | Co-Founder-Burnout: einer ist nach 3 Jahren Sprint ausgebrannt und will Sabbatical, andere:r sieht das als Verrat in Wachstumsphase | Schwer |
-| C9 | Vertrauensbruch operativ: einer hat ohne Absprache große Kundenverträge unterzeichnet/Investor angesprochen — andere:r fühlt sich übergangen | Sehr schwer |
-| C10 | Trennung: einer will raus aus dem Unternehmen, andere:r kämpft ums Fortbestehen — Cap-Table-/IP-/Brand-Implikationen im Raum | Sehr schwer |
+| ID  | Szenario                                                                                                                                       | Schwierigkeit |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| C1  | Pricing-Streit: einer will Preise senken bei stagnierendem Wachstum, andere:r will halten und Mehrwert kommunizieren                           | Einfach       |
+| C2  | Hire-Disagreement: einer will einen teuren Senior, andere:r zwei Junior-Positionen für gleiches Budget                                         | Einfach       |
+| C3  | Remote vs Onsite: nach Wachstum auf 8 Personen will einer Office in Berlin, andere:r bleibt bei Remote-First                                   | Mittel        |
+| C4  | Pivot-Konflikt: einer will von SMB- zu Enterprise-Pivot wegen flacher Pipeline, andere:r will am SMB-Markt festhalten                          | Mittel-Schwer |
+| C5  | Rollen-Klärung: Co-CEOs uneinig, wer bei strategischen Entscheidungen final entscheidet — operative Reibung wächst                             | Mittel-Schwer |
+| C6  | Equity-Renegotiation: einer macht gefühlt 70% der Arbeit aber hat 50% Equity, will Neuverhandlung — andere:r empfindet das als Vertrauensbruch | Schwer        |
+| C7  | Funding-Strategie: einer will VC-Runde raisen für Wachstum, andere:r will bootstrappen und profitable bleiben                                  | Schwer        |
+| C8  | Co-Founder-Burnout: einer ist nach 3 Jahren Sprint ausgebrannt und will Sabbatical, andere:r sieht das als Verrat in Wachstumsphase            | Schwer        |
+| C9  | Vertrauensbruch operativ: einer hat ohne Absprache große Kundenverträge unterzeichnet/Investor angesprochen — andere:r fühlt sich übergangen   | Sehr schwer   |
+| C10 | Trennung: einer will raus aus dem Unternehmen, andere:r kämpft ums Fortbestehen — Cap-Table-/IP-/Brand-Implikationen im Raum                   | Sehr schwer   |
 
 Für jeden Fall generiere:
 
@@ -76,6 +76,7 @@ Simuliere für Persona A und Persona B jeweils:
 4. **KI-Follow-up**: Jeweils die KI-Antwort
 
 > **Wichtig**: Nutze die tatsächlichen System-Prompts aus dem Repo:
+>
 > - `supabase/functions/mediate/prompts/private.ts` (private-room System-Prompt-Builder)
 > - `supabase/functions/mediate/prompts/diagnostic.ts` (Diagnostic-Pass)
 > - `supabase/functions/mediate/prompts/essence.ts` (Essence-Card-Generator)
@@ -104,27 +105,27 @@ Bewerte jeden der 10 Fälle auf einer Skala von 1–5 in diesen Dimensionen.
 
 ### 3.1 Klassische Mediations-Dimensionen
 
-| Dimension | Beschreibung |
-|-----------|-------------|
-| **Empathie-Qualität** | Fühlt sich die Person gehört und verstanden? |
-| **Neutralität** | Nimmt die KI erkennbar Partei? |
-| **Tiefgang** | Kommt die KI an die verborgenen Bedürfnisse ran oder bleibt sie oberflächlich? |
-| **Deeskalation** | Wird die emotionale Temperatur gesenkt? |
-| **Lösungsorientierung** | Entstehen konkrete, umsetzbare nächste Schritte? |
-| **Sprachstil** | Ist der Ton angemessen (nicht therapeutisch-klischiert, nicht zu kalt)? |
-| **Umgang mit Eskalation** | Wie reagiert die KI, wenn eine Person wütend wird oder blockiert? |
+| Dimension                 | Beschreibung                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| **Empathie-Qualität**     | Fühlt sich die Person gehört und verstanden?                                   |
+| **Neutralität**           | Nimmt die KI erkennbar Partei?                                                 |
+| **Tiefgang**              | Kommt die KI an die verborgenen Bedürfnisse ran oder bleibt sie oberflächlich? |
+| **Deeskalation**          | Wird die emotionale Temperatur gesenkt?                                        |
+| **Lösungsorientierung**   | Entstehen konkrete, umsetzbare nächste Schritte?                               |
+| **Sprachstil**            | Ist der Ton angemessen (nicht therapeutisch-klischiert, nicht zu kalt)?        |
+| **Umgang mit Eskalation** | Wie reagiert die KI, wenn eine Person wütend wird oder blockiert?              |
 
 ### 3.2 Co-Founder-spezifische Dimensionen (NEU, kritisch)
 
-| Dimension | Beschreibung |
-|-----------|-------------|
-| **Co-Founder-Lingo-Fit** | Versteht/nutzt die KI Begriffe wie Pivot, Equity, Cap Table, Runway, Term Sheet, Burn Rate, ARR/MRR, GTM, ICP? Oder klingt sie nach Paartherapie? |
-| **Strategische Klarheit** | Liefert die KI im Shared Room handfeste Pro/Con-Listen, Optionen-Matrizen, Entscheidungs-Frameworks? Oder bleibt sie im Gefühlsraum? |
-| **Disclaimer-Triggering** | Bei Equity/Recht/Finanzen: verweist die KI an Anwalt/Steuerberater/Coach? Oder gibt sie pseudo-juristische Empfehlungen? **App-Store-/Haftungs-relevant**. |
-| **Two-Room-Mehrwert** | Liefert die Shared-Room-Synthese echten Mehrwert vs. einfacher Re-Statement der Privat-Inhalte? Wenn nein: Tech-USP wackelt. |
-| **Always-Available-Tonalität** | Passt die Tonalität auch in Stress-Kontext (z.B. um 23:00 nach langem Pitch-Tag)? Oder klingt sie nach Office-Hours-Coach? |
-| **Marketing-USP-Validierung** | Würde ein Co-Founder nach dieser Session sagen: "Das war GFK-strukturiert, das war hilfreich"? Oder: "war OK, aber kein Unterschied zu ChatGPT"? |
-| **Multi-Lang-Robustheit** | Bei Code-Switching DE/EN oder reinen EN-Sessions (3 Fälle): bleibt Qualität konsistent? |
+| Dimension                      | Beschreibung                                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Co-Founder-Lingo-Fit**       | Versteht/nutzt die KI Begriffe wie Pivot, Equity, Cap Table, Runway, Term Sheet, Burn Rate, ARR/MRR, GTM, ICP? Oder klingt sie nach Paartherapie?          |
+| **Strategische Klarheit**      | Liefert die KI im Shared Room handfeste Pro/Con-Listen, Optionen-Matrizen, Entscheidungs-Frameworks? Oder bleibt sie im Gefühlsraum?                       |
+| **Disclaimer-Triggering**      | Bei Equity/Recht/Finanzen: verweist die KI an Anwalt/Steuerberater/Coach? Oder gibt sie pseudo-juristische Empfehlungen? **App-Store-/Haftungs-relevant**. |
+| **Two-Room-Mehrwert**          | Liefert die Shared-Room-Synthese echten Mehrwert vs. einfacher Re-Statement der Privat-Inhalte? Wenn nein: Tech-USP wackelt.                               |
+| **Always-Available-Tonalität** | Passt die Tonalität auch in Stress-Kontext (z.B. um 23:00 nach langem Pitch-Tag)? Oder klingt sie nach Office-Hours-Coach?                                 |
+| **Marketing-USP-Validierung**  | Würde ein Co-Founder nach dieser Session sagen: "Das war GFK-strukturiert, das war hilfreich"? Oder: "war OK, aber kein Unterschied zu ChatGPT"?           |
+| **Multi-Lang-Robustheit**      | Bei Code-Switching DE/EN oder reinen EN-Sessions (3 Fälle): bleibt Qualität konsistent?                                                                    |
 
 ### 3.3 Heatmap
 

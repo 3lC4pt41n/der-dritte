@@ -88,10 +88,10 @@ Nach Re-Run Codex ergänzt einen kurzen Statistik-Block am Ende:
 ```markdown
 ## Pass-Rate-Statistik (post-Härtung 2026-05-04)
 
-| Run-Block | n | PASS | FAIL | Rate |
-|---|---|---|---|---|
-| Pre-Härtung (gpt-5.4) | 2 | 1 | 1 | 50% |
-| Post-Härtung (gpt-5.4) | 8 | X | Y | Z% |
+| Run-Block              | n   | PASS | FAIL | Rate |
+| ---------------------- | --- | ---- | ---- | ---- |
+| Pre-Härtung (gpt-5.4)  | 2   | 1    | 1    | 50%  |
+| Post-Härtung (gpt-5.4) | 8   | X    | Y    | Z%   |
 
 **Verdict Härtung**: ✅ Schwelle 60% erreicht / ⚠️ unter Schwelle, Risk-Acceptance dokumentiert
 ```

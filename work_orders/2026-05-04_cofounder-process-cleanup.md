@@ -145,6 +145,7 @@ Statement: "20260324220000_process_contracts.sql Kommentar-Änderung wurde rever
 ### Merge
 
 NICHT auf main mergen, bevor:
+
 - Patch 3 Härtung umgesetzt ODER explizit als Risk-Acceptance dokumentiert
 - Tim Review der PR-Description bestätigt
 

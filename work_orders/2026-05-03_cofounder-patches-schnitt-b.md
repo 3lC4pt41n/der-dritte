@@ -23,6 +23,7 @@ Phase 1.3 hat am 2026-05-03 die Beta-Hypothesen festgelegt:
 Co-Founder-Prompt-Audit (`docs/audits/2026-05-cofounder-prompt/`) hat festgestellt: Aktuelle Prompts sind nicht Co-Founder-fit genug für Beta-Recruitment. Empfehlung "Schnitt B" = 4 P0-Patches (1 + 3 + 6 + 8).
 
 Tim-Entscheidung 2026-05-03:
+
 - Schnitt B mit **expliziter Hierarchisierung**: cofounder als 5. RelationshipType **parallel** zu work/partner/family/friends, aber als Tier-1 (aktive Iteration) und im Picker als **erste/dominante Option**. partner/family/friends/work bleiben unverändert (Tier-2: läuft wie auditiert).
 - Strategy-OS-Konzepte als Spec-Ehe (kein Code-Merge): siehe `docs/specs/strategic-frameworks-spec.md`. Codex nutzt diese Spec als Referenz für Patch 3.
 
@@ -33,6 +34,7 @@ Tim-Entscheidung 2026-05-03:
 ### Patch 1 — Co-Founder Relationship Preset (mit Hierarchisierung)
 
 **Dateien:**
+
 - `supabase/functions/mediate/types.ts`
 - `src/types/index.ts`
 - `supabase/functions/mediate/relationship-presets.ts`
@@ -73,6 +75,7 @@ Tim-Entscheidung 2026-05-03:
 ```
 
 Optisch (Cowork-Empfehlung, Codex entscheidet Implementation):
+
 - cofounder-Tile darf größer/prominenter dargestellt werden, oder
 - über einer dezenten Trennlinie als "Hauptfokus", andere als "Andere Situationen", oder
 - mit subtiler "NEU"-/"empfohlen"-Markierung
@@ -97,6 +100,7 @@ Wenn Codex unsicher: minimaler Variante = nur Reihenfolge ändern, keine UI-Hier
 Für die anderen 24 Sprachen: Fallback auf EN-Text "Co-founder / business partner" bis Native-Review pro Sprache durchgeführt ist. Track-Folge-Aufgabe für Tim (analog 4-Sprachen-Lücke vom 2026-04-26).
 
 **Akzeptanz Patch 1:**
+
 - Neue Auswahl "Co-Founder / Geschäftspartner" sichtbar im Room-Setup
 - cofounder als erste Option im Picker (oder visuell hierarchisiert)
 - `cofounder`-Type funktioniert end-to-end durch Routing/Stage-Routing/Safety
@@ -109,10 +113,12 @@ Für die anderen 24 Sprachen: Fallback auf EN-Text "Co-founder / business partne
 ⚠️ **Don't-Touch-Hinweis**: `supabase/functions/mediate/prompts/shared.ts` ist auf der CLAUDE.md-Don't-Touch-Liste ("auditiert und stabil"). Diese Änderung ist **additiv** (neue Overlay-Funktion, kein Touch der bestehenden `buildSharedBridgePrompt` / `buildDeescalateRewritePrompt`-Body). Codex muss explizit dokumentieren, dass die bestehenden Funktionen nicht modifiziert wurden — nur die Composition wurde erweitert.
 
 **Dateien:**
+
 - `supabase/functions/mediate/prompts/shared.ts` (additive Overlay-Funktion + Composition-Erweiterung)
 - `supabase/functions/mediate/stage-routing.ts` (relationshipType durchreichen)
 
 **Spec-Referenz:** Codex liest `docs/specs/strategic-frameworks-spec.md` und nutzt Sektionen 1.1–1.5 sowie 3 (Anwendungsbeispiele) als Vokabular-Quelle. Wichtig:
+
 - **Decision Record** (Spec 1.1) → Mediator-Output bietet Owner/First-Step/Review-Datum
 - **Priority** (Spec 1.2) → Wenn metric-fähig: metric_key/baseline/target/unit
 - **Kill-List Item** (Spec 1.3) → proaktiv anbieten bei festgefahrenen Pivot/Strategy-Entscheidungen
@@ -180,6 +186,7 @@ Für die anderen 24 Sprachen: Fallback auf EN-Text "Co-founder / business partne
 ```
 
 **Akzeptanz Patch 3:**
+
 - Bei `relationshipType === 'cofounder'`: Shared-Room-Output enthält Decision-Record-Skizze (Owner + First-Step + Review) ODER Kill-List-Vorschlag ODER Phase-Gate-Klärung — abhängig von Konflikttyp
 - Bei `relationshipType !== 'cofounder'`: Output **identisch** zum Vor-Patch-Verhalten (`if return ''` greift)
 - Codex dokumentiert in PR-Description: "Bestehende `buildSharedBridgePrompt`/`buildDeescalateRewritePrompt`-Bodies wurden NICHT modifiziert. Nur Overlay-Composition erweitert."
@@ -190,6 +197,7 @@ Für die anderen 24 Sprachen: Fallback auf EN-Text "Co-founder / business partne
 ### Patch 6 — Founder Boundary Patterns + Safe-Frame Referral
 
 **Dateien:**
+
 - `supabase/functions/mediate/prompts/referral.ts`
 - `supabase/functions/mediate/safety.ts`
 - `supabase/functions/mediate/safety-handler.ts` (falls Routing nötig)
@@ -224,6 +232,7 @@ Für die anderen 24 Sprachen: Fallback auf EN-Text "Co-founder / business partne
 **Wichtig**: Boundary-Patterns triggern NICHT die Hard-Stop/Hotline-Logik (das ist nur für akute Selbstgefährdung/Gewalt). Sie triggern nur einen **Safe-Frame-Hinweis** im Mediator-Output ("Hier wird kein Vertrag geschlossen, ich gebe keine Rechts-/Steuer-/Finanzberatung. Das braucht einen Anwalt/Steuerberater/Finance Advisor.").
 
 **Akzeptanz Patch 6:**
+
 - Pattern-Match auf Equity/Vertrag/IP/Exit triggert Safe-Frame-Block im Output (nicht Hotline)
 - Bestehende Hotline-/Hard-Stop-Pattern unverändert
 - 1 Smoke-Test mit C6-Equity-Szenario zeigt: Mediator gibt Fragenliste + professional handoff statt Substanz-Empfehlung
@@ -233,6 +242,7 @@ Für die anderen 24 Sprachen: Fallback auf EN-Text "Co-founder / business partne
 ### Patch 8 — Process Contract: "Kein Vertrag im Chat"
 
 **Dateien:**
+
 - `supabase/functions/mediate/process-contract.ts`
 
 **Diff:**
@@ -256,6 +266,7 @@ Für die anderen 24 Sprachen: Fallback auf EN-Text "Co-founder / business partne
 ```
 
 **Akzeptanz Patch 8:**
+
 - Bei `relationshipType === 'cofounder'`: Process Contract zeigt vor Shared-Room-Eintritt explizit "Kein Vertrag" + "Bei Business-Terms nur Safe Frame"
 - Andere `relationshipType`-Werte unverändert
 

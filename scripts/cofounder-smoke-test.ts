@@ -41,7 +41,7 @@ async function writeStderr(message: string): Promise<void> {
 }
 
 function formatError(err: unknown): string {
-  return err instanceof Error ? err.stack ?? err.message : String(err);
+  return err instanceof Error ? (err.stack ?? err.message) : String(err);
 }
 
 // ---- Test Scenarios ----
