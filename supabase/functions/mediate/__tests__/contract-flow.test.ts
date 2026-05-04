@@ -89,6 +89,21 @@ Deno.test('CONTRACT-4: Work relationship adds work-specific rule', async () => {
   assert(workRules.length > baseRules.length, 'Work relationship must add at least one extra rule');
 });
 
+Deno.test('CONTRACT-4: Cofounder relationship adds no-contract and business safe-frame rules', async () => {
+  const { generateProcessRules } = await import('../process-contract.ts');
+  const baseRules = generateProcessRules(null, null, null);
+  const cofounderRules = generateProcessRules(null, null, 'cofounder');
+  const keys = cofounderRules.map((rule) => rule.key);
+
+  assert(cofounderRules.length > baseRules.length, 'Cofounder relationship must add extra rules');
+  assert(keys.includes('no_contract_here'), 'Cofounder contract must include no-contract rule');
+  assert(keys.includes('business_terms_safe_frame'), 'Cofounder contract must include business terms safe-frame rule');
+  assert(
+    cofounderRules.some((rule) => /No legal, tax, or financial advice/i.test(rule.text_en)),
+    'Cofounder rules must include legal/tax/financial advice boundary',
+  );
+});
+
 Deno.test('CONTRACT-4: Family relationship adds family-specific rule', async () => {
   const { generateProcessRules } = await import('../process-contract.ts');
   const baseRules = generateProcessRules(null, null, null);

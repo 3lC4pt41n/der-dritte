@@ -209,6 +209,7 @@ serve(async (req: Request) => {
       userId: user.id,
       scope,
       language,
+      relationshipType,
       messageText,
       userMessageCount,
     });

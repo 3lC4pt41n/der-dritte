@@ -8,6 +8,7 @@ import type {
   IntensityTrail,
   MessageForTranslationRow,
   MessageVisibility,
+  RelationshipType,
   SharedMode,
   SupportedLanguage,
 } from './types.ts';
@@ -357,7 +358,7 @@ export async function handleSendSharedAction(params: SendSharedActionParams): Pr
 
   const sharedMode: SharedMode = (roomRow as Record<string, unknown> | null)?.shared_mode === 'async' ? 'async' : 'sync';
   const intensityTrail = (roomRow as Record<string, unknown> | null)?.intensity_trail as IntensityTrail | null;
-  const relationshipType = ((roomRow as Record<string, unknown> | null)?.relationship_type as string) || 'friends';
+  const relationshipType = ((roomRow as Record<string, unknown> | null)?.relationship_type as RelationshipType | null) ?? 'friends';
 
   // 2. Load recent messages for context
   const { data: recentRows } = await adminClient
@@ -376,12 +377,7 @@ export async function handleSendSharedAction(params: SendSharedActionParams): Pr
   }>;
 
   // 3. Evaluate message through the gate
-  const gateResult: GateResult = evaluateSharedMessage(
-    messageText,
-    recentMessages,
-    relationshipType as 'work' | 'friends' | 'partner' | 'family',
-    intensityTrail,
-  );
+  const gateResult: GateResult = evaluateSharedMessage(messageText, recentMessages, relationshipType, intensityTrail);
 
   // 4. Check recipient full_mediation override
   const { data: recipientParticipant } = await adminClient

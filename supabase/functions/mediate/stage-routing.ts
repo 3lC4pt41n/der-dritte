@@ -674,7 +674,10 @@ function buildSingleLanguagePromptCore(input: SingleLanguagePromptInput): {
 
   if (mode === 'SHARED_BRIDGE') {
     return {
-      prompt: buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate, bridgeOptions),
+      prompt: buildSharedBridgePrompt(language, sharedMessageCount, lastModeWasDeescalate, {
+        ...(bridgeOptions ?? {}),
+        relationshipType,
+      }),
       effectiveMode: mode,
       structureSurfaced: false,
     };
@@ -687,13 +690,14 @@ interface BilingualPromptInput {
   mode: MediationMode;
   languageCurrent: SupportedLanguage;
   languageOther: SupportedLanguage;
+  relationshipType: RelationshipType;
   sharedMessageCount: number;
   lastModeWasDeescalate: boolean;
   bridgeOptions?: SharedBridgePromptOptions;
 }
 
 export function buildBilingualPrompts(input: BilingualPromptInput): { promptCurrent: string; promptOther: string } {
-  const { mode, languageCurrent, languageOther, sharedMessageCount, lastModeWasDeescalate, bridgeOptions } = input;
+  const { mode, languageCurrent, languageOther, relationshipType, sharedMessageCount, lastModeWasDeescalate, bridgeOptions } = input;
 
   if (mode === 'DEESCALATE_REWRITE') {
     return {
@@ -703,13 +707,13 @@ export function buildBilingualPrompts(input: BilingualPromptInput): { promptCurr
   }
 
   return {
-    promptCurrent: buildBilingualSharedBridgePrompt(
-      languageCurrent,
-      languageOther,
-      sharedMessageCount,
-      lastModeWasDeescalate,
-      bridgeOptions,
-    ),
-    promptOther: buildBilingualSharedBridgePrompt(languageOther, languageCurrent, sharedMessageCount, lastModeWasDeescalate, bridgeOptions),
+    promptCurrent: buildBilingualSharedBridgePrompt(languageCurrent, languageOther, sharedMessageCount, lastModeWasDeescalate, {
+      ...(bridgeOptions ?? {}),
+      relationshipType,
+    }),
+    promptOther: buildBilingualSharedBridgePrompt(languageOther, languageCurrent, sharedMessageCount, lastModeWasDeescalate, {
+      ...(bridgeOptions ?? {}),
+      relationshipType,
+    }),
   };
 }

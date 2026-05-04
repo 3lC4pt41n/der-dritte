@@ -321,6 +321,7 @@
   },
   "relationshipPicker": {
     "title": "Про що це?",
+    "cofounder": "Co-founder / business partner",
     "work": "💼 Робота",
     "friends": "👋 Дружба",
     "partner": "❤️ Стосунки",
