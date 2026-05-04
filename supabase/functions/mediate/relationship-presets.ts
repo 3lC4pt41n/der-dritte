@@ -10,6 +10,14 @@ export interface RelationshipPreset {
 }
 
 export const RELATIONSHIP_PRESETS: Record<RelationshipType, RelationshipPreset> = {
+  cofounder: {
+    minPrivateMessages: 4,
+    deepProcessHoldThreshold: 5,
+    intensityModifier: 1.0,
+    referralThreshold: 'high',
+    privateWordLimit: 130,
+    allowedSharedModes: ['LIVE_SHARED', 'ASYNC_SHARED'],
+  },
   work: {
     minPrivateMessages: 3,
     deepProcessHoldThreshold: 4,

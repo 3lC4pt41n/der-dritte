@@ -68,6 +68,15 @@ test('preset behavior allows work sessions into live shared at low intensity', a
   assert.equal(decision.intensity_assessment.level, 'low');
 });
 
+test('preset behavior allows cofounder sessions into live shared at low intensity', async () => {
+  const { evaluateTransition } = await importSituationGate();
+
+  const decision = evaluateTransition('cofounder', [], 'I want to understand what happened.', 4, null);
+
+  assert.equal(decision.mode, 'LIVE_SHARED');
+  assert.equal(decision.intensity_assessment.level, 'low');
+});
+
 test('preset behavior enforces partner minPrivateMessages before prepare shared', async () => {
   const { buildSingleLanguagePrompt } = await importStageRouting();
 
@@ -86,6 +95,16 @@ test('preset behavior enforces work minPrivateMessages threshold exactly', async
   assert.equal(atThreshold.effectiveMode, 'PRIVATE_PREPARE_SHARED');
 });
 
+test('preset behavior enforces cofounder minPrivateMessages threshold exactly', async () => {
+  const { buildSingleLanguagePrompt } = await importStageRouting();
+
+  const belowThreshold = buildSingleLanguagePrompt(buildPromptInput('cofounder', 3));
+  const atThreshold = buildSingleLanguagePrompt(buildPromptInput('cofounder', 4));
+
+  assert.equal(belowThreshold.effectiveMode, 'PRIVATE_INTAKE');
+  assert.equal(atThreshold.effectiveMode, 'PRIVATE_PREPARE_SHARED');
+});
+
 test('preset behavior uses partner referral threshold at high intensity', async () => {
   const { evaluateTransition } = await importSituationGate();
 
@@ -97,6 +116,25 @@ test('preset behavior uses partner referral threshold at high intensity', async 
     ],
     'Du verstehst ueberhaupt nichts, ich habe Angst und du kontrollierst mein Telefon.',
     5,
+    null,
+  );
+
+  assert.equal(decision.intensity_assessment.level, 'high');
+  assert.equal(decision.mode, 'SAFE_FRAME_REFERRAL');
+});
+
+test('preset behavior uses cofounder referral threshold at high intensity', async () => {
+  const { evaluateTransition } = await importSituationGate();
+
+  const decision = evaluateTransition(
+    'cofounder',
+    [
+      { sender_type: 'user', content: 'Ich habe Angst und er kontrolliert mein Handy.' },
+      { sender_type: 'user', content: 'Mit dir kann man nicht reden, er droht mir.' },
+      { sender_type: 'user', content: 'Du verstehst ueberhaupt nichts und mein Co-Founder mobbt mich.' },
+    ],
+    'Du verstehst ueberhaupt nichts, mein Co-Founder kontrolliert alles und droht mir.',
+    4,
     null,
   );
 

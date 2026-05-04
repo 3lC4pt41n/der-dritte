@@ -24,14 +24,14 @@ KI-Mediations-App auf Basis der Gewaltfreien Kommunikation (GFK/NVC). Zwei Mensc
 
 ```
 ├── src/
-│   ├── components/          # 16 UI-Komponenten (EssenceCard, SafetyBanner, ReadinessCard, ...)
+│   ├── components/          # 18 UI-Komponenten (EssenceCard, SafetyBanner, ReadinessCard, ...)
 │   ├── screens/             # 16 Screens (Auth, Home, PrivateRoom, SharedRoom, Paywall, ...)
 │   ├── hooks/               # React Hooks (useChatRoom, usePurchases, useAppStateReconnect)
 │   ├── lib/                 # Bibliotheken (supabase, sso, purchases, analytics, sentry)
 │   │   └── db/              # DB-Helfer (essences.ts, messages.ts, rooms.ts)
 │   ├── services/            # API-Clients (mediation.ts)
 │   ├── navigation/          # AppNavigator mit Deep-Linking
-│   ├── i18n/locales/        # 21 Sprach-JSON-Dateien
+│   ├── i18n/locales/        # 26 Sprach-JSON-Dateien
 │   └── types/               # TypeScript-Definitionen
 ├── supabase/
 │   ├── functions/
@@ -47,7 +47,7 @@ KI-Mediations-App auf Basis der Gewaltfreien Kommunikation (GFK/NVC). Zwei Mensc
 │   │       ├── mediation-flow.ts   # Einsprachig/Bilingual-Orchestrierung
 │   │       ├── essence-generator.ts # GFK-Essenzkarten-Erstellung
 │   │       └── [20 weitere Module]
-│   └── migrations/          # 42 SQL-Migrations (Schema, RLS, Funktionen)
+│   └── migrations/          # 43 SQL-Migrations (Schema, RLS, Funktionen)
 ├── tests/
 │   ├── unit/                # 15 Node.js-Unit-Tests
 │   └── e2e/                 # Maestro-E2E-Flows (YAML)
@@ -81,13 +81,18 @@ Person A chattet sofort privat mit Der Dritte. Person B wird eingeladen, bekommt
 - **Tests:** Jede Routing-Änderung braucht Unit-Test in `tests/unit/`
 - **Formatting:** Prettier + ESLint, Pre-Commit-Hooks aktiv
 
-## Aktiver Sprint (Stand: 2026-03-25)
+## Aktiver Sprint (Stand: 2026-05-04)
 
 - R6 Session Memory (A/B-Test via PostHog Feature Flags) — implementiert
 - Prompt Registry (dynamische Prompt-Verwaltung via DB) — implementiert
 - Process Contracts (Mediationsvertrag-Bestätigung) — implementiert
 - Mediator Turn Lock (Concurrency-Kontrolle) — implementiert
-- Strukturintelligenz-Upgrade (diese Dokumentation) — in Arbeit
+- **Co-Founder Adaption (Patches Schnitt B) — implementiert** (2026-05-03/04):
+  - Neuer `cofounder` RelationshipType mit eigenem Preset
+  - Shared Strategy Overlay (Strategic-Frameworks-Spec-basiert)
+  - Founder-Boundary-Patterns + Safe-Frame-Referral
+  - Process-Contract "Kein Vertrag" für cofounder
+  - Verbleibend: Patch 3 Owner-Anweisungs-Härtung (separate WO 2026-05-04)
 
 ## Don't-Touch-Liste
 
@@ -106,6 +111,9 @@ Person A chattet sofort privat mit Der Dritte. Person B wird eingeladen, bekommt
 - **Barrel-Exports:** Keine `index.ts` in `src/lib/`, `src/hooks/`, `src/components/`
 - **Coverage:** Keine automatische Test-Coverage-Messung
 - **Simulations-Suite:** Persona-basierte Mediations-Szenarien existieren als Konzept, aber nicht als ausführbare Tests
+- **24-Sprachen-Co-Founder-Native-Review pending:** `relationshipPicker.cofounder` ist in DE+EN translated, in den anderen 24 Locales mit EN-Fallback. Native-Review pro Sprache vor Phase-4-Public-Launch nötig (analog 4-Sprachen-Lücke-Track 2026-04-26). Tim-Folge-Task in TODO.md.
+- **Patch 3 Owner-Anweisung schwach:** LLM-Smoke-Test T1 (Cofounder C4 Pivot) zeigte vor der Härtung inkonsistente Owner+Zeitraum+Review-Ausgaben. Härtung in Work-Order `2026-05-04_cofounder-overlay-haertung.md`.
+- **Tier-2-Tracks (partner/family/friends/work)** sind weiterhin als auditiert/stabil markiert ("Don't-Touch"). Co-Founder ist Tier-1 mit aktiver Iteration. Marketing-Strategie: Single-Persona Co-Founder (siehe TODO.md Decisions Log 2026-05-03).
 
 ## Weiterführend
 

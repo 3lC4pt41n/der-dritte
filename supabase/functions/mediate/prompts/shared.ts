@@ -2,7 +2,15 @@
 // DER DRITTE – Shared Room Prompts (Stage 3) + System Identity
 // ============================================================
 
-import type { ConflictConfidence, ConflictFrame, ConflictType, SupportedLanguage, IntensityLevel, TransitionMode } from '../types.ts';
+import type {
+  ConflictConfidence,
+  ConflictFrame,
+  ConflictType,
+  SupportedLanguage,
+  IntensityLevel,
+  RelationshipType,
+  TransitionMode,
+} from '../types.ts';
 
 // ---- Language Labels ----
 
@@ -1425,6 +1433,7 @@ export interface SharedBridgePromptOptions {
   maxTokens?: number;
   intensityLevel?: IntensityLevel;
   transitionMode?: TransitionMode;
+  relationshipType?: RelationshipType;
   conflictFrame?: ConflictFrame;
   conflictType?: ConflictType;
   conflictConfidence?: ConflictConfidence;
@@ -1561,6 +1570,56 @@ SHARED STRATEGY: LOW INTENSITY
 - Formulate exactly one small, concrete mini-step.`;
 }
 
+function buildCofounderSharedOverlay(language: SupportedLanguage, options: SharedBridgePromptOptions): string {
+  if (options.relationshipType !== 'cofounder' || options.transitionMode === 'SAFE_FRAME_REFERRAL') {
+    return '';
+  }
+
+  // Strategic frameworks spec sections 1.1-1.5: decision record, metric priority,
+  // kill-list, phase gate, and claim/contradiction rules for co-founder mediation.
+  if (isGermanLanguage(language)) {
+    return `
+CO-FOUNDER-MODUS:
+- Bewahre die GFK-Haltung, aber fuehre wie ein Founder-Mediator.
+- Bei Strategie-Konflikten: benenne zuerst den Entscheidungstyp (business_strategy / founder_governance / equity_legal_finance / health_capacity / founder_exit), dann mache 2-3 Optionen oder Entscheidungs-Kriterien sichtbar.
+- Wenn Live-Nachrichten Pivot, Zielsegment, Enterprise/SMB, Pricing, GTM, Roadmap, Pipeline, Sales-Cycle oder Strategie betreffen: behandle es als business_strategy.
+- Bei business_strategy hat diese Regel Vorrang vor generischem Zusammenfassen. Die sichtbare Antwort muss mindestens drei dieser vier Elemente enthalten: "Entscheidungstyp: business_strategy"; "Konsens: ... / Widerspruch: ..."; "Option A / Option B / Option C" ODER "Kriterien: ..."; "Owner: ..., Zeitraum: ..., Review: ...". Wenn Owner/Datum noch nicht tragfaehig sind, benenne stattdessen "Phase-Gate vor Entscheidung: ..." und was vor Owner/Datum fehlt.
+- Nutze passende Kriterien je nach Konflikttyp: Runway, ARR/MRR, Risiko, Teamlast, Reversibilitaet, Lernsignal, Kundenauswirkung.
+- Jeder konkrete naechste Schritt MUSS dieses Format einhalten:
+  "Owner: [A oder B mit Namen wenn bekannt, sonst Rollenbezug]. Zeitraum: [konkretes Datum oder Ereignis]. Review: [welches Kriterium zeigt, ob der Schritt funktioniert hat]."
+  Beispiel: "Owner: A. Zeitraum: bis Freitag 17:00. Review: B markiert Luecken in der Optionen-Matrix bis Sonntag."
+  Wenn du dieses Format nicht einhalten kannst, sage: "Mir fehlt noch [X], um einen sauberen naechsten Schritt zu definieren - was wisst ihr dazu?"
+- Wenn ein Ziel messbar ist: benenne ein messbares Erfolgssignal (metric_key, Baseline falls bekannt, Zielwert, Einheit).
+- Bei festgefahrenen Strategie-Entscheidungen biete proaktiv eine bewusste STOP-Entscheidung als legitime Alternative an ("statt zu entscheiden was ihr tut, koennt ihr entscheiden was ihr stoppt").
+- Wenn Voraussetzungen fuer eine Entscheidung fehlen, benenne die Klaerung VORHER, statt zur Substanz zu beraten ("bevor ihr X entscheidet, fehlt Y").
+- Bei Two-Room-Synthese: nutze IMMER folgende Struktur:
+  "Konsens: [worauf ihr beide steht]. Widerspruch: [wo ihr euch nicht einig seid - das ist eine Entscheidung, die ihr aktiv treffen muesst]."
+  Beispiel: "Konsens: Pipeline-Druck ist real. Widerspruch: A will jetzt pivoten, B will SMB weiter lernen."
+- Alles, was hier entsteht, ist draft. Nichts ist beschlossen oder rechtlich bindend.
+- Bei Equity, Funding-Terms, Vertrag, SLA, IP, Marke oder Founder Exit: keine inhaltliche Empfehlung. Nur Fragenliste, Safe Frame und professionelle Klaerung.`;
+  }
+
+  return `
+CO-FOUNDER MODE:
+- Keep the NVC posture, but guide like a founder mediator.
+- For strategy conflicts: first name the decision type (business_strategy / founder_governance / equity_legal_finance / health_capacity / founder_exit), then surface 2-3 options or decision criteria.
+- If live messages mention pivot, target segment, Enterprise/SMB, pricing, GTM, roadmap, pipeline, sales cycle, or strategy: treat it as business_strategy.
+- For business_strategy, this rule takes priority over generic summarizing. The visible answer must contain at least three of these four elements: "Decision type: business_strategy"; "Consensus: ... / Contradiction: ..."; "Option A / Option B / Option C" OR "Criteria: ..."; "Owner: ..., timeframe: ..., review: ...". If owner/date are not yet stable, name "Phase gate before decision: ..." and what is missing before owner/date.
+- Use criteria that fit the conflict type: runway, ARR/MRR, risk, team load, reversibility, learning signal, customer impact.
+- Every concrete next step MUST follow this format:
+  "Owner: [A or B by name if known, otherwise role reference]. Timeframe: [specific date or event]. Review: [which criterion shows whether the step worked]."
+  Example: "Owner: A. Timeframe: by Friday 17:00. Review: B marks gaps in the options matrix by Sunday."
+  If you cannot use this format, say: "I am still missing [X] to define a clean next step - what do you know about that?"
+- If a goal is measurable: name a measurable success signal (metric_key, baseline if known, target value, unit).
+- When a strategy decision is stuck, proactively offer a conscious STOP decision as a valid option ("instead of deciding what you do, you can decide what you stop").
+- When prerequisites for a decision are missing, name the clarification BEFORE substance advice ("before you decide X, Y is missing").
+- In Two-Room synthesis: ALWAYS use this structure:
+  "Consensus: [what you both stand on]. Contradiction: [where you do not agree - that is a decision you must actively make]."
+  Example: "Consensus: Pipeline pressure is real. Contradiction: A wants to pivot now, B wants to keep learning SMB."
+- Everything produced here is a draft. Nothing is decided or legally binding.
+- For equity, funding terms, contracts, SLA, IP, brand, or founder exit: no substantive recommendation. Only a question list, safe frame, and professional clarification.`;
+}
+
 export function getAsyncOverlay(language: SupportedLanguage, intensityLevel: IntensityLevel = 'medium'): string {
   if (intensityLevel !== 'high') {
     return buildAsyncSharedHeader(language);
@@ -1646,6 +1705,7 @@ export function buildSharedBridgePrompt(
   const stepTagInstruction = isGermanLanguage(language) ? STEP_TAG_INSTRUCTION_DE : STEP_TAG_INSTRUCTION_EN;
   const structuredOutput = isGermanLanguage(language) ? STRUCTURED_OUTPUT_DE : STRUCTURED_OUTPUT_EN;
   const strategyOverlay = buildSharedStrategyOverlay(language, intensityLevel, transitionMode);
+  const cofounderOverlay = buildCofounderSharedOverlay(language, options);
   const openingWordLimit = options.wordLimit ?? (bridgeStrategy === 'two_step' ? 220 : 170);
   const followWordLimit = options.wordLimit ?? 120;
   const twoStepRuleDe =
@@ -1677,7 +1737,7 @@ Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
 Du hast Zugang zu den Essenzen (nicht Rohtexten!) beider privater Raeume.
 Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
-${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
 KONTEXT: Gerade gab es eine Eskalation, die entschaerft wurde.
 
 Deine Aufgabe jetzt:
@@ -1704,7 +1764,7 @@ Du zitierst NIEMALS wörtlich aus den privaten Raeumen.
 
 Wenn GFK-Essenz vorliegt: nutze Observation als Situationsbeschreibung, Common Ground als Schnittmengen-Test, Next Step als Startpunkt.
 Wenn Live-Nachrichten der Essenz widersprechen, benenne kurz was sich verschoben hat.
-${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
 Deine Aufgabe:
 1. Das gemeinsame Thema benennen
 2. Was einer Person wichtig ist (neutral, aus der Essenz)
@@ -1726,7 +1786,7 @@ ${stepTagInstruction}${structuredOutput}`;
 Du befindest dich im GEMEINSAMEN RAUM. Beide Personen sind hier.
 Du siehst immer Nachrichten von BEIDEN Teilnehmern seit deiner letzten Antwort. Behaupte nie, was eine Seite gesagt hat, wenn du ihre Nachricht nicht im Verlauf siehst. Erfinde keine Position.
 Das Gespräch ist bereits im Gang.
-${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
 Deine Aufgabe:
 - Begleite das Gespräch. Greife nur ein, wenn es hilfreich ist.
 - Wenn Hinweise auf Machtgefälle, Demütigung, Grenzverletzung oder Sicherheitsverlust auftauchen:
@@ -1753,7 +1813,7 @@ You are in the SHARED ROOM. Both people are present.
 You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message in the conversation. Never fabricate a position.
 You can access both private-room essences (not raw text).
 Never quote private-room text verbatim.
-${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -1780,7 +1840,7 @@ Never quote private-room text verbatim.
 
 If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
 If live messages contradict the essence, briefly name what has shifted.
-${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -1802,7 +1862,7 @@ ${stepTagInstruction}${structuredOutput}`;
 You are in the SHARED ROOM. Both people are present.
 You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
 The conversation is already in progress.
-${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
+${asyncHeader}${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${frameEndpoints}${systemicSeeing}${tempoSensing}${essenceIntroduction}${phaseTransparency}
 Your task:
 - Guide the conversation. Intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:
@@ -1922,6 +1982,7 @@ export function buildBilingualSharedBridgePrompt(
   const asymmetryRule = SHARED_ASYMMETRY_RULE_EN;
   const frameGuidance = buildConflictFrameGuidance(targetLang, options);
   const strategyOverlay = buildSharedStrategyOverlay(targetLang, intensityLevel, transitionMode);
+  const cofounderOverlay = buildCofounderSharedOverlay(targetLang, options);
   const openingWordLimit = options.wordLimit ?? ((options.bridgeStrategy ?? 'standard') === 'two_step' ? 220 : 170);
   const followWordLimit = options.wordLimit ?? 120;
   const stepTagInstruction = STEP_TAG_INSTRUCTION_EN;
@@ -1951,7 +2012,7 @@ If the other person wrote in ${otherName}:
 You are in the SHARED ROOM. Both people are present.
 You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
 ${asyncHeader}${bilingualContext}
-${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}${SYSTEMIC_SEEING_EN}${TEMPO_SENSING_EN}${ESSENCE_INTRODUCTION_EN}${PHASE_TRANSPARENCY_EN}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${FRAME_ENDPOINTS_EN}${SYSTEMIC_SEEING_EN}${TEMPO_SENSING_EN}${ESSENCE_INTRODUCTION_EN}${PHASE_TRANSPARENCY_EN}
 CONTEXT: There was a recent escalation that has been de-escalated.
 
 Your task now:
@@ -1979,7 +2040,7 @@ Never quote private-room text verbatim.
 If GFK essence is available: use Observation as situation description, Common Ground as overlap test, Next Step as starting point.
 If live messages contradict the essence, briefly name what has shifted.
 ${asyncHeader}${bilingualContext}
-${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}${SYSTEMIC_SEEING_EN}${TEMPO_SENSING_EN}${ESSENCE_INTRODUCTION_EN}${PHASE_TRANSPARENCY_EN}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${FRAME_ENDPOINTS_EN}${SYSTEMIC_SEEING_EN}${TEMPO_SENSING_EN}${ESSENCE_INTRODUCTION_EN}${PHASE_TRANSPARENCY_EN}
 Your task:
 1. Name the shared topic
 2. State what is important to one person (neutral, from essence)
@@ -2002,7 +2063,7 @@ ${stepTagInstruction}${STRUCTURED_OUTPUT_EN}`;
 You are in the SHARED ROOM. The conversation is already in progress.
 You always see messages from BOTH participants since your last response. Never claim what one side said unless you see their actual message. Never fabricate a position.
 ${asyncHeader}${bilingualContext}
-${asymmetryRule}${frameGuidance}${strategyOverlay}${FRAME_ENDPOINTS_EN}${SYSTEMIC_SEEING_EN}${TEMPO_SENSING_EN}${ESSENCE_INTRODUCTION_EN}${PHASE_TRANSPARENCY_EN}
+${asymmetryRule}${frameGuidance}${strategyOverlay}${cofounderOverlay}${FRAME_ENDPOINTS_EN}${SYSTEMIC_SEEING_EN}${TEMPO_SENSING_EN}${ESSENCE_INTRODUCTION_EN}${PHASE_TRANSPARENCY_EN}
 Your task:
 - Guide lightly and intervene only when helpful.
 - If signs of power imbalance, humiliation, boundary violation, or loss of safety appear:

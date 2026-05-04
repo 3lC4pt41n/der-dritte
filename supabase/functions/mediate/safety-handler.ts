@@ -9,14 +9,16 @@
 // ============================================================
 
 import { jsonResponse } from '../_shared/cors.ts';
-import type { EdgeSupabaseClient, SafetyAlertDelivery, SafetyEscalation, SupportedLanguage } from './types.ts';
+import type { EdgeSupabaseClient, RelationshipType, SafetyAlertDelivery, SafetyEscalation, SupportedLanguage } from './types.ts';
 import {
   checkUnambiguousSafetyPatterns,
   checkAmbiguousSafetyPatterns,
   checkHighRiskPatterns,
+  checkFounderBoundaryPatterns,
   checkDistressPatterns,
   getSafetyResponse,
   getHighRiskReferralResponse,
+  getFounderBoundaryResponse,
   getDistressResponse,
   buildSafetyAlertPayload,
   deliverSafetyAlert,
@@ -127,13 +129,14 @@ interface HandleSafetyIfNeededParams {
   userId: string;
   scope: 'private' | 'shared';
   language: SupportedLanguage;
+  relationshipType?: RelationshipType;
   messageText: string;
   /** Number of user messages already in this thread (before current message). */
   userMessageCount?: number;
 }
 
 export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): Promise<Response | null> {
-  const { req, adminClient, roomId, threadId, userId, scope, language, messageText, userMessageCount = 0 } = params;
+  const { req, adminClient, roomId, threadId, userId, scope, language, relationshipType, messageText, userMessageCount = 0 } = params;
 
   // ── Stage 1: Unambiguous safety patterns → immediate hotline_referral ──
   const unambiguousMatch = checkUnambiguousSafetyPatterns(messageText);
@@ -243,7 +246,41 @@ export async function handleSafetyIfNeeded(params: HandleSafetyIfNeededParams): 
   // ── Remaining checks: high-risk (structural abuse) and distress ──
   const matchedSafetyPattern = unambiguousMatch ?? (ambiguousClassifiedAsCrisis ? ambiguousMatch : null);
   const matchedHighRiskPattern = matchedSafetyPattern ? null : checkHighRiskPatterns(messageText);
-  const rawDistressPattern = matchedSafetyPattern || matchedHighRiskPattern ? null : checkDistressPatterns(messageText);
+  const matchedFounderBoundaryPattern =
+    relationshipType === 'cofounder' && !matchedSafetyPattern && !matchedHighRiskPattern ? checkFounderBoundaryPatterns(messageText) : null;
+  const rawDistressPattern =
+    matchedSafetyPattern || matchedHighRiskPattern || matchedFounderBoundaryPattern ? null : checkDistressPatterns(messageText);
+
+  if (matchedFounderBoundaryPattern) {
+    const boundaryResponse = getFounderBoundaryResponse(language);
+
+    await adminClient.from('messages').insert({
+      thread_id: threadId,
+      sender_type: 'mediator',
+      content: boundaryResponse,
+      metadata: {
+        founder_boundary: true,
+        relationship_type: relationshipType,
+        matched_pattern: matchedFounderBoundaryPattern,
+      },
+    });
+
+    logMediationTurn({
+      room_id: roomId,
+      scope,
+      mode: scope === 'private' ? 'PRIVATE_INTAKE' : 'SHARED_BRIDGE',
+      prompt_version: 'founder_boundary:v1.0',
+      safety_flag: 'none',
+      asymmetry_flag: 'none',
+      essence_card_created: false,
+    });
+
+    return jsonResponse(req, {
+      mediator_message: boundaryResponse,
+      founder_boundary: true,
+      matched_pattern: matchedFounderBoundaryPattern,
+    });
+  }
 
   // Distress is context-dependent: in early messages (< DISTRESS_MIN_MESSAGE_COUNT),
   // expressions like "ich kann nicht mehr" are typical entry frustration and not a

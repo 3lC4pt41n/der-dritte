@@ -1,20 +1,26 @@
 # TODO — Der Dritte Launch
 
 **Aktuelle Phase**: Phase 1 — Diagnose
-**Letzte Aktualisierung**: 2026-04-26 (Cowork, **rekonstruiert nach Branch-Merge-Reset**)
-**Tims Stunden-Budget diese Woche**: 3-5h
+**Letzte Aktualisierung**: 2026-05-03 (Cowork, KW18-Stunden + Co-Founder-Audit-Outputs + Spec-Ehe entschieden)
+**Tims Stunden-Budget diese Woche (KW18)**: 3-5h
+**KW18-Stunden bisher**: Mo 1h + So 2h = **3h** ✅ im Budget
 
 > ⚠️ **Hinweis**: Diese TODO.md wurde zwischenzeitlich auf den Initial-State zurückgesetzt (vermutlich beim Branch-Merge feature/safety-patterns-bg-el-ro-sq → main). Alle Einträge unten sind aus dem Sessionverlauf rekonstruiert. Falls du eine Variante mit zusätzlichen Einträgen woanders hast, mergen — sonst gilt dieser Stand.
 
 ---
 
-## 🔥 Now (diese Woche, KW17)
+## 🔥 Now (diese Woche, KW18)
 
-- [x] ~~Stunden-Tracking KW17~~ — abgeschlossen 2026-04-26 (siehe Decisions Log: Sa ~45 Min + So ~4h = ~4h45m, knapp am oberen Rand des 3-5h-Budgets, vollständig produktiv durch Codex-Parallelisierung).
-- [ ] Tim beantwortet die "Offene Fragen" zu Frontend (5) und Backend (6) in `LAUNCH_DIAGNOSE.md` — Owner: Tim — ETA: 2026-05-03 (Sonntag)
+- [x] ~~Stunden-Tracking KW18~~ — Mo 1h + So 2h = 3h, im 3-5h-Budget (siehe Decisions Log)
+- [x] ~~Stunden-Tracking KW17~~ — abgeschlossen 2026-04-26 (Sa ~45 Min + So ~4h = ~4h45m, knapp am oberen Rand des Budgets)
+- [ ] Tim beantwortet die "Offene Fragen" zu Frontend (5) und Backend (6) in `LAUNCH_DIAGNOSE.md` — Owner: Tim — ETA: KW19
 - [x] ~~git-State aufräumen: LAUNCH_DIAGNOSE.md nach Branch-Switch aus Commit `46e3af0` wiederhergestellt und zusammen mit TODO.md gesichert.~~ — abgeschlossen 2026-04-26
 
 ## 📅 Next (KW18-19)
+
+- **Codex-Work-Order: Co-Founder-Patches Schnitt B** (`work_orders/2026-05-03_cofounder-patches-schnitt-b.md`) — ✅ implementiert 2026-05-04 durch Codex. Cowork-Audit COMPLIANT für Code-Qualität. Smoke-Tests T2/T3/T4 PASS, T1 CONDITIONAL. Verbleibend: 2 Folge-WOs (siehe unten).
+- **Codex-Work-Order: Process-Cleanup nach Schnitt B** (`work_orders/2026-05-04_cofounder-process-cleanup.md`) — Migration-Kommentar revert + CLAUDE.md update + Commit + Draft-PR + 24-Sprachen-Folge-Track in TODO.md. 30-60 Min Codex + 15 Min Tim-Review.
+- **Codex-Work-Order: Härtung Patch 3 Owner-Anweisung** (`work_orders/2026-05-04_cofounder-overlay-haertung.md`) — ✅ umgesetzt 2026-05-04 durch Codex. Format-Template + 1-Shot-Beispiel ergänzt; T1 Smoke-Test 8x mit `gpt-5.4` post-Härtung: 8/8 PASS (100%), Schwelle ≥60% erreicht.
 
 - [x] ~~LAUNCH_DIAGNOSE.md Abschnitt 1.1 Analytics-Section befüllen~~ — abgeschlossen 2026-04-26 (Cowork). 21 Events inventarisiert (19 Frontend + 2 Edge), 5 Funnel-Hypothesen, 5 Pre-Beta-Risiken. Wichtigster Befund: **Email als identify-Trait → PII in PostHog** (Privacy-Policy-Pflicht für 1.2). Funnel-Lücken: kein `paywall_dismissed`, `package_selected`, `purchase_failed`, `invite_sent`, `onboarding_started` — Conversion-Loss-Diagnose unmöglich.
 - [x] ~~Drei Work Orders für PostHog-Pre-Beta schreiben~~ — abgeschlossen 2026-04-26 (Cowork): Email-Hash, 5 Funnel-Events, Funnel-Setup. Funnel-Setup explizit auf **Cowork via Browser-Automation** als Default umgestellt (Tim-Korrektur: "wieso schlägst du nicht selbst Browser-Automation vor, Tim ist faul" — fair point, war Cowork-Versäumnis in der Tool-Annahme).
@@ -22,7 +28,7 @@
 - [ ] LAUNCH_DIAGNOSE.md Abschnitt 1.3 Business-Diagnose: EINE Zielgruppe entscheiden, EIN Pain Point, Pricing-Hypothese, Trial-Conversion-Hypothese — Owner: Tim (Entscheidungen) — ETA: 2026-05-10
 - [ ] Top-5-Launch-Blocker priorisieren — Owner: Cowork (Vorschlag) / Tim (Entscheidung) — ETA: 2026-05-15
 - [ ] Top-5-Risiken mit Mitigation — Owner: Cowork (Vorschlag) / Tim (Entscheidung) — ETA: 2026-05-15
-- [ ] CLAUDE.md "Aktiver Sprint" auf Stand bringen (5 Themen: was ist DONE, was hängt?) — Owner: Tim — ETA: 2026-05-03
+- [x] ~~CLAUDE.md "Aktiver Sprint" auf Stand bringen (5 Themen: was ist DONE, was hängt?)~~ — abgeschlossen 2026-05-04 im Co-Founder-Process-Cleanup.
 
 ## 🔧 Pre-Beta / Pre-Launch (Codex-Work-Orders & Tim-Aufgaben)
 
@@ -37,6 +43,7 @@
 - [ ] **⚠️ Reihenfolge der drei PostHog-Tasks**: Email-Hash (parallel) → Funnel-Events (zuerst) → Funnel-Setup in PostHog (nach Events live). — Owner: Tim (Koordination)
 - [ ] **OpenAI Cap-Realismus prüfen vor Beta**: aktueller Cap $150/Monat global. Bei 10-20 Beta-Usern × 5-10 Turns/Tag droht Überschreitung. Cap erhöhen oder `LLM_REASONING_EFFORT=low` für günstige Modi. — Owner: Tim — ETA: vor Phase 3 Beta-Start
 - [ ] **Native-Review-Outsourcing für 4 Sprachen** (bg/el/ro/sq, Email + Safety) — bleibt Phase-4-Blocker. Codex hat Drafts in `main` (Commit `484f7a1`), Tests aktiv (Risk-Acceptance dokumentiert), aber ohne Native-Review NICHT launch-fähig. 4 Anbieter finden + Budget freigeben (~50-150€ pro Sprache). — Owner: Tim — ETA: vor App-Submission
+- [ ] **24-Sprachen-Co-Founder-Native-Review-Track** — `relationshipPicker.cofounder` in 24 Locales (alle außer de/en) hat aktuell EN-Fallback ("Co-founder / business partner"). Vor Phase-4-Public-Launch muss pro Sprache ein nativer Review erfolgen, ähnlich Track aus 2026-04-26 (4-Sprachen-Lücke). Aufwand-Schätzung: ~10-15 Min pro Sprache (Native-Speaker findet Term-Übersetzung), summiert ~4-6h plus Review-Koordination. Tim-Aufgabe oder Outsourcing. Owner: Tim. ETA: vor Phase 4 (nicht Beta-blockierend, weil DE+EN für Beta-Recruitment ausreichen).
 
 ## 🧊 Backlog (geparkt, später entscheiden)
 
@@ -74,11 +81,11 @@
 
 - [x] Repo-Audit vollständig (Frontend ✅, Backend ✅, LLM ✅, Payments ✅, **Analytics ✅**, Feature-Matrix 🟢, 1 Feld noch offen: `Referral`)
 - [ ] Compliance-Check vollständig (1.2): Privacy, ToS, GDPR, Apple/Google Review-Risiken
-- [ ] Business-Diagnose vollständig (1.3): EINE Zielgruppe, EIN Pain Point, Differenzierung, Pricing-Hypothese, Trial-Conversion-Hypothese
-- [ ] LAUNCH_DIAGNOSE.md im Repo vollständig (1.1 ~85% / 1.2 0% / 1.3 0%)
+- [x] Business-Diagnose vollständig (1.3): Zielgruppe Co-Founder/Geschäftspartner ✅, Pain Festgefahrene Strategie-Konflikte ✅, USP GFK + Always-Available (Two-Room als Tech-USP für Beta-Validierung) ✅, Pricing Token-Pakete-Bestand ✅, Markt DE+Multi-Lang ✅, Trial-Conversion-Hypothese 5–10% ✅
+- [ ] LAUNCH_DIAGNOSE.md im Repo vollständig (1.1 ~85% / 1.2 0% / **1.3 100%**)
 - [ ] Top-5-Launch-Blocker identifiziert und priorisiert
 - [ ] Top-5-Risiken identifiziert und mit Mitigation
-- [ ] Side-Project-Stunden-Realität dokumentiert (mind. 2 Wochen Tracking)
+- [x] Side-Project-Stunden-Realität dokumentiert (KW17 ~4h45m + KW18 3h = 2 Wochen Tracking ✅, im 3-5h-Budget)
 - [ ] Tim hat die Diagnose gelesen und freigegeben
 
 ## 🔥 NEW Pre-Beta-Blocker (entdeckt 2026-04-26 via Cowork-Browser-Automation)
@@ -100,7 +107,7 @@
 - **Sprachen-Reichweite-Lücke**: 26 i18n-Sprachen Status quo, aber Safety + Email nur für 22 (4-Sprachen-Lücke = bg/el/ro/sq, Codex-Drafts + Native-Review pending). Vor Launch: Lücke schließen oder 4 Sprachen ausschließen.
 - **Letzter erfolgreicher Build**: iOS+Android EAS — wann zuletzt grün? Wann letztes TestFlight?
 - **derdritte.app**: Domain — Site live? Privacy/ToS auf der Domain? Marketing-Page?
-- **Zielgruppe**: Bis Phase-1-Ende muss EINE primäre Zielgruppe stehen. Paare? Co-Eltern? Mehrere?
+- ~~**Zielgruppe**~~ ✅ entschieden 2026-05-03: Co-Founder/Geschäftspartner (B2C). Siehe LAUNCH_DIAGNOSE 1.3.
 
 ---
 
@@ -118,6 +125,11 @@
 - **2026-04-26** — `LLM_REASONING_EFFORT` aktuell global `medium`. Tim akzeptiert "pro Mode tunen" als sinnvoll, aber Phase 5, nicht Launch-Blocker.
 - **2026-04-26** — Drei neue Bekannte Schulden in CLAUDE.md aufgenommen: Phantom-Function `llm-health` (leerer Ordner), Mediation-Turn-Logs nicht aggregiert (`console.info` only), Sprachen-Lücke bestehend. **Folge**: 2 Codex-Work-Orders geschrieben + ausgeführt (siehe Recently Done).
 - **2026-04-26** — OpenAI-Budget-Cap aktuell $150/Monat global (Tim hat schon vorher gesetzt). Cowork-Schätzung: bei 10-20 Beta-Usern × 5-10 Mediation-Turns/Tag mit `gpt-5.4` + `medium` reasoning droht $210-450/Monat → Cap-Überschreitung mitten in Beta. — Konsequenz: Now-Task für Phase 3 Beta-Setup, entweder Cap erhöhen oder `LLM_REASONING_EFFORT` granular tunen.
+- **2026-05-03 (KW18 So)** — **Phase 1.3 Business-Diagnose abgeschlossen** via Drill-Sergeant-Fragerunde. Sechs Entscheidungen (alle als Beta-Hypothesen, nicht permanente Festlegungen): (1) **Zielgruppe**: Co-Founder/Geschäftspartner (B2C) — "wo das Geld wartet" + Stack-passend. (2) **Pain**: Festgefahrene Strategie-Konflikte (Pricing, Hire, Pivot). (3) **USP-Marketing**: GFK-strukturiert + Always-Available; **USP-Tech**: Two-Room (Beta validiert, ob Marketing-Story bei Demo trägt). (4) **Pricing**: Token-Pakete-Bestand (15 Trial → €4.99–€39.99 SKUs, Dual-Wallet) — keine Migration. (5) **Markt**: DE Geo + Multi-Lang (DE + EN + Berlin-Expat-Communities). (6) **Trial-Conversion-Hypothese**: 5–10% von Onboarding-Completers → Erstkauf; Lern-Schwelle für Phase-4-Freischaltung. — **Drill-Sergeant-Note**: Tim zeigte initial Muster #8 (Wishful Targeting: "alle Gruppen") und Muster #4 (Perfektionismus: "ich hab nicht getestet") — direkt benannt, dann saubere Entscheidungen getroffen. — **Folge-Items für Phase 2**: Co-Founder-Fit der GFK-Prompts auditieren (Cowork), App Store Listing DE+EN mit Co-Founder-Wording, Beta-Recruiting-Prozess definieren, Co-Founder-spezifische Disclaimer in ToS (Equity/Recht).
+- **2026-05-03 (KW18 So, Nachmittag)** — **Co-Founder-Prompt-Audit ausgeführt + ausgewertet**. 10 Co-Founder-Fälle (C1-C10) simuliert (hand-simuliert, nicht produktive LLM-Calls) gegen aktuelle Repo-Prompts. Verdict: "Nicht Co-Founder-fit genug für Beta-Recruitment ohne P0-Patches". Heatmap zeigt: C1-C5 (Pricing/Hire/Remote/Pivot/Co-CEO) durchgehend grün — **das matched Tims 1.3-Pain-Statement exakt**, also Beta-Marketing-Funnel zieht die starken Fälle. C6-C10 (Equity/Funding/Burnout/Vertrauensbruch/Exit) rot in Lingo/Strategie/Disclaimer/Marketing-USP. Tim-Entscheidung: **Audit-Schnitt B** (4 P0-Patches: 1+3+6+8) mit **expliziter Hierarchisierung** (cofounder als 5. Track parallel + Tier-1-Pflege, partner/family/friends/work bleiben Tier-2 unverändert; im Picker cofounder als erste/dominante Option). Audit-Outputs in `docs/audits/2026-05-cofounder-prompt/`. — **Drill-Sergeant-Note**: Tim hat sich selbst auf Audit-Sucht-Risiko hingewiesen, Cowork hat Risiko verneint (klares Verdict + asynchroner Job + actionable Output).
+- **2026-05-03 (KW18 So, Abend)** — **Strategy-OS-Repo-Verheiratungs-Frage entschieden**: Code-Ehe NEIN (Stack-Mismatch RN↔Next.js, DB-Mismatch Supabase-SDK↔raw-pg, Use-Case-Mismatch 2-Personen-Echtzeit↔Multi-Stage-Interview-Pipeline → 6-12 Wochen Refactor wäre Side-Project-Selbstmord). **Spec-Ehe JA**: Strategy-OS-Domänenmodelle (Decision Records, Priorities, Kill-List, Phase Gates, Claims/Contradictions) als Markdown-Spec extrahiert in `docs/specs/strategic-frameworks-spec.md` — wird als Codex-Referenz für Co-Founder-Patch 3 (Shared Strategy Overlay) genutzt, damit Mediator mit Tims eigenem Domain-Vokabular spricht statt generischer Erfindungen. Phase-5+-Vision: Der Dritte → Strategy OS Deep-Link/CTA bei tiefen Co-Founder-Konflikten als echte Verheiratung über User-Flow, nicht Code-Merge — geparkt. **Tracks-Strategie**: Hierarchisierung statt Verstümmelung. cofounder = Tier-1 (aktive Iteration), partner/family/friends/work = Tier-2 (läuft wie auditiert, kein aktiver Pflege-Aufwand in Phase 3-4). Marketing = Single-Persona Co-Founder.
+- **2026-05-03 (KW18-Stunden-Tracking)** — Mo (2026-04-27) 1h + So (2026-05-03) 2h = **3h diese Woche**, im 3-5h-Budget. Phase-1-Exit-Item "Side-Project-Stunden-Realität dokumentiert (mind. 2 Wochen)" ist damit ✅ erfüllt (KW17 4h45m + KW18 3h). Stunden-Effizienz hoch: Sonntag-2h enthalten PostHog-Cleanup (Insight pinnen + Dashboard-Rename), 1.3-Business-Diagnose-Fragerunde (6 Entscheidungen), Audit-Output-Bewertung, Strategic-Frameworks-Spec-Extraktion, Codex-Work-Order Schnitt B. Codex-Parallelisierung trägt weiterhin.
+- **2026-05-04** — **Co-Founder-Patches Schnitt B Code-Implementation abgeschlossen** durch Codex (Patches 1+3+6+8). Cowork-Audit ergab ✅ COMPLIANT für Code-Qualität, Don't-Touch eingehalten. Process-Items (Migration-Revert, CLAUDE.md, Commit, 24-Sprachen-Track) als Folge-WO `2026-05-04_cofounder-process-cleanup.md` adressiert. Patch-3-Owner-Anweisung schwach (Smoke-Test T1 Pass-Rate vor Härtung inkonsistent) — separate Härtungs-WO `2026-05-04_cofounder-overlay-haertung.md`. **Stunden-Tracking KW19 noch offen.**
 - **2026-04-26** — Codex-Lieferungen `cd9c696` (llm-health) + `d4d4cbc` (Mediation-Turn-Logs in PostHog) sauber in main gemerged. Beide Spec-konform + zusätzliche Test-Hooks und Dependency-Injection geliefert (mehr als verlangt). CLAUDE.md "Bekannte Schulden": llm-health-Phantom + Mediation-Turn-Logs-Lücke entfernt.
 - **2026-04-26** — Payments-Audit (LAUNCH_DIAGNOSE 1.1) ergab 3 Pre-Beta/Launch-Risiken: (a) `REVENUECAT_WEBHOOK_SECRET`-Skip wenn ENV fehlt → Production-Verifikations-Task; (b) REFUND-Event nicht behandelt → Codex-Work-Order; (c) Sandbox-Events nicht gefiltert → Codex-Work-Order. Beide Webhook-Work-Orders editieren denselben File — sequenziell oder konsolidieren.
 - **2026-04-26** — TODO.md zwischenzeitlich auf Initial-State zurückgefallen (vermutlich beim Merge von feature/safety-patterns-bg-el-ro-sq → main). Cowork hat den Stand aus dem Sessionverlauf rekonstruiert. Lehre: vor Branch-Switch alle uncommitted Changes committen ODER stashen, NICHT untracked-only auf einem feature-branch arbeiten.

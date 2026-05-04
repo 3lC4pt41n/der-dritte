@@ -52,7 +52,7 @@ export type SupportedLanguage =
   | 'pl'
   | 'uk';
 export type SafetyEscalation = 'hotline_referral' | 'human_referral' | 'distress_pause';
-export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
+export type RelationshipType = 'cofounder' | 'work' | 'friends' | 'partner' | 'family';
 export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';
 export type TransitionMode = 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL' | 'SHARED';
 export type SharedMode = 'sync' | 'async';

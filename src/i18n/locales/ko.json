@@ -317,6 +317,7 @@
   },
   "relationshipPicker": {
     "title": "어떤 관계에 관한 이야기인가요?",
+    "cofounder": "Co-founder / business partner",
     "work": "💼 일",
     "friends": "👋 우정",
     "partner": "❤️ 파트너십",

@@ -107,7 +107,7 @@ scope === 'private'
 
 **Input**:
 
-- `relationshipType: 'work' | 'friends' | 'partner' | 'family'`
+- `relationshipType: 'cofounder' | 'work' | 'friends' | 'partner' | 'family'`
 - Recent messages + aktuelle Message
 - Relationship Presets (in `relationship-presets.ts`)
 

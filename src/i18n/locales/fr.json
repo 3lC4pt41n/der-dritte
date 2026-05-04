@@ -317,6 +317,7 @@
   },
   "relationshipPicker": {
     "title": "De quoi s'agit-il ?",
+    "cofounder": "Co-founder / business partner",
     "work": "💼 Travail",
     "friends": "👋 Amitié",
     "partner": "❤️ Couple",
