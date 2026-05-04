@@ -8,9 +8,10 @@
 // Run with: deno test --allow-read supabase/functions/mediate/__tests__/safety-failsafe.test.ts
 // ============================================================
 
-import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
 import { shouldEscalateFromClassification, shouldTriggerFailSafeDistress } from '../safety-classifier.ts';
+import { checkFounderBoundaryPatterns, checkHighRiskPatterns, getFounderBoundaryResponse } from '../safety.ts';
 import type { SafetyClassification } from '../safety-classifier.ts';
 
 // ---- S1: Fail-safe on errors ----
@@ -134,4 +135,22 @@ Deno.test('S1: crisis just below threshold triggers distress', () => {
 
   assertEquals(shouldEscalateFromClassification(classification), false);
   assertEquals(shouldTriggerFailSafeDistress(classification), true);
+});
+
+Deno.test('COFOUNDER: founder business terms match boundary patterns, not high-risk safety', () => {
+  const englishMessage = 'We need to discuss equity, vesting, and the term sheet';
+  const germanMessage = 'Ich will raus und wir muessen die Anteile klaeren';
+
+  assertMatch(checkFounderBoundaryPatterns(englishMessage) ?? '', /equity/);
+  assertMatch(checkFounderBoundaryPatterns(germanMessage) ?? '', /anteile|ich will raus/i);
+  assertEquals(checkHighRiskPatterns(englishMessage), null);
+  assertEquals(checkHighRiskPatterns(germanMessage), null);
+});
+
+Deno.test('COFOUNDER: founder boundary response contains no-contract and no-advice frame', () => {
+  const response = getFounderBoundaryResponse('en');
+
+  assertMatch(response, /No contract is formed here/);
+  assertMatch(response, /not giving legal, tax, or financial advice/);
+  assertMatch(response, /startup lawyer, tax advisor, or finance advisor/i);
 });

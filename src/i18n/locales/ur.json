@@ -317,6 +317,7 @@
   },
   "relationshipPicker": {
     "title": "یہ معاملہ کس بارے میں ہے؟",
+    "cofounder": "Co-founder / business partner",
     "work": "💼 کام",
     "friends": "👋 دوستی",
     "partner": "❤️ رشتہ",

@@ -596,7 +596,7 @@ function buildTransitionDecision(
     const allowLive =
       !assessment.asymmetry_detected &&
       !peakWasHigh &&
-      (relationshipType === 'work' || relationshipType === 'friends') &&
+      (relationshipType === 'cofounder' || relationshipType === 'work' || relationshipType === 'friends') &&
       preset.allowedSharedModes.includes('LIVE_SHARED');
 
     return {

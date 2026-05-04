@@ -119,7 +119,22 @@ export function generateProcessRules(
   }
 
   // Relationship-specific nuance
-  if (relationshipType === 'partner') {
+  if (relationshipType === 'cofounder') {
+    rules.push(
+      {
+        key: 'no_contract_here',
+        text_de: 'Hier wird kein Vertrag geschlossen. Alles im Chat ist nur Klaerung, Entwurf oder Prozessvorschlag.',
+        text_en: 'No contract is formed here. Everything in this chat is only clarification, draft, or process proposal.',
+      },
+      {
+        key: 'business_terms_safe_frame',
+        text_de:
+          'Bei Equity, Funding, Vertrag, IP, Marke oder Ausstieg klaeren wir nur Fragen und den naechsten professionellen Rahmen. Keine Rechts-, Steuer- oder Finanzberatung.',
+        text_en:
+          'For equity, funding, contracts, IP, brand, or founder exit, we only clarify questions and the next professional frame. No legal, tax, or financial advice.',
+      },
+    );
+  } else if (relationshipType === 'partner') {
     rules.push({
       key: 'no_winning',
       text_de: 'Es geht nicht darum, Recht zu haben — sondern darum, einander zu verstehen.',

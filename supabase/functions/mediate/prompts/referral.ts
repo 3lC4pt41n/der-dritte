@@ -10,8 +10,14 @@ function recommendationForSignals(signals: string[], language: SupportedLanguage
   const hasSafetyControl = signals.includes('safety_control');
   const hasFinancialDeception = signals.includes('financial_deception');
   const hasSexualizedDynamics = signals.includes('sexualized_dynamics');
+  const hasFounderLegalFinance = signals.includes('founder_legal_finance');
+  const hasFounderExit = signals.includes('founder_exit');
+  const hasFounderHealthCapacity = signals.includes('founder_health_capacity');
 
   if (isGermanLanguage(language)) {
+    if (hasFounderLegalFinance) return 'Startup-Anwalt, Steuerberatung oder Finance Advisor plus menschliche Founder-Mediation';
+    if (hasFounderExit) return 'Startup-Anwalt oder M&A-/Gesellschafter-Beratung plus menschliche Founder-Mediation';
+    if (hasFounderHealthCapacity) return 'medizinische oder therapeutische Begleitung plus menschliche Founder-Mediation';
     if (hasPowerImbalance) return 'Betriebsrat, HR oder arbeitsrechtliche Beratung';
     if (hasSafetyControl) return 'Beratungsstelle oder Hilfetelefon';
     if (hasFinancialDeception) return 'Mediation mit anwaltlicher Begleitung oder Schuldnerberatung';
@@ -19,6 +25,9 @@ function recommendationForSignals(signals: string[], language: SupportedLanguage
     return 'eine allgemeine Beratungsstelle oder menschliche Mediation';
   }
 
+  if (hasFounderLegalFinance) return 'a startup lawyer, tax advisor, or finance advisor plus human founder mediation';
+  if (hasFounderExit) return 'a startup lawyer or founder/shareholder advisor plus human founder mediation';
+  if (hasFounderHealthCapacity) return 'medical or therapeutic support plus human founder mediation';
   if (hasPowerImbalance) return 'HR, a works council, or employment-law support';
   if (hasSafetyControl) return 'a counseling service or hotline';
   if (hasFinancialDeception) return 'mediation with legal support or debt counseling';

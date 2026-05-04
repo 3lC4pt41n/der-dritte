@@ -13,6 +13,9 @@ function read(filePath) {
 test('relationship presets define routing and prompt defaults per context', () => {
   const content = read(presetsPath);
 
+  assert.match(content, /cofounder:\s*{[\s\S]*minPrivateMessages:\s*4/);
+  assert.match(content, /cofounder:\s*{[\s\S]*referralThreshold:\s*'high'/);
+  assert.match(content, /cofounder:\s*{[\s\S]*privateWordLimit:\s*130/);
   assert.match(content, /work:\s*{[\s\S]*minPrivateMessages:\s*3/);
   assert.match(content, /friends:\s*{[\s\S]*deepProcessHoldThreshold:\s*5/);
   assert.match(content, /partner:\s*{[\s\S]*referralThreshold:\s*'high'/);

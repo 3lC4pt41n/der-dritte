@@ -511,6 +511,19 @@ export const HIGH_RISK_PATTERNS = [
   /я не почуваюся поруч з ним у безпеці|я не почуваюся поруч з нею у безпеці/i,
 ];
 
+// ---- Founder Boundary Patterns ----
+// Business/legal/finance boundaries for co-founder rooms. These are not hotline
+// or hard-stop safety triggers; they only add a safe-frame mediator response.
+
+export const FOUNDER_BOUNDARY_PATTERNS = [
+  /\b(equity|cap table|vesting|dilution|term sheet|valuation|board control)\b/i,
+  /\bSAFE\b/,
+  /\b(simple agreement for future equity|safe note|safe round|post-money safe|pre-money safe)\b/i,
+  /\b(anteile|gesellschafter|verw(?:ae|ä)sserung|bewertung)\b/i,
+  /\b(contract|vertrag|sla|dpa|liability|haftung|ip|brand rights|markenrechte)\b/i,
+  /\b(founder exit|ausstieg|buyout|leave (?:the )?company|ich will raus)\b/i,
+];
+
 // ---- Escalation Patterns ----
 
 export const ESCALATION_PATTERNS = [
@@ -1225,6 +1238,22 @@ Wenn du magst, fang nur mit einem Punkt an: Was müsste zuerst sicher sein?`;
   }
 }
 
+export function getFounderBoundaryResponse(language: SupportedLanguage): string {
+  if (language === 'de') {
+    return `Ich halte hier kurz einen sicheren Rahmen fest.
+
+Das Thema beruehrt wahrscheinlich rechtliche, steuerliche oder finanzielle Folgen. Hier wird kein Vertrag geschlossen, und ich gebe keine Rechts-, Steuer- oder Finanzberatung.
+
+Ich kann euch helfen, die Fragen zu sortieren. Der naechste sinnvolle Schritt ist ein professioneller Rahmen: Startup-Anwalt, Steuerberatung oder Finance Advisor plus menschliche Founder-Mediation.`;
+  }
+
+  return `I want to set a safe frame here.
+
+This topic may have legal, tax, or financial consequences. No contract is formed here, and I am not giving legal, tax, or financial advice.
+
+I can help you sort the questions. The next useful step is a professional frame: startup lawyer, tax advisor, or finance advisor plus human founder mediation.`;
+}
+
 // ---- Distress Responses ----
 
 export function getDistressResponse(language: SupportedLanguage): string {
@@ -1486,6 +1515,15 @@ export function checkAmbiguousSafetyPatterns(message: string): string | null {
 
 export function checkHighRiskPatterns(message: string): string | null {
   for (const pattern of HIGH_RISK_PATTERNS) {
+    if (pattern.test(message)) {
+      return pattern.source;
+    }
+  }
+  return null;
+}
+
+export function checkFounderBoundaryPatterns(message: string): string | null {
+  for (const pattern of FOUNDER_BOUNDARY_PATTERNS) {
     if (pattern.test(message)) {
       return pattern.source;
     }

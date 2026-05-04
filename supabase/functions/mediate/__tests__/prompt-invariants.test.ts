@@ -36,6 +36,29 @@ Deno.test('R4: Shared-Room-Prompt (EN) verbietet kuenstliche Balance', () => {
   assert(hasRule, 'English shared bridge prompt must contain anti-symmetry rule');
 });
 
+Deno.test('COFOUNDER: Shared overlay includes strategic decision scaffolding', () => {
+  const sharedPrompt = buildSharedBridgePrompt('en', 2, false, {
+    relationshipType: 'cofounder',
+    transitionMode: 'LIVE_SHARED',
+  });
+
+  assertMatch(sharedPrompt, /CO-FOUNDER MODE/, 'Co-founder shared prompt must include co-founder mode overlay');
+  assertMatch(sharedPrompt, /metric_key/, 'Co-founder overlay must include measurable priority vocabulary');
+  assertMatch(sharedPrompt, /STOP decision/, 'Co-founder overlay must include kill-list stop decision vocabulary');
+  assertMatch(sharedPrompt, /Consensus:.*Contradiction:/s, 'Co-founder overlay must include claim/contradiction synthesis rule');
+  assertMatch(sharedPrompt, /Owner:.*Timeframe:.*Review:/s, 'Co-founder overlay must include owner/timeframe/review template');
+  assertMatch(sharedPrompt, /Nothing is decided or legally binding/, 'Co-founder overlay must preserve no-contract boundary');
+});
+
+Deno.test('COFOUNDER: Shared overlay is not added for non-cofounder rooms', () => {
+  const sharedPrompt = buildSharedBridgePrompt('en', 2, false, {
+    relationshipType: 'work',
+    transitionMode: 'LIVE_SHARED',
+  });
+
+  assertEquals(sharedPrompt.includes('CO-FOUNDER MODE'), false);
+});
+
 Deno.test('R4: GFK-Essenz erlaubt null-Gemeinsamkeit', () => {
   const essencePrompt = buildGfkEssencePrompt('de', 'de', 'after_private');
   const hasNullRule = /common_ground.*null|null.*correct.*not a failure/i.test(essencePrompt);

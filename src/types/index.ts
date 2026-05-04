@@ -17,7 +17,7 @@ export type ParticipantRole = 'participant_a' | 'participant_b';
 export type ThreadScope = 'private_a' | 'private_b' | 'shared';
 export type SenderType = 'user' | 'mediator';
 export type EssenceKind = 'needs' | 'summary' | 'hot_topics' | 'agreements' | 'bridge' | 'post_conflict_summary';
-export type RelationshipType = 'work' | 'friends' | 'partner' | 'family';
+export type RelationshipType = 'cofounder' | 'work' | 'friends' | 'partner' | 'family';
 export type IntensityLevel = 'low' | 'medium' | 'high' | 'critical';
 export type TransitionMode = 'LIVE_SHARED' | 'ASYNC_SHARED' | 'SAFE_FRAME_REFERRAL';
 
@@ -114,6 +114,8 @@ export interface MediationResponse {
   escalation?: 'hotline_referral' | 'human_referral' | 'distress_pause';
   alert_delivery?: 'skipped' | 'sent' | 'failed';
   safety_incident_id?: string;
+  founder_boundary?: boolean;
+  matched_pattern?: string;
   transition_mode?: TransitionMode;
   intensity_assessment?: IntensityAssessment | null;
   transfer_preview?: string | null;

@@ -317,6 +317,7 @@
   },
   "relationshipPicker": {
     "title": "এটি কী নিয়ে?",
+    "cofounder": "Co-founder / business partner",
     "work": "💼 কাজ",
     "friends": "👋 বন্ধুত্ব",
     "partner": "❤️ সঙ্গী",

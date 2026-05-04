@@ -1019,6 +1019,7 @@ export async function runBilingualFlow(params: RunBilingualFlowParams): Promise<
     mode,
     languageCurrent: langCurrent,
     languageOther: langOther,
+    relationshipType,
     sharedMessageCount: context.sharedMessageCount,
     lastModeWasDeescalate: context.lastModeWasDeescalate,
     bridgeOptions,

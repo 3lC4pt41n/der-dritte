@@ -317,6 +317,7 @@
   },
   "relationshipPicker": {
     "title": "这件事与什么有关？",
+    "cofounder": "Co-founder / business partner",
     "work": "💼 工作",
     "friends": "👋 朋友",
     "partner": "❤️ 伴侣关系",
