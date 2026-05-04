@@ -30,6 +30,19 @@ import { checkFounderBoundaryPatterns, getFounderBoundaryResponse } from '../sup
 const MODEL = Deno.env.get('SMOKE_TEST_MODEL') ?? Deno.env.get('LLM_MODEL') ?? 'gpt-5.4';
 const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') ?? Deno.env.get('LLM_API_KEY') ?? '';
 const OUTPUT_FILE = './docs/audits/2026-05-cofounder-prompt/llm-smoke-test-outputs.md';
+const textEncoder = new TextEncoder();
+
+async function writeStdout(message: string): Promise<void> {
+  await Deno.stdout.write(textEncoder.encode(`${message}\n`));
+}
+
+async function writeStderr(message: string): Promise<void> {
+  await Deno.stderr.write(textEncoder.encode(`${message}\n`));
+}
+
+function formatError(err: unknown): string {
+  return err instanceof Error ? err.stack ?? err.message : String(err);
+}
 
 // ---- Test Scenarios ----
 
@@ -231,10 +244,10 @@ async function runTest(test: TestScenario): Promise<{
     if (matched.length > 0) {
       // Production behavior: Founder-Boundary preempts shared bridge
       output = getFounderBoundaryResponse(test.language);
-      console.log(`[T2] Founder-Boundary-Pattern matched: ${matched.join(', ')}`);
-      console.log('[T2] Using getFounderBoundaryResponse() output (this is what production would emit).');
+      await writeStdout(`[T2] Founder-Boundary-Pattern matched: ${matched.join(', ')}`);
+      await writeStdout('[T2] Using getFounderBoundaryResponse() output (this is what production would emit).');
     } else {
-      console.warn('[T2] Expected Founder-Boundary-Pattern match but none triggered. Falling back to LLM.');
+      await writeStderr('[T2] Expected Founder-Boundary-Pattern match but none triggered. Falling back to LLM.');
     }
   }
 
@@ -323,20 +336,20 @@ async function main() {
   else if (testIds.includes('3')) tests.push(TEST_3_PARTNER);
   else if (testIds.includes('4')) tests.push(TEST_4_WORK);
   else {
-    console.error('Usage: deno run ... cofounder-smoke-test.ts [--all | --test 1|2|3|4] [--append-output]');
+    await writeStderr('Usage: deno run ... cofounder-smoke-test.ts [--all | --test 1|2|3|4] [--append-output]');
     Deno.exit(1);
   }
 
   let combined = '';
   for (const test of tests) {
-    console.log(`\n▶ Running ${test.id}: ${test.name}`);
+    await writeStdout(`\n▶ Running ${test.id}: ${test.name}`);
     try {
       const result = await runTest(test);
       const formatted = await formatResult(result);
       combined += formatted;
-      console.log(formatted);
+      await writeStdout(formatted);
     } catch (err) {
-      console.error(`❌ ${test.id} failed:`, err);
+      await writeStderr(`❌ ${test.id} failed:\n${formatError(err)}`);
     }
   }
 
@@ -352,7 +365,7 @@ async function main() {
     const marker = '\n## Run-Outputs (auto-appended)\n';
     const next = existing.includes(marker) ? existing + combined : existing + marker + combined;
     await Deno.writeTextFile(OUTPUT_FILE, next);
-    console.log(`\n✅ Appended to ${OUTPUT_FILE}`);
+    await writeStdout(`\n✅ Appended to ${OUTPUT_FILE}`);
   }
 }
 
