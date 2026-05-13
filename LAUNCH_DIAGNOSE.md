@@ -366,17 +366,74 @@ Stichpunkte zum schon Sichtbaren:
 
 ---
 
-## 1.3 Business-Diagnose — TBD (Phase 1.3)
+## 1.3 Business-Diagnose — Tim-Entscheidungen 2026-05-03
 
-> Owner: Tim. Cowork stellt Fragen, Tim entscheidet.
+> Owner: Tim. Entscheidungen getroffen via Cowork-Drill-Sergeant-Fragerunde KW18.
+> Diese Entscheidungen sind **Beta-Hypothesen**, nicht permanente Festlegungen. Sie definieren den Beta-Lernzyklus.
 
-Stichpunkte:
+### Zielgruppe
 
-- ❓ EINE primäre Zielgruppe (Paare? Co-Eltern? Geschäftspartner? WGs?)
-- ❓ EIN Pain Point, den klassische Paarberatung NICHT löst
-- ❓ Differenzierung vs Lasting / Paired / Relish / Replika / klassische Paartherapie-Apps
-- ❓ Pricing-Hypothese: Trial (wie viele Messages? wie viele Tage?), ARPU, Conversion-Annahme
-- ❓ Markteintritt: DE-only, DACH, EU, global? (26 Sprachen vorhanden — alle aktiv launchen?)
+**Primär: Co-Founder / Geschäftspartner (B2C)**
+
+Zwei Gleichberechtigte am gemeinsamen Projekt — Startup-Co-Founder, Agentur-Partner, Praxis-Partner. Begründung Tim: "wo das Geld wartet" + Beta-realistisch mit aktuellem Stack (App Store + Consumer-Pricing, kein B2B-Sales-Apparat).
+
+Ausgeschlossen für ersten Launch: romantische Paare (zu viel Konkurrenz), Co-Eltern (anderer Sales-Channel), Workplace-B2B (anderer Stack nötig).
+
+### Pain Point
+
+**"Festgefahrene Strategie-Konflikte"** — _'Wir streiten seit Wochen um die gleiche Entscheidung (Pricing, Hire, Pivot) und kommen nicht raus.'_
+
+Hochfrequent, akut, gut testbar in der Beta, klassische Mediations-Domain.
+
+### Differenzierung / USP
+
+**Marketing-Story: "GFK-strukturiert + Always-Available"**
+
+- Gegen Coach (€200/h, Termin nötig): Always-Available
+- Gegen ChatGPT/generic AI: GFK-Strukturierung mit Safety-Gates
+- Übersetzung im Marketing erforderlich (GFK = Insider-Begriff): "strukturierter Mediator, der euch hilft Gefühle und Bedürfnisse zu sortieren"
+
+**Tech-USP (intern, Beta-Validierung)**: Two-Room-Architektur (beide Co-Founder schreiben einzeln dem Mediator, treffen sich mit aufbereiteten Positionen im Shared Room). **Beta-Annahme**: GFK + Always-Available verkauft, Two-Room überzeugt nach Demo. Falsifizierbar via Beta-Interviews.
+
+### Pricing
+
+**Bestand: Token-Pakete** (15 Freinachrichten Trial → €4.99–€39.99 SKUs, Dual-Wallet aus aktuellem Code)
+
+Vorteil: keine Phase-2-Migration nötig, RevenueCat ist konfiguriert. Nachteil: kein Recurring-Revenue. Akzeptiert für Beta — Re-Eval nach Phase 5 wenn LTV-Daten da.
+
+### Markteintritt
+
+**Geo: Deutschland. Sprachen: DE + EN (+ Berlin-Expat-Communities falls relevant).**
+
+Berlin-Co-Founder-Szene ist hochgradig international. App Store Storefront DE, Listing-Sprachen mind. DE + EN. Nicht: alle 22 Sprachen aktiv launchen — das ist Phase-5-Skalierung.
+
+**Marketing-Channels (Beta-Recruitment)**:
+
+- Indie Hackers DE
+- Sifted DE
+- OMR-Community
+- Berlin-Tech-Slacks (Berlin Startup Slack, Tech Open Air)
+- Tims persönliches CFO/Co-Founder-Netzwerk
+- Optional: 1 HackerNews-Post auf EN für Tech-Co-Founder
+
+### Trial-Conversion-Hypothese (Beta-Lernziel)
+
+**5–10% von Onboarding-Completers kaufen ihr erstes Token-Paket.**
+
+Lern-Schwelle:
+
+- < 5% → Onboarding oder Pricing kaputt, Beta-Pivot nötig
+- 5–10% → on track, Phase 4 (Public Launch) freigeschaltet
+- &gt; 10% → optimistisches Szenario, höhere Marketing-Budgets vertretbar
+
+Diese Zahl ist gleichzeitig der KPI für PostHog-Funnel `Paywall-Conversion` (`paywall_viewed → package_selected → purchase_completed`).
+
+### Offene Folge-Items (für Phase 2 Plan)
+
+- ❓ **GFK-Prompts Co-Founder-fit?** — aktuelle Prompts in `supabase/functions/mediate/prompts/` sind generisch (oft Paare-implizit). Vor Beta prüfen, ob Co-Founder-Sprache (Strategie, Pivot, Equity, Gründung) abgedeckt ist oder Anpassung nötig.
+- ❓ **App Store Listing**: Co-Founder-Wording (DE + EN), Screenshots mit Strategie-Konflikt-Szenario statt romantischem Paar.
+- ❓ **Beta-Recruiting-Prozess**: wie qualifizieren wir Co-Founder-Paare? (Nicht: Solo-User, nicht: Romantik-Paare in Beta-Cohort)
+- ❓ **Co-Founder-spezifische Disclaimer in ToS**: AI-Mediation ersetzt keine rechtliche/finanzielle Beratung bei Co-Founder-Themen wie Equity-Splits, Verträgen, Gesellschaftsrecht.
 
 ---
 
