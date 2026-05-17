@@ -160,7 +160,7 @@ Das Mediation Operating System ist die Routing- und Sicherheitslogik in `supabas
 | Ebene                | Aktuelle Implementierung                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Safety-First         | Zweistufig: Regex + LLM-Classifier. Session-Termination bei 3+ Incidents/60min. `terminated_safety` blockiert Room. |
-| Relationship Presets | `work`, `friends`, `partner`, `family`                                                                              |
+| Relationship Presets | `cofounder`, `work`, `friends`, `partner`, `family`                                                                 |
 | Intensitaet          | `low`, `medium`, `high`, `critical` mit Signals + Asymmetrie-Flags                                                  |
 | Private Modes        | `PRIVATE_INTAKE`, `PRIVATE_CLARIFY`, `PRIVATE_PREPARE_SHARED`                                                       |
 | Shared Modes         | `SHARED_BRIDGE`, `DEESCALATE_REWRITE`                                                                               |
