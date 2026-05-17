@@ -35,5 +35,8 @@ AuthKey_*.p8
 
 .env.local
 
+# Local-only workspace (true secrets, private notes, rotation checklists)
+_local/
+
 # Working docs / prompts
 PROMPT-*.md

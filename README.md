@@ -1,13 +1,31 @@
 # Der Dritte
 
-Stand: 2026-03-24
+[![License: BSL 1.1](https://img.shields.io/badge/License-BSL_1.1-orange.svg)](LICENSE)
+
+Stand: 2026-05-20
 
 Ein gemeinsamer digitaler Freund zur Verstaendigung zwischen Menschen.
 Kein Therapeut, kein Ratgeber, kein Richter. Die App begleitet ruhig, neutral und klar.
 
+## Status
+
+Active side-project. AI-based mediation app on NVC/GFK foundation.
+
+Pre-beta: App Store submission and production-readiness checks are in progress. The safety layer is hardened iteratively, with Co-Founder / business-partner mediation as the current beta wedge.
+
+Source-available under BSL 1.1. The license converts to MIT on 2030-05-20.
+
+Bandwidth is limited; response when time allows. No support SLA.
+
+## Security
+
+If you find a safety-layer vulnerability, please report responsibly to <tim@contributors.community>.
+
+I aim to respond within 14 days. Responsible disclosure is preferred over public proof-of-concept publication.
+
 ## Was das Produkt heute ist
 
-Der Dritte ist eine React-Native-/Expo-App mit Supabase-Backend und einer modularisierten `mediate`-Edge-Function. Zwei Menschen bearbeiten einen Konflikt in getrennten privaten Raeumen und wechseln erst spaeter in einen moderierten gemeinsamen Raum. Die App ist mehrsprachig (21 Sprachen, Kern: `de`, `en`, `es`, `fr`, `it`, `ru`), unterstuetzt dual-language Mediation und kombiniert zweistufige Safety-Checks, strukturierte GFK-Essenzkarten, Token-/Abo-Zugriff und Realtime-Updates.
+Der Dritte ist eine React-Native-/Expo-App mit Supabase-Backend und einer modularisierten `mediate`-Edge-Function. Zwei Menschen bearbeiten einen Konflikt in getrennten privaten Raeumen und wechseln erst spaeter in einen moderierten gemeinsamen Raum. Die App ist mehrsprachig (26 Locale-Dateien, Kern: `de`, `en`, `es`, `fr`, `it`, `ru`), unterstuetzt dual-language Mediation und kombiniert zweistufige Safety-Checks, strukturierte GFK-Essenzkarten, Token-/Abo-Zugriff und Realtime-Updates.
 
 ## Was aktuell im Produkt steckt
 
@@ -16,7 +34,7 @@ Der Dritte ist eine React-Native-/Expo-App mit Supabase-Backend und einer modula
 - Readiness-Flow im Private Room mit `set_ready_for_shared_room()` und `activate_shared_room()`.
 - Shared Room mit mediator-zentrierter Darstellung: eigene User-Nachrichten bleiben sichtbar, rohe Nachrichten der Gegenseite werden bewusst ausgeblendet.
 - Shared Barrier Gate: Im Shared Room antwortet der Mediator erst substantiell, wenn beide Seiten geantwortet haben. Vorher kommt ein sofortiger ACK in der jeweiligen Sprache.
-- Mediation Operating System mit Relationship Presets (`work`, `friends`, `partner`, `family`), Intensitaetsbewertung (`low`, `medium`, `high`, `critical`) und Transition Modes (`LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`).
+- Mediation Operating System mit Relationship Presets (`cofounder`, `work`, `friends`, `partner`, `family`), Intensitaetsbewertung (`low`, `medium`, `high`, `critical`) und Transition Modes (`LIVE_SHARED`, `ASYNC_SHARED`, `SAFE_FRAME_REFERRAL`).
 - Zweistufige Safety-Detection: unambige Regex-Muster loesen sofortige Eskalation aus; ambige Muster durchlaufen einen LLM-Classifier (`gpt-4.1-mini`). Drei Eskalationsstufen: `distress_pause`, `human_referral`, `hotline_referral`. Session-Level-Termination bei 3+ Incidents in 60 Minuten (Raumstatus wird `terminated_safety`).
 - Dreistufiges Exit-Gate (R1): `soft_impulse` -> `pause_offer` -> `exit` mit frame-abhaengigen Schwellenwerten (Frame A/B/C). Concrete-Step-Erkennung setzt das Gate zurueck.
 - Strukturierte GFK-Essenzkarten (`essence_cards`) mit `buildGfkEssencePrompt()`. Legacy-`essences` werden automatisch erkannt und konvertiert.
@@ -25,6 +43,16 @@ Der Dritte ist eine React-Native-/Expo-App mit Supabase-Backend und einer modula
 - Email-, Google- und Apple-Sign-In, Passwort-Reset per Deep Link und optionalem Auth-Mail-Hook.
 - RevenueCat Paywall mit Token-Paketen und Abos.
 - Sentry, PostHog, GitHub Actions, EAS Build und EAS OTA Update.
+
+## Documentation
+
+- [Architecture](ARCHITECTURE.md) — top-level technical architecture and mediation pipeline overview.
+- [Vision](VISION.md) — product vision, current Co-Founder beta wedge, principles, roadmap logic.
+- [Prompt Changelog](docs/PROMPT_CHANGELOG.md) — prompt-system version history and change notes.
+- [Architecture docs](docs/architecture/) — deeper system notes, handoff specs, room model and prompt architecture.
+- [Audit reports](docs/audits/) — structured acceptance reports, Codex reviews, safety/quality audits and Co-Founder prompt evaluations.
+- [Launch and planning docs](docs/planning/) — launch plans and public-readiness notes that are safe to keep visible.
+- [Operations](docs/operations/) — runbooks for alerting, webhooks and production checks.
 
 ## Architektur
 

@@ -27,15 +27,15 @@
   "submit": {
     "production": {
       "ios": {
-        "appleId": "<APPLE-ID-REDACTED>",
-        "ascAppId": "<ASC-APP-ID-REDACTED>",
-        "appleTeamId": "<APPLE-TEAM-ID-REDACTED>",
-        "ascApiKeyIssuerId": "<ASC-ISSUER-ID-REDACTED>",
-        "ascApiKeyId": "<ASC-KEY-ID-REDACTED>",
-        "ascApiKeyPath": "<ASC-KEY-PATH-REDACTED>"
+        "appleId": "your-apple-id@example.com",
+        "ascAppId": "your-app-store-connect-app-id",
+        "appleTeamId": "YOURTEAMID",
+        "ascApiKeyIssuerId": "your-asc-api-key-issuer-id",
+        "ascApiKeyId": "YOURKEYID",
+        "ascApiKeyPath": "./_local/AuthKey_YOURKEYID.p8"
       },
       "android": {
-        "serviceAccountKeyPath": "<GOOGLE-SA-PATH-REDACTED>",
+        "serviceAccountKeyPath": "./_local/google-service-account.json",
         "track": "internal",
         "releaseStatus": "draft"
       }
