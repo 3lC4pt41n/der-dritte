@@ -9,7 +9,7 @@
 import * as Sentry from '@sentry/react-native';
 import type { ErrorEvent, ReactNativeOptions } from '@sentry/react-native';
 
-const FALLBACK_DSN = '<SENTRY-DSN-REDACTED>';
+const FALLBACK_DSN = '';
 const DSN = process.env.EXPO_PUBLIC_SENTRY_DSN || FALLBACK_DSN;
 const ENABLE_IN_DEV = process.env.EXPO_PUBLIC_SENTRY_ENABLE_IN_DEV === 'true';
 
