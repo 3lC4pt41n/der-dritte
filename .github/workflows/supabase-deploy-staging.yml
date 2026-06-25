@@ -68,7 +68,7 @@ jobs:
       SAFETY_ALERT_TIMEOUT_MS: ${{ secrets.SAFETY_ALERT_TIMEOUT_MS }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Supabase CLI
         shell: bash
